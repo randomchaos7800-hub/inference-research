@@ -18,3 +18,5 @@ base IQ3_XXS/IQ3_S 6/6; base IQ2_S 5/6 (math: misread "holds 40 L" as capacity, 
 Qwen sampling temp0.7/top_p0.8/top_k20); huihui IQ2_S + IQ3_XXS 5/6 (test block repetition loop under greedy; with sampling
 IQ3_XXS 3/3 OK, IQ2_S 2/3 — one run looped on a repeated assert). Verdict: base IQ2_S usable with sampling, not greedy;
 huihui abliteration adds repetition risk that 2-bit amplifies — run huihui at IQ3_XXS (9.3 t/s) or add repeat_penalty.
+
+Deployed 2026-11-13 evening: llama-local.service = router mode (--models-preset ~/.config/llama/rescue-models.ini --models-max 1), presets moe/27b/27b-free; Hermes /model switches live, `offline model` sets the default. MoE on b12373 = 34 t/s (no regression vs b11776).
