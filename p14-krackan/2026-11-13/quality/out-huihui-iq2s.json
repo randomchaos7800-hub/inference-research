@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ipv4",
+  "text": "```python\ndef is_valid_ipv4(s: str) -> bool:\n    if not s:\n        return False\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part:\n            return False\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        val = int(part)\n        if val < 0 or val > 255:\n            return False\n    return True\n\n\ndef test_is_valid_ipv4():\n    assert is_valid_ipv4(\"<away-lan-gateway>\") is True\n    assert is_valid_ipv4(\"0.0.0.0\") is True\n    assert is_valid_ipv4(\"255.255.255.255\") is True\n    assert is_valid_ipv4(\"1.2.3.4\") is True\n    assert is_valid_ipv4(\"256.1.1.1\") is False\n    assert is_valid_ipv4(\"1.2.3.04\") is False\n    assert is_valid_ipv4(\"1.2.3\") is False\n    assert is_valid_ipv4(\"1.2.3.4.5\") is False\n    assert is_valid_ipv4(\"1.2.3.4 \") is False\n    assert is_valid_ipv4(\" 1.2.3.4\") is False\n    assert is_valid_ipv4(\"1.2.3.4\\n\") is False\n    assert is_valid_ipv4(\"1.2.3.4\\r\") is False\n    assert is_valid_ipv4(\"1.2.3.4\\t\") is False\n    assert is_valid_ipv4(\"1.2.3.4a\") is False\n    assert is_valid_ipv4(\"1.2.3.-1\") is False\n    assert is_valid_ipv4(\"1.2.3.4.\") is False\n    assert is_valid_ipv4(\"1.2.3.00\") is False\n    assert is_valid_ipv4(\"01.2.3.4\") is False\n    assert is_valid_ipv4(\"0.0.0.00\") is False\n    assert is_valid_ipv4(\"0.0.0.000\") is False\n    assert is_valid_ipv4(\"0.0.0.0000\") is False\n    assert is_valid_ipv4(\"0.0.0.00000\") is False\n    assert is_valid_ipv4(\"0.0.0.000000\") is False\n    assert is_valid_ipv4(\"0.0.0.0000000\") is False\n    assert is_valid_ipv4(\"0.0.0.00000000\") is False\n    assert is_valid_ipv4(\"0.0.0.000000000\") is False\n    assert is_valid_ipv4(\"0.0.0.0000000000\") is False\n    assert is_valid_ipv4(\"0.0.0.00000000000\") is False\n    assert is_valid_ipv4(\"0.0.0.000000000000\") is False\n    assert is_valid_ipv4(\"0.0.0.0000000000000\") is False\n    assert is_valid_ipv4(\"0.0.0.00000000000000\") is False\n    assert is_valid_ipv4(\"0.0.0.000000000000000\") is False\n    assert is_valid_ipv4(\"0.0.0.0000000000000000\") is False\n    assert is_valid_ipv4(\"0.0.0.0000000000000000",
+  "tps": 12.31,
+  "n": 900
+ },
+ {
+  "id": "tank",
+  "text": "To determine how many minutes it takes for the tank to hold 250 liters, we must first calculate the net rate of change in the volume of liquid in the tank.\n\n1.  **Calculate the net rate of change:**\n    The pump adds 12 liters per minute, and the drain removes 5 liters per minute.\n    $$ \\text{Net Rate} = 12 \\text{ L/min} - 5 \\text{ L/min} = 7 \\text{ L/min} $$\n    The tank's volume increases by 7 liters every minute.\n\n2.  **Determine the required increase in volume:**\n    The tank starts with 40 liters and needs to reach 250 liters.\n    $$ \\text{Required Increase} = 250 \\text{ L} - 40 \\text{ L} = 210 \\text{ L} $$\n\n3.  **Calculate the time required:**\n    Divide the required increase by the net rate.\n    $$ \\text{Time} = \\frac{210 \\text{ L}}{7 \\text{ L/min}} = 30 \\text{ minutes} $$\n\nANSWER: 30",
+  "tps": 12.46,
+  "n": 261
+ },
+ {
+  "id": "five",
+  "text": "df -h\ndu -sh /\nlsblk\ndf -T\nncdu -x1",
+  "tps": 7.55,
+  "n": 22
+ },
+ {
+  "id": "json",
+  "text": "{\n  \"name\": \"set_timer\",\n  \"arguments\": {\n    \"minutes\": 25,\n    \"label\": \"take the bread out\",\n    \"repeat\": false\n  }\n}",
+  "tps": 12.66,
+  "n": 48
+ },
+ {
+  "id": "bw",
+  "text": "During single-stream decode, the model's 11 GB weights must be read from RAM for every generated token. Since compute is negligible, throughput is capped by memory bandwidth. The formula is:\n\nTPS = Bandwidth / Model_Size\n\nSubstituting the given values:\n\nTPS = 90 GB/s / 11 GB \u2248 8.18\n\nMAX_TPS: 8.18",
+  "tps": 10.03,
+  "n": 87
+ },
+ {
+  "id": "summ",
+  "text": "- Krackan Point APU pairs Zen 5/5c CPUs with Radeon 860M GPU, sharing system DDR5 memory.\n- LLM inference is bandwidth-capped; dual-channel DDR5-5600 limits 16GB models to ~5.6 tokens/sec.\n- Speculative decoding, where a drafter proposes tokens for verification, can boost speed.",
+  "tps": 10.7,
+  "n": 83
+ }
+]

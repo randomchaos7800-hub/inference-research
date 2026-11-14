@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ipv4",
+  "text": "```python\ndef is_valid_ipv4(s: str) -> bool:\n    if not isinstance(s, str):\n        return False\n    \n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    \n    for part in parts:\n        # Check for empty string\n        if not part:\n            return False\n        \n        # Check for whitespace or non-digit characters\n        if not part.isdigit():\n            return False\n        \n        # Check for leading zeros (except bare \"0\")\n        if len(part) > 1 and part[0] == '0':\n            return False\n        \n        # Check range 0-255\n        num = int(part)\n        if num < 0 or num > 255:\n            return False\n    \n    return True\n\n\ndef test_is_valid_ipv4():\n    # Valid cases\n    assert is_valid_ipv4(\"0.0.0.0\") is True\n    assert is_valid_ipv4(\"255.255.255.255\") is True\n    assert is_valid_ipv4(\"<away-lan-gateway>\") is True\n    assert is_valid_ipv4(\"<lan-gateway>\") is True\n    assert is_valid_ipv4(\"1.2.3.4\") is True\n    \n    # Invalid cases\n    assert is_valid_ipv4(\"256.1.1.1\") is False\n    assert is_valid_ipv4(\"1.2.3\") is False\n    assert is_valid_ipv4(\"1.2.3.4.5\") is False\n    assert is_valid_ipv4(\"01.2.3.4\") is False\n    assert is_valid_ipv4(\"1.2.3.04\") is False\n    assert is_valid_ipv4(\"1.2.3.4 \") is False\n    assert is_valid_ipv4(\" 1.2.3.4\") is False\n    assert is_valid_ipv4(\"1.2.3.4\\n\") is False\n    assert is_valid_ipv4(\"a.b.c.d\") is False\n    assert is_valid_ipv4(\"1.2.3.-1\") is False\n    assert is_valid_ipv4(\"\") is False\n    assert is_valid_ipv4(\"1..2.3\") is False\n    assert is_valid_ipv4(\".1.2.3\") is False\n    assert is_valid_ipv4(\"1.2.3.\") is False\n```",
+  "tps": 10.68,
+  "n": 535
+ },
+ {
+  "id": "tank",
+  "text": "To find the time it takes for the tank to reach 250 liters, we first determine the net rate at which the water level rises.\n\n1.  **Calculate the net rate of change:**\n    The pump adds water at 12 liters per minute, and the drain removes water at 5 liters per minute.\n    $$ \\text{Net Rate} = 12 \\text{ L/min} - 5 \\text{ L/min} = 7 \\text{ L/min} $$\n\n2.  **Calculate the required volume increase:**\n    The tank starts with 40 liters and needs to reach 250 liters.\n    $$ \\text{Volume Needed} = 250 \\text{ L} - 40 \\text{ L} = 210 \\text{ L} $$\n\n3.  **Calculate the time:**\n    Divide the required volume by the net rate.\n    $$ \\text{Time} = \\frac{210 \\text{ L}}{7 \\text{ L/min}} = 30 \\text{ minutes} $$\n\nANSWER: 30",
+  "tps": 10.59,
+  "n": 242
+ },
+ {
+  "id": "five",
+  "text": "df -h\ndu -sh /\nlsblk\nfdisk -l\ndf -i",
+  "tps": 7.47,
+  "n": 21
+ },
+ {
+  "id": "json",
+  "text": "{\"name\": \"set_timer\", \"arguments\": {\"minutes\": 25, \"label\": \"take the bread out\", \"repeat\": false}}",
+  "tps": 10.48,
+  "n": 32
+ },
+ {
+  "id": "bw",
+  "text": "During single-stream decoding, the model generates one token at a time. The computational cost per token is negligible compared to the time required to load the entire model weights from RAM into the processor. Since the CPU/GPU must read all 11 GB of weights for every single token generated, the throughput is strictly limited by the memory bus speed, not the compute units. This makes the process memory-bandwidth bound.\n\nThe theoretical maximum tokens per second (TPS) is calculated by dividing the total memory bandwidth by the model size in bytes:\n\n$$ \\text{TPS} = \\frac{\\text{Memory Bandwidth}}{\\text{Model Size}} $$\n\n$$ \\text{TPS} = \\frac{90 \\text{ GB/s}}{11 \\text{ GB}} \\approx 8.18 \\text{ tokens/s} $$\n\nMAX_TPS: 8.18",
+  "tps": 9.65,
+  "n": 187
+ },
+ {
+  "id": "summ",
+  "text": "*   Krackan Point APU features Zen 5 CPUs and Radeon 860M GPU sharing system DDR5 memory.\n*   LLM decode speed is limited by memory bandwidth, not compute, requiring full weight reads per token.\n*   Dual-channel DDR5-5600 caps 16GB models at 5.6 tokens per second without speculative decoding.",
+  "tps": 9.61,
+  "n": 81
+ }
+]

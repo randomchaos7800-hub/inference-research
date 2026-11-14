@@ -10,3 +10,11 @@ Published prior art on 780M/860M/890M for 27B: 7-9.5 tok/s best (Q4 + MTP); nobo
 Untested lever: power_dpm_force_performance_level=high (needs root; fclk runs 1500-1600 of 1800 under load).
 
 DPM high (2026-11-13, root via mollydog): fclk 1960 MHz under load (vs 1500-1600 auto), mclk already 2800 max. NO GAIN: plain IQ3_S 6.07 vs 6.05; MTP configs moved within run-to-run noise (IQ3_XXS 9.79 vs 9.32, IQ2_S 10.16 vs 10.88). Reverted to auto. Bottleneck is DRAM bandwidth, not fabric clock.
+
+## Quality check 2-bit vs 3-bit (2026-11-13 evening) — quality/
+Perplexity wikitext-2 (24x512, base unsloth): IQ3_S 6.18, IQ3_XXS 6.32 (+2.3%), IQ2_S 6.57 (+6.3%).
+6 checkable tasks (ipv4 fn+tests executed, math=30, exactly-5-lines, tool JSON, bandwidth calc=8.18, 3-bullet summary), greedy:
+base IQ3_XXS/IQ3_S 6/6; base IQ2_S 5/6 (math: misread "holds 40 L" as capacity, spiralled, no answer — but 3/3 correct with
+Qwen sampling temp0.7/top_p0.8/top_k20); huihui IQ2_S + IQ3_XXS 5/6 (test block repetition loop under greedy; with sampling
+IQ3_XXS 3/3 OK, IQ2_S 2/3 — one run looped on a repeated assert). Verdict: base IQ2_S usable with sampling, not greedy;
+huihui abliteration adds repetition risk that 2-bit amplifies — run huihui at IQ3_XXS (9.3 t/s) or add repeat_penalty.

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ipv4",
+  "text": "```python\ndef is_valid_ipv4(s: str) -> bool:\n    if not isinstance(s, str):\n        return False\n    \n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    \n    for part in parts:\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if int(part) > 255:\n            return False\n    \n    return True\n\n\ndef test_is_valid_ipv4():\n    assert is_valid_ipv4(\"<away-lan-gateway>\") is True\n    assert is_valid_ipv4(\"0.0.0.0\") is True\n    assert is_valid_ipv4(\"255.255.255.255\") is True\n    assert is_valid_ipv4(\"1.2.3.4\") is True\n    assert is_valid_ipv4(\"01.2.3.4\") is False\n    assert is_valid_ipv4(\"1.2.3.04\") is False\n    assert is_valid_ipv4(\"256.1.1.1\") is False\n    assert is_valid_ipv4(\"1.2.3\") is False\n    assert is_valid_ipv4(\"1.2.3.4.5\") is False\n    assert is_valid_ipv4(\"1.2.3.4 \") is False\n    assert is_valid_ipv4(\" 1.2.3.4\") is False\n    assert is_valid_ipv4(\"1.2.3.4a\") is False\n    assert is_valid_ipv4(\"\") is False\n    assert is_valid_ipv4(\"1..2.3\") is False\n    assert is_valid_ipv4(\"-1.2.3.4\") is False\n    assert is_valid_ipv4(\"1.2.3.-4\") is False\n```",
+  "tps": 11.51,
+  "n": 416
+ },
+ {
+  "id": "tank",
+  "text": "To find the time until the tank holds 250 liters, we first determine the net rate of change in the tank's volume.\n\n1.  **Calculate the net rate:**\n    The pump adds 12 liters per minute, and the drain removes 5 liters per minute.\n    $$ \\text{Net Rate} = 12 \\, \\text{L/min} - 5 \\, \\text{L/min} = 7 \\, \\text{L/min} $$\n\n2.  **Determine the required volume increase:**\n    The tank starts with 40 liters and needs to reach 250 liters.\n    $$ \\text{Required Increase} = 250 \\, \\text{L} - 40 \\, \\text{L} = 210 \\, \\text{L} $$\n\n3.  **Calculate the time:**\n    Divide the required volume increase by the net rate.\n    $$ \\text{Time} = \\frac{210 \\, \\text{L}}{7 \\, \\text{L/min}} = 30 \\, \\text{minutes} $$\n\nANSWER: 30",
+  "tps": 11.12,
+  "n": 254
+ },
+ {
+  "id": "five",
+  "text": "df -h\ndu -sh *\nlsblk\ndf -i\ndu -h --max-depth=1",
+  "tps": 8.54,
+  "n": 25
+ },
+ {
+  "id": "json",
+  "text": "{\"name\":\"set_timer\",\"arguments\":{\"minutes\":25,\"label\":\"take the bread out\",\"repeat\":false}}",
+  "tps": 11.69,
+  "n": 25
+ },
+ {
+  "id": "bw",
+  "text": "During single-stream decoding, the model processes one token at a time. The computational cost (FLOPs) is negligible compared to the cost of loading the entire model weights from memory into the compute units. Since the GPU/CPU must read all 11 GB of weights for every single token generated, the throughput is limited by how fast data can be moved, not how fast it can be calculated. This makes the process memory-bandwidth bound.\n\nThe theoretical maximum tokens per second (TPS) is calculated by dividing the available memory bandwidth by the total size of the weights:\n\n$$ \\text{TPS} = \\frac{\\text{Memory Bandwidth}}{\\text{Model Size}} $$\n\n$$ \\text{TPS} = \\frac{90 \\text{ GB/s}}{11 \\text{ GB}} \\approx 8.18 \\text{ tokens/s} $$\n\nMAX_TPS: 8.18",
+  "tps": 9.99,
+  "n": 195
+ },
+ {
+  "id": "summ",
+  "text": "*   Krackan Point APU combines Zen 5/5c cores with an 8-CU Radeon 860M GPU sharing system DDR5 memory.\n*   LLM inference is memory-bandwidth-bound, as generating each token requires reading all active weights once.\n*   Dual-channel DDR5-5600 limits 16GB models to ~5.6 tokens/sec without speculative decoding optimizations.",
+  "tps": 10.74,
+  "n": 89
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ipv4",
+  "text": "```python\ndef is_valid_ipv4(s: str) -> bool:\n    if not s:\n        return False\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if int(part) > 255:\n            return False\n    return True\n\n\ndef test_is_valid_ipv4():\n    assert is_valid_ipv4(\"<away-lan-gateway>\") is True\n    assert is_valid_ipv4(\"0.0.0.0\") is True\n    assert is_valid_ipv4(\"255.255.255.255\") is True\n    assert is_valid_ipv4(\"<lan-gateway>\") is True\n    assert is_valid_ipv4(\"010.0.0.1\") is False\n    assert is_valid_ipv4(\"256.0.0.1\") is False\n    assert is_valid_ipv4(\"192.168.1\") is False\n    assert is_valid_ipv4(\"192.168.1.1.1\") is False\n    assert is_valid_ipv4(\"<away-lan-gateway> \") is False\n    assert is_valid_ipv4(\"192.168.1.a\") is False\n    assert is_valid_ipv4(\"\") is False\n    assert is_valid_ipv4(\"192.168.1.-1\") is False\n```",
+  "tps": 14.05,
+  "n": 361
+ },
+ {
+  "id": "tank",
+  "text": "To determine how many minutes it takes for the tank to hold 250 liters, we first need to calculate the net rate at which the water level is changing.\n\n1.  **Calculate the net flow rate:**\n    The pump adds water at a rate of 12 liters per minute, and the drain removes water at a rate of 5 liters per minute.\n    $$ \\text{Net Rate} = \\text{Inflow Rate} - \\text{Outflow Rate} $$\n    $$ \\text{Net Rate} = 12 \\text{ L/min} - 5 \\text{ L/min} = 7 \\text{ L/min} $$\n\n2.  **Determine the total volume needed:**\n    The problem asks for the time until the tank holds 250 liters. Assuming the tank starts empty (0 liters), the total volume to be accumulated is 250 liters.\n\n3.  **Calculate the time required:**\n    Divide the total volume by the net rate of change.\n    $$ \\text{Time} = \\frac{\\text{Total Volume}}{\\text{Net Rate}} $$\n    $$ \\text{Time} = \\frac{250 \\text{ liters}}{7 \\text{ liters/minute}} $$\n    $$ \\text{Time} \\approx 35.714 \\text{ minutes} $$\n\n*Note: Although the problem states the tank \"holds 40 liters\" (implying a capacity), the question specifically asks for the time to reach 250 liters. In mathematical word problems of this type, unless a constraint like \"the tank overflows\" is explicitly asked to be considered as a stopping condition, we calculate the theoretical time to reach the specified volume. However, physically, a 40-liter tank cannot hold 250 liters. If this is a trick question regarding physical constraints, the tank would overflow at 40 liters. But typically, \"holds 40 liters\" might be a distractor or a typo for \"holds 400 liters\" or simply irrelevant context for the calculation of the rate. Given the specific request to show steps for reaching 250 liters, we proceed with the mathematical calculation based on the rates.*\n\nLet's re-read carefully: \"A tank holds 40 liters.\" This is the capacity. \"How many minutes until the tank holds 250 liters?\"\nIf the tank capacity is only 40 liters, it is physically impossible for it to hold 250 liters. The tank would be full at 40 liters and any excess water would spill out (assuming it's an open tank) or the pressure would build (if closed).\n\nHowever, in standard algebraic word problems, if the capacity is listed but the target volume exceeds it, it is often a test of reading comprehension or a typo. Let's look at the numbers. 40 vs 250.\nIf the tank is open, it reaches 40 liters and stays there (or overflows). It never reaches 250.\nIf the question implies the tank is large enough (perhaps \"holds\" was meant to be \"can hold\" or it's a typo for 400), we calculate the time.\n\nLet's assume the standard mathematical interpretation where we ignore the physical constraint of the 40L capacity because the question explicitly asks for the time to reach 250L. This is a common pattern in generated math problems where the \"capacity\" number is just flavor text or a typo.\n\nCalculation:\n$$ t = \\frac{250}{7} $$\n$$ t = 35.71428... $$\n\nRounding to a reasonable precision or leaving as a fraction? The prompt asks for `<number>`. Usually, these problems expect a clean integer or a simple decimal. 250 is not divisible by 7.\n\nLet's double check if I misread the rates.\nPump: 12 L/min.\nDrain: 5 L/min.\nNet: 7 L/min.\nTarget: 250 L.\n\nIs it possible the tank starts with some water? \"A tank holds 40 liters.\" This usually means capacity. If it",
+  "tps": 11.19,
+  "n": 900
+ },
+ {
+  "id": "five",
+  "text": "df -h\ndu -sh /\nlsblk\niostat\ndf -i",
+  "tps": 8.67,
+  "n": 19
+ },
+ {
+  "id": "json",
+  "text": "{\"name\":\"set_timer\",\"arguments\":{\"minutes\":25,\"label\":\"take the bread out\",\"repeat\":false}}",
+  "tps": 12.91,
+  "n": 25
+ },
+ {
+  "id": "bw",
+  "text": "During autoregressive decoding, the model generates one token at a time. The computational cost per token is dominated by loading the entire 11 GB weight matrix from RAM into the compute unit, as the arithmetic operations (matrix-vector multiplications) are negligible compared to the memory access latency. This makes the process memory-bandwidth bound, where throughput is limited by how fast data can be moved, not by FLOPS.\n\nThe theoretical maximum tokens per second (TPS) is calculated by dividing the total memory bandwidth by the size of the weights that must be read for each token:\n\n$$ \\text{TPS} = \\frac{\\text{Memory Bandwidth}}{\\text{Model Size}} $$\n\nGiven 90 GB/s bandwidth and 11 GB of weights:\n\n$$ \\text{TPS} = \\frac{90 \\text{ GB/s}}{11 \\text{ GB}} \\approx 8.18 \\text{ tokens/s} $$\n\nMAX_TPS: 8.18",
+  "tps": 10.4,
+  "n": 211
+ },
+ {
+  "id": "summ",
+  "text": "*   Krackan Point APU combines Zen 5/5c CPUs with an 8-CU Radeon 860M GPU sharing system DDR5 memory.\n*   LLM inference is bandwidth-bound, with dual-channel DDR5-5600 limiting 16GB models to roughly 5.6 tokens per second.\n*   Speculative decoding improves speed by having a small drafter propose tokens for the large model to verify.",
+  "tps": 11.24,
+  "n": 95
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "id": "ipv4",
+  "text": "```python\ndef is_valid_ipv4(s: str) -> bool:\n    if not isinstance(s, str):\n        return False\n    parts = s.split('.')\n    if len(parts) != 4:\n        return False\n    for part in parts:\n        if not part:\n            return False\n        if not part.isdigit():\n            return False\n        if len(part) > 1 and part[0] == '0':\n            return False\n        if len(part) > 3:\n            return False\n        value = int(part)\n        if value < 0 or value > 255:\n            return False\n    return True\n\n\ndef test_is_valid_ipv4():\n    assert is_valid_ipv4(\"<away-lan-gateway>\") is True\n    assert is_valid_ipv4(\"0.0.0.0\") is True\n    assert is_valid_ipv4(\"255.255.255.255\") is True\n    assert is_valid_ipv4(\"1.2.3.4\") is True\n    assert is_valid_ipv4(\"01.2.3.4\") is False\n    assert is_valid_ipv4(\"1.02.3.4\") is False\n    assert is_valid_ipv4(\"1.2.3.04\") is False\n    assert is_valid_ipv4(\"1.2.3.4.5\") is False\n    assert is_valid_ipv4(\"1.2.3\") is False\n    assert is_valid_ipv4(\"256.1.1.1\") is False\n    assert is_valid_ipv4(\"1.2.3.256\") is False\n    assert is_valid_ipv4(\"1.2.3.-1\") is False\n    assert is_valid_ipv4(\"1.2.3.4 \") is False\n    assert is_valid_ipv4(\" 1.2.3.4\") is False\n    assert is_valid_ipv4(\"1.2.3.4a\") is False\n    assert is_valid_ipv4(\"1.2.3.4.\") is False\n    assert is_valid_ipv4(\".1.2.3.4\") is False\n    assert is_valid_ipv4(\"1..2.3.4\") is False\n    assert is_valid_ipv4(\"\") is False\n    assert is_valid_ipv4(\"1.2.3.00\") is False\n    assert is_valid_ipv4(\"1.2.3.000\") is False\n    assert is_valid_ipv4(\"1.2.3.0000\") is False\n    assert is_valid_ipv4(\"1.2.3.00000\") is False\n    assert is_valid_ipv4(\"1.2.3.000000\") is False\n    assert is_valid_ipv4(\"1.2.3.0000000\") is False\n    assert is_valid_ipv4(\"1.2.3.00000000\") is False\n    assert is_valid_ipv4(\"1.2.3.000000000\") is False\n    assert is_valid_ipv4(\"1.2.3.0000000000\") is False\n    assert is_valid_ipv4(\"1.2.3.00000000000\") is False\n    assert is_valid_ipv4(\"1.2.3.000000000000\") is False\n    assert is_valid_ipv4(\"1.2.3.0000000000000\") is False\n    assert is_valid_ipv4(\"1.2.3.00000000000000\") is False\n    assert is_valid_ipv4(\"1.2.3.000000000000000\") is False\n    assert is_valid_ipv4(\"1.2.3.0000000000000000\") is False\n    assert is",
+  "tps": 11.28,
+  "n": 900
+ },
+ {
+  "id": "tank",
+  "text": "To determine how many minutes it takes for the tank to hold 250 liters, we must first analyze the net rate of change in the volume of the tank.\n\n**Step 1: Calculate the net rate of flow.**\nThe pump adds water at a rate of $12$ liters per minute.\nThe drain removes water at a rate of $5$ liters per minute.\nThe net rate of increase is:\n$$ \\text{Net Rate} = 12 \\text{ L/min} - 5 \\text{ L/min} = 7 \\text{ L/min} $$\n\n**Step 2: Determine the required volume increase.**\nThe problem states the tank \"holds\" 40 liters, which typically implies the capacity or current state. However, the question asks when the tank *holds* 250 liters.\n*Note: There is a physical contradiction in the problem statement if \"holds 40 liters\" refers to the maximum capacity (since $250 > 40$). However, in standard algebraic word problems of this type, \"A tank holds 40 liters\" usually establishes the **initial volume** or the **current volume** at time $t=0$. Let us assume the initial volume is 40 liters.*\n\nIf the initial volume is 40 liters, the target volume is 250 liters.\n$$ \\text{Volume Needed} = \\text{Target Volume} - \\text{Initial Volume} $$\n$$ \\text{Volume Needed} = 250 \\text{ L} - 40 \\text{ L} = 210 \\text{ L} $$\n\n**Step 3: Calculate the time required.**\nUsing the net rate calculated in Step 1:\n$$ \\text{Time} = \\frac{\\text{Volume Needed}}{\\text{Net Rate}} $$\n$$ \\text{Time} = \\frac{210 \\text{ L}}{7 \\text{ L/min}} $$\n$$ \\text{Time} = 30 \\text{ minutes} $$\n\n*(Self-Correction/Alternative Interpretation: If \"holds 40 liters\" meant the tank starts empty and has a capacity of 40L, it would overflow before reaching 250L. If it meant the tank starts empty and \"holds\" is just a verb for \"contains\" at the end, the initial volume would be 0. Let's check that case: $250 / 7 \\approx 35.71$. However, \"A tank holds 40 liters\" is most commonly used to define the starting condition in such textbook problems. Let's stick with the initial volume interpretation as it yields an integer result, which is common in such problems.)*\n\nLet's re-read carefully: \"A tank holds 40 liters.\" This is slightly ambiguous. Does it mean the capacity is 40L? If so, it can't hold 250L. Does it mean it currently contains 40L? Yes, this is the standard interpretation for \"current state\".\n\nCalculation:\n$$ t = \\frac{250 - 40}{12 - 5} = \\frac{210}{7} = 30 $$\n\nANSWER: 30",
+  "tps": 10.21,
+  "n": 702
+ },
+ {
+  "id": "five",
+  "text": "df -h\ndu -sh *\nls -lh\ndf -i\ndu -a",
+  "tps": 7.11,
+  "n": 21
+ },
+ {
+  "id": "json",
+  "text": "{\n  \"name\": \"set_timer\",\n  \"arguments\": {\n    \"minutes\": 25,\n    \"label\": \"take the bread out\",\n    \"repeat\": false\n  }\n}",
+  "tps": 11.5,
+  "n": 48
+ },
+ {
+  "id": "bw",
+  "text": "During autoregressive decoding, the model generates one token at a time. The bottleneck is loading the entire 11 GB weight matrix from memory into the compute units for every single token, as arithmetic intensity is low. This makes performance memory-bandwidth bound.\n\nThe theoretical maximum tokens per second (TPS) is calculated by dividing the available memory bandwidth by the total weight size:\n\n$$ \\text{TPS} = \\frac{\\text{Bandwidth}}{\\text{Weight Size}} $$\n\n$$ \\text{TPS} = \\frac{90 \\text{ GB/s}}{11 \\text{ GB}} \\approx 8.18 \\text{ tokens/s} $$\n\nMAX_TPS: 8.18",
+  "tps": 9.92,
+  "n": 153
+ },
+ {
+  "id": "summ",
+  "text": "*   Krackan Point APU integrates Zen 5 CPUs with an RDNA 3.5 GPU sharing system DDR5 memory.\n*   LLM inference is memory-bandwidth bound, limiting dual-channel DDR5-5600 to roughly 5.6 tokens per second.\n*   Speculative decoding using a small drafter model can improve token generation speed beyond standard limits.",
+  "tps": 9.9,
+  "n": 82
+ }
+]
