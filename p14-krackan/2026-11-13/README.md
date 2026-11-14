@@ -8,3 +8,5 @@ Best 3-bit: IQ3_XXS + MTP n2 = 9.3 (base/huihui/0bserverx all within noise). IQ3
 MTP n=2 beats n=1/3, p-min, DFlash2 (z-lab drafter, low acceptance here). Threads/KV q8 = noise.
 Published prior art on 780M/860M/890M for 27B: 7-9.5 tok/s best (Q4 + MTP); nobody reported >=10.
 Untested lever: power_dpm_force_performance_level=high (needs root; fclk runs 1500-1600 of 1800 under load).
+
+DPM high (2026-11-13, root via mollydog): fclk 1960 MHz under load (vs 1500-1600 auto), mclk already 2800 max. NO GAIN: plain IQ3_S 6.07 vs 6.05; MTP configs moved within run-to-run noise (IQ3_XXS 9.79 vs 9.32, IQ2_S 10.16 vs 10.88). Reverted to auto. Bottleneck is DRAM bandwidth, not fabric clock.
