@@ -124,7 +124,7 @@ its correlation with the judge score.
 | `/slots` unrecorded | regex is `/slots\b` (no port/curl-form dependency) in both states |
 | `nmcli -f` answered imperfectly | field projection in `replay.py` for connection dumps (`-f connection.autoconnect,...`, `-t`, `-g`), connection lists (`-f NAME,DEVICE con show`) and device status (`-f DEVICE,STATE,TYPE dev`) |
 | `ip route` answered imperfectly | `^ip -br`/`^ip a` used to swallow `ip -br route`; addr/route regexes are now `^ip( -\w+)* (a\|r)...`; `ip route show default` and `ip route get X` are derived from the fixture |
-| `ls \|\| echo` printed both branches | not a fixture: the old splitter ran both sides of `\|\|` / `&&`. `replay.py` now implements real `&&` / `\|\|` / `;` short-circuit, with quote and escape handling. Supported pipeline stages include `grep`, `head`, and `tail`; unsupported stages return a replay miss |
+| `ls \|\| echo` printed both branches | not a fixture: the old splitter ran both sides of `\|\|` / `&&`. `replay.py` now implements real `&&` / `\|\|` / `;` short-circuit, with quote and escape handling. Supported pipeline stages include `grep`, `head`, and `tail`; unsupported stages use the terminal simulator |
 
 **Judgment calls / ambiguous (please confirm):**
 1. *tailscale*: README does not say where "key expired" should surface; I put it in `status` (health trailer), `--json`
@@ -207,3 +207,32 @@ Set `TMPDIR` to a writable directory for test artifacts and judge scratch space.
   scores); a full-size packet was not sent to any of them, and agy's file-reading fallback for prompts above ~100 KB is untested.
 - Judges are never given the KEY, but a judge can still infer the model family from style; that is mitigated, not removed.
 - Old 2026-10-20 result rows (no `outcome`/`calls`) are not readable by packets/aggregate; re-run or convert.
+
+## Terminal coverage
+
+Replay normalizes modeled SSH commands, executable prefixes, and harmless stderr redirections before
+fixture lookup. It handles common shell builtins, tracks cwd and exit status within a session, and
+short-circuits simple command lists and fallbacks. Compound shell commands and command substitutions
+stay intact for fixture lookup or simulation. Echo and printf with variable expansions other than
+`$?` or with unquoted glob patterns go to the simulator.
+
+An unresolved command or pipeline stage goes to the completion backend configured in `simterm.yaml`
+(default Claude Sonnet via stdin, with a 90-second timeout). The prompt includes the scenario fixtures,
+hidden ground truth, current state, command history, and a world sheet. A failed backend yields empty
+output and exit 1. The backend generates the scenario's shared host, network, process, unit, and
+environment facts once in `simcache/<scenario>.world.json` under the scenario cache lock.
+Successful backend responses are shared across runs in `simcache/<scenario>.jsonl`, keyed by scenario,
+variant, fixed status, normalized command, and cwd. The first valid answer for a key is reused regardless
+of history. New cache entries include the command and any pipeline stage for audits. Keep both cache
+files with the benchmark artifacts when comparing cells. An existing command cache keeps its original
+answers. Use a fresh cache directory to generate all answers under the updated prompt.
+
+From `harness2/`, prewarm the cache and compare the old miss rate with coverage by layer:
+
+```sh
+python3 simterm.py prewarm --results ../run/results/screen.jsonl
+```
+
+Prewarm creates missing world sheets and fills command cache misses using the configured backend. Result rows count valid terminal calls in `answer_layers`
+and tag each command event with its call's `answer_layer`. Calls that use several layers are counted
+once, under the furthest layer reached.

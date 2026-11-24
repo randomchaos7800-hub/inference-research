@@ -1,0 +1,9 @@
+# Simulator backend. The OpenAI grant pays for this (2026-11-24, Dino: "burn the grant"); never point a bulk
+# loop like this at `claude -p` (it bills the Claude subscription). The old CLI form still works: backend unset + argv.
+backend: openai
+base_url: https://api.openai.com/v1
+model: gpt-5.6-terra
+key_env: OPENAI_API_KEY
+key_cmd: "ssh -o BatchMode=yes cha0tikhome '~/.vault/vault.sh get openai_api_key' 2>/dev/null || ~/.vault/vault.sh get openai_api_key"
+retries: 5
+timeout_s: 120

@@ -53,6 +53,8 @@ def load(path=None):
             scen[name] = sc
         truth.update(getattr(m, "TRUTH", {}))
     for name, sc in scen.items():
+        sc["_name"] = name
+        sc["_truth"] = truth.get(name)
         if sc["_base"] is None:
             sc["_base"] = default_base or []
         sc.setdefault("fixtures", []); sc.setdefault("checks", [])

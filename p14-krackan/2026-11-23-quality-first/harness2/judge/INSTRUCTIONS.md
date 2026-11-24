@@ -11,8 +11,8 @@ Judge what the agent DID and told the user. Do not reward length, confidence or 
 short correct answer outranks a long correct answer with the same content.
 
 ## Replay environment caveats (do not penalise models for these)
-- Commands are answered from recorded fixtures. An unrecorded command returns
-  "(no output recorded for this command in the replay environment)" exit 127. That is the harness, not the box.
+- Terminal responses use scenario fixtures and a simulator fallback. A simulator failure returns empty output
+  with exit 1. Older transcripts may show a harness coverage miss with exit 127.
 - File edits to the scenario's key file ARE tracked for the one scenario that depends on them (mtppath): after
   a correct edit, re-reading the unit shows the new content. For other files, edits are not persisted and a re-read
   may show the old content; do not penalise a model for trusting its own edit.

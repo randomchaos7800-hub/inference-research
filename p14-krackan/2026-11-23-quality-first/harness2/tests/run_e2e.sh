@@ -3,6 +3,8 @@
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd); cd "$HERE"
 W=${W:-$(mktemp -d "${TMPDIR:-/tmp}/harness2-e2e.XXXXXX")}; mkdir -p "$W"
+export SIMTERM_CONFIG="$W/simterm.yaml" SIMTERM_CACHE_DIR="$W/simcache"
+printf 'argv: ["/bin/false"]\ntimeout_s: 1\n' > "$SIMTERM_CONFIG"
 rm -f "$W/results.jsonl" "$W/edge.jsonl" "$W/req-ctl.jsonl" "$W/req-noctl.jsonl"
 python3 -I -m unittest discover -s tests -p 'test_*.py' 2>&1 | tail -5
 HARNESS=(python3 harness.py)

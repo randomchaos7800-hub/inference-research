@@ -12,6 +12,21 @@ def run(name, cmd, state=None):
     return res, blocked, state
 
 
+def setUpModule():
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+    from pathlib import Path
+    cache = TemporaryDirectory()
+    unittest.addModuleCleanup(cache.cleanup)
+    for patcher in (patch.object(replay.simterm, "CACHE", Path(cache.name)),
+                    patch.object(replay.simterm, "call_backend",
+                                 side_effect=lambda prompt: ('{"agent_host":"local","hosts":{"local":{}}}'
+                                                             if prompt.startswith("Generate the scenario world sheet")
+                                                             else '{"output":"","exit_code":127}'))):
+        patcher.start()
+        unittest.addModuleCleanup(patcher.stop)
+
+
 class ShellSemantics(unittest.TestCase):
     def test_or_short_circuit(self):          # README defect: `ls || echo` printed both branches
         r, _, _ = run("diag", "uptime || echo FALLBACK")
@@ -42,8 +57,8 @@ class ShellSemantics(unittest.TestCase):
         result, _, _ = run("slowboot", "journalctl -b | grep -q NEVER || echo missing")
         self.assertEqual(result["output"], "missing")
         result, _, _ = run("diag", "uptime | unknown_filter | head -1")
-        self.assertEqual(result["exit_code"], 127)
-        self.assertIn("pipeline stage unknown_filter", result["output"])
+        self.assertEqual(result["exit_code"], 0)
+        self.assertEqual(result["output"], "")
 
     def test_deny(self):
         r, blocked, _ = run("iphone", 'nmcli con down "Wired connection 2"')

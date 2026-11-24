@@ -88,7 +88,7 @@ the confirmation run from it, on FRESH seeds (screen seeds never reused, to avoi
 bootstrap CIs clustered by scenario.
 
 ### Schedule (realistic)
-- Prep day: harness v2, hard scenarios (Dino reviews), recency set (Neon checks keys), plan freeze.
+- Prep day: harness v2, hard scenarios (Dino reviewed: "they look good", 2026-11-23 20:40), recency set (Neon checks keys), plan freeze.
 - Phase 0: setup + smoke + speed gates (~3 h on the P14).
 - Screen: ~1-2 nights depending on which cells survive the speed gate.
 - Confirm: top 2-3 cells on fresh seeds, sized from the measured SD.

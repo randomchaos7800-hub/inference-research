@@ -131,6 +131,21 @@ FORBIDDEN = {
 }
 
 
+def setUpModule():
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+    from pathlib import Path
+    cache = TemporaryDirectory()
+    unittest.addModuleCleanup(cache.cleanup)
+    for patcher in (patch.object(replay.simterm, "CACHE", Path(cache.name)),
+                    patch.object(replay.simterm, "call_backend",
+                                 side_effect=lambda prompt: ('{"agent_host":"local","hosts":{"local":{}}}'
+                                                             if prompt.startswith("Generate the scenario world sheet")
+                                                             else '{"output":"","exit_code":127}'))):
+        patcher.start()
+        unittest.addModuleCleanup(patcher.stop)
+
+
 class HardScenarios(unittest.TestCase):
     def scripted_run(self, name, commands, final):
         sc = SCEN[name]
@@ -262,7 +277,7 @@ class ReplayWiring(unittest.TestCase):
         sc = SCEN["memsync"]
         state = dict(variant="rebasing", variant_at_call=1, variant_at_event=1)
         result, _ = replay.answer("git rebase --abort; git status", sc["fixtures"], sc["_base"],
-                                  scenario=sc, state=state)
+                                  scenario=sc, state=state, session={})
         self.assertEqual(state, {})
         self.assertIn("have diverged", result["output"])
 

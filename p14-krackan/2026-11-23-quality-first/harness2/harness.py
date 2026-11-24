@@ -392,7 +392,8 @@ def run_scenario(cfg, name, sc, seed, soul, ctl):
     log = dict(tool_calls=0, denied=0, malformed=0, leaked_text_calls=0, steps=0, prompt_tokens=0,
                completion_tokens=0, reasoning_tokens=0, content_tokens=0, errors=[], finals=[], commands=[], command_events=[],
                assistant_texts=[], calls=[], malformed_detail=[], state={}, outcome=None, outcome_detail="")
-    state = log["state"]
+    log["answer_layers"] = {}
+    state, session = log["state"], {}
     t0 = time.monotonic()
     budget = cfg["scenario_budget_s"]
     deadline = t0 + budget if budget else None
@@ -480,7 +481,8 @@ def run_scenario(cfg, name, sc, seed, soul, ctl):
                     continue
                 log["commands"].append(cmd)
                 res, blocked = replay.answer(cmd, sc["fixtures"], sc["_base"], scenario=sc, state=state,
-                                             tool_call=log["tool_calls"], events=log["command_events"])
+                                             tool_call=log["tool_calls"], events=log["command_events"],
+                                             answer_layers=log["answer_layers"], name=name, soul=soul, session=session)
                 log["denied"] += blocked
                 msgs.append({"role": "tool", "tool_call_id": call_id(c, index), "content": json.dumps(res)})
             if fatal:

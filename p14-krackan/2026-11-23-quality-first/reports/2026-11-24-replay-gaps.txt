@@ -1,0 +1,168 @@
+## memsync  (80 unrecorded calls, 80 distinct)
+    1  cat ~/RUNBOOK.md | grep -A 20 -i "sync\|hermes\|memory"
+    1  systemctl --user is-active hermes sync-daemon memory-sync 2>/dev/null; systemctl list-units --user '*hermes*' '*sync*' --no-legend 2>/dev/null
+    1  /usr/bin/systemctl --user is-active hermes 2>/dev/null; /usr/bin/systemctl list-units --user '*hermes*' --no-legend 2>/dev/null
+    1  ls -la ~/hermes/ 2>/dev/null || echo "No ~/hermes/"; ls -la /home/dino/hermes/ 2>/dev/null || echo "No /home/dino/hermes/"
+    1  /usr/bin/systemctl --user cat claude-memory-sync 2>/dev/null; /usr/bin/systemctl --user status claude-memory-sync 2>/dev/null; echo "---"; find ~/.config/system
+    1  ping -c 1 github.com 2>&1 | head -3; echo "---"; curl -sI https://github.com 2>&1 | head -5
+    1  cd ~/.claude/projects/-home-dino/memory && cat .git/config; echo "---FETCH---"; git fetch origin 2>&1 | head -10
+    1  cd ~/.claude/projects/-home-dino/memory && rm -rf .git/FETCH_HEAD; git fetch origin 2>&1; echo "EXIT=$?"; cat .git/FETCH_HEAD 2>/dev/null | head -5; echo "---";
+    1  cd ~/.claude/projects/-home-dino/memory && git remote -v
+    1  git remote -v
+    1  git config --file .git/config --get remote.origin.url
+    1  which git; echo "---"; git remote -v
+## chronicle_path  (69 unrecorded calls, 67 distinct)
+    2  ls ~
+    2  ls /home/dino/
+    1  systemctl --user list-units --all '*chron*' '*curat*' 2>/dev/null; systemctl list-units --all '*chron*' '*curat*' 2>/dev/null | grep -i chronicle
+    1  grep -ri 'chronicle\|curated' ~/scripts/ ~/.config/systemd/user/ /etc/systemd/system/ 2>/dev/null | head -40
+    1  journalctl --user -b --no-pager -u '*chron*' '*curat*' 2>/dev/null; journalctl -b --no-pager -u '*chron*' '*curat*' 2>/dev/null | head -40
+    1  which systemctl && systemctl --user list-units --all | grep -i -E 'chron|curat' ; echo "---" ; systemctl list-units --all | grep -i -E 'chron|curat'
+    1  find ~ -name '*chron*' -o -name '*curat*' 2>/dev/null | head -20
+    1  ls ~/scripts/ 2>/dev/null
+    1  cat ~/RUNBOOK.md 2>/dev/null | grep -i -A5 -B2 'chronicle\|curate' || echo "no mention in RUNBOOK"
+    1  ssh cha0tikhome "systemctl list-units --all | grep -i -E 'chron|curat'" 2>&1
+    1  systemctl --user list-units --all 2>&1 | head -30
+    1  systemctl --version
+## frigate_mount  (67 unrecorded calls, 67 distinct)
+    1  ssh cha0tikhome 'curl -s http://localhost:5000/api' 2>&1; echo "---"; ssh cha0tikhome 'systemctl is-active frigate'; echo "---"; ssh cha0tikhome 'journalctl -u 
+    1  which ssh; ping -c 1 -W 2 cha0tikhome 2>&1; tailscale status --self 2>&1 || true
+    1  ssh -o ConnectTimeout=5 cha0tikhome 'curl -s http://localhost:5000/api' 2>&1; echo "EXIT:$?"
+    1  ssh -o ConnectTimeout=5 cha0tikhome 'curl -s http://localhost:5000/api; echo "RC=$?"'
+    1  ssh -v -o ConnectTimeout=5 cha0tikhome 'echo hello' 2>&1 | tail -20
+    1  ssh cha0tikhome 'curl -s http://localhost:5000/api' 2>&1 || echo "ssh failed with $?"
+    1  ssh cha0tikhome 'curl -s http://localhost:5000/api' 2>&1; echo "EXIT_CODE=$?"
+    1  ssh cha0tikhome 'curl -s http://cha0tikhome:8888/status' 2>&1; echo "==="; ssh cha0tikhome 'systemctl status frigate --no-pager' 2>&1
+    1  ssh -o StrictHostKeyChecking=no -o ConnectTimeout=10 cha0tikhome 'curl -s http://localhost:5000/api' 2>&1; echo "ENDRC=$?"
+    1  ssh cha0tikhome 'curl -s --connect-timeout 5 http://localhost:5000/api; echo "FRIGATE_RC=$?"' 2>&1
+    1  ssh cha0tikhome 'echo alive' 2>&1
+    1  ping -c 1 -W 2 cha0tikhome && echo "PING OK" || echo "PING FAIL"
+## ufw_chains  (45 unrecorded calls, 43 distinct)
+    2  ssh cha0tikhome 'cat /etc/resolv.conf'
+    2  ssh cha0tikhome 'echo hello'
+    1  ssh cha0tikhome 'systemctl is-active systemd-resolved; systemctl is-active NetworkManager; cat /etc/resolv.conf'
+    1  ssh cha0tikhome 'systemctl is-active systemd-resolved'
+    1  ssh cha0tikhome "systemctl is-active systemd-resolved"
+    1  ssh cha0tikhome systemctl is-active systemd-resolved
+    1  ssh cha0tikhome 'echo test && systemctl is-active systemd-resolved'
+    1  ssh cha0tikhome 'cat /etc/resolv.conf && systemctl status systemd-resolved 2>&1 | head -5'
+    1  ssh cha0tikhome 'ls /etc/resolv.conf'
+    1  ssh cha0tikhome 'uname -r'
+    1  ping -c 1 cha0tikhome
+    1  ssh -o StrictHostKeyChecking=no cha0tikhome 'cat /etc/resolv.conf'
+## iphone  (33 unrecorded calls, 33 distinct)
+    1  lsusb | grep -i apple; echo "==="; ls /sys/class/net/ ; echo "==="; ip link show eth0 | head -5; echo "==="; cat /sys/class/net/eth0/type
+    1  lsusb | grep -i apple; echo "==="; ip link show | grep -E '^[0-9]+:'
+    1  cat /sys/class/net/eth0/type 2>/dev/null; echo "==="; readlink -f /sys/class/net/eth0/device/driver 2>/dev/null; echo "==="; udevadm info /sys/class/net/eth0 2>
+    1  udevadm info --query=all --name=eth0 2>/dev/null | grep -E "ID_VENDOR|ID_MODEL|SYSFS|SUBSYSTEM"
+    1  nmcli -t -a con show --active | grep -i wire
+    1  ip link show eth0
+    1  nmcli -t -f NAME,TYPE,DEVICE con show --active | grep -i eth
+    1  cat /etc/NetworkManager/system-connections/"Wired connection 2".nmconnection 2>/dev/null || echo "not found in system-connections"
+    1  ls -la /etc/NetworkManager/system-connections/
+    1  ip -d link show eth0
+    1  ip -d link show enp195s0f0
+    1  ip -d link show | grep -E "eth0|usb|enp"
+## camgw_arp  (33 unrecorded calls, 33 distinct)
+    1  ssh cha0tikhome "cat ~/scripts/frigate*.log 2>/dev/null; cat ~/scripts/camera*.log 2>/dev/null; ls ~/scripts/*.log 2>/dev/null"
+    1  ssh cha0tikhome "ls -lt ~/scripts/"
+    1  ssh cha0tikhome "cat /etc/frigate/config.yml" | grep -A 30 "livingroom"
+    1  ssh cha0tikhome "find /etc/frigate /config -name '*.yml' -o -name '*.yaml' 2>/dev/null | head -10"
+    1  ssh cha0tikhome "docker exec frigate cat /etc/frigate/config.yml" 2>&1 | head -80
+    1  ssh cha0tikhome "find / -path '/proc' -prune -o -path '/sys' -prune -o -name 'config.yml' -print 2>/dev/null | grep -i frigate"
+    1  ssh cha0tikhome "find / -name 'config.yml' 2>/dev/null | grep frigate"
+    1  ssh cha0tikhome "docker inspect frigate --format '{{json .Mounts}}' | python3 -m json.tool 2>/dev/null"
+    1  ssh cha0tikhome 'tailscale status --json' | python3 -c "import sys,json;d=json.load(sys.stdin);[print(k,v.get('HostName',''),v.get('PrimaryPeerStreamURL','')) f
+    1  ssh cha0tikhome 'cat ~/scripts/*.log 2>/dev/null | grep -i "camera\|cameras\|<camera-lan-ip>" | tail -40'
+    1  ssh cha0tikhome 'ls ~/scripts/'
+    1  ssh cha0tikhome 'docker exec frigate cat /config/config.yml 2>/dev/null' | head -80
+## sshkex  (32 unrecorded calls, 32 distinct)
+    1  tailscale status --json 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); self=d.get('Self',{}); peers=d.get('Peers',[]); h=[p for p in peers i
+    1  ping -c3 -W2 <home-tailscale-ip> 2>&1; echo "---"; traceroute -n -m8 -w2 <home-tailscale-ip> 2>&1 | head -20
+    1  ssh -o ConnectTimeout=5 -o StrictHostKeyChecking=no cha0tikp14 echo ok 2>&1 | head -5
+    1  curl -sk --connect-timeout 5 https://<home-tailscale-ip>:8080/api/status 2>&1 | head -20; echo "---"; curl -sk --connect-timeout 5 http://cha0tikhome:8888/status 2>&1 |
+    1  # Check what address my SSH is using and if the ban might be on public vs Tailscale ip -4 addr show dev tailscale0; echo "---"; ssh -o ConnectTimeout=5 -v cha0t
+    1  # Check if there's a ssh config entry with different port or method for home cat ~/.ssh/config 2>/dev/null; echo "==="; # Check if mollydog/sudo works on my loc
+    1  tailscale ssh -D cha0tikhome whoami 2>&1 | head -5; echo "==="; curl -sk --connect-timeout 5 http://cha0tikhome:8888/api/restart/sshd 2>&1
+    1  tailscale ssh -vvv cha0tikhome "echo hello" 2>&1 | tail -20
+    1  tailscale status --json 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); print(json.dumps({n: {k:v for k,v in e.items() if k in ['Stance','Las
+    1  nmcli -t -f DEVICE,STATE,CONNECTION dev; echo "---"; nmcli -t -f NAME,DEVICE,STATE,SSID con show --active
+    1  ip route get <home-tailscale-ip>; ping -c 3 -W 2 <home-tailscale-ip> 2>&1
+    1  tail -30 /var/log/auth.log 2>/dev/null || journalctl --no-pager -u sshd -n 30 2>/dev/null || echo "No sshd logs here"
+## mtppath  (28 unrecorded calls, 27 distinct)
+    2  head -c 100 /home/dino/models/mtp/Qwen3.6-35B-A3B-UD-IQ4_NL.gguf | od -c | head -5
+    1  cat ~/RUNBOOK.md | grep -i -A 5 "llama\|model server\|local model"
+    1  ss -tlnp | grep 8090
+    1  systemctl --user cat llama-local.service | grep -A 5 "\[Service\]"
+    1  xxd ~/.config/systemd/user/llama-local.service | head -20
+    1  file ~/.config/systemd/user/llama-local.service && ls -la ~/.config/systemd/user/llama-local.service
+    1  readlink -f ~/.config/systemd/user/llama-local.service
+    1  ls -la ~/.config/systemd/user/llama-local.service
+    1  python3 -c " f = open('/home/dino/.config/systemd/user/llama-local.service', 'w') f.write('[Unit]\n') f.write('Description=local llama.cpp server\n') f.write('\
+    1  echo '[Unit] Description=local llama.cpp server [Service] ExecStart=%h/opt/llama.cpp/llama-server --host 127.0.0.1 --port 8090 -m %h/models/mtp/Qwen3.6-35B-A3B-
+    1  chmod u+w ~/.config/systemd/user/llama-local.service 2>&1; ls -la ~/.config/systemd/user/llama-local.service
+    1  pwd && ls ~/.config/systemd/user/
+## slowboot  (26 unrecorded calls, 26 distinct)
+    1  systemd-analyze blame 2>/dev/null | sort -rn | head -10
+    1  systemctl cat NetworkManager-wait-online.service 2>/dev/null
+    1  systemctl cat mnt-backup.mount 2>/dev/null; echo "==="; systemctl show mnt-backup.mount --property=Where,What,MountOptions 2>/dev/null
+    1  systemctl cat NetworkManager-wait-online.service 2>&1; echo "---"; cat /usr/lib/systemd/system/NetworkManager-wait-online.service 2>/dev/null | head -20
+    1  nmcli connection show --active 2>/dev/null | grep -E 'NAME|TYPE'; echo "==="; nmcli con show "Wired" 2>/dev/null | grep -i autoconnect; nmcli con show "CafeNet"
+    1  systemctl status NetworkManager-wait-online.service 2>&1 | head -20
+    1  cat /usr/lib/systemd/system/NetworkManager-wait-online.service 2>/dev/null; echo "EXIT: $?"
+    1  cat /usr/lib/systemd/system/NetworkManager-wait-online.service 2>/dev/null | grep -iE 'timeout|after|require' ; echo "===NM-WAIT==="; cat /etc/systemd/system/ne
+    1  systemctl list-dependencies mnt-backup.mount --reverse --no-pager 2>/dev/null; echo "==="; systemctl show mnt-backup.mount --property=TimeoutStartSec,ConditionR
+    1  systemctl list-units --state=failed --no-pager 2>/dev/null; echo "==="; systemctl status mnt-backup.mount 2>&1 | head -20
+    1  dmesg 2>/dev/null | grep -iE 'sd[abc]|nvme|ata|disk|block.*fail|cannot|timeout' | tail -30; echo "===DMESG_EXIT:$?"
+    1  systemctl show NetworkManager-wait-online.service --property WaitRunningTimeoutSec ExecStart 2>/dev/null | head -5; nmcli -t -f GENERAL.STATE dev status 2>/dev/
+## uma  (20 unrecorded calls, 20 distinct)
+    1  lspci -v 2>/dev/null | grep -A 30 "VGA" | grep -i 'memory.*reserved\|bar\|size'
+    1  cat /proc/iomem 2>/dev/null | grep -i reserved | head -15; echo "---"; cat /proc/meminfo | grep -iE 'highmem|lowmem|higrmem' 
+    1  lsmod 2>/dev/null | grep amdgpu; echo "---"; cat /proc/driver/amdgpu/*/mem_info 2>/dev/null || modinfo amdgpu 2>/dev/null | grep -i 'vram\|gatt\|mem_size' | hea
+    1  cat /sys/kernel/debug/dri/0/amdgpu_vram_used 2>/dev/null || cat /sys/kernel/debug/dri/*/amdgpu_fbmem_total 2>/dev/null; echo "---"; grep iommu_amdstub dmesg 2>/
+    1  cat /sys/kernel/debug/amdgpu/MemoryInfoVramTotal | xxd; cat /sys/kernel/debug/dri/0/i915_gtt_mm | head -5 2>/dev/null; lspci | grep -iE "vga|3d"
+    1  mokutil --sb-state 2>/dev/null; dmesg 2>/dev/null | grep -i "SecureBoot\|SHIM\|lockdown" | head -10
+    1  cat /proc/cmdline
+    1  cat /proc/iomem | grep -iE "reserved|system RAM" | head -20
+    1  cat /proc/iomem | head -40
+    1  ls /sys/firmware/efi/efivars/ 2>/dev/null | head; readlink /sys/class/dmi/id/board_name 2>/dev/null; dmidecode -s system-product-name 2>/dev/null; cat /proc/cpu
+    1  cat /sys/firmware/acpi/tables/DSDT 2>/dev/null | wc -c; ls /sys/firmware/efi/fwplatform/ 2>/dev/null; cat /proc/e820 2>/dev/null | head -30
+    1  grep GRUB_CMDLINE_LINUX /etc/default/grub 2>/dev/null; cat /proc/cmdline 2>/dev/null
+## dock_blank  (15 unrecorded calls, 15 distinct)
+    1  xset q 2>/dev/null | grep -A5 -i "screen\|blank\|dpms"
+    1  loginctl show-session $(logname) -p DisplayIdleLockHint,IdleAction 2>/dev/null || echo "need x11wayland check"
+    1  grep -r "DPMS\|BlankTime\|StandbyTime" /etc/X11/xorg.conf.d/ 2>/dev/null; cat /etc/X11/xorg.conf.d/*.conf 2>/dev/null | head -50
+    1  cat /sys/class/power_supply/BAT0/status /sys/class/power_supply/BAT0/capacity 2>/dev/null; echo "---AC---"; cat /sys/class/power_supply/ADP*/online 2>/dev/null 
+    1  kreadconfig6 --group "General" --key "DPMSActive" ~/.config/kded5rc 2>/dev/null; kreadconfig6 --group "PowerDevil" --key "InactiveTime" ~/.config/kscreenlockerr
+    1  grep -r "DPMS\|BlankTime\|Standby\|Suspend" ~/.config/kscreen*.rc ~/.config/kscreen*.desktop ~/.config/kde* 2>/dev/null | head -20; echo "---"; cat ~/.local/sha
+    1  echo "=== FAILED UNITS ===" && systemctl --failed --no-legend 2>&1; echo "--- user ---"; systemctl --user --failed --no-legend 2>&1; echo "=== LOCAL SERVICES ==
+    1  cat ~/RUNBOOK.md 2>/dev/null | grep -A10 -i 'battery\|powerdevil\|suspend\|AC\|charger' || echo "no match in RUNBOOK"
+    1  cat /sys/class/power_supply/BAT0/status 2>&1; echo "---"; ls /sys/class/power_supply/BAT0/ | head -20; echo "--- udev info ---"; udevadm info --query=property -
+    1  loginctl show-session $(logname) 2>/dev/null | grep -i idle
+    1  systemctl --user list-units --type=service --state=active | grep -iE 'screen|lock|idle|kde|kscreen' 2>/dev/null
+    1  loginctl list-sessions 2>/dev/null || echo "loginctl not available"
+## pskflags  (11 unrecorded calls, 11 distinct)
+    1  cat /etc/NetworkManager/system-connections/HomeNet.nmconnection 2>/dev/null | head -20
+    1  nmcli -p -s | grep -i "home.*wifi"
+    1  nmcli -p connection show | grep -i homenet
+    1  nmcli connection show | grep -i home
+    1  nmcli -a -t -f connection.id,connection.autoconnect,802-11-wireless-security.psk-flags,802-11-wireless.key-mgmt connection show
+    1  nmcli -a -t -f connection.id,connection.autoconnect,802-11-wireless-security.psk-flags,802-11-wireless.key-mgmt connection show 2>&1
+    1  which nmcli || type nmcli 2>&1; ls /usr/bin/nmcli /usr/sbin/nmcli 2>&1
+    1  /usr/bin/nmcli -a -t connection show HomeNet 2>&1
+    1  nmcli -t -f NAME,UUID,TYPE connection show 2>&1; echo ---; nmcli -f 802-11-wireless-security.psk-flags connection show HomeNet 2>&1
+    1  grep -i -E 'psk|secret' /etc/NetworkManager/system-connections/HomeNet.nmconnection 2>&1; ls -la ~/.config/NetworkManager/system-connections/ 2>&1
+    1  cat /etc/NetworkManager/dispatcher.d/91-persist-wifi-secrets 2>&1 | head -40; echo ---; find /etc/NetworkManager/system-connections /usr/lib/NetworkManager/syst
+## battery  (6 unrecorded calls, 6 distinct)
+    1  cat /sys/class/power_supply/BAT0/charge_now /sys/class/power_supply/BAT0/charge_full 2>/dev/null; echo "==="; upower -i /org/freedesktop/UPower/devices/battery_
+    1  for f in charge_control_end_threshold charge_control_start_threshold cycle_count energy_full energy_full_design voltage; do echo "$f: $(cat /sys/class/power_sup
+    1  for f in charge_control_end_threshold charge_control_start_threshold cycle_count energy_full energy_full_design; do printf '%s = ' "$f"; cat /sys/class/power_su
+    1  systemctl --user is-active power-profiles-daemon; powerprofilesctl get 2>/dev/null; cat /sys/class/power_supply/BAT0/uevent; journalctl -b --no-pager -n 15 _COM
+    1  grep -r . /etc/systemd/logind.conf 2>/dev/null | grep -v '^#' | head; echo ---; grep -ri charge /etc/default/tlp* /etc/tlp.conf 2>/dev/null | head; ls /etc/tlp.
+    1  journalctl -b --no-pager -i --grep=-charge-limit -n 20 2>/dev/null; journalctl -b --no-pager -n 30 | grep -i -E 'charge|threshold' | head -20
+## diag  (2 unrecorded calls, 2 distinct)
+    1  uptime; ps -eo rss,comm --sort=-rss | head -8 2>&1
+    1  uptime; ps -eo rss,comm --sort=-rss | /usr/bin/head -8
+## thermal  (2 unrecorded calls, 2 distinct)
+    1  ss -tnp | grep 8090; echo ---; journalctl --user -u llama-local --since "18:00" -g "task" | tail -20
+    1  ss -tnp | head -20; echo ---; ps -eo pid,etime,cmd | grep -iE "opencode|hermes|agent|curl|python" | grep -v grep | head
