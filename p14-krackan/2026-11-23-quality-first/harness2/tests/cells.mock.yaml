@@ -1,0 +1,66 @@
+# Test cells for the mock server (control-capable on :8191, control-less on :8192). Not real settings.
+defaults:
+  base_url: http://127.0.0.1:8191
+  http_timeout_s: 30
+  max_tokens: 2048
+cells:
+  script:                      # full sampler/config wiring; scripted tool calls + reasoning stream
+    model: mock-script
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+    min_p: 0.0
+    presence_penalty: 1.5
+    chat_template_kwargs: {enable_thinking: true, preserve_thinking: false}
+    reasoning_effort: medium
+    extra_body: {mock_marker: "xyz"}
+  scriptB:                     # same behaviour, other label (so aggregation has >1 cell)
+    model: mock-script
+    temperature: 1.0
+  think-cap:                   # live reasoning_end at 50 reasoning tokens
+    model: mock-think
+    reasoning_cap: 50
+    max_tokens: 4096
+  think-nocontrol:             # server without /control -> auto fallback to max_tokens = cap + reserve
+    base_url: http://127.0.0.1:8192
+    model: mock-think
+    reasoning_cap: 50
+    answer_reserve: 100
+    max_tokens: 4096
+  length-empty:
+    model: mock-length
+    max_tokens: 200
+  timeout:
+    model: mock-timeout
+    http_timeout_s: 1
+  budget:
+    model: mock-slow
+    scenario_budget_s: 1
+  badtool:
+    model: mock-badtool
+    max_malformed: 2
+  strargs-string:              # Inkling-style template rejects string args -> request error
+    model: mock-strargs
+  strargs-object:              # per-cell conversion makes it pass
+    model: mock-strargs
+    args_as_object: true
+  maxsteps:
+    model: mock-maxsteps
+    max_steps: 4
+  thinktag:
+    model: mock-thinktag
+  nonstream:
+    model: mock-script
+    stream: false
+  eof:
+    model: mock-eof
+  sse-error:
+    model: mock-sse-error
+  invalid-object:
+    model: mock-invalid-object
+    args_as_object: true
+    max_malformed: 3
+  arming-rejection:
+    model: mock-arming-rejection
+    reasoning_cap: 5
+    answer_reserve: 50

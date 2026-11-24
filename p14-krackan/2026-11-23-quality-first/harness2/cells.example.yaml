@@ -1,0 +1,45 @@
+# EXAMPLE cells for the quality-first sweep. Values here are illustrative placeholders, not decisions:
+# take the real per-model sampler settings from ../research-settings.md and PLAN.md before using.
+# Nothing is hardcoded in harness.py: any key left out is simply not sent to the server.
+defaults:
+  base_url: http://127.0.0.1:8091     # llama-server for the cell under test (start it with --jinja)
+  http_timeout_s: 7200                # socket idle timeout per call (streaming => per chunk gap)
+  scenario_budget_s: 14400            # wall-clock budget for one whole scenario; null = none
+  max_steps: 24
+  stream: true
+  max_tokens: 32768                   # hard ceiling per call
+  reasoning_cap: 12288                # thinking tokens before reasoning_end is sent; null = no cap
+  answer_reserve: 4096                # only used by the max_tokens fallback (cap + reserve)
+  cap_mode: auto                      # auto: live control, fall back to max_tokens if the server lacks it
+  soul: soul.md
+
+cells:
+  qwen36-iq4-think:                   # control cell
+    label: qwen3.6-35b-a3b-iq4nl-mtp
+    model: local
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+    min_p: 0.0
+    presence_penalty: 0.0
+    chat_template_kwargs: {enable_thinking: true}
+
+  inkling2-mini-q4kxl-medium:
+    label: inkling2-mini-q4kxl
+    model: local
+    temperature: 0.7                   # placeholder
+    top_p: 0.95
+    reasoning_effort: medium
+    args_as_object: true               # Inkling's template raises on JSON-string tool-call arguments
+    chat_template_kwargs: {preserve_thinking: false}   # pin it: ON by default on Inkling/Qwen3.8, OFF on Qwen3.6
+
+  qwen36-iq4-nothink:
+    label: qwen3.6-35b-a3b-iq4nl-mtp-nothink
+    model: local
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    min_p: 0.0
+    chat_template_kwargs: {enable_thinking: false}
+    reasoning_cap: null
+    max_tokens: 8192

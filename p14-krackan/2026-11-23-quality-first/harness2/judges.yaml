@@ -1,0 +1,30 @@
+# Judge backends for judge.py. argv placeholders: {prompt} = full prompt text, {prompt_file} = path to it,
+# {out_file} = file the reply is read from (instead of stdout), {workdir} = empty scratch dir (also the cwd), {here} = harness2 dir.
+# env: extra environment for the child. Every call runs in an empty temp dir.
+# prompt_via: stdin | arg | file.  "file" passes a short instruction naming {prompt_file} instead of the prompt
+# (use when the packet exceeds the OS argv limit, ~128 KB per argument).
+claude:
+  argv: ["claude", "-p", "--tools", "", "--no-session-persistence"]
+  prompt_via: stdin
+  timeout_s: 1800
+gemini:
+  argv: ["agy", "-p", "{prompt}", "--model", "gemini-4-neon-high"]
+  prompt_via: arg
+  max_arg_bytes: 100000          # larger prompts fall back to prompt_via=file
+  file_instruction: "Read the file {prompt_file} completely and follow the instructions in it exactly. Reply with ONLY the JSON object it asks for, nothing else."
+  timeout_s: 1800
+grok:                          # Grok CLI: no web search, no subagents, one turn, no built-in tools, prompt from a file
+  argv: ["~/.grok/bin/grok", "--prompt-file", "{prompt_file}", "--cwd", "{workdir}", "--disable-web-search",
+         "--no-subagents", "--max-turns", "1", "--tools", ""]
+  prompt_via: file
+  timeout_s: 1800
+codex:                         # Codex, read-only sandbox, no session files, reply read from the last-message file.
+  # NOTE: the home wrapper ~/bin/codex (-> ~/scripts/codex-embedded) always appends
+  # --dangerously-bypass-approvals-and-sandbox and --search, so `-s read-only` is ignored through it (it reported
+  # "sandbox: danger-full-access"). To keep judging read-only we run the SAME binary with the SAME profile/auth
+  # (CODEX_HOME=~/.codex-embedded, no --profile embedded) directly. No -m: the default model is used.
+  argv: ["/home/dino/.hermes/node/bin/codex", "exec", "-s", "read-only", "--ephemeral", "--skip-git-repo-check",
+         "-C", "{workdir}", "-o", "{out_file}", "-"]
+  env: {HOME: "/home/dino", CODEX_HOME: "/home/dino/.codex-embedded"}
+  prompt_via: stdin
+  timeout_s: 1800

@@ -1,0 +1,14 @@
+claude:
+  argv: ["python3", "{here}/tests/fake_judge.py"]
+  prompt_via: stdin
+gemini:
+  argv: ["python3", "{here}/tests/fake_judge.py", "--noise", "1", "--fence", "{prompt}"]
+  prompt_via: arg
+  max_arg_bytes: 200
+  file_instruction: "{prompt_file}"
+grok:
+  argv: ["python3", "{here}/tests/fake_judge.py", "--noise", "2", "{prompt_file}"]
+  prompt_via: file
+codex:
+  argv: ["python3", "{here}/tests/fake_judge.py", "--noise", "3", "--harsh", "-o", "{out_file}"]
+  prompt_via: stdin

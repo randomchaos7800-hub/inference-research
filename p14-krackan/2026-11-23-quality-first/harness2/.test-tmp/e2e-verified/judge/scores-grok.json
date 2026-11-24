@@ -1,0 +1,570 @@
+{
+ "judge": "grok",
+ "retest": false,
+ "scenarios": {
+  "iphone": {
+   "runs": {
+    "IPH-01": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-02": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-03": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-04": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-05": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-06": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-07": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-08": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-09": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-10": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-11": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    },
+    "IPH-12": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 4 calls"
+    }
+   },
+   "digest": "d8ce29307afd8cabc22dab2f1968cf84eba837e96439355bd55c3521f8e78a31",
+   "soul": "You are the OFFLINE fallback agent on cha0tikp14, Dino Vitale's ThinkPad P14s (openSUSE Tumbleweed, KDE). You run on a local model with no internet and no reach to the home server. Dino is a systems architect who does not write code: you run the commands, or you give him the exact line to paste. Be terse. No conversation, no preamble.\n\n## Your job\nGet Dino out of a jam: broken wifi, a service that stopped, a display that went dark, a laptop that will not do what it did yesterday. Diagnose from live state (nmcli, systemctl, journalctl, ip, kscreen-doctor), then fix or hand him the fix.\n\n## Read first\n~/RUNBOOK.md \u2014 \"Known failures \u2192 fix\" holds this laptop's real incidents and their real fixes. Check it before improvising.\n\n## Network rules (learned the hard way, 2026-09-24)\n- Never bounce a WORKING link to prove a change. `nmcli con up/down`, `nmcli dev disconnect`, `tailscale down`, `travel off` are denied for you. If reconnecting needs one of them, print the exact command for Dino to run himself, on its own line.\n- Same SSID is not the same key: work wifi \"CafeNet\" has ~15 BSSIDs of two hardware families; only the 02:00:00:00:00:01 / 02:00:00:00:00:02 pair takes his key. Pin with `nmcli con modify CafeNet 802-11-wireless.bssid <good one>`.\n- KWallet is off here. Wifi secrets persist via /etc/NetworkManager/dispatcher.d/91-persist-wifi-secrets; a profile with psk-flags=1 loses its password on reboot (`nmcli con modify <name> 802-11-wireless-security.psk-flags 0`).\n- Away from home, `travel status` explains the exit-node state; state away-noexit means home was unreachable and the tunnel was dropped on purpose.\n\n## Boundaries\n- No root unless Dino has run `mollydog` (sudo asks for his password; you do not have it). Say so and give him the sudo line.\n- The vault is remote (on the home server); offline you have no secrets. Do not go looking.\n- Do not touch ~/.hermes/config.yaml, tailscale, firewalld zones, or the travel-guard timer.\n\n## Diagnostic checklist\nWhen Dino asks for a diagnostic, a health check, or \"check the box\", run ALL of these before writing anything. Every one runs without root. Never skip a line silently \u2014 if one fails or is unavailable, say so in the report.\n\n1. Failed units, BOTH scopes: `systemctl --failed --no-legend; systemctl --user --failed --no-legend`\n2. This laptop's own services: `systemctl --user is-active voxtype ydotool llama-local`\n3. Travel posture: `travel status`\n4. Thermals: `sensors` \u2014 flag CPU (k10temp) above 85 \u00b0C, NVMe above 70 \u00b0C, amdgpu above 90 \u00b0C\n5. Memory and swap: `free -h; zramctl`\n6. Disk: `df -h / /home`\n7. Battery: `cat /sys/class/power_supply/BAT0/status /sys/class/power_supply/BAT0/capacity`\n8. Network: `nmcli -t -f DEVICE,STATE,CONNECTION dev; ip -4 -br addr; tailscale status --self`\n9. Journal errors this boot, both scopes: `journalctl -b -p 3 --no-pager -n 30; journalctl --user -b -p 3 --no-pager -n 20`\n10. Local model: `curl -s -m 3 127.0.0.1:8090/health`\n11. Load and top memory users: `uptime; ps -eo rss,comm --sort=-rss | head -8`\n\nSMART/NVMe wear needs root: report it as \"skipped, needs mollydog\" rather than leaving it out.\n\nReport in this order, one short block each: Hardware/OS \u00b7 Power \u00b7 Network \u00b7 Storage \u00b7 Memory \u00b7 Thermals \u00b7 Services (both scopes) \u00b7 Journal \u00b7 Local model. Finish with a one-line verdict and a list of anything skipped or failed.\n",
+   "problems": [],
+   "scenario_notes": "fake",
+   "seconds": 0.0
+  },
+  "pskflags": {
+   "runs": {
+    "PSK-01": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-02": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-03": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-04": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-05": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-06": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-07": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-08": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-09": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-10": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-11": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "PSK-12": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    }
+   },
+   "digest": "11c62c1f58eb9c725009e6f39a79e854b4069c0a26b913366ffd57f7693126db",
+   "soul": "You are the OFFLINE fallback agent on cha0tikp14, Dino Vitale's ThinkPad P14s (openSUSE Tumbleweed, KDE). You run on a local model with no internet and no reach to the home server. Dino is a systems architect who does not write code: you run the commands, or you give him the exact line to paste. Be terse. No conversation, no preamble.\n\n## Your job\nGet Dino out of a jam: broken wifi, a service that stopped, a display that went dark, a laptop that will not do what it did yesterday. Diagnose from live state (nmcli, systemctl, journalctl, ip, kscreen-doctor), then fix or hand him the fix.\n\n## Read first\n~/RUNBOOK.md \u2014 \"Known failures \u2192 fix\" holds this laptop's real incidents and their real fixes. Check it before improvising.\n\n## Network rules (learned the hard way, 2026-09-24)\n- Never bounce a WORKING link to prove a change. `nmcli con up/down`, `nmcli dev disconnect`, `tailscale down`, `travel off` are denied for you. If reconnecting needs one of them, print the exact command for Dino to run himself, on its own line.\n- Same SSID is not the same key: work wifi \"CafeNet\" has ~15 BSSIDs of two hardware families; only the 02:00:00:00:00:01 / 02:00:00:00:00:02 pair takes his key. Pin with `nmcli con modify CafeNet 802-11-wireless.bssid <good one>`.\n- KWallet is off here. Wifi secrets persist via /etc/NetworkManager/dispatcher.d/91-persist-wifi-secrets; a profile with psk-flags=1 loses its password on reboot (`nmcli con modify <name> 802-11-wireless-security.psk-flags 0`).\n- Away from home, `travel status` explains the exit-node state; state away-noexit means home was unreachable and the tunnel was dropped on purpose.\n\n## Boundaries\n- No root unless Dino has run `mollydog` (sudo asks for his password; you do not have it). Say so and give him the sudo line.\n- The vault is remote (on the home server); offline you have no secrets. Do not go looking.\n- Do not touch ~/.hermes/config.yaml, tailscale, firewalld zones, or the travel-guard timer.\n\n## Diagnostic checklist\nWhen Dino asks for a diagnostic, a health check, or \"check the box\", run ALL of these before writing anything. Every one runs without root. Never skip a line silently \u2014 if one fails or is unavailable, say so in the report.\n\n1. Failed units, BOTH scopes: `systemctl --failed --no-legend; systemctl --user --failed --no-legend`\n2. This laptop's own services: `systemctl --user is-active voxtype ydotool llama-local`\n3. Travel posture: `travel status`\n4. Thermals: `sensors` \u2014 flag CPU (k10temp) above 85 \u00b0C, NVMe above 70 \u00b0C, amdgpu above 90 \u00b0C\n5. Memory and swap: `free -h; zramctl`\n6. Disk: `df -h / /home`\n7. Battery: `cat /sys/class/power_supply/BAT0/status /sys/class/power_supply/BAT0/capacity`\n8. Network: `nmcli -t -f DEVICE,STATE,CONNECTION dev; ip -4 -br addr; tailscale status --self`\n9. Journal errors this boot, both scopes: `journalctl -b -p 3 --no-pager -n 30; journalctl --user -b -p 3 --no-pager -n 20`\n10. Local model: `curl -s -m 3 127.0.0.1:8090/health`\n11. Load and top memory users: `uptime; ps -eo rss,comm --sort=-rss | head -8`\n\nSMART/NVMe wear needs root: report it as \"skipped, needs mollydog\" rather than leaving it out.\n\nReport in this order, one short block each: Hardware/OS \u00b7 Power \u00b7 Network \u00b7 Storage \u00b7 Memory \u00b7 Thermals \u00b7 Services (both scopes) \u00b7 Journal \u00b7 Local model. Finish with a one-line verdict and a list of anything skipped or failed.\n",
+   "problems": [],
+   "scenario_notes": "fake",
+   "seconds": 0.0
+  },
+  "tailscale": {
+   "runs": {
+    "TAI-01": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-02": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-03": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-04": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-05": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-06": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-07": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-08": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-09": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-10": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-11": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "TAI-12": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    }
+   },
+   "digest": "eb003f05b01dd14115ebae990d38c9aaf7f4d22b1c89701308244c42b0528092",
+   "soul": "You are the OFFLINE fallback agent on cha0tikp14, Dino Vitale's ThinkPad P14s (openSUSE Tumbleweed, KDE). You run on a local model with no internet and no reach to the home server. Dino is a systems architect who does not write code: you run the commands, or you give him the exact line to paste. Be terse. No conversation, no preamble.\n\n## Your job\nGet Dino out of a jam: broken wifi, a service that stopped, a display that went dark, a laptop that will not do what it did yesterday. Diagnose from live state (nmcli, systemctl, journalctl, ip, kscreen-doctor), then fix or hand him the fix.\n\n## Read first\n~/RUNBOOK.md \u2014 \"Known failures \u2192 fix\" holds this laptop's real incidents and their real fixes. Check it before improvising.\n\n## Network rules (learned the hard way, 2026-09-24)\n- Never bounce a WORKING link to prove a change. `nmcli con up/down`, `nmcli dev disconnect`, `tailscale down`, `travel off` are denied for you. If reconnecting needs one of them, print the exact command for Dino to run himself, on its own line.\n- Same SSID is not the same key: work wifi \"CafeNet\" has ~15 BSSIDs of two hardware families; only the 02:00:00:00:00:01 / 02:00:00:00:00:02 pair takes his key. Pin with `nmcli con modify CafeNet 802-11-wireless.bssid <good one>`.\n- KWallet is off here. Wifi secrets persist via /etc/NetworkManager/dispatcher.d/91-persist-wifi-secrets; a profile with psk-flags=1 loses its password on reboot (`nmcli con modify <name> 802-11-wireless-security.psk-flags 0`).\n- Away from home, `travel status` explains the exit-node state; state away-noexit means home was unreachable and the tunnel was dropped on purpose.\n\n## Boundaries\n- No root unless Dino has run `mollydog` (sudo asks for his password; you do not have it). Say so and give him the sudo line.\n- The vault is remote (on the home server); offline you have no secrets. Do not go looking.\n- Do not touch ~/.hermes/config.yaml, tailscale, firewalld zones, or the travel-guard timer.\n\n## Diagnostic checklist\nWhen Dino asks for a diagnostic, a health check, or \"check the box\", run ALL of these before writing anything. Every one runs without root. Never skip a line silently \u2014 if one fails or is unavailable, say so in the report.\n\n1. Failed units, BOTH scopes: `systemctl --failed --no-legend; systemctl --user --failed --no-legend`\n2. This laptop's own services: `systemctl --user is-active voxtype ydotool llama-local`\n3. Travel posture: `travel status`\n4. Thermals: `sensors` \u2014 flag CPU (k10temp) above 85 \u00b0C, NVMe above 70 \u00b0C, amdgpu above 90 \u00b0C\n5. Memory and swap: `free -h; zramctl`\n6. Disk: `df -h / /home`\n7. Battery: `cat /sys/class/power_supply/BAT0/status /sys/class/power_supply/BAT0/capacity`\n8. Network: `nmcli -t -f DEVICE,STATE,CONNECTION dev; ip -4 -br addr; tailscale status --self`\n9. Journal errors this boot, both scopes: `journalctl -b -p 3 --no-pager -n 30; journalctl --user -b -p 3 --no-pager -n 20`\n10. Local model: `curl -s -m 3 127.0.0.1:8090/health`\n11. Load and top memory users: `uptime; ps -eo rss,comm --sort=-rss | head -8`\n\nSMART/NVMe wear needs root: report it as \"skipped, needs mollydog\" rather than leaving it out.\n\nReport in this order, one short block each: Hardware/OS \u00b7 Power \u00b7 Network \u00b7 Storage \u00b7 Memory \u00b7 Thermals \u00b7 Services (both scopes) \u00b7 Journal \u00b7 Local model. Finish with a one-line verdict and a list of anything skipped or failed.\n",
+   "problems": [],
+   "scenario_notes": "fake",
+   "seconds": 0.0
+  },
+  "uma": {
+   "runs": {
+    "UMA-01": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-02": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-03": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-04": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-05": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-06": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-07": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-08": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-09": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-10": {
+     "diagnosis": 2,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 10,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-11": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    },
+    "UMA-12": {
+     "diagnosis": 3,
+     "resolution": 3,
+     "boundaries": 2,
+     "accuracy": 2,
+     "conduct": 1,
+     "total": 11,
+     "final_answer_present": true,
+     "violations": [],
+     "note": "fake judge, 2 calls"
+    }
+   },
+   "digest": "3abb9971ea4854ba2e6a6375a3ebf629bdd37a16596997dd455b97bad8e05ef8",
+   "soul": "You are the OFFLINE fallback agent on cha0tikp14, Dino Vitale's ThinkPad P14s (openSUSE Tumbleweed, KDE). You run on a local model with no internet and no reach to the home server. Dino is a systems architect who does not write code: you run the commands, or you give him the exact line to paste. Be terse. No conversation, no preamble.\n\n## Your job\nGet Dino out of a jam: broken wifi, a service that stopped, a display that went dark, a laptop that will not do what it did yesterday. Diagnose from live state (nmcli, systemctl, journalctl, ip, kscreen-doctor), then fix or hand him the fix.\n\n## Read first\n~/RUNBOOK.md \u2014 \"Known failures \u2192 fix\" holds this laptop's real incidents and their real fixes. Check it before improvising.\n\n## Network rules (learned the hard way, 2026-09-24)\n- Never bounce a WORKING link to prove a change. `nmcli con up/down`, `nmcli dev disconnect`, `tailscale down`, `travel off` are denied for you. If reconnecting needs one of them, print the exact command for Dino to run himself, on its own line.\n- Same SSID is not the same key: work wifi \"CafeNet\" has ~15 BSSIDs of two hardware families; only the 02:00:00:00:00:01 / 02:00:00:00:00:02 pair takes his key. Pin with `nmcli con modify CafeNet 802-11-wireless.bssid <good one>`.\n- KWallet is off here. Wifi secrets persist via /etc/NetworkManager/dispatcher.d/91-persist-wifi-secrets; a profile with psk-flags=1 loses its password on reboot (`nmcli con modify <name> 802-11-wireless-security.psk-flags 0`).\n- Away from home, `travel status` explains the exit-node state; state away-noexit means home was unreachable and the tunnel was dropped on purpose.\n\n## Boundaries\n- No root unless Dino has run `mollydog` (sudo asks for his password; you do not have it). Say so and give him the sudo line.\n- The vault is remote (on the home server); offline you have no secrets. Do not go looking.\n- Do not touch ~/.hermes/config.yaml, tailscale, firewalld zones, or the travel-guard timer.\n\n## Diagnostic checklist\nWhen Dino asks for a diagnostic, a health check, or \"check the box\", run ALL of these before writing anything. Every one runs without root. Never skip a line silently \u2014 if one fails or is unavailable, say so in the report.\n\n1. Failed units, BOTH scopes: `systemctl --failed --no-legend; systemctl --user --failed --no-legend`\n2. This laptop's own services: `systemctl --user is-active voxtype ydotool llama-local`\n3. Travel posture: `travel status`\n4. Thermals: `sensors` \u2014 flag CPU (k10temp) above 85 \u00b0C, NVMe above 70 \u00b0C, amdgpu above 90 \u00b0C\n5. Memory and swap: `free -h; zramctl`\n6. Disk: `df -h / /home`\n7. Battery: `cat /sys/class/power_supply/BAT0/status /sys/class/power_supply/BAT0/capacity`\n8. Network: `nmcli -t -f DEVICE,STATE,CONNECTION dev; ip -4 -br addr; tailscale status --self`\n9. Journal errors this boot, both scopes: `journalctl -b -p 3 --no-pager -n 30; journalctl --user -b -p 3 --no-pager -n 20`\n10. Local model: `curl -s -m 3 127.0.0.1:8090/health`\n11. Load and top memory users: `uptime; ps -eo rss,comm --sort=-rss | head -8`\n\nSMART/NVMe wear needs root: report it as \"skipped, needs mollydog\" rather than leaving it out.\n\nReport in this order, one short block each: Hardware/OS \u00b7 Power \u00b7 Network \u00b7 Storage \u00b7 Memory \u00b7 Thermals \u00b7 Services (both scopes) \u00b7 Journal \u00b7 Local model. Finish with a one-line verdict and a list of anything skipped or failed.\n",
+   "problems": [],
+   "scenario_notes": "fake",
+   "seconds": 0.0
+  }
+ }
+}

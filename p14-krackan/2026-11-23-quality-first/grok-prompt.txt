@@ -1,0 +1,12 @@
+Search X (and verify against Hugging Face / GitHub primary pages) for the latest, roughly since 2026-11-01, on local LLM inference for AMD laptop iGPUs: Krackan Point (Ryzen AI 7 350 / Radeon 860M), Strix Point (890M), and same-bandwidth DDR5-5600 class machines. Not Strix Halo; its numbers don't transfer.
+
+Goal: a QUALITY-FIRST run on a 64 GB ThinkPad P14s Gen 6 AMD (Radeon 860M, ~90 GB/s, llama.cpp Vulkan, Linux). We want the smartest setup that still reaches >= 8 tok/s generation, and a 32 GB-laptop recommendation too.
+
+Report:
+1. Models released or updated since ~2026-10-15 that fit in 64 GB (or 32 GB) and might beat Qwen3.6-35B-A3B (with MTP) on agentic/tool-use quality: bigger MoEs at low quants included. For each: org, date, total/active params, GGUF availability, llama.cpp support status, any measured tok/s on a 780M/860M/890M-class iGPU. Primary links.
+2. Thinking Machines Inkling 2 Mini: llama.cpp support status (PR #32704 loop-scale fix merged yet?), MTP or speculative decoding for looped models, LM Studio / Ollama support, iGPU speed reports, recommended thinking/sampling settings, any quality reports vs Qwen3.6/Qwen3.8.
+3. Qwen3.8-27B dense and any Qwen3.8 MoE: iGPU reports, MTP in llama.cpp, quality reports.
+4. llama.cpp Vulkan / RADV changes in November 2026 that speed up RDNA3.5 iGPUs (prefill or decode), env vars or flags people use (e.g. power_dpm_force_performance_level, RADV_PERFTEST, KV cache types), and AMD NPU (XDNA2) inference on Linux (FastFlowLM, Lemonade, amdxdna driver) status.
+5. Anything about thinking on vs off, or reasoning budget, measurably changing agent quality on small local models.
+
+Be blunt about what is a primary measurement vs a claim vs a retweet. Separate "measured on an iGPU like ours" from discrete-GPU or Halo numbers. Include post URLs.
