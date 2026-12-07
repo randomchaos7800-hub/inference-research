@@ -1,0 +1,48 @@
+=== start Mon Dec  7 04:18:50 AM PST 2026
+GPU_OWNER: claude memclk-step-750-1000 2026-12-07T04:18:50-08:00
+=== swap to stock 04:18:50
+Enabled Legacy persistence mode for GPU 00000000:01:00.0.
+All done.
+driver_version, clocks.current.memory [MHz]
+580.178.04, 5508 MHz
+crw-rw-rw- 1 root root 195,   0 Dec  7 04:18 /dev/nvidia0
+crw-rw-rw- 1 root root 195, 255 Dec  7 04:18 /dev/nvidiactl
+crw-rw-rw- 1 root root 511,   0 Dec  7 04:18 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 511,   1 Dec  7 04:18 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+cr-------- 1 root root 236, 1 Dec  7 04:10 nvidia-cap1
+cr--r--r-- 1 root root 236, 2 Dec  7 04:10 nvidia-cap2
+xid baseline 0
+=== offset +750 04:18:51
+get rc 0 offset 0 range -2000 2000
+set rc 0
+now offset 750
+short run1: prompt_n=11 pp=68.2 t/s  gen_n=128 tg=38.18 t/s draft_n=None acc=None
+clocks gpc max/med=-1/-1 mem max=-1 temp max=-1.0C power max/med=-0/-0 W
+last out:   A GPU driver is a software component that allows the operating system to commu
+PROBE max mem clock 5386 MHz
+     15 5386, P2
+=== offset +1000 04:19:00
+get rc 0 offset 750 range -2000 2000
+set rc 0
+now offset 1000
+short run1: prompt_n=11 pp=71.2 t/s  gen_n=128 tg=37.79 t/s draft_n=None acc=None
+clocks gpc max/med=-1/-1 mem max=-1 temp max=-1.0C power max/med=-0/-0 W
+last out:   A GPU driver is a software component that allows the operating system to commu
+PROBE max mem clock 5508 MHz
+     17 5508, P2
+XID SEEN — abort
+[  556.114577] [   T2843] NVRM: Xid (PCI:0000:01:00): 62, 00001e4f 0002bc85 0001dee4 0001e497 00001caa 0001e488 00000011 00000000
+get rc 0 offset 1000 range -2000 2000
+set rc 999
+fallback SetMemClkVfOffset rc 999
+now offset 1000
+=== restore nvdriver 04:19:29
+Disabled persistence mode for GPU 00000000:01:00.0.
+All done.
+nvidia_rs            7278592  0
+hwmon mem 
+GPU_OWNER: free 2026-12-07T04:19:56-08:00
+=== done Mon Dec  7 04:19:56 AM PST 2026

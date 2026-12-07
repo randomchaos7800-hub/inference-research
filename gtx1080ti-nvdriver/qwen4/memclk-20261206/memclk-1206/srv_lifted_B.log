@@ -1,0 +1,33 @@
+0.00.016.192 I srv  llama_server: initializing ...
+0.00.016.200 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.016.319 I srv  init_listene: The UI is disabled
+0.00.016.320 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.016.387 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.017.991 I srv    load_model: loading model '/home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf'
+/home/dino/llama.cpp-src/ggml/src/ggml-cuda/ggml-cuda.cu:117: CUDA error
+5.03.916.991 E CUDA error: CUDA-capable device(s) is/are busy or unavailable
+5.03.916.994 E   current device: 0, in function stream at /home/dino/llama.cpp-src/ggml/src/ggml-cuda/../ggml-cuda/common.cuh:1485
+5.03.916.997 E   cudaStreamCreateWithFlags(&streams[device][stream], 0x01)
+/home/dino/llama.cpp-src/build/bin/libggml-base.so.1(+0x17c95) [0x7f052d94bc95]
+/home/dino/llama.cpp-src/build/bin/libggml-base.so.1(+0x1806f) [0x7f052d94c06f]
+/home/dino/llama.cpp-src/build/bin/libggml-base.so.1(ggml_abort+0x11e) [0x7f052d94c1fe]
+/home/dino/llama.cpp-src/build/bin/libggml-cuda.so.1(+0x318623) [0x7f0526d18623]
+/home/dino/llama.cpp-src/build/bin/libggml-cuda.so.1(+0x31ddd9) [0x7f0526d1ddd9]
+/home/dino/llama.cpp-src/build/bin/libggml-base.so.1(ggml_backend_sched_synchronize+0x2e) [0x7f052d966c9e]
+/home/dino/llama.cpp-src/build/bin/libggml-base.so.1(ggml_backend_sched_reserve_size+0x36) [0x7f052d96b7b6]
+/home/dino/llama.cpp-src/build/bin/libllama.so.1(_ZN13llama_context13graph_reserveEjjjPK22llama_memory_context_ibPm+0xe91) [0x7f052c48f091]
+/home/dino/llama.cpp-src/build/bin/libllama.so.1(_ZN13llama_context13sched_reserveEv+0x20d) [0x7f052c49108d]
+/home/dino/llama.cpp-src/build/bin/libllama.so.1(_ZN13llama_contextC1ERK11llama_model20llama_context_params+0x15f7) [0x7f052c4964c7]
+/home/dino/llama.cpp-src/build/bin/libllama.so.1(llama_init_from_model+0x243) [0x7f052c4975c3]
+/home/dino/llama.cpp-src/build/bin/libllama-common.so.1(+0x2d4efd) [0x7f052ced4efd]
+/home/dino/llama.cpp-src/build/bin/libllama-common.so.1(+0x2d649d) [0x7f052ced649d]
+/home/dino/llama.cpp-src/build/bin/libllama-common.so.1(_Z17common_fit_paramsRKSt6vectorINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESaIS5_EEP18llama_model_paramsP20llama_context_paramsPfP32llama_model_tensor_buft_overridePmjPK22common_fit_extra_model14ggml_log_level+0x55) [0x7f052cedace5]
+/home/dino/llama.cpp-src/build/bin/libllama-common.so.1(_Z16common_fit_applyR13common_paramsR18llama_model_paramsR20llama_context_params+0x29f) [0x7f052cea340f]
+/home/dino/llama.cpp-src/build/bin/libllama-common.so.1(_ZN18common_init_resultC1ER13common_paramsb+0x6e) [0x7f052cea50be]
+/home/dino/llama.cpp-src/build/bin/libllama-common.so.1(_Z23common_init_from_paramsR13common_paramsb+0x36) [0x7f052cea8066]
+/home/dino/llama.cpp-src/build/bin/libllama-server-impl.so(_ZN19server_context_impl10load_modelER13common_params+0x65c) [0x7f052d3fde9c]
+/home/dino/llama.cpp-src/build/bin/libllama-server-impl.so(+0x10f8aa) [0x7f052d30f8aa]
+/home/dino/llama.cpp-src/build/bin/libllama-server-impl.so(_Z12llama_serveriPPc+0x1204) [0x7f052d311954]
+/lib64/libc.so.6(+0x2b53e) [0x7f051fc2b53e]
+/lib64/libc.so.6(__libc_start_main+0x8d) [0x7f051fc2b66b]
+/home/dino/llama.cpp-src/build/bin/llama-server() [0x401075]

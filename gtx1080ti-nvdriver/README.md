@@ -121,9 +121,39 @@ binary, same flags, back to back. Source: [rs_all.out](qwen4/q4logs/rs_all.out),
 Why nvdriver is ahead on generation here: it holds the memory at 5508 MHz for the whole run, where
 NVIDIA's driver ran this load at about 5050 MHz average (`smi_stock_*.log`, summary lines in `stock_all.out`) and drew less power
 doing it (about 145 W average against a 167–188 W median). That is a power-management choice by
-NVIDIA's driver, not a defect. **We did not try to pin NVIDIA's driver to its top memory state, and
-we did not try overclocking memory on NVIDIA's driver**, so this is "each driver at its defaults for
-this card", not a ceiling for either.
+NVIDIA's driver, not a defect. This table is "each driver at its defaults for
+this card", not a ceiling for either; the 12-06 section below covers lifting NVIDIA's memory clock.
+
+### Rerun, and lifting NVIDIA's memory clamp (12-06 night, 12-07 morning)
+
+Same binary, flags and clients as above, nvdriver at `gp102-1080ti` `c2054d72`. NVIDIA's driver sat at
+5005 MHz in P2 for every sample (`smi_stock_*.log`). Source: [memclk-20261206/](qwen4/memclk-20261206/)
+(`memclk-1206/run.log`), scripts alongside.
+
+| config | driver | gen tok/s, short | gen tok/s, after 4.4k prompt |
+|---|---|---|---|
+| A: 32k ctx, K=24 | nvdriver | 36.69 / 38.55 / 38.77 | 35.68 / 36.43 / 36.87 |
+| | NVIDIA | 37.24 / 37.38 / 37.42 | 35.56 / 35.73 / 35.75 |
+| B: 131k ctx, K=28 | nvdriver | 35.65 / 36.14 / 36.18 | 34.13 / 34.62 / 34.42 |
+| | NVIDIA | 35.10 / 35.10 / 35.18 | 33.56 / 33.69 / 33.74 |
+| C: 32k ctx, K=30, MTP draft | nvdriver | 39.68 / 39.98 / 40.09 | 43.62 / 43.74 / 44.10 |
+| | NVIDIA | 39.35 / 39.19 / 39.04 | 42.83 / 42.81 / 43.10 |
+
+On this night the generation lead was 2 to 3.5%, smaller than on 12-04.
+
+Then we lifted NVIDIA's clamp with an NVML memory clock offset (`nvmlDeviceSetClockOffsets`, P2,
+memory; [nvoffset.py](qwen4/memclk-20261206/nvoffset.py)). On this card the effective clock rises by
+half the offset: +500 gave 5258 MHz, +750 gave 5386 MHz, +1000 gave 5508 MHz (the rated clock).
+
+- **+500 and +750:** held through a test request, no errors.
+- **+1000 (5508 MHz):** one request ran at 37.79 tok/s (config A, short; nvdriver's first-run figure
+  above is 36.69 and its steady runs about 38.6), then NVIDIA's driver logged **Xid 62** and the card
+  needed a reboot. This happened both times we tried it (12-06 22:00, where the full run continued
+  at 10 tok/s after the Xid, and 12-07 04:19, where the script stopped at the first Xid). Logs:
+  `memclk-1206/` (lifted_*) and `memclk-1207-step/`.
+
+So at the same memory clock the two drivers look about even, but on this card NVIDIA's driver did not
+hold the rated memory clock under CUDA. One card, one VBIOS; other boards may behave differently.
 
 Two longer checks on 12-05 (a later module build), same model at 32k:
 - six 2000-token generations per driver: nvdriver 37.38–37.62, NVIDIA 35.65–35.87

@@ -1,0 +1,37 @@
+=== start Mon Dec  7 04:10:47 AM PST 2026
+Refusing to take GPU: already held by 'claude reboot 2026-12-07T04:09:28-08:00' (pass --force to override)
+=== swap to stock 04:10:48
+Enabled Legacy persistence mode for GPU 00000000:01:00.0.
+All done.
+driver_version, clocks.current.memory [MHz]
+580.178.04, 5508 MHz
+crw-rw-rw- 1 root root 195,   0 Dec  7 04:10 /dev/nvidia0
+crw-rw-rw- 1 root root 195, 255 Dec  7 04:10 /dev/nvidiactl
+crw-rw-rw- 1 root root 511,   0 Dec  7 04:10 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 511,   1 Dec  7 04:10 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+cr-------- 1 root root 236, 1 Dec  7 04:10 nvidia-cap1
+cr--r--r-- 1 root root 236, 2 Dec  7 04:10 nvidia-cap2
+xid baseline 0
+=== lift memory offset +500 04:10:53
+get rc 0 offset 0 range -2000 2000
+set rc 0
+now offset 500
+short run1: prompt_n=11 pp=54.4 t/s  gen_n=128 tg=36.14 t/s draft_n=None acc=None
+clocks gpc max/med=-1/-1 mem max=-1 temp max=-1.0C power max/med=-0/-0 W
+last out:   A GPU driver is a software component that allows the operating system to commu
+PROBE max mem clock 5258 MHz
+     17 5258, P2
+PROBE CLOCK OUT OF RANGE — abort
+get rc 0 offset 500 range -2000 2000
+set rc 0
+now offset 0
+=== restore nvdriver 04:11:09
+Disabled persistence mode for GPU 00000000:01:00.0.
+All done.
+nvidia_rs            7278592  0
+hwmon mem 
+GPU_OWNER: free 2026-12-07T04:11:12-08:00
+=== done Mon Dec  7 04:11:12 AM PST 2026
