@@ -1,0 +1,166 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-e2gaahw5
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-e2gaahw5/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-e2gaahw5/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-e2gaahw5/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-e2gaahw5/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-e2gaahw5/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-e2gaahw5/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-e2gaahw5/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-e2gaahw5/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-e2gaahw5/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-e2gaahw5/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-e2gaahw5/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-e2gaahw5/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-e2gaahw5/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-e2gaahw5/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-e2gaahw5/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-e2gaahw5/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-e2gaahw5/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-e2gaahw5/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-e2gaahw5/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-e2gaahw5/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-e2gaahw5/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-e2gaahw5/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-e2gaahw5/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-e2gaahw5/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-e2gaahw5/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-e2gaahw5/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-e2gaahw5/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-e2gaahw5/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-e2gaahw5/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-e2gaahw5/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-e2gaahw5/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-e2gaahw5/dev/char/195:0 -> ../nvidia0
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-e2gaahw5/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-e2gaahw5/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-e2gaahw5/proc-driver-nvidia/params mode 0444 content 31 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-e2gaahw5/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-e2gaahw5/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+40. [planned] mkdir: create directory /tmp/rmapi-ns-e2gaahw5/sys-module
+41. [planned] mkdir: create directory /tmp/rmapi-ns-e2gaahw5/sys-module/.host
+42. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-e2gaahw5/sys-module/.host, fstype=None, flags=bind, data=None)
+43. [planned] symlink_farm: 268 symlinks /tmp/rmapi-ns-e2gaahw5/sys-module/<entry> -> .host/<entry>
+44. [planned] mkdir: create directory /tmp/rmapi-ns-e2gaahw5/sys-module/nvidia
+45. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-e2gaahw5/sys-module/nvidia/initstate mode 0444 content 'live\n'
+46. [planned] mkdir: create directory /tmp/rmapi-ns-e2gaahw5/sys-module/nvidia_uvm
+47. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-e2gaahw5/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+48. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-e2gaahw5/nvidia-modprobe-mask mode 0644 content ''
+49. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-e2gaahw5/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+50. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-e2gaahw5/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+51. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-e2gaahw5/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+52. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-e2gaahw5/dev, target=/dev, fstype=None, flags=move, data=None)
+53. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+54. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/llama.cpp-src/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs
+55. [planned] exec: execvp /home/dino/llama.cpp-src/build/bin/llama-server -m /home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf -ngl 99 -fa on --host 127.0.0.1 --port 8099 --parallel 1 --no-webui -ctk q8_0 -ctv q8_0 -t 7 -c 131072 --n-cpu-moe 33 -md /home/dino/llama/models/qwen4/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf --spec-type draft-mtp --spec-draft-n-max 2
+0.00.016.023 I srv  llama_server: initializing ...
+0.00.016.042 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.016.337 I srv  init_listene: The UI is disabled
+0.00.016.340 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.016.501 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.018.591 I srv    load_model: loading model '/home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf'
+0.00.937.677 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.01.109.861 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.02.129.306 I cmn          init: llama threadpool init, n_threads = 7
+0.02.221.130 I common_speculative_init_result: loading draft model '/home/dino/llama/models/qwen4/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf'
+0.02.575.015 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
+0.02.575.143 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 64.03 MiB on device 0: cudaMalloc failed: out of memory
+0.02.575.146 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 67141632
+0.02.575.146 W h_nextn_dev_alloc: failed to allocate the h_nextn device buffer, extracting the h_nextn rows to host memory
+0.02.602.617 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.02.602.646 I srv  server_run_i: model loaded
+0.02.656.280 I srv  server_on_li: listening on http://127.0.0.1:8099
+0.02.990.972 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.02.991.005 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.06.213.358 I slot print_timing: id  0 | task 0 | n_gen =    111, tg =  36.54 t/s, tg_3s =  36.87 t/s
+0.06.603.336 I slot print_timing: id  0 | task 0 | prompt eval time =     211.87 ms /    11 tokens (   19.26 ms per token,    51.92 tokens per second)
+0.06.603.339 I slot print_timing: id  0 | task 0 |        eval time =    3400.44 ms /   128 tokens (   26.78 ms per token,    37.35 tokens per second)
+0.06.603.339 I slot print_timing: id  0 | task 0 |       total time =    3612.31 ms /   139 tokens
+0.06.603.342 I slot print_timing: id  0 | task 0 |    graphs reused =         60
+0.06.603.342 I slot print_timing: id  0 | task 0 |   graph reallocs =          2    /     0        (same size) / (changed size)
+0.06.603.344 I slot print_timing: id  0 | task 0 | draft acceptance = 0.54098 (   66 accepted /   122 generated), mean len =  2.08
+0.06.603.560 I slot      release: id  0 | task 0 | stop processing: n_tokens = 138, truncated = 0
+0.06.604.270 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.080
+0.06.616.130 I slot launch_slot_: id  0 | task 64 | processing task, is_child = 0
+0.09.796.758 I slot print_timing: id  0 | task 64 | n_gen =    115, tg =  37.80 t/s, tg_3s =  38.13 t/s
+0.10.130.450 I slot print_timing: id  0 | task 64 | prompt eval time =     164.37 ms /    11 tokens (   14.94 ms per token,    66.92 tokens per second)
+0.10.130.454 I slot print_timing: id  0 | task 64 |        eval time =    3349.92 ms /   128 tokens (   26.38 ms per token,    37.91 tokens per second)
+0.10.130.455 I slot print_timing: id  0 | task 64 |       total time =    3514.30 ms /   139 tokens
+0.10.130.456 I slot print_timing: id  0 | task 64 |    graphs reused =        120
+0.10.130.456 I slot print_timing: id  0 | task 64 |   graph reallocs =          5    /     0        (same size) / (changed size)
+0.10.130.459 I slot print_timing: id  0 | task 64 | draft acceptance = 0.54098 (   66 accepted /   122 generated), mean len =  2.08
+0.10.130.662 I slot      release: id  0 | task 64 | stop processing: n_tokens = 138, truncated = 0
+0.10.131.299 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.080
+0.10.131.640 I slot launch_slot_: id  0 | task 128 | processing task, is_child = 0
+0.13.362.498 I slot print_timing: id  0 | task 128 | n_gen =    115, tg =  37.78 t/s, tg_3s =  38.12 t/s
+0.13.697.424 I slot print_timing: id  0 | task 128 | prompt eval time =     213.72 ms /    11 tokens (   19.43 ms per token,    51.47 tokens per second)
+0.13.697.427 I slot print_timing: id  0 | task 128 |        eval time =    3352.04 ms /   128 tokens (   26.39 ms per token,    37.89 tokens per second)
+0.13.697.428 I slot print_timing: id  0 | task 128 |       total time =    3565.77 ms /   139 tokens
+0.13.697.428 I slot print_timing: id  0 | task 128 |    graphs reused =        180
+0.13.697.429 I slot print_timing: id  0 | task 128 |   graph reallocs =          8    /     0        (same size) / (changed size)
+0.13.697.431 I slot print_timing: id  0 | task 128 | draft acceptance = 0.54098 (   66 accepted /   122 generated), mean len =  2.08
+0.13.697.448 I slot      release: id  0 | task 128 | stop processing: n_tokens = 138, truncated = 0
+0.14.137.310 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 138, t_last = 8407534512
+0.14.137.702 I slot launch_slot_: id  0 | task 192 | processing task, is_child = 0
+/home/dino/llama.cpp-src/ggml/src/ggml-cuda/ggml-cuda.cu:117: CUDA error
+0.14.183.914 E CUDA error: out of memory
+0.14.183.917 E   current device: 0, in function alloc at /home/dino/llama.cpp-src/ggml/src/ggml-cuda/ggml-cuda.cu:734
+0.14.183.917 E   cuMemCreate(&handle, reserve_size, &prop, 0)
+/home/dino/llama.cpp-src/build/bin/libggml-base.so.1(+0x17c95) [0x7f73d88dec95]
+/home/dino/llama.cpp-src/build/bin/libggml-base.so.1(+0x1806f) [0x7f73d88df06f]
+/home/dino/llama.cpp-src/build/bin/libggml-base.so.1(ggml_abort+0x11e) [0x7f73d88df1fe]
+/home/dino/llama.cpp-src/build/bin/libggml-cuda.so.1(+0x318623) [0x7f73d1d18623]
+/home/dino/llama.cpp-src/build/bin/libggml-cuda.so.1(_ZN18ggml_cuda_pool_vmm5allocEmPm+0x642) [0x7f73d1d311c2]
+/home/dino/llama.cpp-src/build/bin/libggml-cuda.so.1(+0x3225fb) [0x7f73d1d225fb]
+/home/dino/llama.cpp-src/build/bin/libggml-cuda.so.1(+0x326bf8) [0x7f73d1d26bf8]
+/home/dino/llama.cpp-src/build/bin/libggml-cuda.so.1(+0x32cf16) [0x7f73d1d2cf16]
+/home/dino/llama.cpp-src/build/bin/libggml-base.so.1(ggml_backend_sched_graph_compute_async+0x77c) [0x7f73d88ff35c]
+/home/dino/llama.cpp-src/build/bin/libllama.so.1(_ZN13llama_context13graph_computeEP11ggml_cgraphb+0x10d) [0x7f73d74889dd]
+/home/dino/llama.cpp-src/build/bin/libllama.so.1(_ZN13llama_context14process_ubatchERK12llama_ubatch14llm_graph_typeP22llama_memory_context_iR11ggml_status+0x106) [0x7f73d748be36]
+/home/dino/llama.cpp-src/build/bin/libllama.so.1(_ZN13llama_context6decodeERK15llama_batch_ext+0x89c) [0x7f73d74936dc]
+/home/dino/llama.cpp-src/build/bin/libllama-server-impl.so(_ZNSt17_Function_handlerIFvvEZN19server_context_impl6decodeERiiEUlvE_E9_M_invokeERKSt9_Any_data+0x48) [0x7f73d83d1528]
+/home/dino/llama.cpp-src/build/bin/libllama-server-impl.so(_ZN12server_queue14yield_to_queueEOSt8functionIFvvEE+0x92) [0x7f73d8376722]
+/home/dino/llama.cpp-src/build/bin/libllama-server-impl.so(_ZN19server_context_impl6decodeERii+0x182) [0x7f73d83ea602]
+/home/dino/llama.cpp-src/build/bin/libllama-server-impl.so(_ZN19server_context_impl12update_slotsEv+0x556) [0x7f73d83ec146]
+/home/dino/llama.cpp-src/build/bin/libllama-server-impl.so(_ZN12server_queue10start_loopEl+0x115) [0x7f73d83771d5]
+/home/dino/llama.cpp-src/build/bin/libllama-server-impl.so(+0x11031b) [0x7f73d831031b]
+/home/dino/llama.cpp-src/build/bin/libllama-server-impl.so(_Z12llama_serveriPPc+0x1204) [0x7f73d8311954]
+/lib64/libc.so.6(+0x2b53e) [0x7f73cac2b53e]
+/lib64/libc.so.6(__libc_start_main+0x8d) [0x7f73cac2b66b]
+/home/dino/llama.cpp-src/build/bin/llama-server() [0x401075]

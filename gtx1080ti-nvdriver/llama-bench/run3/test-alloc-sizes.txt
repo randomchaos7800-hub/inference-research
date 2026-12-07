@@ -1,0 +1,124 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-1wjgk0ge
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-1wjgk0ge/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-1wjgk0ge/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-1wjgk0ge/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-1wjgk0ge/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-1wjgk0ge/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-1wjgk0ge/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-1wjgk0ge/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-1wjgk0ge/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-1wjgk0ge/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-1wjgk0ge/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-1wjgk0ge/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-1wjgk0ge/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-1wjgk0ge/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-1wjgk0ge/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-1wjgk0ge/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-1wjgk0ge/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-1wjgk0ge/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-1wjgk0ge/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-1wjgk0ge/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-1wjgk0ge/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-1wjgk0ge/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-1wjgk0ge/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-1wjgk0ge/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-1wjgk0ge/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-1wjgk0ge/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-1wjgk0ge/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-1wjgk0ge/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-1wjgk0ge/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-1wjgk0ge/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-1wjgk0ge/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-1wjgk0ge/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-1wjgk0ge/dev/char/195:0 -> ../nvidia0
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-1wjgk0ge/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-1wjgk0ge/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-1wjgk0ge/proc-driver-nvidia/params mode 0444 content 4 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-1wjgk0ge/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-1wjgk0ge/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+40. [planned] mkdir: create directory /tmp/rmapi-ns-1wjgk0ge/sys-module
+41. [planned] mkdir: create directory /tmp/rmapi-ns-1wjgk0ge/sys-module/.host
+42. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-1wjgk0ge/sys-module/.host, fstype=None, flags=bind, data=None)
+43. [planned] symlink_farm: 258 symlinks /tmp/rmapi-ns-1wjgk0ge/sys-module/<entry> -> .host/<entry>
+44. [planned] mkdir: create directory /tmp/rmapi-ns-1wjgk0ge/sys-module/nvidia
+45. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-1wjgk0ge/sys-module/nvidia/initstate mode 0444 content 'live\n'
+46. [planned] mkdir: create directory /tmp/rmapi-ns-1wjgk0ge/sys-module/nvidia_uvm
+47. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-1wjgk0ge/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+48. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-1wjgk0ge/nvidia-modprobe-mask mode 0644 content ''
+49. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-1wjgk0ge/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+50. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-1wjgk0ge/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+51. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-1wjgk0ge/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+52. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-1wjgk0ge/dev, target=/dev, fstype=None, flags=move, data=None)
+53. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+54. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+55. [planned] exec: execvp python3 -I -c 
+import ctypes
+c = ctypes.CDLL("libcuda.so.1")
+c.cuInit(0)
+d = ctypes.c_int(); c.cuDeviceGet(ctypes.byref(d), 0)
+ctx = ctypes.c_void_p(); c.cuCtxCreate_v2(ctypes.byref(ctx), 0, d)
+fr, tot = ctypes.c_size_t(), ctypes.c_size_t()
+c.cuMemGetInfo_v2(ctypes.byref(fr), ctypes.byref(tot))
+print("free/tot:", fr.value, tot.value, f"({fr.value/(1<<30):.2f} / {tot.value/(1<<30):.2f} GiB)")
+for gb in [1, 2, 3, 4, 5, 6, 8]:
+    p = ctypes.c_uint64()
+    r = c.cuMemAlloc_v2(ctypes.byref(p), gb << 30)
+    print(f"alloc {gb} GiB -> {r} ptr={hex(p.value)}")
+    if r == 0:
+        c.cuMemFree_v2(p)
+# Also test multiple 2 GiB chunks!
+ptrs = []
+for i in range(5):
+    p = ctypes.c_uint64()
+    r = c.cuMemAlloc_v2(ctypes.byref(p), 2 << 30)
+    print(f"chunk {i} (2 GiB) -> {r} ptr={hex(p.value)}")
+    if r == 0: ptrs.append(p)
+    else: break
+for p in ptrs: c.cuMemFree_v2(p)
+c.cuCtxDestroy_v2(ctx)
+
+free/tot: 11129585664 11274289152 (10.37 / 10.50 GiB)
+alloc 1 GiB -> 0 ptr=0x7ff48c000000
+alloc 2 GiB -> 2 ptr=0x0
+alloc 3 GiB -> 2 ptr=0x0
+alloc 4 GiB -> 1 ptr=0x0
+alloc 5 GiB -> 0 ptr=0x7ff48c000000
+alloc 6 GiB -> 2 ptr=0x0
+alloc 8 GiB -> 1 ptr=0x0
+chunk 0 (2 GiB) -> 2 ptr=0x0
