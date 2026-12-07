@@ -1,0 +1,208 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-ljnqalul
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-ljnqalul/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-ljnqalul/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-ljnqalul/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-ljnqalul/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-ljnqalul/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-ljnqalul/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-ljnqalul/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-ljnqalul/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-ljnqalul/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-ljnqalul/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-ljnqalul/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-ljnqalul/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-ljnqalul/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-ljnqalul/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-ljnqalul/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-ljnqalul/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-ljnqalul/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-ljnqalul/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-ljnqalul/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-ljnqalul/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-ljnqalul/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-ljnqalul/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-ljnqalul/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-ljnqalul/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-ljnqalul/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-ljnqalul/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-ljnqalul/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-ljnqalul/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-ljnqalul/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-ljnqalul/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-ljnqalul/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-ljnqalul/dev/char/195:0 -> ../nvidia0
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-ljnqalul/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-ljnqalul/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-ljnqalul/proc-driver-nvidia/params mode 0444 content 31 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-ljnqalul/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-ljnqalul/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+40. [planned] mkdir: create directory /tmp/rmapi-ns-ljnqalul/sys-module
+41. [planned] mkdir: create directory /tmp/rmapi-ns-ljnqalul/sys-module/.host
+42. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-ljnqalul/sys-module/.host, fstype=None, flags=bind, data=None)
+43. [planned] symlink_farm: 268 symlinks /tmp/rmapi-ns-ljnqalul/sys-module/<entry> -> .host/<entry>
+44. [planned] mkdir: create directory /tmp/rmapi-ns-ljnqalul/sys-module/nvidia
+45. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-ljnqalul/sys-module/nvidia/initstate mode 0444 content 'live\n'
+46. [planned] mkdir: create directory /tmp/rmapi-ns-ljnqalul/sys-module/nvidia_uvm
+47. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-ljnqalul/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+48. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-ljnqalul/nvidia-modprobe-mask mode 0644 content ''
+49. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-ljnqalul/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+50. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-ljnqalul/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+51. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-ljnqalul/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+52. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-ljnqalul/dev, target=/dev, fstype=None, flags=move, data=None)
+53. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+54. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/llama.cpp-src/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs
+55. [planned] exec: execvp /home/dino/llama.cpp-src/build/bin/llama-server -m /home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf -ngl 99 -fa on --host 127.0.0.1 --port 8099 --parallel 1 --no-webui -ctk q8_0 -ctv q8_0 -t 7 -c 32768 --n-cpu-moe 24
+0.00.016.120 I srv  llama_server: initializing ...
+0.00.016.136 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.016.442 I srv  init_listene: The UI is disabled
+0.00.016.445 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.016.610 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.018.795 I srv    load_model: loading model '/home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf'
+0.08.379.722 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.08.550.455 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.08.614.745 W model has unused tensor blk.40.hc_attn_norm.weight (size = 32768 bytes) -- ignoring
+0.08.614.749 W model has unused tensor blk.40.hc_attn_up.weight (size = 1441792 bytes) -- ignoring
+0.08.614.766 W model has unused tensor blk.40.hc_attn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.08.614.818 W model has unused tensor blk.40.hc_ffn_norm.weight (size = 32768 bytes) -- ignoring
+0.08.614.822 W model has unused tensor blk.40.hc_ffn_up.weight (size = 1441792 bytes) -- ignoring
+0.08.614.840 W model has unused tensor blk.40.hc_ffn_down_inject.weight (size = 1464320 bytes) -- ignoring
+0.08.614.908 W model has unused tensor blk.40.attn_q.weight (size = 11534336 bytes) -- ignoring
+0.08.614.925 W model has unused tensor blk.40.attn_k.weight (size = 720896 bytes) -- ignoring
+0.08.614.941 W model has unused tensor blk.40.attn_v.weight (size = 720896 bytes) -- ignoring
+0.08.614.964 W model has unused tensor blk.40.attn_output.weight (size = 5767168 bytes) -- ignoring
+0.08.614.981 W model has unused tensor blk.40.attn_q_norm.weight (size = 1024 bytes) -- ignoring
+0.08.614.983 W model has unused tensor blk.40.attn_k_norm.weight (size = 1024 bytes) -- ignoring
+0.08.614.986 W model has unused tensor blk.40.indexer.q_proj.weight (size = 2097152 bytes) -- ignoring
+0.08.615.004 W model has unused tensor blk.40.indexer.k_proj.weight (size = 524288 bytes) -- ignoring
+0.08.615.022 W model has unused tensor blk.40.indexer.q_norm.weight (size = 512 bytes) -- ignoring
+0.08.615.025 W model has unused tensor blk.40.indexer.k_norm.weight (size = 512 bytes) -- ignoring
+0.08.615.028 W model has unused tensor blk.40.ffn_gate_inp.weight (size = 2097152 bytes) -- ignoring
+0.08.615.044 W model has unused tensor blk.40.ffn_down_exps.weight (size = 184549376 bytes) -- ignoring
+0.08.615.078 W model has unused tensor blk.40.ffn_gate_exps.weight (size = 184549376 bytes) -- ignoring
+0.08.615.095 W model has unused tensor blk.40.ffn_up_exps.weight (size = 184549376 bytes) -- ignoring
+0.08.615.113 W model has unused tensor blk.40.ffn_gate_inp_shexp.weight (size = 8192 bytes) -- ignoring
+0.08.615.131 W model has unused tensor blk.40.ffn_gate_shexp.weight (size = 720896 bytes) -- ignoring
+0.08.615.148 W model has unused tensor blk.40.ffn_up_shexp.weight (size = 720896 bytes) -- ignoring
+0.08.615.166 W model has unused tensor blk.40.ffn_down_shexp.weight (size = 720896 bytes) -- ignoring
+0.08.615.184 W model has unused tensor blk.40.nextn.eh_proj.weight (size = 5767168 bytes) -- ignoring
+0.08.615.202 W model has unused tensor blk.40.nextn.enorm.weight (size = 8192 bytes) -- ignoring
+0.08.615.205 W model has unused tensor blk.40.nextn.hnorm.weight (size = 32768 bytes) -- ignoring
+0.08.615.208 W model has unused tensor blk.40.nextn.hc_head_norm.weight (size = 32768 bytes) -- ignoring
+0.08.615.211 W model has unused tensor blk.40.nextn.hc_head_down.weight (size = 1441792 bytes) -- ignoring
+0.08.615.229 W model has unused tensor blk.40.nextn.hc_head_up.weight (size = 1441792 bytes) -- ignoring
+0.09.875.531 I cmn          init: llama threadpool init, n_threads = 7
+0.09.993.350 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.09.996.756 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.09.996.785 I srv  server_run_i: model loaded
+0.09.996.952 I srv  server_on_li: listening on http://127.0.0.1:8099
+0.14.980.890 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.14.980.926 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.18.711.741 I slot print_timing: id  0 | task 0 | n_gen =    109, tg =  35.96 t/s, tg_3s =  36.29 t/s
+0.21.718.081 I slot print_timing: id  0 | task 0 | n_gen =    218, tg =  36.11 t/s, tg_3s =  36.26 t/s
+0.24.730.778 I slot print_timing: id  0 | task 0 | n_gen =    328, tg =  36.24 t/s, tg_3s =  36.51 t/s
+0.27.749.038 I slot print_timing: id  0 | task 0 | n_gen =    438, tg =  36.29 t/s, tg_3s =  36.44 t/s
+0.30.755.866 I slot print_timing: id  0 | task 0 | n_gen =    548, tg =  36.35 t/s, tg_3s =  36.58 t/s
+0.33.764.519 I slot print_timing: id  0 | task 0 | n_gen =    658, tg =  36.39 t/s, tg_3s =  36.56 t/s
+0.36.764.929 I slot print_timing: id  0 | task 0 | n_gen =    767, tg =  36.38 t/s, tg_3s =  36.33 t/s
+0.39.789.220 I slot print_timing: id  0 | task 0 | n_gen =    876, tg =  36.34 t/s, tg_3s =  36.04 t/s
+0.42.805.240 I slot print_timing: id  0 | task 0 | n_gen =    985, tg =  36.31 t/s, tg_3s =  36.14 t/s
+0.45.810.553 I slot print_timing: id  0 | task 0 | n_gen =   1094, tg =  36.31 t/s, tg_3s =  36.27 t/s
+0.48.814.357 I slot print_timing: id  0 | task 0 | n_gen =   1202, tg =  36.28 t/s, tg_3s =  35.95 t/s
+0.51.841.518 I slot print_timing: id  0 | task 0 | n_gen =   1311, tg =  36.25 t/s, tg_3s =  36.01 t/s
+0.54.861.047 I slot print_timing: id  0 | task 0 | n_gen =   1420, tg =  36.24 t/s, tg_3s =  36.10 t/s
+0.57.873.376 I slot print_timing: id  0 | task 0 | n_gen =   1528, tg =  36.21 t/s, tg_3s =  35.85 t/s
+1.00.888.388 I slot print_timing: id  0 | task 0 | n_gen =   1636, tg =  36.19 t/s, tg_3s =  35.82 t/s
+1.03.909.688 I slot print_timing: id  0 | task 0 | n_gen =   1744, tg =  36.16 t/s, tg_3s =  35.75 t/s
+1.06.925.271 I slot print_timing: id  0 | task 0 | n_gen =   1852, tg =  36.14 t/s, tg_3s =  35.81 t/s
+1.09.931.208 I slot print_timing: id  0 | task 0 | n_gen =   1959, tg =  36.11 t/s, tg_3s =  35.60 t/s
+1.12.943.191 I slot print_timing: id  0 | task 0 | n_gen =   2066, tg =  36.08 t/s, tg_3s =  35.52 t/s
+1.15.961.012 I slot print_timing: id  0 | task 0 | n_gen =   2174, tg =  36.06 t/s, tg_3s =  35.79 t/s
+1.18.985.442 I slot print_timing: id  0 | task 0 | n_gen =   2282, tg =  36.05 t/s, tg_3s =  35.71 t/s
+1.22.000.552 I slot print_timing: id  0 | task 0 | n_gen =   2390, tg =  36.04 t/s, tg_3s =  35.82 t/s
+1.25.019.538 I slot print_timing: id  0 | task 0 | n_gen =   2497, tg =  36.01 t/s, tg_3s =  35.44 t/s
+1.28.042.535 I slot print_timing: id  0 | task 0 | n_gen =   2604, tg =  35.99 t/s, tg_3s =  35.40 t/s
+1.31.046.116 I slot print_timing: id  0 | task 0 | n_gen =   2711, tg =  35.97 t/s, tg_3s =  35.62 t/s
+1.34.057.782 I slot print_timing: id  0 | task 0 | n_gen =   2818, tg =  35.95 t/s, tg_3s =  35.53 t/s
+1.37.076.018 I slot print_timing: id  0 | task 0 | n_gen =   2925, tg =  35.94 t/s, tg_3s =  35.45 t/s
+1.40.083.628 I slot print_timing: id  0 | task 0 | n_gen =   3032, tg =  35.92 t/s, tg_3s =  35.58 t/s
+1.43.092.356 I slot print_timing: id  0 | task 0 | n_gen =   3139, tg =  35.91 t/s, tg_3s =  35.56 t/s
+1.46.117.771 I slot print_timing: id  0 | task 0 | n_gen =   3246, tg =  35.89 t/s, tg_3s =  35.37 t/s
+1.49.141.986 I slot print_timing: id  0 | task 0 | n_gen =   3352, tg =  35.87 t/s, tg_3s =  35.05 t/s
+1.52.163.980 I slot print_timing: id  0 | task 0 | n_gen =   3458, tg =  35.84 t/s, tg_3s =  35.08 t/s
+1.55.192.873 I slot print_timing: id  0 | task 0 | n_gen =   3564, tg =  35.81 t/s, tg_3s =  35.00 t/s
+1.58.194.804 I slot print_timing: id  0 | task 0 | n_gen =   3669, tg =  35.79 t/s, tg_3s =  34.98 t/s
+2.01.196.791 I slot print_timing: id  0 | task 0 | n_gen =   3774, tg =  35.77 t/s, tg_3s =  34.98 t/s
+2.04.209.957 I slot print_timing: id  0 | task 0 | n_gen =   3879, tg =  35.74 t/s, tg_3s =  34.85 t/s
+2.07.210.291 I slot print_timing: id  0 | task 0 | n_gen =   3984, tg =  35.72 t/s, tg_3s =  35.00 t/s
+2.10.227.792 I slot print_timing: id  0 | task 0 | n_gen =   4089, tg =  35.70 t/s, tg_3s =  34.80 t/s
+2.10.425.160 I slot print_timing: id  0 | task 0 | prompt eval time =     727.50 ms /    66 tokens (   11.02 ms per token,    90.72 tokens per second)
+2.10.425.186 I slot print_timing: id  0 | task 0 |        eval time =  114716.71 ms /  4096 tokens (   28.01 ms per token,    35.70 tokens per second)
+2.10.425.195 I slot print_timing: id  0 | task 0 |       total time =  115444.21 ms /  4162 tokens
+2.10.425.205 I slot print_timing: id  0 | task 0 |    graphs reused =       4063
+2.10.425.212 I slot print_timing: id  0 | task 0 |   graph reallocs =         33    /     0        (same size) / (changed size)
+2.10.426.160 I slot      release: id  0 | task 0 | stop processing: n_tokens = 4161, truncated = 0
+2.10.435.224 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.016
+2.10.454.308 I slot launch_slot_: id  0 | task 4099 | processing task, is_child = 0
+2.13.541.490 I slot print_timing: id  0 | task 4099 | n_gen =    111, tg =  36.49 t/s, tg_3s =  36.82 t/s
+2.16.560.398 I slot print_timing: id  0 | task 4099 | n_gen =    221, tg =  36.46 t/s, tg_3s =  36.44 t/s
+2.19.585.161 I slot print_timing: id  0 | task 4099 | n_gen =    330, tg =  36.32 t/s, tg_3s =  36.04 t/s
+2.22.604.447 I slot print_timing: id  0 | task 4099 | n_gen =    440, tg =  36.35 t/s, tg_3s =  36.43 t/s
+2.25.624.901 I slot print_timing: id  0 | task 4099 | n_gen =    550, tg =  36.36 t/s, tg_3s =  36.42 t/s
+2.28.637.989 I slot print_timing: id  0 | task 4099 | n_gen =    660, tg =  36.39 t/s, tg_3s =  36.51 t/s
+2.31.663.273 I slot print_timing: id  0 | task 4099 | n_gen =    769, tg =  36.34 t/s, tg_3s =  36.03 t/s
+2.34.687.839 I slot print_timing: id  0 | task 4099 | n_gen =    878, tg =  36.30 t/s, tg_3s =  36.04 t/s
+2.37.699.043 I slot print_timing: id  0 | task 4099 | n_gen =    987, tg =  36.29 t/s, tg_3s =  36.20 t/s
+2.40.708.182 I slot print_timing: id  0 | task 4099 | n_gen =   1096, tg =  36.28 t/s, tg_3s =  36.22 t/s
+2.43.726.818 I slot print_timing: id  0 | task 4099 | n_gen =   1205, tg =  36.27 t/s, tg_3s =  36.11 t/s
+2.46.745.351 I slot print_timing: id  0 | task 4099 | n_gen =   1314, tg =  36.25 t/s, tg_3s =  36.11 t/s
+2.49.772.624 I slot print_timing: id  0 | task 4099 | n_gen =   1423, tg =  36.23 t/s, tg_3s =  36.01 t/s
+2.52.787.167 I slot print_timing: id  0 | task 4099 | n_gen =   1531, tg =  36.20 t/s, tg_3s =  35.83 t/s
+2.55.809.091 I slot print_timing: id  0 | task 4099 | n_gen =   1639, tg =  36.17 t/s, tg_3s =  35.74 t/s
+2.58.835.490 I slot print_timing: id  0 | task 4099 | n_gen =   1747, tg =  36.14 t/s, tg_3s =  35.69 t/s
+3.01.856.786 I slot print_timing: id  0 | task 4099 | n_gen =   1854, tg =  36.10 t/s, tg_3s =  35.42 t/s
+3.04.876.815 I slot print_timing: id  0 | task 4099 | n_gen =   1961, tg =  36.06 t/s, tg_3s =  35.43 t/s
+3.07.902.791 I slot print_timing: id  0 | task 4099 | n_gen =   2067, tg =  36.01 t/s, tg_3s =  35.03 t/s
+3.10.915.200 I slot print_timing: id  0 | task 4099 | n_gen =   2174, tg =  35.98 t/s, tg_3s =  35.52 t/s
+3.13.942.641 I slot print_timing: id  0 | task 4099 | n_gen =   2281, tg =  35.95 t/s, tg_3s =  35.34 t/s
+3.16.945.199 I slot print_timing: id  0 | task 4099 | n_gen =   2388, tg =  35.94 t/s, tg_3s =  35.64 t/s
+3.19.976.003 I slot print_timing: id  0 | task 4099 | n_gen =   2495, tg =  35.91 t/s, tg_3s =  35.30 t/s
+3.20.119.771 W srv          stop: cancel task, id_task = 4099
+3.20.121.023 I srv    operator(): operator(): cleaning up before exit...
+Received second interrupt, terminating immediately.

@@ -1,0 +1,322 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-t_2a66tp
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-t_2a66tp/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-t_2a66tp/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-t_2a66tp/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-t_2a66tp/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-t_2a66tp/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-t_2a66tp/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-t_2a66tp/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-t_2a66tp/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-t_2a66tp/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-t_2a66tp/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-t_2a66tp/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-t_2a66tp/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-t_2a66tp/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-t_2a66tp/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-t_2a66tp/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-t_2a66tp/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-t_2a66tp/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-t_2a66tp/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-t_2a66tp/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-t_2a66tp/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-t_2a66tp/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-t_2a66tp/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-t_2a66tp/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-t_2a66tp/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-t_2a66tp/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-t_2a66tp/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-t_2a66tp/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-t_2a66tp/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-t_2a66tp/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-t_2a66tp/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-t_2a66tp/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-t_2a66tp/dev/char/195:0 -> ../nvidia0
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-t_2a66tp/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-t_2a66tp/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-t_2a66tp/proc-driver-nvidia/params mode 0444 content 4 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-t_2a66tp/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-t_2a66tp/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+40. [planned] mkdir: create directory /tmp/rmapi-ns-t_2a66tp/sys-module
+41. [planned] mkdir: create directory /tmp/rmapi-ns-t_2a66tp/sys-module/.host
+42. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-t_2a66tp/sys-module/.host, fstype=None, flags=bind, data=None)
+43. [planned] symlink_farm: 258 symlinks /tmp/rmapi-ns-t_2a66tp/sys-module/<entry> -> .host/<entry>
+44. [planned] mkdir: create directory /tmp/rmapi-ns-t_2a66tp/sys-module/nvidia
+45. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-t_2a66tp/sys-module/nvidia/initstate mode 0444 content 'live\n'
+46. [planned] mkdir: create directory /tmp/rmapi-ns-t_2a66tp/sys-module/nvidia_uvm
+47. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-t_2a66tp/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+48. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-t_2a66tp/nvidia-modprobe-mask mode 0644 content ''
+49. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-t_2a66tp/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+50. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-t_2a66tp/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+51. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-t_2a66tp/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+52. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-t_2a66tp/dev, target=/dev, fstype=None, flags=move, data=None)
+53. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+54. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+55. [planned] exec: execvp python3 /home/dino/nvdriver-logs/run10-neon/vram_stress.py 30 10752 400000
+VRAM info: free=10614.0 MiB, total=10752.0 MiB
+Allocated 82 x 128 MiB = 10.25 GiB across VA [0x7fcc8c000000..0x7fcf1c000000]
+Initial hwmon: {'temp1_input': '44000', 'gpc_clock_mhz': '1582', 'mem_clock_mhz': '5508', 'in0_input': '830', 'gpu_util_pct': '0'}
+pass=  0 t=   0.1s pat=random(splitmix64)  wr=444.7GB/s rd=381.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=44.0C gpc=1582MHz mem=5508MHz
+pass=  1 t=   0.3s pat=walking-ones        wr=450.4GB/s rd=388.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=44.0C gpc=1582MHz mem=5508MHz
+pass=  2 t=   0.4s pat=walking-zeros       wr=450.1GB/s rd=388.5GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=44.0C gpc=1582MHz mem=5508MHz
+pass=  3 t=   0.5s pat=alternating(AA/55)  wr=450.1GB/s rd=388.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=44.0C gpc=1582MHz mem=5508MHz
+pass=  4 t=   0.7s pat=random(splitmix64)  wr=446.1GB/s rd=383.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=44.0C gpc=1582MHz mem=5508MHz
+pass=  5 t=   0.8s pat=walking-ones        wr=450.1GB/s rd=390.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=44.0C gpc=1582MHz mem=5508MHz
+pass=  6 t=   0.9s pat=walking-zeros       wr=450.0GB/s rd=390.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=44.0C gpc=1582MHz mem=5508MHz
+pass=  7 t=   1.1s pat=alternating(AA/55)  wr=450.2GB/s rd=390.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass=  8 t=   1.2s pat=random(splitmix64)  wr=446.3GB/s rd=384.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass=  9 t=   1.3s pat=walking-ones        wr=450.5GB/s rd=390.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 10 t=   1.5s pat=walking-zeros       wr=450.1GB/s rd=390.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 11 t=   1.6s pat=alternating(AA/55)  wr=450.2GB/s rd=389.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 12 t=   1.7s pat=random(splitmix64)  wr=445.9GB/s rd=383.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 13 t=   1.9s pat=walking-ones        wr=450.6GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 14 t=   2.0s pat=walking-zeros       wr=450.5GB/s rd=388.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 15 t=   2.1s pat=alternating(AA/55)  wr=450.2GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 16 t=   2.3s pat=random(splitmix64)  wr=446.8GB/s rd=380.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 17 t=   2.4s pat=walking-ones        wr=450.4GB/s rd=390.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 18 t=   2.5s pat=walking-zeros       wr=450.2GB/s rd=388.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 19 t=   2.7s pat=alternating(AA/55)  wr=450.1GB/s rd=388.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 20 t=   2.8s pat=random(splitmix64)  wr=446.8GB/s rd=382.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 21 t=   2.9s pat=walking-ones        wr=450.8GB/s rd=388.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 22 t=   3.1s pat=walking-zeros       wr=450.1GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=48.0C gpc=1582MHz mem=5508MHz
+pass= 23 t=   3.2s pat=alternating(AA/55)  wr=450.4GB/s rd=388.5GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 24 t=   3.3s pat=random(splitmix64)  wr=446.6GB/s rd=381.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 25 t=   3.5s pat=walking-ones        wr=450.6GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 26 t=   3.6s pat=walking-zeros       wr=450.2GB/s rd=390.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 27 t=   3.7s pat=alternating(AA/55)  wr=450.2GB/s rd=390.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 28 t=   3.9s pat=random(splitmix64)  wr=446.7GB/s rd=383.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 29 t=   4.0s pat=walking-ones        wr=449.9GB/s rd=391.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 30 t=   4.1s pat=walking-zeros       wr=450.4GB/s rd=390.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 31 t=   4.3s pat=alternating(AA/55)  wr=450.2GB/s rd=390.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 32 t=   4.4s pat=random(splitmix64)  wr=446.3GB/s rd=383.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 33 t=   4.5s pat=walking-ones        wr=450.3GB/s rd=390.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 34 t=   4.7s pat=walking-zeros       wr=450.3GB/s rd=389.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 35 t=   4.8s pat=alternating(AA/55)  wr=450.3GB/s rd=390.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 36 t=   4.9s pat=random(splitmix64)  wr=446.9GB/s rd=382.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 37 t=   5.1s pat=walking-ones        wr=450.3GB/s rd=390.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 38 t=   5.2s pat=walking-zeros       wr=450.4GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 39 t=   5.3s pat=alternating(AA/55)  wr=450.1GB/s rd=388.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 40 t=   5.5s pat=random(splitmix64)  wr=446.1GB/s rd=383.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 41 t=   5.6s pat=walking-ones        wr=450.2GB/s rd=391.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 42 t=   5.7s pat=walking-zeros       wr=450.2GB/s rd=390.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 43 t=   5.9s pat=alternating(AA/55)  wr=449.8GB/s rd=391.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 44 t=   6.0s pat=random(splitmix64)  wr=446.0GB/s rd=383.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 45 t=   6.1s pat=walking-ones        wr=450.3GB/s rd=388.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 46 t=   6.3s pat=walking-zeros       wr=450.4GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=49.0C gpc=1582MHz mem=5508MHz
+pass= 47 t=   6.4s pat=alternating(AA/55)  wr=450.1GB/s rd=388.5GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 48 t=   6.5s pat=random(splitmix64)  wr=446.3GB/s rd=382.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 49 t=   6.7s pat=walking-ones        wr=450.1GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 50 t=   6.8s pat=walking-zeros       wr=449.9GB/s rd=390.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 51 t=   6.9s pat=alternating(AA/55)  wr=450.1GB/s rd=390.5GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 52 t=   7.1s pat=random(splitmix64)  wr=447.0GB/s rd=383.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 53 t=   7.2s pat=walking-ones        wr=450.4GB/s rd=389.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 54 t=   7.3s pat=walking-zeros       wr=450.5GB/s rd=390.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 55 t=   7.5s pat=alternating(AA/55)  wr=450.5GB/s rd=390.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 56 t=   7.6s pat=random(splitmix64)  wr=446.3GB/s rd=382.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 57 t=   7.7s pat=walking-ones        wr=450.6GB/s rd=389.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 58 t=   7.9s pat=walking-zeros       wr=450.3GB/s rd=391.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 59 t=   8.0s pat=alternating(AA/55)  wr=450.5GB/s rd=389.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 60 t=   8.1s pat=random(splitmix64)  wr=446.4GB/s rd=382.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 61 t=   8.3s pat=walking-ones        wr=450.4GB/s rd=389.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 62 t=   8.4s pat=walking-zeros       wr=450.4GB/s rd=388.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 63 t=   8.5s pat=alternating(AA/55)  wr=450.3GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 64 t=   8.7s pat=random(splitmix64)  wr=446.5GB/s rd=382.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 65 t=   8.8s pat=walking-ones        wr=450.7GB/s rd=391.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 66 t=   8.9s pat=walking-zeros       wr=450.1GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 67 t=   9.1s pat=alternating(AA/55)  wr=450.5GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 68 t=   9.2s pat=random(splitmix64)  wr=446.4GB/s rd=382.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 69 t=   9.3s pat=walking-ones        wr=450.8GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 70 t=   9.5s pat=walking-zeros       wr=449.9GB/s rd=388.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=50.0C gpc=1582MHz mem=5508MHz
+pass= 71 t=   9.6s pat=alternating(AA/55)  wr=450.6GB/s rd=388.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 72 t=   9.7s pat=random(splitmix64)  wr=446.8GB/s rd=382.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 73 t=   9.9s pat=walking-ones        wr=450.8GB/s rd=388.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 74 t=  10.0s pat=walking-zeros       wr=450.4GB/s rd=388.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 75 t=  10.1s pat=alternating(AA/55)  wr=450.1GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 76 t=  10.3s pat=random(splitmix64)  wr=446.0GB/s rd=382.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 77 t=  10.4s pat=walking-ones        wr=450.4GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 78 t=  10.5s pat=walking-zeros       wr=450.6GB/s rd=390.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 79 t=  10.7s pat=alternating(AA/55)  wr=450.3GB/s rd=390.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 80 t=  10.8s pat=random(splitmix64)  wr=446.3GB/s rd=383.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 81 t=  10.9s pat=walking-ones        wr=450.6GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 82 t=  11.1s pat=walking-zeros       wr=449.7GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 83 t=  11.2s pat=alternating(AA/55)  wr=449.8GB/s rd=390.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 84 t=  11.3s pat=random(splitmix64)  wr=445.9GB/s rd=383.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 85 t=  11.5s pat=walking-ones        wr=450.4GB/s rd=391.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 86 t=  11.6s pat=walking-zeros       wr=450.2GB/s rd=390.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 87 t=  11.7s pat=alternating(AA/55)  wr=450.3GB/s rd=390.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 88 t=  11.9s pat=random(splitmix64)  wr=446.0GB/s rd=382.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 89 t=  12.0s pat=walking-ones        wr=450.6GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 90 t=  12.1s pat=walking-zeros       wr=450.0GB/s rd=389.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 91 t=  12.3s pat=alternating(AA/55)  wr=450.4GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 92 t=  12.4s pat=random(splitmix64)  wr=446.1GB/s rd=382.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 93 t=  12.5s pat=walking-ones        wr=450.8GB/s rd=390.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 94 t=  12.7s pat=walking-zeros       wr=450.3GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=51.0C gpc=1582MHz mem=5508MHz
+pass= 95 t=  12.8s pat=alternating(AA/55)  wr=450.2GB/s rd=388.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass= 96 t=  12.9s pat=random(splitmix64)  wr=446.8GB/s rd=381.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass= 97 t=  13.1s pat=walking-ones        wr=450.7GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass= 98 t=  13.2s pat=walking-zeros       wr=450.6GB/s rd=389.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass= 99 t=  13.3s pat=alternating(AA/55)  wr=450.8GB/s rd=388.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=100 t=  13.5s pat=random(splitmix64)  wr=446.4GB/s rd=382.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=101 t=  13.6s pat=walking-ones        wr=450.6GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=102 t=  13.7s pat=walking-zeros       wr=450.6GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=103 t=  13.9s pat=alternating(AA/55)  wr=450.4GB/s rd=389.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=104 t=  14.0s pat=random(splitmix64)  wr=446.4GB/s rd=382.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=105 t=  14.1s pat=walking-ones        wr=450.6GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=106 t=  14.3s pat=walking-zeros       wr=450.4GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=107 t=  14.4s pat=alternating(AA/55)  wr=449.9GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=108 t=  14.5s pat=random(splitmix64)  wr=446.5GB/s rd=382.5GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=109 t=  14.7s pat=walking-ones        wr=450.3GB/s rd=391.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=110 t=  14.8s pat=walking-zeros       wr=450.3GB/s rd=390.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=111 t=  14.9s pat=alternating(AA/55)  wr=450.5GB/s rd=391.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=112 t=  15.1s pat=random(splitmix64)  wr=446.8GB/s rd=383.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=113 t=  15.2s pat=walking-ones        wr=450.9GB/s rd=391.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=114 t=  15.3s pat=walking-zeros       wr=450.5GB/s rd=389.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=115 t=  15.5s pat=alternating(AA/55)  wr=450.5GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=116 t=  15.6s pat=random(splitmix64)  wr=446.0GB/s rd=383.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=117 t=  15.7s pat=walking-ones        wr=450.6GB/s rd=391.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=118 t=  15.9s pat=walking-zeros       wr=450.4GB/s rd=390.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=52.0C gpc=1582MHz mem=5508MHz
+pass=119 t=  16.0s pat=alternating(AA/55)  wr=450.2GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=120 t=  16.1s pat=random(splitmix64)  wr=446.6GB/s rd=382.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=121 t=  16.3s pat=walking-ones        wr=450.7GB/s rd=389.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=122 t=  16.4s pat=walking-zeros       wr=450.0GB/s rd=390.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=123 t=  16.5s pat=alternating(AA/55)  wr=450.5GB/s rd=391.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=124 t=  16.7s pat=random(splitmix64)  wr=447.3GB/s rd=384.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=125 t=  16.8s pat=walking-ones        wr=450.6GB/s rd=391.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=126 t=  16.9s pat=walking-zeros       wr=450.4GB/s rd=391.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=127 t=  17.1s pat=alternating(AA/55)  wr=450.2GB/s rd=390.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=128 t=  17.2s pat=random(splitmix64)  wr=446.5GB/s rd=383.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=129 t=  17.3s pat=walking-ones        wr=450.7GB/s rd=390.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=130 t=  17.5s pat=walking-zeros       wr=450.2GB/s rd=391.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=131 t=  17.6s pat=alternating(AA/55)  wr=450.4GB/s rd=390.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=132 t=  17.7s pat=random(splitmix64)  wr=446.4GB/s rd=383.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=133 t=  17.9s pat=walking-ones        wr=450.5GB/s rd=389.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=134 t=  18.0s pat=walking-zeros       wr=450.0GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=135 t=  18.1s pat=alternating(AA/55)  wr=450.0GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=136 t=  18.3s pat=random(splitmix64)  wr=446.3GB/s rd=382.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=137 t=  18.4s pat=walking-ones        wr=450.5GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=138 t=  18.5s pat=walking-zeros       wr=450.4GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=139 t=  18.7s pat=alternating(AA/55)  wr=450.2GB/s rd=389.5GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=140 t=  18.8s pat=random(splitmix64)  wr=446.6GB/s rd=383.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=141 t=  18.9s pat=walking-ones        wr=450.8GB/s rd=390.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=142 t=  19.1s pat=walking-zeros       wr=450.1GB/s rd=391.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=143 t=  19.2s pat=alternating(AA/55)  wr=450.3GB/s rd=389.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=144 t=  19.3s pat=random(splitmix64)  wr=446.3GB/s rd=383.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=145 t=  19.5s pat=walking-ones        wr=450.3GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=146 t=  19.6s pat=walking-zeros       wr=450.4GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=147 t=  19.7s pat=alternating(AA/55)  wr=450.4GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=148 t=  19.9s pat=random(splitmix64)  wr=446.5GB/s rd=383.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=149 t=  20.0s pat=walking-ones        wr=450.5GB/s rd=391.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=150 t=  20.1s pat=walking-zeros       wr=450.3GB/s rd=391.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=53.0C gpc=1582MHz mem=5508MHz
+pass=151 t=  20.3s pat=alternating(AA/55)  wr=450.0GB/s rd=390.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=152 t=  20.4s pat=random(splitmix64)  wr=446.6GB/s rd=384.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=153 t=  20.5s pat=walking-ones        wr=450.8GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=154 t=  20.7s pat=walking-zeros       wr=450.2GB/s rd=388.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=155 t=  20.8s pat=alternating(AA/55)  wr=450.7GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=156 t=  20.9s pat=random(splitmix64)  wr=446.8GB/s rd=384.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=157 t=  21.1s pat=walking-ones        wr=450.4GB/s rd=389.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=158 t=  21.2s pat=walking-zeros       wr=449.8GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=159 t=  21.3s pat=alternating(AA/55)  wr=450.0GB/s rd=388.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=160 t=  21.5s pat=random(splitmix64)  wr=446.4GB/s rd=382.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=161 t=  21.6s pat=walking-ones        wr=450.5GB/s rd=389.5GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=162 t=  21.7s pat=walking-zeros       wr=450.0GB/s rd=390.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=163 t=  21.9s pat=alternating(AA/55)  wr=450.5GB/s rd=391.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=164 t=  22.0s pat=random(splitmix64)  wr=446.5GB/s rd=383.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=165 t=  22.1s pat=walking-ones        wr=450.7GB/s rd=391.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=166 t=  22.3s pat=walking-zeros       wr=450.1GB/s rd=389.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=167 t=  22.4s pat=alternating(AA/55)  wr=450.1GB/s rd=389.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=168 t=  22.5s pat=random(splitmix64)  wr=446.6GB/s rd=382.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=169 t=  22.7s pat=walking-ones        wr=450.4GB/s rd=389.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=170 t=  22.8s pat=walking-zeros       wr=450.0GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=171 t=  22.9s pat=alternating(AA/55)  wr=450.6GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=172 t=  23.1s pat=random(splitmix64)  wr=446.4GB/s rd=382.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=173 t=  23.2s pat=walking-ones        wr=450.1GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=174 t=  23.3s pat=walking-zeros       wr=449.9GB/s rd=388.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=175 t=  23.5s pat=alternating(AA/55)  wr=450.1GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=176 t=  23.6s pat=random(splitmix64)  wr=446.3GB/s rd=382.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=177 t=  23.7s pat=walking-ones        wr=450.5GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=178 t=  23.9s pat=walking-zeros       wr=449.8GB/s rd=388.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=179 t=  24.0s pat=alternating(AA/55)  wr=450.7GB/s rd=390.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=180 t=  24.1s pat=random(splitmix64)  wr=446.3GB/s rd=384.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=181 t=  24.3s pat=walking-ones        wr=450.9GB/s rd=391.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=182 t=  24.4s pat=walking-zeros       wr=450.1GB/s rd=390.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=54.0C gpc=1582MHz mem=5508MHz
+pass=183 t=  24.5s pat=alternating(AA/55)  wr=450.0GB/s rd=391.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=184 t=  24.7s pat=random(splitmix64)  wr=446.1GB/s rd=382.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=185 t=  24.8s pat=walking-ones        wr=450.3GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=186 t=  24.9s pat=walking-zeros       wr=450.6GB/s rd=389.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=187 t=  25.1s pat=alternating(AA/55)  wr=450.2GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=188 t=  25.2s pat=random(splitmix64)  wr=447.2GB/s rd=382.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=189 t=  25.3s pat=walking-ones        wr=450.7GB/s rd=389.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=190 t=  25.5s pat=walking-zeros       wr=450.4GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=191 t=  25.6s pat=alternating(AA/55)  wr=450.1GB/s rd=388.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=192 t=  25.7s pat=random(splitmix64)  wr=446.1GB/s rd=382.5GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=193 t=  25.9s pat=walking-ones        wr=450.4GB/s rd=389.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=194 t=  26.0s pat=walking-zeros       wr=450.7GB/s rd=389.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=195 t=  26.1s pat=alternating(AA/55)  wr=450.3GB/s rd=389.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=196 t=  26.3s pat=random(splitmix64)  wr=446.1GB/s rd=382.5GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=197 t=  26.4s pat=walking-ones        wr=449.9GB/s rd=390.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=198 t=  26.5s pat=walking-zeros       wr=450.3GB/s rd=388.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=199 t=  26.7s pat=alternating(AA/55)  wr=450.4GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=200 t=  26.8s pat=random(splitmix64)  wr=446.6GB/s rd=382.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=201 t=  26.9s pat=walking-ones        wr=450.9GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=202 t=  27.1s pat=walking-zeros       wr=450.5GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=203 t=  27.2s pat=alternating(AA/55)  wr=450.3GB/s rd=389.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=204 t=  27.3s pat=random(splitmix64)  wr=446.8GB/s rd=382.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=205 t=  27.5s pat=walking-ones        wr=450.4GB/s rd=390.5GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=206 t=  27.6s pat=walking-zeros       wr=450.7GB/s rd=389.3GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=55.0C gpc=1582MHz mem=5508MHz
+pass=207 t=  27.7s pat=alternating(AA/55)  wr=450.3GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=208 t=  27.9s pat=random(splitmix64)  wr=446.3GB/s rd=382.7GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=209 t=  28.0s pat=walking-ones        wr=450.4GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=210 t=  28.1s pat=walking-zeros       wr=449.8GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=211 t=  28.3s pat=alternating(AA/55)  wr=450.3GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=212 t=  28.4s pat=random(splitmix64)  wr=446.4GB/s rd=382.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=213 t=  28.5s pat=walking-ones        wr=450.1GB/s rd=389.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=214 t=  28.7s pat=walking-zeros       wr=450.4GB/s rd=388.8GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=215 t=  28.8s pat=alternating(AA/55)  wr=449.8GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=216 t=  29.0s pat=random(splitmix64)  wr=446.5GB/s rd=382.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=217 t=  29.1s pat=walking-ones        wr=450.6GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=218 t=  29.2s pat=walking-zeros       wr=449.8GB/s rd=390.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=219 t=  29.4s pat=alternating(AA/55)  wr=449.9GB/s rd=389.0GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=220 t=  29.5s pat=random(splitmix64)  wr=446.0GB/s rd=382.4GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=221 t=  29.6s pat=walking-ones        wr=450.4GB/s rd=389.2GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=222 t=  29.8s pat=walking-zeros       wr=449.9GB/s rd=390.1GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=223 t=  29.9s pat=alternating(AA/55)  wr=450.3GB/s rd=390.9GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+pass=224 t=  30.0s pat=random(splitmix64)  wr=446.6GB/s rd=383.6GB/s word_err=0 bit_err=0 cum_word=0 cum_bit=0 temp=56.0C gpc=1582MHz mem=5508MHz
+
+=== SUMMARY ===
+passes=225 duration=30.0s size=10.25GiB max_temp=56.0C
+grand_word_errors=0 grand_bit_errors=0

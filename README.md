@@ -1,7 +1,8 @@
 # Inference Research — Boundary Labs
 
-**Local inference research on consumer NVIDIA hardware — verdicts, replication
-guides, and the raw run logs (215+ benchmark runs) behind every claim.**
+**Local inference research on consumer hardware — verdicts, replication
+guides, and the raw run logs (215+ benchmark runs at first publication, 900+ countable
+now — see [COUNT.md](COUNT.md)) behind every claim.**
 
 This repo is the receipts: each research program's verdict document plus the raw
 TSVs, JSONs, and logs it was derived from. The narrative version — an interactive
@@ -11,8 +12,10 @@ timeline of the 30+ milestone experiments — lives at
 
 ## The short version
 
-One person, two machines, five eras. From 10.4 tok/s on a mini-PC CPU to a
-35B model running a production trial at ~101 tok/s on two consumer GPUs:
+One person, a handful of consumer machines. The first five eras ran from 10.4 tok/s on a
+mini-PC CPU to a 35B model in a production trial at ~101 tok/s on two consumer GPUs. That
+tower was retired in July 2026; the work since is about the floor rather than the peak —
+a laptop iGPU, a 2018 laptop CPU, and a $400 used PC with a GTX 1080 Ti:
 
 | Era | tok/s | What happened |
 |---|---|---|
@@ -21,14 +24,16 @@ One person, two machines, five eras. From 10.4 tok/s on a mini-PC CPU to a
 | **Genesis** | 22 → 88 | GDN architecture wall in llama.cpp; Genesis-patched vLLM + MTP n=3 broke it open |
 | **Nemotron** | 117.6 | Mamba/SSM hybrid MoE — new hardware peak on llama.cpp |
 | **Ornith** | ~130 | 35B GGUF beats DeepSeek V3.2 on sequential tool composition (loses overall by 1 pt); NVFP4 production trial at 131K ctx |
+| **Laptop iGPU** (2026-10 →) | 33–37 | ThinkPad P14s, Radeon 860M, Vulkan: Qwen3.6-35B-A3B + MTP; ROCm vs Vulkan; model surveys; Qwen4-35B-A3B scores higher and runs slower (23) |
+| **GTX 1080 Ti** (2026-12) | 5 → 51 | Used $400 PC on the open-source nvdriver kernel driver: 7B goes 5.1 → 51.5 tok/s once the memory clock is raised; Qwen4-35B-A3B at 36–39, 21 with 119k tokens in context |
 
-**Currently in production:** Genesis — Qwen3.6-27B INT4, vLLM — restored as default 2026-07-03 after the Ornith trial (2026-06-26 → 2026-07-03). ~97 tok/s warm, [verified 2026-07-08](tower/genesis/warm-20260708.json). Ornith numbers stand as dated campaign results.
+**The tower era ended 2026-07-20** (machine retired, GPUs sold — see [HARDWARE.md](HARDWARE.md)). Its last production stack was Genesis — Qwen3.6-27B INT4 on vLLM — restored as default 2026-07-03 after the Ornith trial (2026-06-26 → 2026-07-03), ~97 tok/s warm, [verified 2026-07-08](tower/genesis/warm-20260708.json). Everything under [`tower/`](tower/) is a dated record of a machine that no longer exists; the numbers stand, the "production" language in those documents is historical.
 
 ## Start here
 
 - **[RESULTS.md](RESULTS.md)** — every research program, its headline number, and a link to the verdict
 - **[HARDWARE.md](HARDWARE.md)** — the exact rigs, so "consumer hardware" is a checkable claim
-- **[tower/genesis/](tower/genesis/)** — full production replication guide (flags, install, ops)
+- **[tower/genesis/](tower/genesis/)** — full replication guide for the tower's last production stack (flags, install, ops)
 - **[BENCHMARK-PROTOCOL.md](BENCHMARK-PROTOCOL.md)** — how measurements are taken here: boost vs sustained clocks,
   order effects, single-variable discipline, what every published figure must carry. Each rule is there because
   breaking it produced a number we had to retract
@@ -41,20 +46,30 @@ One person, two machines, five eras. From 10.4 tok/s on a mini-PC CPU to a
 - **[p14-krackan/](p14-krackan/)** — ROCm vs Vulkan on an AMD Krackan Point iGPU: the compiler beats the
   backend, and ROCm loses on power, not compute. Then a [7-model MoE survey](p14-krackan/2026-10-20/) on the
   same box: the incumbent holds, and the fastest model was the worst agent
+- **[p14-krackan/2026-12-04-qwen4/](p14-krackan/2026-12-04-qwen4/)** — Qwen4-35B-A3B vs Qwen3.6-35B-A3B on the same iGPU: Qwen4
+  scores about two points higher out of 11 on the blind-judged agent replay (scores published, transcripts held back) and is about a third slower
+  at short context; MTP drafting helps it far less
+- **[gtx1080ti-nvdriver/](gtx1080ti-nvdriver/)** — a 2017 GTX 1080 Ti on the open-source nvdriver kernel driver:
+  what the memory clock does to token generation, a same-evening comparison against NVIDIA's own driver,
+  Qwen4-35B-A3B on 11 GB out to a 119k-token context, power, temperature, and the runs that hung
 - **[longmemeval/](longmemeval/)** — does agent memory survive a model change? Harness, three-reader run,
   instrumented rerun, four-rater blind judging. Written up in [*What the Score Measured*](https://doi.org/10.5281/zenodo.22980060);
   rubric, test matrix and judging protocol in Guo's [companion report](https://doi.org/10.5281/zenodo.23273896)
 
 ## How to read the receipts
 
-Each program directory under [`tower/`](tower/) contains the experiment driver
-(Python), the raw outputs (TSV / JSON / logs), and a verdict document. The verdicts
+Each program directory (under [`tower/`](tower/) for the tower era, at the top level
+for everything since) contains the experiment driver or scripts, the raw outputs
+(TSV / JSON / logs), and a verdict document. The verdicts
 make claims; the raw files are the evidence. Nothing is cherry-picked — failed runs
 and dead ends are committed alongside the wins, because the failures are usually
 where the useful information is.
 
-Internal endpoints in older logs are anonymized (`tower`, `home-server`,
-`tailscale-host`); the numbers are untouched.
+What is and is not scrubbed: endpoint addresses in the tower-era logs are replaced with
+placeholder names (`tower`, `home-server`, `tailscale-host`), and MAC addresses and network names in
+the agent-replay fixtures are placeholders. Machine hostnames (`cha0tiktower`,
+`cha0tikp14`, `cha0tikbench`, …) and home-directory paths are left as they were. The
+numbers are untouched.
 
 ## Who
 

@@ -1,9 +1,9 @@
 # Hardware
 
-Everything in this repo ran on one of three machines. No datacenter GPUs, no cloud
+Everything in this repo ran on one of five machines. No datacenter GPUs, no cloud
 instances, no dev kits — parts anyone can buy.
 
-## The tower — primary inference rig (2026-04 →)
+## The tower — primary inference rig (2026-04 → 2026-07-20, retired)
 
 | Component | Spec |
 |---|---|
@@ -44,6 +44,29 @@ The tower was retired 2026-07-20 (GPUs sold). This machine carries the post-towe
 question: what's the *floor* — can a used ~$500 laptop run a genuinely usable local
 agent? See [kato-eval](dell/kato-eval/VERDICT.md).
 
+## The ThinkPad — iGPU testbed (2026-10 →)
+
+| Component | Spec |
+|---|---|
+| Machine | Lenovo ThinkPad P14s Gen 6 AMD |
+| CPU / GPU | Ryzen AI 7 PRO 350 (Krackan Point), Radeon 860M iGPU — llama.cpp Vulkan |
+| RAM | 64 GB DDR5-5600, 16 GB UMA carve-out |
+
+A 35B MoE at 33–37 tok/s on integrated graphics. See [p14-krackan](p14-krackan/).
+
+## The bench — GTX 1080 Ti test box (2026-12 →)
+
+| Component | Spec |
+|---|---|
+| GPU | EVGA GeForce GTX 1080 Ti 11 GB GDDR5X (Pascal GP102, 2017) |
+| CPU | Intel Core i7-9700K |
+| Board / RAM | ASUS Prime Z390-A, 16 GB DDR4-3200 |
+| OS | openSUSE Tumbleweed, kernel 7.3 |
+
+Bought used as a complete PC for $400 on 2026-12-02. Runs the open-source
+[nvdriver](https://github.com/nvdriver/nvdriver) kernel module with NVIDIA's 580.178.04
+userspace, and NVIDIA's own module for comparison. See [gtx1080ti-nvdriver](gtx1080ti-nvdriver/).
+
 ## Serving stacks used across the repo
 
 - **llama.cpp** — multiple builds tracked per experiment (CUDA 12.x variants noted in logs)
@@ -51,5 +74,5 @@ agent? See [kato-eval](dell/kato-eval/VERDICT.md).
 - **SGLang** — SM_120 shootout, see [sglang-vs-vllm-sm120](tower/gdn-blackwell/sglang-vs-vllm-sm120.md)
 - **TensorRT-LLM** — NVFP4 experiments, see [benchmarks](tower/benchmarks/)
 
-Exact flags, versions, and environment for the production deployment are in the
+Exact flags, versions, and environment for the tower's production deployment are in the
 [genesis replication guide](tower/genesis/README.md).
