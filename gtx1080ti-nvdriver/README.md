@@ -8,7 +8,7 @@ close does it get to NVIDIA's own driver on the same card?
 generation is unusable (7B: 5 tok/s). With the GDDR5X memory clock at its full 5508 MHz the same
 llama.cpp binary does 51 tok/s on a 7B and 27–30 on a 14B, and a 35B MoE (Qwen4-35B-A3B, part on CPU)
 runs at 36–39 tok/s. In the one same-evening comparison we have against NVIDIA's 580.178.04 driver,
-nvdriver was 1–7% ahead on generation and 1–2% behind on prefill, while drawing more power. NVIDIA's
+nvdriver was 1–7% ahead on generation (2–3.5% on a 12-06 rerun) and 1–2% behind on prefill, while drawing more power. Lifting NVIDIA's memory to its rated clock evened them up but crashed NVIDIA's driver on this card (details below). NVIDIA's
 driver is still clearly better at idle power (10 W vs 25 W), and it is the reference everything here
 is measured against.
 
