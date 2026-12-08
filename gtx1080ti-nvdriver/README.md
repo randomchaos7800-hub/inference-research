@@ -1,4 +1,4 @@
-# GTX 1080 Ti on nvdriver — a $400 used PC, an open-source driver, 2026-12-02 → 12-07
+# GTX 1080 Ti on nvdriver — a $400 used PC, an open-source driver, 2026-12-02 → 12-08
 
 **Question:** can a 2017 GTX 1080 Ti (Pascal, 11 GB) do useful local inference on
 [nvdriver](https://github.com/nvdriver/nvdriver), the community open-source Rust kernel driver, and how
@@ -17,6 +17,8 @@ is measured against.
 prefills 1.7–3.5x faster, and at 128k filled still generates 39–51 tok/s against 20.5. On our real-world
 agent replay test it scored the same as llama.cpp (9.72 vs 9.61 out of 11) and finished the work 1.9x faster.
 Details: [qwen4/strata-quality-20261207/](qwen4/strata-quality-20261207/).
+
+**Update 12-07/08, two cards:** with a second 1080 Ti (PCIe 3.0 x8/x8), llama.cpp runs Qwen4-35B-A3B at 55-57 tok/s (37 on one card) and Strata with MTP reaches 84, with a 128K-token prompt read in 94 s; a dense Qwen3.8-27B reaches 47-58 tok/s with tensor parallel, MTP and Q4_0. Blind agent quality: two-card Strata 10.06/11 (9.72 on one card); 27B Q4_0 9.00 vs UD-Q4_K_XL 9.06. Details: [twocard-27b-speed-20261207/](twocard-27b-speed-20261207/) and [qwen4/quality-twocard-27b-20261208/](qwen4/quality-twocard-27b-20261208/).
 
 nvdriver is a hobbyist project. This directory is a record of one card on one box, not a claim about
 the driver in general, and nothing here is a criticism of NVIDIA's driver: Pascal support in it is
