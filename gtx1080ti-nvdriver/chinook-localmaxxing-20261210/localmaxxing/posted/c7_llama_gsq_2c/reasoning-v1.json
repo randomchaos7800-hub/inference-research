@@ -1,0 +1,84 @@
+{
+ "_runId": "cmxi0lrox00ccml01m5a16l78",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "a105b19",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "reasoning-v1",
+  "commandSnippet": "~/llama.cpp-src/build/bin/llama-server -m ~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -sm layer -ts 1,1 --n-cpu-moe 0 -ngl 99 -fa on -c 32768 -np 1 -t 7",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "extraFlags": "--n-cpu-moe 0",
+  "flashAttn": true,
+  "gpuLayers": 99,
+  "iterations": 3,
+  "kvCacheDtype": "f16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:reasoning-v1",
+  "servedModel": "~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf",
+  "servedModelSource": "v1_models",
+  "splitMode": "layer",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "llama.cpp",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 13,
+   "predicted_ms": 6826.529,
+   "predicted_n": 384,
+   "predicted_per_second": 56.10464703218869,
+   "predicted_per_token_ms": 17.823835509138384,
+   "prompt_ms": 372.078,
+   "prompt_n": 306,
+   "prompt_per_second": 822.4082047312661,
+   "prompt_per_token_ms": 1.215941176470588
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "prompt_tokens": 319,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   },
+   "total_tokens": 703
+  }
+ },
+ "engineVersion": "1.1.1-dev",
+ "gpuPowerWatts": [
+  166.8,
+  177.0
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 2,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 22
+ },
+ "hfId": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+ "modelRevision": "main",
+ "notes": "Stock llama.cpp a105b19 baseline: layer split 1:1 over 2 cards, KV f16, flash attention, no speculative decoding (the bundled MTP head is not used). Canonical prompt reasoning-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 56.10464703218869 tok/s.",
+ "outputSample": "Let me work through part 1 carefully.\n\n7 members, budget $412.\n- Motor driver: $18.50 \u2014 \"each member wants one of each\" \u2014 hmm, \"one of each\" means each member wants one motor driver and one microcontroller. So 7 motor drivers and 7 microcontrollers. Plus a shared 3D-printer spool at $27.90 (shared, so one).\n\nMotor drivers: 7 \u00d7 18.50 = 129.50\nMicrocontrollers: 7 \u00d7 23.75 = 166.25\nSpool: 27.90\n\nTotal = 129.50 + 166.25 + 27.90 = 323.65\n\nRemainder = 412 \u2212 323.65 = 88.35\n\nBatteries at 6.35 each: 88.35 / 6.35 = 13.913... Let's compute: 6.35 \u00d7 13 = 82.55. 88.35 \u2212 82.55 = 5.80. 6.35 \u00d7 14 = 88.90 > 88.35. So 13 batteries, remainder $5.80.\n\n\"they split the remainder evenly on batteries\" \u2014 hmm, \"split the remainder evenly\" could mean each member buys the same number of batteries. 13 isn't divisible by 7. Hmm. Let's consider: maybe the intent is total batteries = 13, leftover $5.80. But \"split evenly\" \u2014 ",
+ "outputSha256": "ff0e4f546244ba1d6f8e23220f8c2d2eb4a6f7052728a331dc29c041f12d915b",
+ "outputTokens": 384,
+ "peakVramGb": 13.82,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 67312fdd70c5d9c9e4c16d079d210390]\nYou are helping a small robotics club plan a weekend build. Work through each part carefully and show your reasoning.\n\n1. The club has 7 members and a budget of 412 dollars. A motor driver costs 18.50, a microcontroller 23.75, and each member wants one of each plus a shared 3D-printer spool at 27.90. After buying everything, they split the remainder evenly on batteries priced at 6.35 each. How many batteries can they buy in total, and how much money is left over?\n\n2. Two members disagree about wheel size. Alice says a larger wheel gives more torque at the ground; Ben says it gives more speed. Explain who is right, what tradeoff is actually involved, and how gear ratio changes the answer.\n\n3. Write a short, plain-English procedure (six to nine steps) for safely testing a new motor circuit for the first time, including what to check before applying power.\n\n4. Finally, propose one creative feature for the robot that would be unusual for a club project, and give two concrete risks with how you would mitigate each.\n\nAnswer all four parts in order with clear headings.",
+ "promptSha256": "9000edaadb16fc77ab78b39917245a03d4d7585c3ba770cb045a47a0e0683445",
+ "promptTokens": 317,
+ "quantization": "Q2_K_XL",
+ "tokSOut": 56.5,
+ "tokSPrefill": 822.4,
+ "tokSTotal": 97.4,
+ "ttftMs": 394.02
+}

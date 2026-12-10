@@ -1,0 +1,92 @@
+{
+ "_runId": "cmxi1xdtj00dkml012w5p1vew",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "311235f837909261063128d154cdb4dcff890ca6",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "CHINOOK_HOST_RESERVE_MIB=1024 llama-server (Chinook main 311235f) -m ~/llama/models/qwen38-27b/Qwen3.5-2B-Q4_K_M.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --fnfl-single-card 0",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "bf16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpEnabled": true,
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "~/llama/models/qwen38-27b/Qwen3.5-2B-Q4_K_M.gguf",
+  "servedModelSource": "v1_models",
+  "specAcceptanceRate": 0.25,
+  "specAcceptedTokens": 27,
+  "specDecoding": true,
+  "specDraftTokens": 108,
+  "specMethod": "MTP",
+  "splitMode": "none",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "custom",
+ "engineRepository": "https://github.com/danexpo/chinook",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 108,
+   "draft_n_accepted": 26,
+   "predicted_ms": 2464.102,
+   "predicted_n": 384,
+   "predicted_per_second": 155.43187741416548,
+   "predicted_per_token_ms": 6.433686684073106,
+   "prompt_ms": 117.546,
+   "prompt_n": 241,
+   "prompt_per_second": 2050.2611743487655,
+   "prompt_per_token_ms": 0.48774273858921163
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 241,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 625
+  }
+ },
+ "engineVersion": "main",
+ "gpuPowerWatts": [
+  207.2
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 1,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 11
+ },
+ "hfId": "bartowski/Qwen_Qwen3.5-2B-GGUF",
+ "modelRevision": "main",
+ "notes": "Chinook main 311235f defaults on 1 card: KV bf16, speculative decoding on (adaptive depth, max 4). Draft depth is adaptive (configured maximum 4); observed mean 0.30 drafted tokens per verify step (108 drafted, 27 accepted, 384 output), so no single specNumTokens is reported. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 155.43187741416548 tok/s.",
+ "outputSample": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   **Task:** Implement a Python CLI tool called `logtally`.\n    *   **Input:** Newline-delimited JSON (stdin).\n    *   **Fields:** `ts` (ISO-8601), `level` (DEBUG, INFO, WARN, ERROR), `service` (string), `latency_ms` (optional number).\n    *   **Output:** Per service, count by level, p50 and p95 of `latency_ms` (excluding records without latency).\n    *   **Constraints:**\n        *   Malformed lines must be counted and reported (no crash).\n        *   `--since <ISO timestamp>` flag to filter records.\n        *   Standard library only.\n    *   **Post-Code:** Explain percentile calculation method and rationale.\n    *   **Post-Code:** List three edge cases for unit tests.\n\n2.  **Drafting the Code (`logtally`):**\n    *   **Structure:**\n        *   `sys` for arguments.\n        *   `json` for parsing.\n        *   `time` for ISO parsing (standard library `datetime`).\n        *   `collections` for stats (p50, p95).\n    *   **Input Parsing:**\n        *   Read lines from stdin.\n        *   Split by newline.\n        *   Try to parse JSON.\n        *   Validate required fields (`ts`, `level`, `service`).\n        *   Handle optional `latency_ms`.\n    *   **Filtering:**\n        *   Parse `--since` flag.\n        *   Filter records based on `ts` >= `since`.\n    *   **Aggregation:**\n",
+ "outputSha256": "1b92d131c3ee2433ea52ff31bc2569ac4cd966933e05cf571205ec40cc0cffac",
+ "outputTokens": 384,
+ "peakVramGb": 2.12,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 7e276f22a5f01b2f8f005ea42fbf7601]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 241,
+ "quantization": "Q4_K_M",
+ "tokSOut": 155.9,
+ "tokSPrefill": 2050.3,
+ "tokSTotal": 243.5,
+ "ttftMs": 110.64
+}

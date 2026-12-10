@@ -1,0 +1,84 @@
+{
+ "_runId": "cmxi0lhva00c9ml01l2e2o3cb",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "a105b19",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "~/llama.cpp-src/build/bin/llama-server -m ~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -sm layer -ts 1,1 --n-cpu-moe 0 -ngl 99 -fa on -c 32768 -np 1 -t 7",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "extraFlags": "--n-cpu-moe 0",
+  "flashAttn": true,
+  "gpuLayers": 99,
+  "iterations": 3,
+  "kvCacheDtype": "f16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf",
+  "servedModelSource": "v1_models",
+  "splitMode": "layer",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "llama.cpp",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 13,
+   "predicted_ms": 6857.506,
+   "predicted_n": 384,
+   "predicted_per_second": 55.85120887972975,
+   "predicted_per_token_ms": 17.90471540469974,
+   "prompt_ms": 345.423,
+   "prompt_n": 236,
+   "prompt_per_second": 683.2202835364177,
+   "prompt_per_token_ms": 1.463656779661017
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "prompt_tokens": 249,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   },
+   "total_tokens": 633
+  }
+ },
+ "engineVersion": "1.1.1-dev",
+ "gpuPowerWatts": [
+  179.1,
+  182.5
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 2,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 22
+ },
+ "hfId": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+ "modelRevision": "main",
+ "notes": "Stock llama.cpp a105b19 baseline: layer split 1:1 over 2 cards, KV f16, flash attention, no speculative decoding (the bundled MTP head is not used). Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 55.85120887972975 tok/s.",
+ "outputSample": "The user wants a CLI tool `logtally` in Python, standard library only, plus explanation of percentile method and three edge cases.\n\nLet me write clean code.\n\nDesign:\n- argparse with `--since`.\n- Read stdin line by line, parse JSON, validate.\n- Accumulate per service: counts by level, latency list.\n- Percentile: nearest-rank method on sorted list. Explain choice: nearest-rank is simple, deterministic, no interpolation, matches common operational reporting (e.g., p95 latency), avoids assumptions about distribution.\n- Malformed counting: JSON decode errors, missing/invalid fields, bad ts, unknown level, latency not a number.\n- Report malformed at end to stderr probably. Let's print to stderr so stdout stays clean-ish. Actually requirement says \"reported at the end\" \u2014 I'll print to stderr and exit code 0. Maybe mention.\n\nHandle `--since` parsing: ISO-8601. Use `datetime.fromisoformat`, handle 'Z' suffix by replacing with +00:00. Handle naive vs aware comparison: normalize to UTC. If record ts is naive, assume UTC.\n\nEdge cases: empty input, all records malformed, ties/duplicate latencies, single record (p50 == p95), latency 0 or negative, timezone-aware vs naive timestamps, unknown level, extra fields, non-dict JSON (e.g., a JSON array or number), BOM/blank lines, huge latency lists memory.\n\nLet me write the code.\n\n```python\n#!/usr/bin/env python3\n\"\"\"logtally \u2014 summarize newline-delimited JSON log records from stdin.\"\"\"\n\nfrom __future__ import annotations\n\nimport argparse\nimport json\nimport sys\nfrom collections import Counter, defaultdict\nfrom datetime import datetime, timezone\nfrom typing import Any",
+ "outputSha256": "1be6eb2c3976ae70fd77ef5d6892de587f1228fa705d79ab3d73c63ce994bedf",
+ "outputTokens": 384,
+ "peakVramGb": 13.83,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 95adda6a9f3deb7772e6d3be565ff848]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 250,
+ "quantization": "Q2_K_XL",
+ "tokSOut": 55.8,
+ "tokSPrefill": 683.2,
+ "tokSTotal": 87.6,
+ "ttftMs": 373.48
+}

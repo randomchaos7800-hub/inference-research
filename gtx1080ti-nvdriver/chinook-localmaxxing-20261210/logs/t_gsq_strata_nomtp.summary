@@ -1,0 +1,16 @@
+##### t_gsq_strata_nomtp 13:43:08 :: -C ~/engines/strata/terminal PYTHONNOUSERSITE=1 ~/engines/strata-venv/bin/python -m serve.server --engine strata --host 127.0.0.1 --port 8099 --no-api-key --config ~/engines/cfg-gsq-s2-nomtp.json
+LOAD FAILED / not healthy
+[strata] could not check for engines left by an earlier run: PermissionError
+    return StrataEngine(exe, engine_args(cfg, exe) + extra, cwd=cfg.get("cwd"), log=cfg.get("log"), env=env, lazy=lazy,
+                        retry_args=mtp_retry_args(cfg, exe, extra or None), retry_vram_args=nodraft_retry_args(cfg, exe, extra or None),
+                        inkling=inkling_kind.is_inkling(cfg))
+  File "~/engines/strata/terminal/serve/server.py", line 1061, in __init__
+    raise EngineDied(why + (f" (see {log})" if log else "") + note +
+                     start_failure_hint(log, log_start) + tail)
+serve.server_parts.engines.EngineDied: the engine exited before it was ready
+the engine process ended: exit code 1
+GPU0: max VRAM 0 MiB, max temp 44 C, max power 120 W
+GPU1: max VRAM 0 MiB, max temp 48 C, max power 119 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after t_gsq_strata_nomtp
+##### END t_gsq_strata_nomtp 13:53:13

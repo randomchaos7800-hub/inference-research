@@ -1,0 +1,35 @@
+##### c091_qwen35_27b_2card 17:25:18 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 ./build-chinook-cuda-091/bin/llama-server -m ~/llama/models/qwen38-27b/Qwen3.8-27B-UD-Q5_K_M.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~18s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen35 ftype=Q5_K - Medium size=18.5GiB engine=qwen35 spec_d=4 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=on (auto) md=bundled/none mmproj=none draft_subset=~/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=n/a host_avail=46543MiB host_need=1485MiB host_reserve=1024MiB autoconfig=on
+short run1: prompt_n=11 pp=21.3 t/s gen_n=108 tg=34.35 t/s draft_n=114 acc=50
+  OUT: '\n\nA GPU driver acts as the essential software bridge between your operating system and the graphics hardware, translating high-level commands from applications '
+short run2: prompt_n=11 pp=21.6 t/s gen_n=108 tg=34.96 t/s draft_n=114 acc=50
+  OUT: '\n\nA GPU driver acts as the essential software bridge between your operating system and the graphics hardware, translating high-level commands from applications '
+DONE requests=2 non200=0
+long run1: prompt_n=4401 pp=182.5 t/s gen_n=52 tg=41.63 t/s draft_n=44 acc=30
+  OUT: '\n\nThe text consists of 111 sequential sections, each describing a numbered quick brown fox jumping over a numbered lazy dog while a committee reviews a specific'
+long run2: prompt_n=4401 pp=182.6 t/s gen_n=52 tg=41.49 t/s draft_n=44 acc=30
+  OUT: '\n\nThe text consists of 111 sequential sections, each describing a numbered quick brown fox jumping over a numbered lazy dog while a committee reviews a specific'
+DONE requests=2 non200=0
+GPU0: max VRAM 11112 MiB, max temp 71 C, max power 300 W
+GPU1: max VRAM 10858 MiB, max temp 70 C, max power 267 W
+GPU      mount(source=/dev/full: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/null: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-ctl: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu0: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu1: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-uvm: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/pts: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/random: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/tty: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/urandom: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/zero: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=None: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/sys/module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=tmpfs: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-5jpoo5jo/dev: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-5jpoo5jo/nvidia-modprobe-mask: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-5jpoo5jo/proc-driver-nvidia: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-5jpoo5jo/sys-module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+##### END c091_qwen35_27b_2card 17:26:35

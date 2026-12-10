@@ -1,0 +1,10 @@
+##### c092_qwen35_27b_1card 04:55:07 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 ./build-chinook-cuda-092/bin/llama-server -m ~/llama/models/qwen38-27b/Qwen3.8-27B-UD-Q5_K_M.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --fnfl-single-card 0
+LOAD FAILED / not healthy
+0.00.296.017 I srv    load_model: FNFL end-of-generation IDs: 248044,248046,248063,248064,248065
+0.00.861.048 E srv    load_model: FNFL failed to load '~/llama/models/qwen38-27b/Qwen3.8-27B-UD-Q5_K_M.gguf': Chinook VRAM admission refused the launch: qwen35 on 1 GPU needs at least 16.77 GiB per card (weights 16.52 GiB + 0.25 GiB floor, before KV) but the card has 10.9 GiB; drop --fnfl-single-card to split over 2 cards, use a smaller quant, or set CHINOOK_VRAM_ADMIT=0 to load anyway
+0.00.861.593 E srv  llama_server: exiting due to model loading error
+0.00.002.363 I srv    load_model: loading model '~/llama/models/qwen38-27b/Qwen3.8-27B-UD-Q5_K_M.gguf'
+0.00.296.017 I srv    load_model: FNFL end-of-generation IDs: 248044,248046,248063,248064,248065
+0.00.861.048 E srv    load_model: FNFL failed to load '~/llama/models/qwen38-27b/Qwen3.8-27B-UD-Q5_K_M.gguf': Chinook VRAM admission refused the launch: qwen35 on 1 GPU needs at least 16.77 GiB per card (weights 16.52 GiB + 0.25 GiB floor, before KV) but the card has 10.9 GiB; drop --fnfl-single-card to split over 2 cards, use a smaller quant, or set CHINOOK_VRAM_ADMIT=0 to load anyway
+0.00.861.052 I srv    operator(): operator(): cleaning up before exit...
+0.00.861.593 E srv  llama_server: exiting due to model loading error

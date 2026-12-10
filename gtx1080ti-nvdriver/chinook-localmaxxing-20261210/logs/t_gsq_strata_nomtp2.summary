@@ -1,0 +1,21 @@
+##### t_gsq_strata_nomtp2 13:53:30 :: -C ~/engines/strata/terminal PYTHONNOUSERSITE=1 ~/engines/strata-venv/bin/python -m serve.server --engine strata --host 127.0.0.1 --port 8099 --no-api-key --config ~/engines/cfg-gsq-s2-nomtp.json
+GPU0: max VRAM 0 MiB, max temp 33 C, max power 117 W
+GPU1: max VRAM 0 MiB, max temp 36 C, max power 114 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after t_gsq_strata_nomtp2
+##### END t_gsq_strata_nomtp2 13:56:39
+LOAD FAILED / not healthy
+[strata] could not check for engines left by an earlier run: PermissionError
+                     start_failure_hint(log, log_start) + tail)
+serve.server_parts.engines.EngineDied: the engine exited before it was ready (see ~/engines/logs/engine_gsq_strata.log)
+the engine process ended: exit code 1
+the engine log's last lines:
+  [strata] 2026-12-10 13:53:30 engine started: ~/engines/strata/build-q4lite/strata --serve --pack ~/engines/strata-data/gsq/pack-trunk40 --native ~/engines/strata-data/gsq/trunk40.gguf --native-dense-gguf ~/engines/strata-data/gsq/trunk40.gguf --ple-gguf ~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00002-of-00002.gguf --expert-profile ~/engines/strata-data/gsq/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --max-context 32768 --kv int8 --spec 2 --vram-reserve-mib 512 --layer-split auto --conversation-cache-mib 10496
+  strata generate: memory guard: limit 46.9 GiB (source: meminfo), current 1.4 GiB, reclaimable cache credited 0.0 GiB; available 45.4 GiB (MemAvailable 45.4 GiB), floor 2560 MiB
+  strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+  strata generate: layer 1's experts are IQ1_S/IQ2_XXS (ggml types 19/16), which this engine has no GPU kernels for
+GPU0: max VRAM 0 MiB, max temp 33 C, max power 117 W
+GPU1: max VRAM 0 MiB, max temp 36 C, max power 114 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after t_gsq_strata_nomtp2
+##### END t_gsq_strata_nomtp2 13:56:42

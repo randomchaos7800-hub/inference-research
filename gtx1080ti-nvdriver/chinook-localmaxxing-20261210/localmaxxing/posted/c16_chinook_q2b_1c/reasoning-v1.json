@@ -1,0 +1,92 @@
+{
+ "_runId": "cmxi1xe2700dnml01lczjy8y5",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "311235f837909261063128d154cdb4dcff890ca6",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "reasoning-v1",
+  "commandSnippet": "CHINOOK_HOST_RESERVE_MIB=1024 llama-server (Chinook main 311235f) -m ~/llama/models/qwen38-27b/Qwen3.5-2B-Q4_K_M.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --fnfl-single-card 0",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "bf16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpEnabled": true,
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:reasoning-v1",
+  "servedModel": "~/llama/models/qwen38-27b/Qwen3.5-2B-Q4_K_M.gguf",
+  "servedModelSource": "v1_models",
+  "specAcceptanceRate": 0.0854,
+  "specAcceptedTokens": 7,
+  "specDecoding": true,
+  "specDraftTokens": 82,
+  "specMethod": "MTP",
+  "splitMode": "none",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "custom",
+ "engineRepository": "https://github.com/danexpo/chinook",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 77,
+   "draft_n_accepted": 13,
+   "predicted_ms": 2518.835,
+   "predicted_n": 384,
+   "predicted_per_second": 152.05442198476678,
+   "predicted_per_token_ms": 6.5765926892950395,
+   "prompt_ms": 125.023,
+   "prompt_n": 302,
+   "prompt_per_second": 2415.5555377810483,
+   "prompt_per_token_ms": 0.41398344370860923
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 302,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 686
+  }
+ },
+ "engineVersion": "main",
+ "gpuPowerWatts": [
+  191.6
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 1,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 11
+ },
+ "hfId": "bartowski/Qwen_Qwen3.5-2B-GGUF",
+ "modelRevision": "main",
+ "notes": "Chinook main 311235f defaults on 1 card: KV bf16, speculative decoding on (adaptive depth, max 4). Draft depth is adaptive (configured maximum 4); observed mean 0.22 drafted tokens per verify step (82 drafted, 7 accepted, 384 output), so no single specNumTokens is reported. Canonical prompt reasoning-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 152.05442198476678 tok/s.",
+ "outputSample": "Thinking Process:\n\n1.  **Analyze the Request:**\n    *   **Context:** A small robotics club planning a weekend build.\n    *   **Task:** Answer four specific questions in order with clear headings.\n    *   **Constraint:** Show reasoning for each part.\n    *   **Part 1:** Budget calculation (7 members, specific costs, remainder split on batteries).\n    *   **Part 2:** Wheel size physics (Torque vs. Speed, gear ratio).\n    *   **Part 3:** Safety procedure (6-9 steps, testing motor circuit).\n    *   **Part 4:** Creative feature + 2 risks + mitigations.\n    *   **Format:** Clear headings, logical flow.\n\n2.  **Part 1: Budget Calculation**\n    *   **Given:**\n        *   Members: 7\n        *   Budget: $412\n        *   Motor Driver: $18.50\n        *   Microcontroller: $23.75\n        *   Shared 3D-printer spool: $27.90\n        *   Batteries: $6.35 each\n    *   **Goal:** Calculate total cost of items, find remainder, calculate max batteries, find leftover money.\n    *   **Step-by-step:**\n        1.  Calculate total cost of fixed items (Driver + MCU + Spool).\n        2.  Calculate total cost for members (7 members * 3 items each).\n        3.  Calculate total cost for batteries (unknown number, need to find max).\n        4.  Sum all costs against budget.\n        5.  Wait, the prompt says \"each member wants one of each plus a shared 3D-printer sp",
+ "outputSha256": "b47579d6d5b6faa47a027bb5a3fcc62c7fa3b44fbc043284bb8c316d5e5c8621",
+ "outputTokens": 384,
+ "peakVramGb": 2.12,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 0d28e6bc0bda3831386d53ec247deaea]\nYou are helping a small robotics club plan a weekend build. Work through each part carefully and show your reasoning.\n\n1. The club has 7 members and a budget of 412 dollars. A motor driver costs 18.50, a microcontroller 23.75, and each member wants one of each plus a shared 3D-printer spool at 27.90. After buying everything, they split the remainder evenly on batteries priced at 6.35 each. How many batteries can they buy in total, and how much money is left over?\n\n2. Two members disagree about wheel size. Alice says a larger wheel gives more torque at the ground; Ben says it gives more speed. Explain who is right, what tradeoff is actually involved, and how gear ratio changes the answer.\n\n3. Write a short, plain-English procedure (six to nine steps) for safely testing a new motor circuit for the first time, including what to check before applying power.\n\n4. Finally, propose one creative feature for the robot that would be unusual for a club project, and give two concrete risks with how you would mitigate each.\n\nAnswer all four parts in order with clear headings.",
+ "promptSha256": "9000edaadb16fc77ab78b39917245a03d4d7585c3ba770cb045a47a0e0683445",
+ "promptTokens": 302,
+ "quantization": "Q4_K_M",
+ "tokSOut": 149,
+ "tokSPrefill": 2415.6,
+ "tokSTotal": 253.7,
+ "ttftMs": 130.35
+}

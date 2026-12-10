@@ -1,0 +1,4 @@
+cd ~/engines/strata/terminal && python -m serve.server --engine strata --host 127.0.0.1 --port 8099 --config cfg-lmx-s2.json  # Strata v0.2.28 e654c31, gpu=[0, 1] layer_split=auto
+~/engines/strata/build-q4lite/strata --pack ~/engines/strata-data/iqnl/pack-trunk40 --native ~/engines/strata-data/iqnl/trunk40.gguf --native-dense-gguf ~/engines/strata-data/iqnl/trunk40.gguf --ple-gguf ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf --expert-profile ~/engines/strata-data/iqnl/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --max-context 32768 --kv int8 --spec 2 --vram-reserve-mib 512 --mtp ~/engines/strata-data/iqnl/mtp-rt
+env {'CUDA_DEVICE_ORDER': 'PCI_BUS_ID', 'STRATA_NO_ARENA_THP': '1', 'STRATA_PLE_AUTO_RAM': '0'}
+model source GGUF (repacked by Strata at install time): -m ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf

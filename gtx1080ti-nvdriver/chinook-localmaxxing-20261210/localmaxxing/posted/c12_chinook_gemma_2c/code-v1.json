@@ -1,0 +1,94 @@
+{
+ "_runId": "cmxi1lqh800csml01qkh35sw2",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "311235f837909261063128d154cdb4dcff890ca6",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "CHINOOK_HOST_RESERVE_MIB=1024 llama-server (Chinook main 311235f) -m ~/llama/models/chinook-smoke/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "bf16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpEnabled": true,
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "~/llama/models/chinook-smoke/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf",
+  "servedModelSource": "v1_models",
+  "specAcceptanceRate": 0.7096,
+  "specAcceptedTokens": 259,
+  "specDecoding": true,
+  "specDraftTokens": 365,
+  "specMethod": "MTP",
+  "specNumTokens": 3,
+  "splitMode": "cached-TP",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "custom",
+ "engineRepository": "https://github.com/danexpo/chinook",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 20,
+   "draft_n": 362,
+   "draft_n_accepted": 260,
+   "predicted_ms": 8532.825,
+   "predicted_n": 384,
+   "predicted_per_second": 44.88548634244813,
+   "predicted_per_token_ms": 22.278916449086164,
+   "prompt_ms": 903.051,
+   "prompt_n": 227,
+   "prompt_per_second": 251.37007765895834,
+   "prompt_per_token_ms": 3.978198237885463
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "prompt_tokens": 247,
+   "prompt_tokens_details": {
+    "cached_tokens": 20
+   },
+   "total_tokens": 631
+  }
+ },
+ "engineVersion": "main",
+ "gpuPowerWatts": [
+  185.2,
+  181.8
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 2,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 22
+ },
+ "hfId": "unsloth/gemma-4-26B-A4B-it-GGUF",
+ "modelRevision": "main",
+ "notes": "Chinook main 311235f defaults: 2 cards, KV bf16, MTP sidecar drafter plus lookup (adaptive depth, max 3). specNumTokens = observed mean drafted tokens per verify step (365/125 = 2.92, rounded); the engine's draft depth is adaptive, configured maximum 3. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 44.88548634244813 tok/s.",
+ "outputSample": "<|channel>thought\n\n*   Name: `logtally`\n*   Input: Newline-delimited JSON from `stdin`.\n*   Fields: `ts` (ISO-8601), `level` (DEBUG, INFO, WARN, ERROR), `service` (string), `latency_ms` (optional number).\n*   Output: Per service:\n    *   Count of records by level.\n    *   p50 and p95 of `latency_ms` (ignore records without latency).\n*   Error Handling: Count and report malformed lines at the end; do not crash.\n*   Flag: `--since <ISO timestamp>` to filter records.\n*   Constraint: Use *only* the standard library.\n*   Post-code requirements:\n    *   Explanation of percentile calculation (2-3 sentences).\n    *   Three edge cases for unit tests.\n\n    *   `sys`: For `stdin`, `stdout`, `argv`.\n    *   `json`: For parsing JSON.\n    *   `datetime`: For parsing ISO-8601 timestamps and comparison.\n    *   `argparse`: For command-line argument parsing.\n    *   `collections`: `defaultdict` for grouping data.\n    *   `math`: (Maybe) for rounding or calculations.\n    *   `statistics`: (Wait, `statistics.quantiles` is available in Python 3.8+). This is the cleanest way to do percentiles using the standard library.\n\n    *   `data = { service_name: { 'counts': { 'INFO': 0, ... }, 'latencies': [] } }`\n    *   `malformed_count = 0`\n\n    1.  Parse arguments (`--since`).\n    <|channel>thought\n\n*   Name: `logtally`\n*   Input: Newline-delimited JSON from `stdin`.\n*   Fields: `ts` (ISO-8601), `level` (DEBUG, INFO, WARN, ERROR), `service` (string), `latency_ms` (optional number).\n*   Output: Per service:\n    *   Count of records by level.\n    *   p50 and p95 of `latency_ms` (ignore records without latency).\n*   Error Handling: Count and report malformed lines at the end; do not crash.\n*   Flag: `--since <ISO timestamp>` to filter records.\n*   Constraint: Use *only* the standard library.\n*   Post-code requirements:\n    *   Explanation of percentile calculation (2-3 sentences).\n    *   Three edge cases for unit tests.\n\n    *   `sys`: For `stdin`, `stdout`, `argv`.\n    *   `json`: For parsing JSON.\n    *   `datetime`: For parsing ISO-8601 timestamps and comparison.\n    *   `argparse`: For command-line argument parsing.\n    *   `collections`: `defaultdict` for grouping data.\n    *   `math`: (Maybe) for rounding or calculations.\n    *   `statistics`: (Wait, `statistics.quantiles` is available in Python 3.8+). This is the cleanest way to do percentiles using the standard library.\n\n    *   `data = { service_name: { 'counts': { 'INFO': 0, ... }, 'latencies': [] } }`\n    *   `malformed_count = 0`\n\n    1.  Parse arguments (`--since`).\n    ",
+ "outputSha256": "1102175321e2ffc231a8b62ae9a4a28b49cf87e8e5b10539327f9bbdc35084c3",
+ "outputTokens": 384,
+ "peakVramGb": 15.1,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: c2ecf26634e3de30195de871a1a137d2]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 248,
+ "quantization": "UD-IQ4_XS",
+ "tokSOut": 44.8,
+ "tokSPrefill": 251.4,
+ "tokSTotal": 66.6,
+ "ttftMs": 949.86
+}

@@ -1,0 +1,35 @@
+##### gsq_chinook_2card 08:15:49 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 ./build-chinook-cuda-092/bin/llama-server -m ~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~39s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=Q2_K - Medium size=51.6GiB engine=core cached-TP spec_d=2 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=bundled/none mmproj=none draft_subset=~/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=off (auto) est=11.16/11.16GiB of 10.9/10.9GiB host_avail=44926MiB host_need=24008MiB host_reserve=1024MiB autoconfig=on
+short run1: prompt_n=11 pp=80.0 t/s gen_n=128 tg=84.85 t/s draft_n=106 acc=74 MD5=d829085099 ntok=128
+  OUT: '\n\nA GPU driver is a software component that enables communication between the operating system and the graphics processing unit. It translates general graphics commands into specific instructions for '
+short run2: prompt_n=11 pp=95.7 t/s gen_n=128 tg=88.69 t/s draft_n=106 acc=74 MD5=d829085099 ntok=128
+short run3: prompt_n=11 pp=107.7 t/s gen_n=128 tg=88.45 t/s draft_n=106 acc=74 MD5=d829085099 ntok=128
+DONE short non200=0
+long run1: prompt_n=4401 pp=841.9 t/s gen_n=128 tg=76.30 t/s draft_n=99 acc=78 MD5=89a1c8a62a ntok=128
+  OUT: '\n\nThe text consists of 111 sections, each containing a sentence with a fox number, a dog number, a budget item, and a city number. The fox number increments by 1 in each section, the dog number increm'
+long run2: prompt_n=4401 pp=1056.4 t/s gen_n=128 tg=90.43 t/s draft_n=99 acc=82 MD5=9ef151e769 ntok=128
+long run3: prompt_n=4401 pp=1051.4 t/s gen_n=128 tg=86.16 t/s draft_n=97 acc=79 MD5=7ef4cce94c ntok=128
+DONE long non200=0
+GPU0: max VRAM 10516 MiB, max temp 61 C, max power 277 W
+GPU1: max VRAM 10514 MiB, max temp 67 C, max power 283 W
+GPU      mount(source=/dev/full: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/null: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-ctl: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu0: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu1: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-uvm: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/pts: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/random: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/tty: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/urandom: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/zero: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=None: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/sys/module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=tmpfs: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-npc4scj1/dev: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-npc4scj1/nvidia-modprobe-mask: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-npc4scj1/proc-driver-nvidia: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-npc4scj1/sys-module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+##### END gsq_chinook_2card 08:16:51

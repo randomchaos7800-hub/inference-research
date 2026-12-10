@@ -1,0 +1,39 @@
+##### c092_gemma4_2card_sgemm 04:56:02 :: env FNFL_PASCAL_SGEMM=1 LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 ./build-chinook-cuda-092/bin/llama-server -m ~/llama/models/chinook-smoke/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf -md ~/llama/models/chinook-smoke/mtp-gemma-4-26B-A4B-it-Q8_0.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~12s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=gemma4 ftype=IQ4_XS - 4.25 bpw size=12.6GiB engine=gemma4 spec_d=3 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=~/llama/models/chinook-smoke/mtp-gemma-4-26B-A4B-it-Q8_0.gguf mmproj=none draft_subset=n/a single_resident=n/a resident_tp=n/a host_avail=46704MiB host_need=256MiB host_reserve=1024MiB autoconfig=on
+  MD5 ae2acfc396
+short run1: prompt_n=12 pp=46.1 t/s gen_n=128 tg=44.73 t/s draft_n=94 acc=42
+  OUT: "'<|channel>رأس مال (Capital) is the starting amount of money or assets used to start and run a business. It represents the resources available to invest in a pr"
+  MD5 ae2acfc396
+short run2: prompt_n=12 pp=47.3 t/s gen_n=128 tg=44.75 t/s draft_n=94 acc=42
+  OUT: "'<|channel>رأس مال (Capital) is the starting amount of money or assets used to start and run a business. It represents the resources available to invest in a pr"
+DONE requests=2 non200=0
+  MD5 b44a45ca6a
+long run1: prompt_n=4401 pp=283.5 t/s gen_n=64 tg=35.33 t/s draft_n=68 acc=37
+  OUT: ' token_s: 111. token_s: 111.\n\n```\n\nThe provided text consists of 111 sections, each following a repetitive pattern: a quick brown fox jumps over a lazy dog, a c'
+  MD5 b44a45ca6a
+long run2: prompt_n=4401 pp=283.3 t/s gen_n=64 tg=35.24 t/s draft_n=68 acc=37
+  OUT: ' token_s: 111. token_s: 111.\n\n```\n\nThe provided text consists of 111 sections, each following a repetitive pattern: a quick brown fox jumps over a lazy dog, a c'
+DONE requests=2 non200=0
+GPU0: max VRAM 7780 MiB, max temp 76 C, max power 222 W
+GPU1: max VRAM 7780 MiB, max temp 70 C, max power 231 W
+GPU      mount(source=/dev/full: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/null: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-ctl: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu0: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu1: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-uvm: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/pts: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/random: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/tty: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/urandom: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/zero: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=None: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/sys/module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=tmpfs: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-jnr41263/dev: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-jnr41263/nvidia-modprobe-mask: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-jnr41263/proc-driver-nvidia: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-jnr41263/sys-module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+##### END c092_gemma4_2card_sgemm 04:56:55

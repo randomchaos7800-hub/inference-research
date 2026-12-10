@@ -1,0 +1,26 @@
+##### c093_v093_ink2_1card 10:06:14 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 ./build-chinook-cuda-093/bin/llama-server -m ~/llama/models/chinook-smoke/Inkling-2-Mini-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --fnfl-single-card 0
+healthy after ~18s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=inkling2_loop ftype=IQ4_XS - 4.25 bpw size=14.6GiB engine=inkling2_loop card 0 spec_d=4 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=~/llama/models/chinook-smoke/dspark-Inkling-2-Mini-Q8_0.gguf (auto) mmproj=none draft_subset=n/a single_resident=n/a resident_tp=n/a host_avail=45348MiB host_need=256MiB host_reserve=1024MiB autoconfig=on
+FNFL inkling2: inkling2_loop 24L (48 visits, 4 full + 20 SWA [window 1024], D=2304, 128 x top-8 experts, softcap 30.0) on 1 GPU(s) in 10.86 s | ctx 32768 | weights 5.31 GiB/card, host experts 9.33 GiB | lookup=6 graphs=off
+FNFL inkling2: host experts read by the GPU over the bus (mapped)
+FNFL inkling2: expert cache on card 0: 392 slots x 5.2 MiB (2047 MiB) over 17 host-expert layers, eager decode (FNFL_INK_EXP_CACHE_MIB=0: off)
+FNFL inkling2: DSpark drafter on: dspark dflash: 3 layers [SFS] C=2304 heads 24/8 hd 128 ff 9216 Q8_0, block 8 (7 drafts), W 1024, taps [5,23,41,48], markov rank 256 rnn f_rnn, softcap 30.0, ctx 32768, 686.2 MiB on device 0 (spec_d=4, max_d=7, adaptive d [1..4] from 4)
+FNFL inkling2: dp4a Q8_1 decode GEMVs on (324 KiB scratch a card; FNFL_INK_DP4A=0/1)
+  MD5 ac7130e560
+short run1: prompt_n=11 pp=2.6 t/s gen_n=128 tg=5.78 t/s draft_n=114 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+  MD5 ac7130e560
+short run2: prompt_n=11 pp=3.7 t/s gen_n=128 tg=5.80 t/s draft_n=114 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+  MD5 ac7130e560
+short run3: prompt_n=11 pp=3.7 t/s gen_n=128 tg=5.80 t/s draft_n=114 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+DONE requests=3 non200=0
+CHAT short prompt_n=26 pp=4.5 gen_n=64 tg=5.64 md5=c0f0db5f2a
+  TEXT: '{"role": "assistant", "content": "<|content_thinking|>The user asks for a short paragraph explaining what a GPU driver does. Need answer concise. Need ensure accuracy: GPU driver is software that allows OS and applications to communicate with graphics processing unit, translating high-level graphics commands into hardware-specific instructions, managing memory, scheduling work, handling rendering/compute"}'
+GPU0: max VRAM 10408 MiB, max temp 63 C, max power 216 W
+GPU1: max VRAM 0 MiB, max temp 55 C, max power 26 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=inkling2_loop ftype=IQ4_XS - 4.25 bpw size=14.6GiB engine=inkling2_loop card 0 spec_d=4 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=~/llama/models/chinook-smoke/dspark-Inkling-2-Mini-Q8_0.gguf (auto) mmproj=none draft_subset=n/a single_resident=n/a resident_tp=n/a host_avail=45348MiB host_need=256MiB host_reserve=1024MiB autoconfig=on
+FNFL inkling2: DSpark drafter on: dspark dflash: 3 layers [SFS] C=2304 heads 24/8 hd 128 ff 9216 Q8_0, block 8 (7 drafts), W 1024, taps [5,23,41,48], markov rank 256 rnn f_rnn, softcap 30.0, ctx 32768, 686.2 MiB on device 0 (spec_d=4, max_d=7, adaptive d [1..4] from 4)
+##### END c093_v093_ink2_1card 10:08:06

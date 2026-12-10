@@ -1,0 +1,91 @@
+{
+ "_runId": "cmxi0dzib00bnml01e6iqgmpc",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "cd ~/engines/strata/terminal && python -m serve.server --engine strata --host 127.0.0.1 --port 8099 --config cfg-lmx-s2.json  # Strata v0.2.28 e654c31, gpu=[0, 1] layer_split=auto\n~/engines/strata/build-q4lite/strata --pack ~/engines/strata-data/iqnl/pack-trunk40 --native ~/engines/strata-data/iqnl/trunk40.gguf --native-dense-gguf ~/engines/strata-data/iqnl/trunk40.gguf --ple-gguf ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf --expert-profile ~/engines/strata-data/iqnl/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --max-context 32768 --kv int8 --spec 2 --vram-reserve-mib 512 --mtp ~/engines/strata-data/iqnl/mtp-rt\nenv {'CUDA_DEVICE_ORDER': 'PCI_BUS_ID', 'STRATA_NO_ARENA_THP': '1', 'STRATA_PLE_AUTO_RAM': '0'}\nmodel source GGUF (repacked by Strata at install time): -m ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "int8",
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpDraftLayers": 1,
+  "mtpEnabled": true,
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "qwen4-35b-a3b",
+  "servedModelSource": "explicit",
+  "specAcceptanceRate": 0.787,
+  "specAcceptedTokens": 170,
+  "specDecoding": true,
+  "specDraftTokens": 216,
+  "specMethod": "MTP",
+  "specNumTokens": 1,
+  "splitMode": "layer",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "strata",
+ "engineRepository": "https://github.com/Niko1221/Strata",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 218,
+   "draft_n_accepted": 169,
+   "predicted_ms": 4552.4,
+   "predicted_n": 384,
+   "predicted_per_second": 84.4,
+   "predicted_per_token_ms": 11.855,
+   "prompt_ms": 503.4,
+   "prompt_n": 252,
+   "prompt_per_second": 500.6,
+   "prompt_per_token_ms": 1.998
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 252,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 636
+  }
+ },
+ "engineVersion": "0.2.28",
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 2,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 22
+ },
+ "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+ "modelRevision": "main",
+ "notes": "Strata v0.2.28 production binary and defaults for this file: KV int8, MTP drafter (mtp-rt) with --spec 2 (adaptive depth), 2 card(s), layer split auto. Model: the same UD-IQ4_NL GGUF, repacked by Strata. Other engines' rows use their own defaults. specNumTokens = observed mean drafted tokens per verify step (216/214 = 1.01, rounded); the engine's draft depth is adaptive, configured maximum 2. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 84.4 tok/s.",
+ "outputSample": "The user wants a CLI tool. Let me write clean, complete code using only stdlib.\n\nKey design decisions:\n- Read stdin line by line, parse JSON, validate fields.\n- Percentiles: I'll use the \"nearest-rank\"/linear interpolation method. Let me pick linear interpolation between closest ranks (the \"inclusive\" / numpy default method) \u2014 actually for simplicity and determinism, I'll implement the standard \"linear interpolation on sorted values\" (like numpy's default `method='linear'`), which is well understood. Or nearest-rank which is simpler and avoids interpolation weirdness. I'll go with linear interpolation and explain.\n\nActually let me think about which is better to explain. Nearest-rank: p-th percentile = sorted[ceil(p/100 * n) - 1]. Simple, always returns an actual observed value, no interpolation. For p95 with few samples it can be jumpy. Linear interpolation gives smoother estimates but can produce values not observed.\n\nI'll implement linear interpolation (the \"R-7\" / numpy default) since it's the de facto standard and matches what people expect from other tools. I'll mention it.\n\nLet me write the code.\n\nStructure:\n- `parse_args` with argparse\n- `parse_since` \u2014 parse ISO timestamp, handle 'Z' suffix (Python 3.11+ `fromisoformat` handles Z, but for compat replace 'Z' with '+00:00').\n- Validation: record must be a dict, `ts` parseable ISO-8601, `level` in set, `service` non-empty string, `latency_ms` optional number (not bool, not NaN/inf, >= 0).\n- Malformed counting: count lines that fail, and maybe categorize reasons. Report at end",
+ "outputSha256": "4cea0cc0e2076dc1389cd6d9e354c9bbc26a4a60d2ed390e1d2bf1a162f13e40",
+ "outputTokens": 384,
+ "peakVramGb": 20.47,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: a2dc404f5188d01d863e1f5eb84e713c]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 252,
+ "quantization": "UD-IQ4_NL",
+ "tokSOut": 84.4,
+ "tokSPrefill": 500.6,
+ "tokSTotal": 125.7,
+ "ttftMs": 523.18
+}

@@ -1,0 +1,39 @@
+##### c092_qwen4_2card 04:59:24 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 ./build-chinook-cuda-092/bin/llama-server -m ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~24s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=IQ4_NL - 4.5 bpw size=30.8GiB engine=core cached-TP spec_d=2 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=bundled/none mmproj=none draft_subset=~/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=off (auto) est=13.05/13.05GiB of 10.9/10.9GiB host_avail=45311MiB host_need=36448MiB host_reserve=1024MiB autoconfig=on
+  MD5 0add2a67fb
+short run1: prompt_n=11 pp=68.3 t/s gen_n=126 tg=50.10 t/s draft_n=120 acc=65
+  OUT: '\n\nA GPU driver is a software component that allows the operating system to communicate with the graphics processing unit (GPU). It translates general graphics c'
+  MD5 82f18e8041
+short run2: prompt_n=11 pp=73.8 t/s gen_n=128 tg=52.10 t/s draft_n=112 acc=71
+  OUT: '\n\nA GPU driver is a software component that allows the operating system to communicate with the graphics processing unit (GPU). It translates general graphics c'
+DONE requests=2 non200=0
+  MD5 6ff9812c5c
+long run1: prompt_n=4401 pp=878.1 t/s gen_n=64 tg=44.10 t/s draft_n=59 acc=32
+  OUT: '\n\nThe text is a highly repetitive, formulaic log consisting of 111 sequential sections, each describing a quick brown fox jumping over a lazy dog with increment'
+  MD5 dcaf1560da
+long run2: prompt_n=4401 pp=1050.1 t/s gen_n=64 tg=46.52 t/s draft_n=56 acc=34
+  OUT: '\n\nThe text is a highly repetitive, formulaic log consisting of 111 sequential sections, each describing a quick brown fox jumping over a lazy dog with increment'
+DONE requests=2 non200=0
+GPU0: max VRAM 10514 MiB, max temp 66 C, max power 276 W
+GPU1: max VRAM 10514 MiB, max temp 66 C, max power 297 W
+GPU      mount(source=/dev/full: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/null: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-ctl: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu0: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu1: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-uvm: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/pts: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/random: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/tty: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/urandom: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/zero: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=None: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/sys/module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=tmpfs: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-r_obaldo/dev: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-r_obaldo/nvidia-modprobe-mask: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-r_obaldo/proc-driver-nvidia: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-r_obaldo/sys-module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+##### END c092_qwen4_2card 05:00:07

@@ -1,0 +1,95 @@
+{
+ "_runId": "cmxi0fzyr00bwml01bodq97cl",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "311235f837909261063128d154cdb4dcff890ca6",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "CHINOOK_HOST_RESERVE_MIB=1024 llama-server (Chinook main 311235f) -m ~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "bf16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpDraftLayers": 1,
+  "mtpEnabled": true,
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf",
+  "servedModelSource": "v1_models",
+  "specAcceptanceRate": 0.5852,
+  "specAcceptedTokens": 206,
+  "specDecoding": true,
+  "specDraftTokens": 352,
+  "specMethod": "MTP",
+  "specNumTokens": 2,
+  "splitMode": "cached-TP",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "custom",
+ "engineRepository": "https://github.com/danexpo/chinook",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 356,
+   "draft_n_accepted": 204,
+   "predicted_ms": 4883.531,
+   "predicted_n": 384,
+   "predicted_per_second": 78.42685958172478,
+   "predicted_per_token_ms": 12.75073368146214,
+   "prompt_ms": 762.146,
+   "prompt_n": 250,
+   "prompt_per_second": 328.0211403064505,
+   "prompt_per_token_ms": 3.048584
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 250,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 634
+  }
+ },
+ "engineVersion": "main",
+ "gpuPowerWatts": [
+  165.7,
+  169.1
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 2,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 22
+ },
+ "hfId": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+ "modelRevision": "main",
+ "notes": "Chinook main 311235f defaults: cached-TP across 2 cards, KV bf16, bundled blk.40 MTP drafter plus n-gram lookup (adaptive depth, max 2). specNumTokens = observed mean drafted tokens per verify step (352/178 = 1.98, rounded); the engine's draft depth is adaptive, configured maximum 2. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 78.42685958172478 tok/s.",
+ "outputSample": "The user wants a CLI tool `logtally` in Python, standard library only, plus explanation of percentile method and three edge cases.\n\nLet me write clean code.\n\nDesign:\n- argparse with `--since` parsing ISO-8601 (handle 'Z' suffix, naive vs aware).\n- Read stdin line by line, json.loads, validate.\n- Count malformed lines with reasons maybe.\n- Aggregate per service: counts by level, latency list.\n- Percentile: nearest-rank method (ceil(p*n)) \u2014 simple, deterministic, no interpolation. Or linear interpolation. I'll pick nearest-rank and explain: it's a real observed value, no interpolation assumptions, matches common operational dashboards, and is stable for small samples. Actually let me implement linear interpolation? The requirement says explain why chosen. Nearest-rank is defensible and simple. I'll implement nearest-rank with a note.\n\nHmm, but p50 with nearest-rank on even counts gives upper middle. That's fine.\n\nLet me be careful about timezone handling: `--since` may be aware or naive; record ts may be aware or naive. Need to normalize: if one is naive and other aware, assume naive is UTC. Implement helper `parse_ts` returning aware datetime in UTC.\n\nMalformed categories: invalid JSON, not an object, missing/invalid fields, unknown level, latency not a number (bool is instance of int \u2014 exclude bool), ts unparseable.\n\nAlso handle: records with unparseable ts \u2014 count as malformed? Probably yes, malformed. But maybe count separately. I'll treat as malformed with reason.\n\nAlso handle latency present but null \u2192 treat as absent? I'd treat null as absent (ignore), but non-numeric non-null as malformed. Let's define: if `latency_ms` key missing",
+ "outputSha256": "b91a4585404bcce61ee653dc725edcc8a624462caa19210ed0d2758c9bafac62",
+ "outputTokens": 384,
+ "peakVramGb": 20.54,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 662d2f1ad9c772eaef80c8c0ecb89ad4]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 250,
+ "quantization": "Q2_K_XL",
+ "tokSOut": 78.4,
+ "tokSPrefill": 328.0,
+ "tokSTotal": 112.2,
+ "ttftMs": 766.37
+}

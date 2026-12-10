@@ -1,0 +1,83 @@
+{
+ "_runId": "cmxi1nczu00czml01vx83kr7h",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "a105b19",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "~/llama.cpp-src/build/bin/llama-server -m ~/llama/models/chinook-smoke/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8099 --no-webui -ngl 99 -fa on -c 32768 -np 1 -t 7 -sm layer -ts 1,1",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "flashAttn": true,
+  "gpuLayers": 99,
+  "iterations": 3,
+  "kvCacheDtype": "f16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "~/llama/models/chinook-smoke/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf",
+  "servedModelSource": "v1_models",
+  "splitMode": "layer",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "llama.cpp",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 7,
+   "predicted_ms": 5910.626,
+   "predicted_n": 384,
+   "predicted_per_second": 64.79855094874891,
+   "predicted_per_token_ms": 15.432443864229766,
+   "prompt_ms": 285.399,
+   "prompt_n": 238,
+   "prompt_per_second": 833.9202309748807,
+   "prompt_per_token_ms": 1.199155462184874
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "prompt_tokens": 245,
+   "prompt_tokens_details": {
+    "cached_tokens": 7
+   },
+   "total_tokens": 629
+  }
+ },
+ "engineVersion": "1.1.1-dev",
+ "gpuPowerWatts": [
+  185.4,
+  211.8
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 2,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 22
+ },
+ "hfId": "unsloth/gemma-4-26B-A4B-it-GGUF",
+ "modelRevision": "main",
+ "notes": "Stock llama.cpp a105b19: layer split 1:1, KV f16, flash attention, no speculative decoding. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 64.79855094874891 tok/s.",
+ "outputSample": "*   Name: `logtally`\n*   Input: Newline-delimited JSON from `stdin`.\n*   Fields: `ts` (ISO-8601), `level` (DEBUG, INFO, WARN, ERROR), `service` (string), `latency_ms` (optional number).\n*   Output: Per service:\n    *   Count of records by level.\n    *   p50 and p95 of `latency_ms` (ignore records without latency).\n*   Error Handling: Count and report malformed lines at the end; do not crash.\n*   Flag: `--since <ISO timestamp>` to filter records.\n*   Constraint: Use *only* the standard library.\n*   Post-code requirements:\n    *   Explanation of percentile calculation (2-3 sentences).\n    *   Three edge cases for unit tests.\n\n    *   `sys`: For `stdin`, `stdout`, `argv`.\n    *   `json`: For parsing JSON.\n    *   `datetime`: For parsing ISO-8601 timestamps and comparison.\n    *   `argparse`: For command-line argument parsing.\n    *   `collections`: `defaultdict` is perfect for grouping data.\n    *   `math`: (Optional) for rounding or calculations.\n    *   `statistics`: (Wait, `statistics.quantiles` is available in Python 3.8+). This is the cleanest way to do percentiles using only the standard library.\n\n    *   *Data Structure*:\n        A dictionary where keys are service names.\n        Values are another dictionary/object containing:\n        - `counts`: `{'DEBUG': 0, 'INFO': 0, ...}`\n        - `latencies`:",
+ "outputSha256": "451911590a19131553dce43d469cab643ca43c49b25a8d4754127ed0fbd88c0d",
+ "outputTokens": 384,
+ "peakVramGb": 14.57,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 1e7bcab88fe874d0fe2b1f7b5fe2ad4d]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 245,
+ "quantization": "UD-IQ4_XS",
+ "tokSOut": 65.4,
+ "tokSPrefill": 833.9,
+ "tokSTotal": 100.8,
+ "ttftMs": 366.83
+}

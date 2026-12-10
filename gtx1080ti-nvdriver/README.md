@@ -20,6 +20,8 @@ Details: [qwen4/strata-quality-20261207/](qwen4/strata-quality-20261207/).
 
 **Update 12-07/08, two cards:** with a second 1080 Ti (PCIe 3.0 x8/x8), llama.cpp runs Qwen4-35B-A3B at 55-57 tok/s (37 on one card) and Strata with MTP reaches 84, with a 128K-token prompt read in 94 s; a dense Qwen3.8-27B reaches 47-58 tok/s with tensor parallel, MTP and Q4_0. Blind agent quality: two-card Strata 10.06/11 (9.72 on one card); 27B Q4_0 9.00 vs UD-Q4_K_XL 9.06. Details: [twocard-27b-speed-20261207/](twocard-27b-speed-20261207/) and [qwen4/quality-twocard-27b-20261208/](qwen4/quality-twocard-27b-20261208/).
 
+**Update 12-09/10, a third engine and LocalMaxxing Verified runs:** [Chinook](https://github.com/danexpo/chinook) v0.9.1 to v0.9.4 and main ran clean on the two cards (no Xid, no wedge, no HTTP 500), and 36 runs were uploaded to LocalMaxxing with its fixed prompts. Same GGUF, same cards: on Qwen4-35B-A3B UD-IQ4_NL Strata is about 1.8x faster than Chinook (93.6 / 84.4 against 52.7 / 46.7 tok/s; Chinook's MTP sidecar moved it +2% / +6%); on the GSQ-RCO Q2_K_XL file Chinook is 1.4-1.7x faster than llama.cpp at decode (95.8 / 78.4 against 56.5 / 55.8) and llama.cpp prefills faster; on gemma-4-26B-A4B llama.cpp is faster (65.4 against 46.8 / 44.8), and LocalMaxxing's server flagged those two llama.cpp runs as above its decode ceiling for the card. Details, method and every run link: [chinook-localmaxxing-20261210/](chinook-localmaxxing-20261210/).
+
 nvdriver is a hobbyist project. This directory is a record of one card on one box, not a claim about
 the driver in general, and nothing here is a criticism of NVIDIA's driver: Pascal support in it is
 mature, and the 580 branch plus its CUDA userspace is what makes any of this run at all (nvdriver
@@ -267,6 +269,8 @@ without a cool-down, so its idle figure is not comparable.
   `smi_stock_*.log`), `scripts/`, `summary.tsv` + `summarize.py`, `haystack/`.
 - `thermal-power/` — `fan-vs-stock-20261205/`, `power-util-20261205/`, `airflow/`.
 - `ctx-create/` — timing source and 84 per-run logs.
+- `twocard-27b-speed-20261207/` — two-card Qwen4 and Qwen3.8-27B speed results.
+- `chinook-localmaxxing-20261210/` — Chinook v0.9.1 to main reports, LocalMaxxing Verified runs (36 uploads, posted bodies, links), method, per-run summaries.
 - `cudnn/` — test scripts and three logs.
 
 Paths and the hostname (`cha0tikbench`) are left as they were on the box.

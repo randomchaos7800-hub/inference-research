@@ -1,0 +1,29 @@
+##### main_D 12:00:23 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 ./build-chinook-cuda-main/bin/llama-server -m ~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --fnfl-spec-d 0
+healthy after ~39s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=Q2_K - Medium size=51.6GiB engine=core cached-TP spec_d=0 (off) adaptive_d=off lookup=0 (explicit) host_embd=off md=off mmproj=none draft_subset=~/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=off (auto) est=11.16/11.16GiB of 10.9/10.9GiB host_avail=45050MiB host_need=24008MiB host_reserve=1024MiB autoconfig=on
+short run1: prompt_n=11 pp=52.4 t/s gen_n=128 tg=46.14 t/s draft_n=None acc=None MD5=36db31d37e ntok=128 TMD5=eed1e373d9
+  OUT: '\n\nA GPU driver is a software component that enables communication between the operating system and the graphics processing unit. It translates general graphics commands into specific instructions for '
+DONE short non200=0
+DONE long non200=0
+GPU0: max VRAM 10402 MiB, max temp 61 C, max power 157 W
+GPU1: max VRAM 10398 MiB, max temp 62 C, max power 164 W
+GPU      mount(source=/dev/full: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/null: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-ctl: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu0: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu1: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-uvm: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/pts: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/random: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/tty: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/urandom: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/zero: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=None: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/sys/module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=tmpfs: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-wzcf9abu/dev: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-wzcf9abu/nvidia-modprobe-mask: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-wzcf9abu/proc-driver-nvidia: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-wzcf9abu/sys-module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+##### END main_D 12:01:05

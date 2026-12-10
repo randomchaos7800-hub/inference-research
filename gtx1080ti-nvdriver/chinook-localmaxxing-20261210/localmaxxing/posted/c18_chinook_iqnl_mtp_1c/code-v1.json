@@ -1,0 +1,93 @@
+{
+ "_runId": "cmxi5o8jk0007ql01i7vd3gf6",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "311235f837909261063128d154cdb4dcff890ca6",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "CHINOOK_HOST_RESERVE_MIB=1024 llama-server (Chinook main 311235f) -m ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf -md ~/llama/models/qwen4/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --fnfl-single-card 0",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "bf16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpDraftLayers": 1,
+  "mtpEnabled": true,
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+  "servedModelSource": "v1_models",
+  "specAcceptanceRate": 0.6716,
+  "specAcceptedTokens": 180,
+  "specDecoding": true,
+  "specDraftTokens": 268,
+  "specMethod": "MTP",
+  "splitMode": "none",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "custom",
+ "engineRepository": "https://github.com/danexpo/chinook",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 266,
+   "draft_n_accepted": 180,
+   "predicted_ms": 8744.825,
+   "predicted_n": 384,
+   "predicted_per_second": 43.79733156466824,
+   "predicted_per_token_ms": 22.83244125326371,
+   "prompt_ms": 1479.927,
+   "prompt_n": 251,
+   "prompt_per_second": 169.6029601460072,
+   "prompt_per_token_ms": 5.896123505976095
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 251,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 635
+  }
+ },
+ "engineVersion": "main",
+ "gpuPowerWatts": [
+  162.0
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 1,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 11
+ },
+ "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+ "modelRevision": "main",
+ "notes": "Chinook with MTP sidecar (-md mtp-Qwen4-35B-A3B-Q8_0.gguf), the fair counterpart to the Strata MTP rows. Chinook main 311235f, 1 card(s), KV bf16, MTP drafter plus n-gram lookup (adaptive depth, max 2). Draft depth is adaptive (configured maximum 2); observed mean 1.31 drafted tokens per verify step (268 drafted, 180 accepted, 384 output), so no single specNumTokens is reported. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 43.79733156466824 tok/s.",
+ "outputSample": "The user wants a CLI tool. Let me write clean, complete code using only stdlib.\n\nKey design decisions:\n- Read stdin line by line, parse JSON, validate fields.\n- Percentiles: collect latency values per service, sort, use nearest-rank / linear interpolation. I'll implement a documented method \u2014 I'll use the \"nearest-rank with linear interpolation\" (like numpy's default, linear interpolation between closest ranks) or simpler: nearest-rank. Let me pick linear interpolation (the \"R-7\" method used by numpy/Excel), which is standard and gives sensible results for small samples. Actually for log latency data, nearest-rank is arguably more defensible (always an observed value). But interpolation is more standard. I'll implement linear interpolation (R-7) and explain.\n\nHmm, but with a single sample, both give that value. Let me implement R-7 and explain clearly.\n\n- Malformed lines: count with reasons, report at end to stderr.\n- --since: parse ISO timestamp, drop earlier records. Need to handle timezone-aware vs naive. Use datetime.fromisoformat, normalize to UTC. Records with unparseable ts \u2192 malformed.\n- Records missing required fields \u2192 malformed.\n- level not in the set \u2192 malformed? Or count as unknown? I'd say malformed (invalid record). Let's count as malformed with reason.\n- latency_ms must be a number, not bool, finite, non-negative. If present but invalid \u2192 malformed record.\n\nAlso handle: empty stdin, huge input (streaming, but percentiles need all values \u2014 could use a bounded approach but keep simple; mention memory). Actually I could store latencies in a list per service; that's fine for a \"small tool\". I'll note it.\n\nAlso `--since` should be optional; also maybe support `Z",
+ "outputSha256": "fddf226381ce4f292ec407ebe900a4b9ac70ad87aa82cc6bae0e5abd84da8855",
+ "outputTokens": 384,
+ "peakVramGb": 10.27,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 538eb5f4922a621dbf5430815ebb7c6c]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 253,
+ "quantization": "UD-IQ4_NL",
+ "tokSOut": 43.6,
+ "tokSPrefill": 169.6,
+ "tokSTotal": 58.2,
+ "ttftMs": 2151.58
+}

@@ -1,7 +1,7 @@
 # Inference Research — Boundary Labs
 
 **Local inference research on consumer hardware — verdicts, replication
-guides, and the raw run logs (215+ benchmark runs at first publication, 900+ countable
+guides, and the raw run logs (215+ benchmark runs at first publication, 1,100+ countable
 now — see [COUNT.md](COUNT.md)) behind every claim.**
 
 This repo is the receipts: each research program's verdict document plus the raw
@@ -25,7 +25,7 @@ a laptop iGPU, a 2018 laptop CPU, and a $400 used PC with a GTX 1080 Ti:
 | **Nemotron** | 117.6 | Mamba/SSM hybrid MoE — new hardware peak on llama.cpp |
 | **Ornith** | ~130 | 35B GGUF beats DeepSeek V3.2 on sequential tool composition (loses overall by 1 pt); NVFP4 production trial at 131K ctx |
 | **Laptop iGPU** (2026-10 →) | 33–37 | ThinkPad P14s, Radeon 860M, Vulkan: Qwen3.6-35B-A3B + MTP; ROCm vs Vulkan; model surveys; Qwen4-35B-A3B scores higher and runs slower (23) |
-| **GTX 1080 Ti** (2026-12) | 5 → 51 | Used $400 PC on the open-source nvdriver kernel driver: 7B goes 5.1 → 51.5 tok/s once the memory clock is raised; Qwen4-35B-A3B at 36–39, 21 with 119k tokens in context |
+| **GTX 1080 Ti** (2026-12) | 5 → 51 | Used $400 PC on the open-source nvdriver kernel driver: 7B goes 5.1 → 51.5 tok/s once the memory clock is raised; Qwen4-35B-A3B at 36–39, 21 with 119k tokens in context; two cards and the Chinook engine, with 36 LocalMaxxing runs, up to 96 tok/s |
 
 **The tower era ended 2026-07-20** (machine retired, GPUs sold — see [HARDWARE.md](HARDWARE.md)). Its last production stack was Genesis — Qwen3.6-27B INT4 on vLLM — restored as default 2026-07-03 after the Ornith trial (2026-06-26 → 2026-07-03), ~97 tok/s warm, [verified 2026-07-08](tower/genesis/warm-20260708.json). Everything under [`tower/`](tower/) is a dated record of a machine that no longer exists; the numbers stand, the "production" language in those documents is historical.
 
@@ -52,6 +52,9 @@ a laptop iGPU, a 2018 laptop CPU, and a $400 used PC with a GTX 1080 Ti:
 - **[gtx1080ti-nvdriver/](gtx1080ti-nvdriver/)** — a 2017 GTX 1080 Ti on the open-source nvdriver kernel driver:
   what the memory clock does to token generation, a same-evening comparison against NVIDIA's own driver,
   Qwen4-35B-A3B on 11 GB out to a 119k-token context, power, temperature, and the runs that hung
+  — plus [two cards, Chinook and 36 LocalMaxxing Verified runs](gtx1080ti-nvdriver/chinook-localmaxxing-20261210/) (2026-12-10)
+- **[p14-krackan/2026-12-10-strata-gfx1152/](p14-krackan/2026-12-10-strata-gfx1152/)** — Strata on the Radeon 860M (gfx1152): it does not build as shipped, a two-line patch fixes that,
+  and llama.cpp on Vulkan is still ahead on that laptop (report only)
 - **[longmemeval/](longmemeval/)** — does agent memory survive a model change? Harness, three-reader run,
   instrumented rerun, four-rater blind judging. Written up in [*What the Score Measured*](https://doi.org/10.5281/zenodo.22980060);
   rubric, test matrix and judging protocol in Guo's [companion report](https://doi.org/10.5281/zenodo.23273896)

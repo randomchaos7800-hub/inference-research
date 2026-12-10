@@ -1,0 +1,171 @@
+START 13:57:07
+##### f094_ink_a 13:57:07 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 FNFL_INK_PROFILE=1 ./build-chinook-cuda-094/bin/llama-server -m ~/llama/models/chinook-smoke/Inkling-2-Mini-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~15s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=inkling2_loop ftype=IQ4_XS - 4.25 bpw size=14.6GiB engine=inkling2_loop spec_d=4 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=~/llama/models/chinook-smoke/dspark-Inkling-2-Mini-Q8_0.gguf (auto) mmproj=none draft_subset=n/a single_resident=n/a resident_tp=n/a host_avail=46724MiB host_need=256MiB host_reserve=1024MiB autoconfig=on
+FNFL inkling2: inkling2_loop 24L (48 visits, 4 full + 20 SWA [window 1024], D=2304, 128 x top-8 experts, softcap 30.0) on 2 GPU(s) in 9.63 s | ctx 32768 | weights 7.39 GiB/card, host experts 0.00 GiB | lookup=6 graphs=on
+FNFL inkling2: DSpark drafter on: dspark dflash: 3 layers [SFS] C=2304 heads 24/8 hd 128 ff 9216 Q8_0, block 8 (7 drafts), W 1024, taps [5,23,41,48], markov rank 256 rnn f_rnn, softcap 30.0, ctx 32768, 686.2 MiB on device 0 (spec_d=4, max_d=7, adaptive d [1..4] from 4)
+FNFL inkling2: dp4a Q8_1 decode GEMVs on (324 KiB scratch a card; FNFL_INK_DP4A=0/1)
+  MD5 ac7130e560
+short run1: prompt_n=11 pp=33.0 t/s gen_n=128 tg=14.62 t/s draft_n=111 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+  MD5 ac7130e560
+short run2: prompt_n=11 pp=34.8 t/s gen_n=128 tg=14.63 t/s draft_n=111 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+  MD5 ac7130e560
+short run3: prompt_n=11 pp=34.8 t/s gen_n=128 tg=14.63 t/s draft_n=111 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+DONE requests=3 non200=0
+  MD5 224388c7d9
+long run1: prompt_n=3930 pp=53.4 t/s gen_n=64 tg=14.95 t/s draft_n=55 acc=25
+  OUT: '\nThe text consists of 111 sections, each containing a unique sentence with a quick brown fox jumping over a lazy dog, a committee reviewing a budget item, and n'
+  MD5 224388c7d9
+long run2: prompt_n=3930 pp=53.4 t/s gen_n=64 tg=14.95 t/s draft_n=55 acc=25
+  OUT: '\nThe text consists of 111 sections, each containing a unique sentence with a quick brown fox jumping over a lazy dog, a committee reviewing a budget item, and n'
+  MD5 224388c7d9
+long run3: prompt_n=3930 pp=53.4 t/s gen_n=64 tg=14.95 t/s draft_n=55 acc=25
+  OUT: '\nThe text consists of 111 sections, each containing a unique sentence with a quick brown fox jumping over a lazy dog, a committee reviewing a budget item, and n'
+DONE requests=3 non200=0
+GPU0: max VRAM 9676 MiB, max temp 70 C, max power 217 W
+GPU1: max VRAM 8918 MiB, max temp 68 C, max power 206 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=inkling2_loop ftype=IQ4_XS - 4.25 bpw size=14.6GiB engine=inkling2_loop spec_d=4 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=~/llama/models/chinook-smoke/dspark-Inkling-2-Mini-Q8_0.gguf (auto) mmproj=none draft_subset=n/a single_resident=n/a resident_tp=n/a host_avail=46724MiB host_need=256MiB host_reserve=1024MiB autoconfig=on
+FNFL inkling2: DSpark drafter on: dspark dflash: 3 layers [SFS] C=2304 heads 24/8 hd 128 ff 9216 Q8_0, block 8 (7 drafts), W 1024, taps [5,23,41,48], markov rank 256 rnn f_rnn, softcap 30.0, ctx 32768, 686.2 MiB on device 0 (spec_d=4, max_d=7, adaptive d [1..4] from 4)
+FNFL inkling2 PROFILE: steps=86 tokens=127 (1.48 tok/step) | lookup 4/11 | dspark 37/100 | avg ms/step: gpu=100.84 host=0.13
+##### END f094_ink_a 14:01:43
+##### f094_ink_b 14:01:43 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 FNFL_INK_PROFILE=1 FNFL_PASCAL_SGEMM=1 ./build-chinook-cuda-094/bin/llama-server -m ~/llama/models/chinook-smoke/Inkling-2-Mini-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~15s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=inkling2_loop ftype=IQ4_XS - 4.25 bpw size=14.6GiB engine=inkling2_loop spec_d=4 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=~/llama/models/chinook-smoke/dspark-Inkling-2-Mini-Q8_0.gguf (auto) mmproj=none draft_subset=n/a single_resident=n/a resident_tp=n/a host_avail=46701MiB host_need=256MiB host_reserve=1024MiB autoconfig=on
+FNFL inkling2: inkling2_loop 24L (48 visits, 4 full + 20 SWA [window 1024], D=2304, 128 x top-8 experts, softcap 30.0) on 2 GPU(s) in 9.51 s | ctx 32768 | weights 7.39 GiB/card, host experts 0.00 GiB | lookup=6 graphs=on
+FNFL inkling2: DSpark drafter on: dspark dflash: 3 layers [SFS] C=2304 heads 24/8 hd 128 ff 9216 Q8_0, block 8 (7 drafts), W 1024, taps [5,23,41,48], markov rank 256 rnn f_rnn, softcap 30.0, ctx 32768, 686.2 MiB on device 0 (spec_d=4, max_d=7, adaptive d [1..4] from 4)
+FNFL inkling2: dp4a Q8_1 decode GEMVs on (324 KiB scratch a card; FNFL_INK_DP4A=0/1)
+  MD5 ac7130e560
+short run1: prompt_n=11 pp=33.7 t/s gen_n=128 tg=14.60 t/s draft_n=111 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+  MD5 ac7130e560
+short run2: prompt_n=11 pp=34.7 t/s gen_n=128 tg=14.60 t/s draft_n=111 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+  MD5 ac7130e560
+short run3: prompt_n=11 pp=34.7 t/s gen_n=128 tg=14.60 t/s draft_n=111 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+DONE requests=3 non200=0
+  MD5 94cbd5473e
+long run1: prompt_n=3930 pp=53.2 t/s gen_n=64 tg=15.62 t/s draft_n=51 acc=26
+  OUT: '\nThe text consists of 111 sections, each containing a sentence about a quick brown fox jumping over a lazy dog, along with a committee reviewing a budget item a'
+  MD5 94cbd5473e
+long run2: prompt_n=3930 pp=53.2 t/s gen_n=64 tg=15.61 t/s draft_n=51 acc=26
+  OUT: '\nThe text consists of 111 sections, each containing a sentence about a quick brown fox jumping over a lazy dog, along with a committee reviewing a budget item a'
+  MD5 94cbd5473e
+long run3: prompt_n=3930 pp=53.2 t/s gen_n=64 tg=15.61 t/s draft_n=51 acc=26
+  OUT: '\nThe text consists of 111 sections, each containing a sentence about a quick brown fox jumping over a lazy dog, along with a committee reviewing a budget item a'
+DONE requests=3 non200=0
+GPU0: max VRAM 9724 MiB, max temp 68 C, max power 201 W
+GPU1: max VRAM 8966 MiB, max temp 68 C, max power 206 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=inkling2_loop ftype=IQ4_XS - 4.25 bpw size=14.6GiB engine=inkling2_loop spec_d=4 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=~/llama/models/chinook-smoke/dspark-Inkling-2-Mini-Q8_0.gguf (auto) mmproj=none draft_subset=n/a single_resident=n/a resident_tp=n/a host_avail=46701MiB host_need=256MiB host_reserve=1024MiB autoconfig=on
+FNFL inkling2: DSpark drafter on: dspark dflash: 3 layers [SFS] C=2304 heads 24/8 hd 128 ff 9216 Q8_0, block 8 (7 drafts), W 1024, taps [5,23,41,48], markov rank 256 rnn f_rnn, softcap 30.0, ctx 32768, 686.2 MiB on device 0 (spec_d=4, max_d=7, adaptive d [1..4] from 4)
+FNFL inkling2 PROFILE: steps=86 tokens=127 (1.48 tok/step) | lookup 4/11 | dspark 37/100 | avg ms/step: gpu=101.01 host=0.14
+##### END f094_ink_b 14:06:19
+##### f094_ink_c 14:06:20 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 FNFL_INK_PROFILE=1 FNFL_INK_DP4A=0 ./build-chinook-cuda-094/bin/llama-server -m ~/llama/models/chinook-smoke/Inkling-2-Mini-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~15s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=inkling2_loop ftype=IQ4_XS - 4.25 bpw size=14.6GiB engine=inkling2_loop spec_d=4 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=~/llama/models/chinook-smoke/dspark-Inkling-2-Mini-Q8_0.gguf (auto) mmproj=none draft_subset=n/a single_resident=n/a resident_tp=n/a host_avail=46724MiB host_need=256MiB host_reserve=1024MiB autoconfig=on
+FNFL inkling2: inkling2_loop 24L (48 visits, 4 full + 20 SWA [window 1024], D=2304, 128 x top-8 experts, softcap 30.0) on 2 GPU(s) in 9.49 s | ctx 32768 | weights 7.39 GiB/card, host experts 0.00 GiB | lookup=6 graphs=on
+FNFL inkling2: DSpark drafter on: dspark dflash: 3 layers [SFS] C=2304 heads 24/8 hd 128 ff 9216 Q8_0, block 8 (7 drafts), W 1024, taps [5,23,41,48], markov rank 256 rnn f_rnn, softcap 30.0, ctx 32768, 686.2 MiB on device 0 (spec_d=4, max_d=7, adaptive d [1..4] from 4)
+FNFL inkling2: dp4a Q8_1 decode GEMVs off (0 KiB scratch a card; FNFL_INK_DP4A=0/1)
+  MD5 ac7130e560
+short run1: prompt_n=11 pp=33.4 t/s gen_n=128 tg=13.75 t/s draft_n=111 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+  MD5 ac7130e560
+short run2: prompt_n=11 pp=34.7 t/s gen_n=128 tg=13.75 t/s draft_n=111 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+  MD5 ac7130e560
+short run3: prompt_n=11 pp=34.7 t/s gen_n=128 tg=13.75 t/s draft_n=111 acc=41
+  OUT: '\n\nPrepare for the NCTI Field Tech IV Exam with comprehensive questions and detailed explanations. Enhance your skills and confidence to excel in the exam!\n\nMult'
+DONE requests=3 non200=0
+  MD5 4a48e84efd
+long run1: prompt_n=3930 pp=53.4 t/s gen_n=64 tg=14.98 t/s draft_n=56 acc=29
+  OUT: '\nThe text consists of 111 sections, each containing a sentence about a quick brown fox jumping over a lazy dog, while a committee reviews budget items and notes'
+  MD5 4a48e84efd
+long run2: prompt_n=3930 pp=53.4 t/s gen_n=64 tg=14.99 t/s draft_n=56 acc=29
+  OUT: '\nThe text consists of 111 sections, each containing a sentence about a quick brown fox jumping over a lazy dog, while a committee reviews budget items and notes'
+  MD5 4a48e84efd
+long run3: prompt_n=3930 pp=53.4 t/s gen_n=64 tg=14.99 t/s draft_n=56 acc=29
+  OUT: '\nThe text consists of 111 sections, each containing a sentence about a quick brown fox jumping over a lazy dog, while a committee reviews budget items and notes'
+DONE requests=3 non200=0
+GPU0: max VRAM 9660 MiB, max temp 69 C, max power 219 W
+GPU1: max VRAM 8902 MiB, max temp 69 C, max power 209 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=inkling2_loop ftype=IQ4_XS - 4.25 bpw size=14.6GiB engine=inkling2_loop spec_d=4 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=~/llama/models/chinook-smoke/dspark-Inkling-2-Mini-Q8_0.gguf (auto) mmproj=none draft_subset=n/a single_resident=n/a resident_tp=n/a host_avail=46724MiB host_need=256MiB host_reserve=1024MiB autoconfig=on
+FNFL inkling2: DSpark drafter on: dspark dflash: 3 layers [SFS] C=2304 heads 24/8 hd 128 ff 9216 Q8_0, block 8 (7 drafts), W 1024, taps [5,23,41,48], markov rank 256 rnn f_rnn, softcap 30.0, ctx 32768, 686.2 MiB on device 0 (spec_d=4, max_d=7, adaptive d [1..4] from 4)
+FNFL inkling2 PROFILE: steps=86 tokens=127 (1.48 tok/step) | lookup 4/11 | dspark 37/100 | avg ms/step: gpu=107.24 host=0.14
+##### END f094_ink_c 14:10:57
+##### f094_gsq_default 14:10:57 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 ./build-chinook-cuda-094/bin/llama-server -m ~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~42s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=Q2_K - Medium size=51.6GiB engine=core cached-TP spec_d=2 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=bundled/none mmproj=none draft_subset=~/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=off (auto) est=11.16/11.16GiB of 10.9/10.9GiB host_avail=45246MiB host_need=24008MiB host_reserve=1024MiB autoconfig=on
+short run1: prompt_n=11 pp=60.1 t/s gen_n=128 tg=75.83 t/s draft_n=106 acc=74 MD5=d829085099 ntok=128 TMD5=d833557a8e
+  OUT: '\n\nA GPU driver is a software component that enables communication between the operating system and the graphics processing unit. It translates general graphics commands into specific instructions for '
+short run2: prompt_n=11 pp=106.2 t/s gen_n=128 tg=86.38 t/s draft_n=106 acc=74 MD5=d829085099 ntok=128 TMD5=d833557a8e
+short run3: prompt_n=11 pp=103.5 t/s gen_n=128 tg=87.25 t/s draft_n=106 acc=74 MD5=d829085099 ntok=128 TMD5=d833557a8e
+DONE short non200=0
+long run1: prompt_n=4401 pp=762.6 t/s gen_n=128 tg=57.94 t/s draft_n=99 acc=80 MD5=a3f79c585c ntok=128 TMD5=7d49a6037a
+  OUT: '\n\nThe text consists of 111 sections, each containing a sentence with a section number, a fox number, a dog number, a budget item number, and a city number. The numbers follow a pattern where the fox n'
+long run2: prompt_n=4401 pp=1047.6 t/s gen_n=128 tg=81.77 t/s draft_n=97 acc=79 MD5=7ef4cce94c ntok=128 TMD5=9670a3b7f2
+long run3: prompt_n=4401 pp=1040.4 t/s gen_n=128 tg=80.84 t/s draft_n=101 acc=77 MD5=3deaf619ee ntok=128 TMD5=d2e9dcf95b
+DONE long non200=0
+GPU0: max VRAM 10516 MiB, max temp 66 C, max power 300 W
+GPU1: max VRAM 10514 MiB, max temp 65 C, max power 294 W
+GPU      mount(source=/dev/full: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/null: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-ctl: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu0: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu1: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-uvm: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/pts: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/random: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/tty: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/urandom: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/zero: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=None: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/sys/module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=tmpfs: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-33gbmro2/dev: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-33gbmro2/nvidia-modprobe-mask: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-33gbmro2/proc-driver-nvidia: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-33gbmro2/sys-module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+##### END f094_gsq_default 14:12:05
+##### f094_gsq_specnone 14:12:05 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 ./build-chinook-cuda-094/bin/llama-server -m ~/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-Q2_K_XL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --spec-type none
+healthy after ~42s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=Q2_K - Medium size=51.6GiB engine=core cached-TP spec_d=0 (off) adaptive_d=off lookup=0 (explicit) host_embd=off md=off mmproj=none draft_subset=~/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=off (auto) est=10.75/10.75GiB of 10.9/10.9GiB host_avail=45289MiB host_need=24008MiB host_reserve=1024MiB autoconfig=on
+short run1: prompt_n=11 pp=124.3 t/s gen_n=128 tg=67.98 t/s draft_n=None acc=None MD5=36db31d37e ntok=128 TMD5=eed1e373d9
+  OUT: '\n\nA GPU driver is a software component that enables communication between the operating system and the graphics processing unit. It translates general graphics commands into specific instructions for '
+short run2: prompt_n=11 pp=141.3 t/s gen_n=128 tg=72.31 t/s draft_n=None acc=None MD5=d829085099 ntok=128 TMD5=d833557a8e
+short run3: prompt_n=11 pp=146.1 t/s gen_n=128 tg=69.79 t/s draft_n=None acc=None MD5=5f6703ef34 ntok=128 TMD5=498c0a5dd4
+DONE short non200=0
+long run1: prompt_n=4401 pp=879.9 t/s gen_n=128 tg=60.55 t/s draft_n=None acc=None MD5=2b7c92261e ntok=128 TMD5=6414db9292
+  OUT: '\n\nThe text consists of 111 sections, each containing a sentence with a fox number, a dog number, a budget item, and a city number. The fox number increments by 1 in each section, the dog number increm'
+long run2: prompt_n=4401 pp=1060.7 t/s gen_n=128 tg=68.19 t/s draft_n=None acc=None MD5=f5516fdfd6 ntok=128 TMD5=443270927e
+long run3: prompt_n=4401 pp=1067.5 t/s gen_n=128 tg=68.35 t/s draft_n=None acc=None MD5=2b7c92261e ntok=128 TMD5=6414db9292
+DONE long non200=0
+GPU0: max VRAM 10518 MiB, max temp 64 C, max power 268 W
+GPU1: max VRAM 10516 MiB, max temp 65 C, max power 292 W
+GPU      mount(source=/dev/full: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/null: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-ctl: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu0: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu1: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-uvm: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/pts: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/random: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/tty: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/urandom: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/zero: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=None: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/sys/module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=tmpfs: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-nv0zlji2/dev: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-nv0zlji2/nvidia-modprobe-mask: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-nv0zlji2/proc-driver-nvidia: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-nv0zlji2/sys-module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+##### END f094_gsq_specnone 14:13:12
+ALLDONE 14:13:12

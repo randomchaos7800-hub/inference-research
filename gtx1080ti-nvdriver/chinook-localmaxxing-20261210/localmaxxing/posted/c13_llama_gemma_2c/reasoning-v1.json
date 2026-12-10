@@ -1,0 +1,83 @@
+{
+ "_runId": "cmxi1ndcq00d2ml01yq940wvt",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "a105b19",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "reasoning-v1",
+  "commandSnippet": "~/llama.cpp-src/build/bin/llama-server -m ~/llama/models/chinook-smoke/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8099 --no-webui -ngl 99 -fa on -c 32768 -np 1 -t 7 -sm layer -ts 1,1",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "flashAttn": true,
+  "gpuLayers": 99,
+  "iterations": 3,
+  "kvCacheDtype": "f16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:reasoning-v1",
+  "servedModel": "~/llama/models/chinook-smoke/gemma-4-26B-A4B-it-UD-IQ4_XS.gguf",
+  "servedModelSource": "v1_models",
+  "splitMode": "layer",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "llama.cpp",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 7,
+   "predicted_ms": 5911.444,
+   "predicted_n": 384,
+   "predicted_per_second": 64.78958440611126,
+   "predicted_per_token_ms": 15.434579634464754,
+   "prompt_ms": 285.383,
+   "prompt_n": 297,
+   "prompt_per_second": 1040.7066994179752,
+   "prompt_per_token_ms": 0.9608855218855218
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "prompt_tokens": 304,
+   "prompt_tokens_details": {
+    "cached_tokens": 7
+   },
+   "total_tokens": 688
+  }
+ },
+ "engineVersion": "1.1.1-dev",
+ "gpuPowerWatts": [
+  181.6,
+  203.0
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 2,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 22
+ },
+ "hfId": "unsloth/gemma-4-26B-A4B-it-GGUF",
+ "modelRevision": "main",
+ "notes": "Stock llama.cpp a105b19: layer split 1:1, KV f16, flash attention, no speculative decoding. Canonical prompt reasoning-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 64.78958440611126 tok/s.",
+ "outputSample": "*   Context: Small robotics club planning a weekend build.\n    *   Task 1: Math problem (budgeting).\n    *   Task 2: Physics/Engineering explanation (wheel size, torque vs. speed, gear ratios).\n    *   Task 3: Safety procedure (testing a motor circuit).\n    *   Task 4: Creative feature + risks/mitigation.\n\n    *   *Inputs:*\n        *   Members: 7\n        *   Budget: $412.00\n        *   Motor driver: $18.50 (per member)\n        *   Microcontroller: $23.75 (per member)\n        *   3D-printer spool: $27.90 (shared, once)\n        *   Battery cost: $6.35 (each)\n    *   *Calculations:*\n        *   Cost per member (driver + microcontroller): $18.50 + $23.75 = $42.25\n        *   Total cost for 7 members: $42.25 * 7 = $295.75\n        *   Total cost including spool: $295.75 + $27.90 = $323.65\n        *   Remaining budget: $412.00 - $323.65 = $88.35\n        *   Number of batteries: $88.35 / $6.35 = 13.913...\n        *   Integer number of batteries: 13\n        *   Cost of 13 batteries: 13 * $6.35 = $82.55\n        *   Left",
+ "outputSha256": "7d010306b149df1dab428d8e2464b875bfbc441daaaf84bb71061ad94bf10d2d",
+ "outputTokens": 384,
+ "peakVramGb": 14.57,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: d82d1989020abaca2180158ddffad3b0]\nYou are helping a small robotics club plan a weekend build. Work through each part carefully and show your reasoning.\n\n1. The club has 7 members and a budget of 412 dollars. A motor driver costs 18.50, a microcontroller 23.75, and each member wants one of each plus a shared 3D-printer spool at 27.90. After buying everything, they split the remainder evenly on batteries priced at 6.35 each. How many batteries can they buy in total, and how much money is left over?\n\n2. Two members disagree about wheel size. Alice says a larger wheel gives more torque at the ground; Ben says it gives more speed. Explain who is right, what tradeoff is actually involved, and how gear ratio changes the answer.\n\n3. Write a short, plain-English procedure (six to nine steps) for safely testing a new motor circuit for the first time, including what to check before applying power.\n\n4. Finally, propose one creative feature for the robot that would be unusual for a club project, and give two concrete risks with how you would mitigate each.\n\nAnswer all four parts in order with clear headings.",
+ "promptSha256": "9000edaadb16fc77ab78b39917245a03d4d7585c3ba770cb045a47a0e0683445",
+ "promptTokens": 306,
+ "quantization": "UD-IQ4_XS",
+ "tokSOut": 65.4,
+ "tokSPrefill": 1040.7,
+ "tokSTotal": 110.3,
+ "ttftMs": 376.12
+}

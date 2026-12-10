@@ -1,0 +1,92 @@
+{
+ "_runId": "cmxi1jd3i00cmml01z39o5363",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "311235f837909261063128d154cdb4dcff890ca6",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "CHINOOK_HOST_RESERVE_MIB=1024 llama-server (Chinook main 311235f) -m ~/llama/models/chinook-smoke/Inkling-2-Mini-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --fnfl-single-card 0",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "bf16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "~/llama/models/chinook-smoke/Inkling-2-Mini-UD-IQ4_XS.gguf",
+  "servedModelSource": "v1_models",
+  "specAcceptanceRate": 0.7266,
+  "specAcceptedTokens": 210,
+  "specDecoding": true,
+  "specDraftTokens": 289,
+  "specMethod": "draft_model",
+  "specNumTokens": 2,
+  "splitMode": "none",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 1
+ },
+ "engineName": "custom",
+ "engineRepository": "https://github.com/danexpo/chinook",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 272,
+   "draft_n_accepted": 208,
+   "predicted_ms": 55125.946,
+   "predicted_n": 384,
+   "predicted_per_second": 6.947726575068662,
+   "predicted_per_token_ms": 143.93197389033944,
+   "prompt_ms": 27675.448,
+   "prompt_n": 240,
+   "prompt_per_second": 8.671946340308565,
+   "prompt_per_token_ms": 115.31436666666667
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 382
+   },
+   "prompt_tokens": 240,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 624
+  }
+ },
+ "engineVersion": "main",
+ "gpuPowerWatts": [
+  158.3
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 1,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 11
+ },
+ "hfId": "unsloth/Inkling-2-Mini-GGUF",
+ "modelRevision": "main",
+ "notes": "Chinook main 311235f defaults on 1 card: experts on host RAM with LRU cache, graphs off, KV bf16, dspark drafter. About 5.7 tok/s decode, prefill ~3 tok/s, so this run used 1 warm-up request instead of 2 to stay inside the timing budget. specNumTokens = observed mean drafted tokens per verify step (289/174 = 1.66, rounded); the engine's draft depth is adaptive, configured maximum 4. Canonical prompt code-v1, batch 1, temp 0, 1 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 6.947726575068662 tok/s.",
+ "outputSample": "The user wants a small CLI tool in Python called `logtally`. Requirements:\n- Reads newline-delimited JSON log records from stdin.\n- Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), optional `latency_ms` (number).\n- Prints per service: count of records by level and p50 and p95 of latency_ms (ignore records without latency).\n- Malformed lines counted and reported at end, never crash.\n- Support `--since <ISO timestamp>` flag that drops earlier records.\n- Standard library only.\n\nAfter code, explain in 2-3 sentences how percentiles computed and why, then list three edge cases a unit test suite should cover.\n\nLet me design:\n\n```python\n#!/usr/bin/env python3\nimport argparse\nimport json\nimport sys\nfrom datetime import datetime, timezone\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\ndef parse_ts(s):\n    # handle trailing Z\n    if isinstance(s, str) and s.endswith(('Z', 'z')):\n        s = s[:-1] + '+00:00'\n    dt = datetime.fromisoformat(s)\n    if dt.tzinfo is None:\n        # assume UTC? Or treat naive as UTC\n        dt = dt.replace(tzinfo=timezone.utc)\n    return dt\n```\n\nNote: `datetime.fromisoformat` in Python 3.7-3.10 doesn't parse 'Z', so handle it<|content_thinking|>The user wants a small CLI tool in Python called `logtally`. Requirements:\n- Reads newline-delimited JSON log records from stdin.\n- Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), optional `latency_ms` (number).\n- Prints per service: count of records by level and p50 and p95 of latency_ms (ignore records without latency).\n- Malformed lines counted and reported at end, never crash.\n- Support `--since <ISO timestamp>` flag that drops earlier records.\n- Standard library only.\n\nAfter code, explain in 2-3 sentences how percentiles computed and why, then list three edge cases a unit test suite should cover.\n\nLet me design:\n\n```python\n#!/usr/bin/env python3\nimport argparse\nimport json\nimport sys\nfrom datetime import datetime, timezone\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\ndef parse_ts(s):\n    # handle trailing Z\n    if isinstance(s, str) and s.endswith(('Z', 'z')):\n        s = s[:-1] + '+00:00'\n    dt = datetime.fromisoformat(s)\n    if dt.tzinfo is None:\n        # assume UTC? Or treat naive as UTC\n        dt = dt.replace(tzinfo=timezone.utc)\n    return dt\n```\n\nNote: `datetime.fromisoformat` in Python 3.7-3.10 doesn't parse 'Z', so handle it",
+ "outputSha256": "a9bc0c1c0897448228069b0db6538e45981b404f66358cedf4277929ef6593b7",
+ "outputTokens": 384,
+ "peakVramGb": 10.16,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: aad588292eee7f648f5bd36e04dfcd39]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 240,
+ "quantization": "UD-IQ4_XS",
+ "tokSOut": 6.9,
+ "tokSPrefill": 8.7,
+ "tokSTotal": 7.4,
+ "ttftMs": 28382.56
+}

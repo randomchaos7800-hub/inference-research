@@ -1,0 +1,94 @@
+{
+ "_runId": "cmxi5o94j000dql01lzrafbdc",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "311235f837909261063128d154cdb4dcff890ca6",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "CHINOOK_HOST_RESERVE_MIB=1024 llama-server (Chinook main 311235f) -m ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf -md ~/llama/models/qwen4/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "bf16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpDraftLayers": 1,
+  "mtpEnabled": true,
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+  "servedModelSource": "v1_models",
+  "specAcceptanceRate": 0.688,
+  "specAcceptedTokens": 183,
+  "specDecoding": true,
+  "specDraftTokens": 266,
+  "specMethod": "MTP",
+  "splitMode": "cached-TP",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "custom",
+ "engineRepository": "https://github.com/danexpo/chinook",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 264,
+   "draft_n_accepted": 186,
+   "predicted_ms": 7719.326,
+   "predicted_n": 384,
+   "predicted_per_second": 49.61573069980462,
+   "predicted_per_token_ms": 20.154898172323758,
+   "prompt_ms": 957.317,
+   "prompt_n": 251,
+   "prompt_per_second": 262.19110284263206,
+   "prompt_per_token_ms": 3.814011952191235
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 251,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 635
+  }
+ },
+ "engineVersion": "main",
+ "gpuPowerWatts": [
+  149.7,
+  159.7
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 2,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 22
+ },
+ "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+ "modelRevision": "main",
+ "notes": "Chinook with MTP sidecar (-md mtp-Qwen4-35B-A3B-Q8_0.gguf), the fair counterpart to the Strata MTP rows. Chinook main 311235f, 2 card(s), KV bf16, MTP drafter plus n-gram lookup (adaptive depth, max 2). Draft depth is adaptive (configured maximum 2); observed mean 1.32 drafted tokens per verify step (266 drafted, 183 accepted, 384 output), so no single specNumTokens is reported. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 49.61573069980462 tok/s.",
+ "outputSample": "The user wants a CLI tool. Let me write clean, complete code using only stdlib.\n\nKey design decisions:\n- Read stdin line by line, parse JSON, validate fields.\n- Count malformed lines with reasons (maybe categorized).\n- `--since` flag: parse ISO timestamp, drop records earlier. Need to handle timezone-aware vs naive. Best approach: normalize to UTC-aware datetimes; treat naive timestamps as UTC (or local?). I'll document: naive assumed UTC.\n- Percentiles: collect latency samples per service, sort, use nearest-rank / linear interpolation. I'll implement a documented method \u2014 I'll use the \"lower nearest-rank\" or linear interpolation (like numpy's default 'linear'). Let me pick linear interpolation between closest ranks (R type 7), which is standard and matches numpy/percentile module conventions. Actually Python 3.8+ has `statistics.quantiles` with method='inclusive' which is R-7. I could use that, but it requires n >= 2. Simpler to implement manually so I control behavior for n=1.\n\nLet me implement:\n\n```python\ndef percentile(sorted_data, p):\n    if not sorted_data:\n        return None\n    if len(sorted_data) == 1:\n        return float(sorted_data[0])\n    k = (len(sorted_data) - 1) * (p / 100.0)\n    f = math.floor(k)\n    c = math.ceil(k)\n    if f == c:\n        return float(sorted_data[int(k)])\n    return sorted_data[f] * (c - k) + sorted_data[c] * (k - f)\n```\n\nThat's R-7 linear interpolation.\n\nValidation:\n- line must be JSON object\n- ts must be a string parseable as",
+ "outputSha256": "686dba19497a9600f3e2159110b58eb4e77b0c702002c03de611cc9c173cdfc8",
+ "outputTokens": 384,
+ "peakVramGb": 20.54,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 3a2ec0b232efe22cfa5889716a905930]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 251,
+ "quantization": "UD-IQ4_NL",
+ "tokSOut": 49.6,
+ "tokSPrefill": 262.2,
+ "tokSTotal": 73.1,
+ "ttftMs": 969.03
+}

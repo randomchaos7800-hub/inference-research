@@ -2,9 +2,9 @@
 
 The public claim is **215+ raw benchmark runs as of 2026-06-27** — a floor, frozen at the
 date it was first published. The current countable total from the table below is
-**901 runs (as of 2026-12-06)**: 491 from the tower era (counted 2026-07-09, after the
-April–May campaign archive was consolidated onto this branch) plus 410 from the two programs
-added in December 2026. Here is what the count includes and how to audit it from this repo alone:
+**1,152 runs (as of 2026-12-10)**: 491 from the tower era (counted 2026-07-09, after the
+April–May campaign archive was consolidated onto this branch), 410 from the two programs
+added on 2026-12-06, and 251 from the Chinook and LocalMaxxing program added on 2026-12-10. Here is what the count includes and how to audit it from this repo alone:
 
 | Source | What a "run" is | Rows/entries |
 |---|---|---|
@@ -19,7 +19,10 @@ added in December 2026. Here is what the count includes and how to audit it from
 | [gtx1080ti-nvdriver/qwen4/haystack/](gtx1080ti-nvdriver/qwen4/haystack/stdout-20261205.txt) | One long-context request | 2 |
 | [gtx1080ti-nvdriver/thermal-power/](gtx1080ti-nvdriver/thermal-power/) `*-server.log` | One timed generation under each driver (6 + 6 + 1 + 1) | 14 |
 | [p14-krackan/2026-12-04-qwen4/raw/speed.jsonl](p14-krackan/2026-12-04-qwen4/raw/speed.jsonl) | One timed request with `valid: true` | 55 |
-| **December 2026 subtotal** | | **410** |
+| **December 2026 subtotal (to 12-06)** | | **410** |
+| [gtx1080ti-nvdriver/chinook-localmaxxing-20261210/logs/](gtx1080ti-nvdriver/chinook-localmaxxing-20261210/logs/) `*.summary` | One timed request that returned timings (`short runN:` / `long runN:` lines; 35 server launches) | 215 |
+| [gtx1080ti-nvdriver/chinook-localmaxxing-20261210/localmaxxing/runs.tsv](gtx1080ti-nvdriver/chinook-localmaxxing-20261210/localmaxxing/runs.tsv) | One LocalMaxxing upload (2 warm-up + 3 timed requests, median; 34 verified, 2 flagged by the server) | 36 |
+| **Chinook / LocalMaxxing subtotal (12-09/10)** | | **251** |
 
 Notes on honest counting:
 
@@ -28,6 +31,8 @@ Notes on honest counting:
   TSVs, marked, and excluded from the totals above. Driver-timing logs
   (`gtx1080ti-nvdriver/ctx-create/`, 84 runs) and the cuDNN and airflow tests are not
   inference benchmark runs and are not counted either.
+- **The Chinook / LocalMaxxing counts do not overlap.** The 215 are the bench requests in the `.summary` files; the 36 uploads are separate server launches whose 5 requests each are not in those files. 4 requests that timed out (Inkling, one card, long prompt) produced no number and are excluded, as are the 6 Chinook launches that were refused or failed to load and the 2 Strata GSQ-RCO load attempts that failed (`t_gsq_strata_*`). The profile output in `logs/v094/` repeats lines already counted from the `f094_*` summaries and is not counted again.
+- **Not yet in this table:** the 2026-12-07/08 two-card and Strata programs ([twocard-27b-speed-20261207/](gtx1080ti-nvdriver/twocard-27b-speed-20261207/), [qwen4/strata-quality-20261207/](gtx1080ti-nvdriver/qwen4/strata-quality-20261207/)) and the 2026-12-10 Strata gfx1152 report, which has no raw runs in this repo. The total is still a floor.
 - **The earlier laptop programs are not in this table.** `p14-krackan/2026-10-01` through
   `2026-11-20`, `dell/kato-eval` and `longmemeval` have their own raw files but were never
   added to the count. The total is still a floor.

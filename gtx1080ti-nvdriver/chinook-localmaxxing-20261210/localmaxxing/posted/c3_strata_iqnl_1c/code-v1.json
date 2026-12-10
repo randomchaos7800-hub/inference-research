@@ -1,0 +1,91 @@
+{
+ "_runId": "cmxi0dyw800bhml01jgli1dba",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "cd ~/engines/strata/terminal && python -m serve.server --engine strata --host 127.0.0.1 --port 8099 --config cfg-lmx-s1.json  # Strata v0.2.28 e654c31, gpu=[0] layer_split=None\n~/engines/strata/build-q4lite/strata --pack ~/engines/strata-data/iqnl/pack-trunk40 --native ~/engines/strata-data/iqnl/trunk40.gguf --native-dense-gguf ~/engines/strata-data/iqnl/trunk40.gguf --ple-gguf ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf --expert-profile ~/engines/strata-data/iqnl/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --max-context 32768 --kv int8 --spec 2 --vram-reserve-mib 512 --mtp ~/engines/strata-data/iqnl/mtp-rt\nenv {'CUDA_DEVICE_ORDER': 'PCI_BUS_ID', 'STRATA_NO_ARENA_THP': '1'}\nmodel source GGUF (repacked by Strata at install time): -m ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "int8",
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpDraftLayers": 1,
+  "mtpEnabled": true,
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "qwen4-35b-a3b",
+  "servedModelSource": "explicit",
+  "specAcceptanceRate": 0.7399,
+  "specAcceptedTokens": 165,
+  "specDecoding": true,
+  "specDraftTokens": 223,
+  "specMethod": "MTP",
+  "specNumTokens": 1,
+  "splitMode": "none",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "strata",
+ "engineRepository": "https://github.com/Niko1221/Strata",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 222,
+   "draft_n_accepted": 162,
+   "predicted_ms": 5797,
+   "predicted_n": 384,
+   "predicted_per_second": 66.2,
+   "predicted_per_token_ms": 15.096,
+   "prompt_ms": 830.8,
+   "prompt_n": 249,
+   "prompt_per_second": 299.7,
+   "prompt_per_token_ms": 3.337
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 249,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 633
+  }
+ },
+ "engineVersion": "0.2.28",
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 1,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 11
+ },
+ "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+ "modelRevision": "main",
+ "notes": "Strata v0.2.28 production binary and defaults for this file: KV int8, MTP drafter (mtp-rt) with --spec 2 (adaptive depth), 1 card(s). Model: the same UD-IQ4_NL GGUF, repacked by Strata. Other engines' rows use their own defaults. specNumTokens = observed mean drafted tokens per verify step (223/219 = 1.02, rounded); the engine's draft depth is adaptive, configured maximum 2. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 66.2 tok/s.",
+ "outputSample": "The user wants a CLI tool. Let me write clean, well-structured code using only stdlib.\n\nKey design decisions:\n- Read stdin line by line, parse JSON, validate fields.\n- Accumulate counts per (service, level), and latency samples per service.\n- Percentiles: I'll use nearest-rank or linear interpolation. Let me pick linear interpolation (like numpy's default \"linear\" method) \u2014 but for a log tool, nearest-rank is simpler and arguably more honest for small samples. I'll implement linear interpolation between closest ranks (the \"R-7\" / numpy default) and explain. Actually let me think about which is better to defend.\n\nFor p95 with few samples, nearest-rank gives a value that's actually observed. Linear interpolation gives smoother estimates but can produce values not observed. I'll go with linear interpolation (R-7) since it's the common default and monotone/stable, and mention the tradeoff. Actually, I think nearest-rank is defensible too. Let me implement linear interpolation as the default and note it.\n\nHmm, but there's a subtlety: memory. Storing all latencies per service could be huge. I could use a reservoir or t-digest, but that's overkill. I'll store sorted lists and note the memory tradeoff, maybe mention that for very large streams you'd swap in a t-digest. Actually, a reasonable middle ground: keep all samples (simple, exact) and note the alternative. Let me keep it exact and mention it.\n\nMalformed handling: count categories \u2014 bad JSON, missing/invalid fields, bad timestamp, bad level. Report at end.\n\n`--since`: parse ISO timestamp, drop records with ts < since. Need to handle timezone-aware vs naive. I'll normalize: if naive, assume UTC. If aware",
+ "outputSha256": "244011aca0e5aba3d2d88946241ec604fcacc34513c7b197f252d8ca7c945c3e",
+ "outputTokens": 384,
+ "peakVramGb": 10.39,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 765fd36652f1aab966dce1ff1bc64952]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 250,
+ "quantization": "UD-IQ4_NL",
+ "tokSOut": 66.3,
+ "tokSPrefill": 299.7,
+ "tokSTotal": 95.4,
+ "ttftMs": 886.62
+}

@@ -1,0 +1,83 @@
+##### c091_qwen4_2card 17:19:43 :: LD_LIBRARY_PATH=~/engines/ucx-prefix/lib:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 ./build-chinook-cuda-091/bin/llama-server -m ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~21s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=IQ4_NL - 4.5 bpw size=30.8GiB engine=core cached-TP spec_d=2 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=bundled/none mmproj=none draft_subset=~/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=off (auto) est=13.05/13.05GiB of 10.9/10.9GiB host_avail=45451MiB host_need=36448MiB host_reserve=1024MiB autoconfig=on
+short run1: prompt_n=16 pp=78.7 t/s gen_n=128 tg=50.72 t/s draft_n=117 acc=70
+  OUT: '\n\nA GPU driver is a specialized software component that acts as a translator between the operating system and the graphics processing unit (GPU). It enables the'
+short run2: prompt_n=16 pp=80.8 t/s gen_n=128 tg=46.41 t/s draft_n=130 acc=63
+  OUT: '\n\nA GPU driver is a specialized software component that acts as a translator between the operating system and the graphics processing unit. It enables the OS to'
+long run3: prompt_n=4438 pp=855.1 t/s gen_n=64 tg=41.38 t/s draft_n=62 acc=31
+short run4: prompt_n=16 pp=80.6 t/s gen_n=128 tg=49.63 t/s draft_n=122 acc=67
+short run5: prompt_n=16 pp=80.8 t/s gen_n=128 tg=53.45 t/s draft_n=112 acc=70
+long run6: prompt_n=4463 pp=1069.0 t/s gen_n=64 tg=44.37 t/s draft_n=60 acc=33
+short run7: prompt_n=16 pp=75.8 t/s gen_n=128 tg=55.17 t/s draft_n=110 acc=72
+short run8: prompt_n=16 pp=78.8 t/s gen_n=128 tg=49.97 t/s draft_n=121 acc=66
+short run9: prompt_n=16 pp=71.0 t/s gen_n=128 tg=52.44 t/s draft_n=115 acc=69
+long run10: prompt_n=4492 pp=1081.9 t/s gen_n=64 tg=37.75 t/s draft_n=73 acc=26
+short run11: prompt_n=17 pp=74.7 t/s gen_n=128 tg=47.10 t/s draft_n=123 acc=64
+short run12: prompt_n=17 pp=74.0 t/s gen_n=128 tg=48.26 t/s draft_n=124 acc=64
+long run13: prompt_n=4511 pp=1083.1 t/s gen_n=64 tg=46.38 t/s draft_n=57 acc=34
+short run14: prompt_n=17 pp=74.6 t/s gen_n=128 tg=53.77 t/s draft_n=113 acc=70
+short run15: prompt_n=17 pp=70.5 t/s gen_n=128 tg=44.52 t/s draft_n=131 acc=60
+short run16: prompt_n=17 pp=76.7 t/s gen_n=128 tg=45.31 t/s draft_n=129 acc=61
+long run17: prompt_n=4547 pp=1067.9 t/s gen_n=64 tg=48.52 t/s draft_n=53 acc=36
+short run18: prompt_n=17 pp=77.0 t/s gen_n=128 tg=49.81 t/s draft_n=120 acc=66
+short run19: prompt_n=17 pp=76.9 t/s gen_n=128 tg=52.28 t/s draft_n=118 acc=68
+long run20: prompt_n=4578 pp=1090.0 t/s gen_n=64 tg=47.92 t/s draft_n=57 acc=34
+short run21: prompt_n=17 pp=75.1 t/s gen_n=128 tg=53.46 t/s draft_n=114 acc=70
+short run22: prompt_n=17 pp=73.4 t/s gen_n=128 tg=50.88 t/s draft_n=121 acc=66
+short run23: prompt_n=17 pp=76.0 t/s gen_n=128 tg=50.08 t/s draft_n=120 acc=66
+long run24: prompt_n=4609 pp=1089.2 t/s gen_n=64 tg=50.11 t/s draft_n=54 acc=36
+short run25: prompt_n=17 pp=77.3 t/s gen_n=128 tg=48.43 t/s draft_n=125 acc=64
+short run26: prompt_n=17 pp=74.5 t/s gen_n=128 tg=51.54 t/s draft_n=114 acc=69
+long run27: prompt_n=4639 pp=1075.0 t/s gen_n=64 tg=42.98 t/s draft_n=60 acc=32
+short run28: prompt_n=17 pp=76.0 t/s gen_n=128 tg=48.80 t/s draft_n=126 acc=64
+short run29: prompt_n=17 pp=75.1 t/s gen_n=128 tg=51.07 t/s draft_n=119 acc=67
+short run30: prompt_n=17 pp=75.6 t/s gen_n=128 tg=52.37 t/s draft_n=116 acc=69
+long run31: prompt_n=4662 pp=1051.2 t/s gen_n=64 tg=51.78 t/s draft_n=52 acc=38
+short run32: prompt_n=17 pp=75.1 t/s gen_n=128 tg=47.33 t/s draft_n=127 acc=63
+short run33: prompt_n=17 pp=73.3 t/s gen_n=128 tg=49.51 t/s draft_n=122 acc=65
+long run34: prompt_n=4677 pp=1073.3 t/s gen_n=64 tg=49.62 t/s draft_n=49 acc=38
+short run35: prompt_n=17 pp=75.3 t/s gen_n=128 tg=48.86 t/s draft_n=122 acc=66
+short run36: prompt_n=17 pp=75.6 t/s gen_n=128 tg=48.29 t/s draft_n=122 acc=65
+short run37: prompt_n=17 pp=76.8 t/s gen_n=128 tg=52.11 t/s draft_n=118 acc=69
+long run38: prompt_n=4694 pp=1071.6 t/s gen_n=64 tg=45.54 t/s draft_n=58 acc=33
+short run39: prompt_n=17 pp=73.2 t/s gen_n=128 tg=51.56 t/s draft_n=118 acc=67
+short run40: prompt_n=17 pp=73.5 t/s gen_n=128 tg=49.26 t/s draft_n=121 acc=66
+DONE requests=40 non200=0
+short run1: prompt_n=11 pp=75.7 t/s gen_n=127 tg=52.45 t/s draft_n=115 acc=68
+  OUT: '\n\nA GPU driver is a software component that allows the operating system to communicate with the graphics processing unit (GPU). It translates general graphics c'
+short run2: prompt_n=11 pp=74.2 t/s gen_n=128 tg=51.22 t/s draft_n=119 acc=66
+  OUT: '\n\nA GPU driver is a software component that allows the operating system to communicate with the graphics processing unit (GPU). It translates general graphics c'
+short run3: prompt_n=11 pp=76.6 t/s gen_n=128 tg=50.81 t/s draft_n=119 acc=66
+  OUT: '\n\nA GPU driver is a software component that allows the operating system to communicate with the graphics processing unit (GPU). It translates general graphics c'
+DONE requests=3 non200=0
+long run1: prompt_n=4401 pp=1048.7 t/s gen_n=64 tg=43.53 t/s draft_n=58 acc=33
+  OUT: '\n\nThe text is a highly repetitive, formulaic log consisting of 111 sequential sections, each describing a quick brown fox jumping over a lazy dog with increment'
+long run2: prompt_n=4401 pp=1066.6 t/s gen_n=64 tg=42.90 t/s draft_n=62 acc=32
+  OUT: '\n\nThe text is a highly repetitive, formulaic log consisting of 111 sequential sections, each describing a quick brown fox jumping over a lazy dog with increment'
+long run3: prompt_n=4401 pp=1084.3 t/s gen_n=64 tg=45.52 t/s draft_n=58 acc=33
+  OUT: '\n\nThe text is a highly repetitive, formulaic log consisting of 111 sequential sections, each describing a quick brown fox jumping over a lazy dog with increment'
+DONE requests=3 non200=0
+GPU0: max VRAM 10514 MiB, max temp 68 C, max power 300 W
+GPU1: max VRAM 10514 MiB, max temp 68 C, max power 300 W
+GPU      mount(source=/dev/full: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/null: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-ctl: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu0: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu1: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/nvidia-rs-uvm: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/pts: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/random: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/tty: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/urandom: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/dev/zero: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=None: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/sys/module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=tmpfs: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-qh81_scx/dev: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-qh81_scx/nvidia-modprobe-mask: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-qh81_scx/proc-driver-nvidia: max VRAM 0 MiB, max temp 0 C, max power 0 W
+GPU      mount(source=/tmp/rmapi-ns-qh81_scx/sys-module: max VRAM 0 MiB, max temp 0 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+[ 6065.800383] [   T1294] nvidia_rs 0000:01:00.0: ga10x: gp102 events: first post (GPU, slots, registered, interrupts) 100 8 3 19
+##### END c091_qwen4_2card 17:22:53

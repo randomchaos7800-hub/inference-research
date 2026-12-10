@@ -1,0 +1,90 @@
+{
+ "_runId": "cmxi0dz5d00bkml01f0gye872",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "reasoning-v1",
+  "commandSnippet": "cd ~/engines/strata/terminal && python -m serve.server --engine strata --host 127.0.0.1 --port 8099 --config cfg-lmx-s1.json  # Strata v0.2.28 e654c31, gpu=[0] layer_split=None\n~/engines/strata/build-q4lite/strata --pack ~/engines/strata-data/iqnl/pack-trunk40 --native ~/engines/strata-data/iqnl/trunk40.gguf --native-dense-gguf ~/engines/strata-data/iqnl/trunk40.gguf --ple-gguf ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf --expert-profile ~/engines/strata-data/iqnl/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --max-context 32768 --kv int8 --spec 2 --vram-reserve-mib 512 --mtp ~/engines/strata-data/iqnl/mtp-rt\nenv {'CUDA_DEVICE_ORDER': 'PCI_BUS_ID', 'STRATA_NO_ARENA_THP': '1'}\nmodel source GGUF (repacked by Strata at install time): -m ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "int8",
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpDraftLayers": 1,
+  "mtpEnabled": true,
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:reasoning-v1",
+  "servedModel": "qwen4-35b-a3b",
+  "servedModelSource": "explicit",
+  "specAcceptanceRate": 0.8602,
+  "specAcceptedTokens": 203,
+  "specDecoding": true,
+  "specDraftTokens": 236,
+  "specMethod": "MTP",
+  "splitMode": "none",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "strata",
+ "engineRepository": "https://github.com/Niko1221/Strata",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 232,
+   "draft_n_accepted": 201,
+   "predicted_ms": 5111.1,
+   "predicted_n": 384,
+   "predicted_per_second": 75.1,
+   "predicted_per_token_ms": 13.31,
+   "prompt_ms": 1009.6,
+   "prompt_n": 316,
+   "prompt_per_second": 313,
+   "prompt_per_token_ms": 3.195
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 316,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 700
+  }
+ },
+ "engineVersion": "0.2.28",
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 1,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 11
+ },
+ "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+ "modelRevision": "main",
+ "notes": "Strata v0.2.28 production binary and defaults for this file: KV int8, MTP drafter (mtp-rt) with --spec 2 (adaptive depth), 1 card(s). Model: the same UD-IQ4_NL GGUF, repacked by Strata. Other engines' rows use their own defaults. Draft depth is adaptive (configured maximum 2); observed mean 1.30 drafted tokens per verify step (236 drafted, 203 accepted, 384 output), so no single specNumTokens is reported. Canonical prompt reasoning-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 75.1 tok/s.",
+ "outputSample": "The user asks four parts. Let me carefully compute part 1.\n\n7 members, budget $412.\nMotor driver: $18.50 each \u2014 each member wants one of each (one motor driver, one microcontroller). So 7 motor drivers and 7 microcontrollers. Plus a shared 3D-printer spool at $27.90 (one).\n\n7 \u00d7 18.50 = 129.50\n7 \u00d7 23.75 = 166.25\nSum = 295.75\nPlus 27.90 = 323.65\n\nRemainder = 412 \u2212 323.65 = 88.35\n\nBatteries at 6.35 each: 88.35 / 6.35 = 13.913... Let's compute: 6.35 \u00d7 13 = 82.55. 88.35 \u2212 82.55 = 5.80. 6.35 \u00d7 14 = 88.90 > 88.35. So 13 batteries, $5.80 left over.\n\nCheck: 6.35 \u00d7 13 = 82.55. Yes. Remainder 5.80.\n\nNote: \"split the remainder evenly\" \u2014 hmm, \"they split the remainder evenly on batteries\" \u2014 meaning they pool the remainder and buy batteries. 13 batteries doesn't split evenly among 7 members (13/7). Could mention that: 13 isn't divisible by 7, so if they want equal shares, 7 batteries each would leave",
+ "outputSha256": "934303fd32413d9eeb753f7515062d2edd7e7ef4cfa7693a2f40bfbe82dc9bc5",
+ "outputTokens": 384,
+ "peakVramGb": 10.39,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 283ad5c8d8c9a1cf1026c31e1eea017b]\nYou are helping a small robotics club plan a weekend build. Work through each part carefully and show your reasoning.\n\n1. The club has 7 members and a budget of 412 dollars. A motor driver costs 18.50, a microcontroller 23.75, and each member wants one of each plus a shared 3D-printer spool at 27.90. After buying everything, they split the remainder evenly on batteries priced at 6.35 each. How many batteries can they buy in total, and how much money is left over?\n\n2. Two members disagree about wheel size. Alice says a larger wheel gives more torque at the ground; Ben says it gives more speed. Explain who is right, what tradeoff is actually involved, and how gear ratio changes the answer.\n\n3. Write a short, plain-English procedure (six to nine steps) for safely testing a new motor circuit for the first time, including what to check before applying power.\n\n4. Finally, propose one creative feature for the robot that would be unusual for a club project, and give two concrete risks with how you would mitigate each.\n\nAnswer all four parts in order with clear headings.",
+ "promptSha256": "9000edaadb16fc77ab78b39917245a03d4d7585c3ba770cb045a47a0e0683445",
+ "promptTokens": 315,
+ "quantization": "UD-IQ4_NL",
+ "tokSOut": 75.2,
+ "tokSPrefill": 313.0,
+ "tokSTotal": 114.2,
+ "ttftMs": 1022.1
+}

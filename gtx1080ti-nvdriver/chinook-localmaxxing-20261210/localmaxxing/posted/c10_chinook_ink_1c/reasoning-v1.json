@@ -1,0 +1,91 @@
+{
+ "_runId": "cmxi1jdlt00cpml01ehx59b23",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "311235f837909261063128d154cdb4dcff890ca6",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "reasoning-v1",
+  "commandSnippet": "CHINOOK_HOST_RESERVE_MIB=1024 llama-server (Chinook main 311235f) -m ~/llama/models/chinook-smoke/Inkling-2-Mini-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --fnfl-single-card 0",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "bf16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:reasoning-v1",
+  "servedModel": "~/llama/models/chinook-smoke/Inkling-2-Mini-UD-IQ4_XS.gguf",
+  "servedModelSource": "v1_models",
+  "specAcceptanceRate": 0.8,
+  "specAcceptedTokens": 208,
+  "specDecoding": true,
+  "specDraftTokens": 260,
+  "specMethod": "draft_model",
+  "splitMode": "none",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 1
+ },
+ "engineName": "custom",
+ "engineRepository": "https://github.com/danexpo/chinook",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 260,
+   "draft_n_accepted": 212,
+   "predicted_ms": 51499.932,
+   "predicted_n": 384,
+   "predicted_per_second": 7.436903023483604,
+   "predicted_per_token_ms": 134.46457441253264,
+   "prompt_ms": 34152.794,
+   "prompt_n": 297,
+   "prompt_per_second": 8.696213844173334,
+   "prompt_per_token_ms": 114.99257239057239
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 382
+   },
+   "prompt_tokens": 297,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 681
+  }
+ },
+ "engineVersion": "main",
+ "gpuPowerWatts": [
+  155.9
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 1,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 11
+ },
+ "hfId": "unsloth/Inkling-2-Mini-GGUF",
+ "modelRevision": "main",
+ "notes": "Chinook main 311235f defaults on 1 card: experts on host RAM with LRU cache, graphs off, KV bf16, dspark drafter. About 5.7 tok/s decode, prefill ~3 tok/s, so this run used 1 warm-up request instead of 2 to stay inside the timing budget. Draft depth is adaptive (configured maximum 4); observed mean 1.48 drafted tokens per verify step (260 drafted, 208 accepted, 384 output), so no single specNumTokens is reported. Canonical prompt reasoning-v1, batch 1, temp 0, 1 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 7.436903023483604 tok/s.",
+ "outputSample": "The user wants me to answer four parts carefully. Let me work through each.\n\nPart 1: 7 members, budget 412 dollars. Motor driver costs 18.50, microcontroller 23.75, each member wants one of each plus a shared 3D-printer spool at 27.90. After buying everything, they split the remainder evenly on batteries priced at 6.35 each. How many batteries can they buy in total, and how much money is left over?\n\nLet me compute.\nEach member: motor driver 18.50 + microcontroller 23.75 = 42.25. For 7 members: 7 * 42.25 = 295.75. Plus shared spool 27.90 = 323.65. Budget 412. Remainder = 412 - 323.65 = 88.35.\n\nThey split the remainder evenly on batteries priced at 6.35 each. Hmm. \"split the remainder evenly on batteries\" \u2014 interpret: total remainder 88.35, split evenly among 7 members? Each member gets 88.35/7 = 12.6214... dollars. Each member buys batteries at 6.35 each. Each member can buy floor(12.6214/6.35) = floor(1.988) = 1 battery. So 7 batteries total, cost 7*6.35 = 44.45. Left over = 88.35 - 44.45 = 43.90.\n\nBut wait \u2014 \"split the remainder evenly on batteries\" could mean they divide the remainder evenly among members, and each member buys batteries with their share. Let's check: 88.35 / 7 = 12.621428... Each member can<|content_thinking|>The user wants me to answer four parts carefully. Let me work through each.\n\nPart 1: 7 members, budget 412 dollars. Motor driver costs 18.50, microcontroller 23.75, each member wants one of each plus a shared 3D-printer spool at 27.90. After buying everything, they split the remainder evenly on batteries priced at 6.35 each. How many batteries can they buy in total, and how much money is left over?\n\nLet me compute.\nEach member: motor driver 18.50 + microcontroller 23.75 = 42.25. For 7 members: 7 * 42.25 = 295.75. Plus shared spool 27.90 = 323.65. Budget 412. Remainder = 412 - 323.65 = 88.35.\n\nThey split the remainder evenly on batteries priced at 6.35 each. Hmm. \"split the remainder evenly on batteries\" \u2014 interpret: total remainder 88.35, split evenly among 7 members? Each member gets 88.35/7 = 12.6214... dollars. Each member buys batteries at 6.35 each. Each member can buy floor(12.6214/6.35) = floor(1.988) = 1 battery. So 7 batteries total, cost 7*6.35 = 44.45. Left over = 88.35 - 44.45 = 43.90.\n\nBut wait \u2014 \"split the remainder evenly on batteries\" could mean they divide the remainder evenly among members, and each member buys batteries with their share. Let's check: 88.35 / 7 = 12.621428... Each member can",
+ "outputSha256": "6d0440a5a362dac623ec50b67b5af944221c50815c2bd81a009535abb03aa27a",
+ "outputTokens": 384,
+ "peakVramGb": 10.16,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 11bcab8b2766b5e9726f374c8cf1efb6]\nYou are helping a small robotics club plan a weekend build. Work through each part carefully and show your reasoning.\n\n1. The club has 7 members and a budget of 412 dollars. A motor driver costs 18.50, a microcontroller 23.75, and each member wants one of each plus a shared 3D-printer spool at 27.90. After buying everything, they split the remainder evenly on batteries priced at 6.35 each. How many batteries can they buy in total, and how much money is left over?\n\n2. Two members disagree about wheel size. Alice says a larger wheel gives more torque at the ground; Ben says it gives more speed. Explain who is right, what tradeoff is actually involved, and how gear ratio changes the answer.\n\n3. Write a short, plain-English procedure (six to nine steps) for safely testing a new motor circuit for the first time, including what to check before applying power.\n\n4. Finally, propose one creative feature for the robot that would be unusual for a club project, and give two concrete risks with how you would mitigate each.\n\nAnswer all four parts in order with clear headings.",
+ "promptSha256": "9000edaadb16fc77ab78b39917245a03d4d7585c3ba770cb045a47a0e0683445",
+ "promptTokens": 295,
+ "quantization": "UD-IQ4_XS",
+ "tokSOut": 7.3,
+ "tokSPrefill": 8.7,
+ "tokSTotal": 7.9,
+ "ttftMs": 34309.89
+}

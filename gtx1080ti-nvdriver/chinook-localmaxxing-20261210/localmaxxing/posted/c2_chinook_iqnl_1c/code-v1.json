@@ -1,0 +1,91 @@
+{
+ "_runId": "cmxi08qdz00b9ml01dtgeuuvd",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "311235f837909261063128d154cdb4dcff890ca6",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "CHINOOK_HOST_RESERVE_MIB=1024 llama-server (Chinook main 311235f) -m ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --fnfl-single-card 0",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "bf16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+  "servedModelSource": "v1_models",
+  "specAcceptanceRate": 0.6556,
+  "specAcceptedTokens": 177,
+  "specDecoding": true,
+  "specDraftTokens": 270,
+  "specMethod": "ngram",
+  "splitMode": "none",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "custom",
+ "engineRepository": "https://github.com/danexpo/chinook",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 276,
+   "draft_n_accepted": 171,
+   "predicted_ms": 9428.766,
+   "predicted_n": 384,
+   "predicted_per_second": 40.62037386440601,
+   "predicted_per_token_ms": 24.618187989556134,
+   "prompt_ms": 2022.49,
+   "prompt_n": 251,
+   "prompt_per_second": 124.10444551023738,
+   "prompt_per_token_ms": 8.057729083665338
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 251,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 635
+  }
+ },
+ "engineVersion": "main",
+ "gpuPowerWatts": [
+  160.9
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 1,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 11
+ },
+ "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+ "modelRevision": "main",
+ "notes": "Chinook main 311235f defaults on 1 card (--fnfl-single-card 0): experts spill to host RAM with an LRU cache, KV bf16, n-gram lookup speculation (adaptive depth, max 2), no MTP drafter loaded. Draft depth is adaptive (configured maximum 2); observed mean 1.30 drafted tokens per verify step (270 drafted, 177 accepted, 384 output), so no single specNumTokens is reported. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 40.62037386440601 tok/s.",
+ "outputSample": "The user wants a CLI tool. Let me write clean, complete code using only stdlib.\n\nKey design decisions:\n- Streaming parse line by line, never crash.\n- Percentiles: collect latency samples per service. Could use reservoir or full list. For a small tool, storing all latencies per service is fine but memory-unbounded. I'll mention that. Actually let me store all samples but note the tradeoff, or use a bounded approach. Simpler: store all floats per service \u2014 fine for a log tally tool, and mention t-digest/quantile sketch as an alternative for huge streams. I'll keep full samples for exactness and note it.\n- Percentile method: nearest-rank on sorted samples (ceil(p*n) index), which is standard and deterministic, no interpolation. Explain why: simple, deterministic, matches common monitoring conventions, avoids inventing values between samples.\n- Validation: ts must parse as ISO-8601 (use datetime.fromisoformat, handle 'Z' suffix for older Python), level must be in set, service must be non-empty string, latency_ms must be a number (not bool), finite, non-negative.\n- --since drops earlier records. Question: do dropped records count as malformed? No \u2014 they're valid but filtered. Report them separately as \"filtered\".\n- Malformed lines counted with reasons, reported at end to stderr probably. I'll print summary to stdout and malformed details to stderr. Actually requirement says \"reported at the end\". I'll print malformed count to stdout summary and reasons breakdown to stderr.\n\nLet me write it.\n\nPython version: fromisoformat in 3.11+ handles 'Z'. I'll add a helper that replaces trailing Z with +00:00 for compatibility.\n\nAlso handle naive vs aware timestamps: if --since is aware and record",
+ "outputSha256": "2f804520ff8e2805cda4f8c5bd9ad9d8315537c21e7c30c37bec712265bf29c4",
+ "outputTokens": 384,
+ "peakVramGb": 10.27,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 8a7f2ed58806b8bd943ee18ab9e1c75f]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 251,
+ "quantization": "UD-IQ4_NL",
+ "tokSOut": 41.3,
+ "tokSPrefill": 124.1,
+ "tokSTotal": 55.6,
+ "ttftMs": 2015.8
+}

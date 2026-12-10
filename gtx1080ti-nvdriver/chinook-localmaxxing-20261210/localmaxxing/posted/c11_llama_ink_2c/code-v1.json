@@ -1,0 +1,80 @@
+{
+ "_runId": "cmxi30yt100dyml01nofbv66z",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "a105b19",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "commandSnippet": "~/llama.cpp-src/build/bin/llama-server -m ~/llama/models/chinook-smoke/Inkling-2-Mini-UD-IQ4_XS.gguf --host 127.0.0.1 --port 8099 --no-webui -ngl 99 -fa on -c 32768 -np 1 -t 7 -sm layer -ts 1,1 --n-cpu-moe 20",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "extraFlags": "--n-cpu-moe 20",
+  "flashAttn": true,
+  "gpuLayers": 99,
+  "iterations": 3,
+  "kvCacheDtype": "f16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "~/llama/models/chinook-smoke/Inkling-2-Mini-UD-IQ4_XS.gguf",
+  "servedModelSource": "v1_models",
+  "splitMode": "layer",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "llama.cpp",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 12,
+   "predicted_ms": 36486.203,
+   "predicted_n": 384,
+   "predicted_per_second": 10.497118595760703,
+   "predicted_per_token_ms": 95.26423759791123,
+   "prompt_ms": 2793.567,
+   "prompt_n": 231,
+   "prompt_per_second": 82.68998022957746,
+   "prompt_per_token_ms": 12.093363636363636
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "prompt_tokens": 243,
+   "prompt_tokens_details": {
+    "cached_tokens": 12
+   },
+   "total_tokens": 627
+  }
+ },
+ "engineVersion": "1.1.1-dev",
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 2,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 22
+ },
+ "hfId": "unsloth/Inkling-2-Mini-GGUF",
+ "modelRevision": "main",
+ "notes": "Stock llama.cpp a105b19: experts partly on CPU (--n-cpu-moe 20, the smallest value that loads; with no CPU experts the whole model lands on card 0 and runs out of memory even with -sm layer -ts 1,1), so this is not like-for-like with Chinook (all resident). KV f16, flash attention, no speculative decoding. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 10.497118595760703 tok/s.",
+ "outputSample": "The user wants a small CLI tool in Python called `logtally`. Requirements:\n- Reads newline-delimited JSON log records from stdin.\n- Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), optional `latency_ms` (number).\n- Prints per service: count of records by level and p50 and p95 of latency_ms (ignore records without latency).\n- Malformed lines counted and reported at end, never crash.\n- Support `--since <ISO timestamp>` flag that drops earlier records.\n- Standard library only.\n\nAfter code, explain in 2-3 sentences how percentiles computed and why, then list three edge cases a unit test suite should cover.\n\nLet me design:\n\n```python\n#!/usr/bin/env python3\nimport argparse\nimport json\nimport sys\nfrom datetime import datetime, timezone\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\ndef parse_ts(s):\n    # handle trailing Z\n    if isinstance(s, str) and s.endswith(('Z', 'z')):\n        s = s[:-1] + '+00:00'\n    dt = datetime.fromisoformat(s)\n    if dt.tzinfo is None:\n        # assume UTC? Or treat naive as UTC\n        dt = dt.replace(tzinfo=timezone.utc)\n    return dt\n```\n\nNote: `datetime.fromisoformat` in Python 3.7-3.10 doesn't parse 'Z', so handle that",
+ "outputSha256": "5607b5dec30a0def863087f9c66073cc7e81e15c541eaa38c11493ce48d238c9",
+ "outputTokens": 384,
+ "peakVramGb": 11.96,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: d2043bc8177e808b8a940ee7b57fe2e6]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 241,
+ "quantization": "UD-IQ4_XS",
+ "tokSOut": 10.6,
+ "tokSPrefill": 82.7,
+ "tokSTotal": 15.9,
+ "ttftMs": 3006.49
+}

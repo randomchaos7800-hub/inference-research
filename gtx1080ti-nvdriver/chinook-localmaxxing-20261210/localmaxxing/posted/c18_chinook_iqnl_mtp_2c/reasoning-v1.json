@@ -1,0 +1,94 @@
+{
+ "_runId": "cmxi5o9lf000gql01f0d6hy4j",
+ "backend": "cuda",
+ "batchSize": 1,
+ "contextLength": 32768,
+ "engineCommit": "311235f837909261063128d154cdb4dcff890ca6",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "reasoning-v1",
+  "commandSnippet": "CHINOOK_HOST_RESERVE_MIB=1024 llama-server (Chinook main 311235f) -m ~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf -md ~/llama/models/qwen4/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7",
+  "concurrency": 1,
+  "contextLength": 32768,
+  "iterations": 3,
+  "kvCacheDtype": "bf16",
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpDraftLayers": 1,
+  "mtpEnabled": true,
+  "numParallel": 1,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:reasoning-v1",
+  "servedModel": "~/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+  "servedModelSource": "v1_models",
+  "specAcceptanceRate": 0.7673,
+  "specAcceptedTokens": 211,
+  "specDecoding": true,
+  "specDraftTokens": 275,
+  "specMethod": "MTP",
+  "splitMode": "cached-TP",
+  "stream": true,
+  "temperature": 0,
+  "timeoutSeconds": 600,
+  "warmup": 2
+ },
+ "engineName": "custom",
+ "engineRepository": "https://github.com/danexpo/chinook",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 282,
+   "draft_n_accepted": 219,
+   "predicted_ms": 7023.394,
+   "predicted_n": 384,
+   "predicted_per_second": 54.53203963781613,
+   "predicted_per_token_ms": 18.337843342036553,
+   "prompt_ms": 1030.838,
+   "prompt_n": 312,
+   "prompt_per_second": 302.66637434786065,
+   "prompt_per_token_ms": 3.3039679487179487
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 312,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 696
+  }
+ },
+ "engineVersion": "main",
+ "gpuPowerWatts": [
+  144.3,
+  156.3
+ ],
+ "hardware": {
+  "cpu": "Intel Core i7-9700K",
+  "gpuCount": 2,
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "hwClass": "DISCRETE_GPU",
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)",
+  "ramGb": 47,
+  "vramGb": 22
+ },
+ "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+ "modelRevision": "main",
+ "notes": "Chinook with MTP sidecar (-md mtp-Qwen4-35B-A3B-Q8_0.gguf), the fair counterpart to the Strata MTP rows. Chinook main 311235f, 2 card(s), KV bf16, MTP drafter plus n-gram lookup (adaptive depth, max 2). Draft depth is adaptive (configured maximum 2); observed mean 1.59 drafted tokens per verify step (275 drafted, 211 accepted, 384 output), so no single specNumTokens is reported. Canonical prompt reasoning-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 54.53203963781613 tok/s.",
+ "outputSample": "The user wants four parts. Let me carefully compute part 1.\n\n7 members, budget $412.\nMotor driver: $18.50 each? \"A motor driver costs 18.50, a microcontroller 23.75, and each member wants one of each plus a shared 3D-printer spool at 27.90.\"\n\nSo each member wants one motor driver and one microcontroller: 7 \u00d7 (18.50 + 23.75) = 7 \u00d7 42.25 = 295.75.\nPlus shared spool: 27.90.\nTotal spent: 295.75 + 27.90 = 323.65.\nRemainder: 412 \u2212 323.65 = 88.35.\nBatteries at 6.35 each: 88.35 / 6.35 = 13.913... Let's compute: 6.35 \u00d7 13 = 82.55. 88.35 \u2212 82.55 = 5.80. 6.35 \u00d7 14 = 88.90 > 88.35. So 13 batteries, $5.80 left over.\n\n\"split the remainder evenly on batteries\" \u2014 hmm, \"they split the remainder evenly on batteries priced at 6.35 each\" \u2014 meaning they pool the remainder and buy batteries. 13 batteries total, $5.80 leftover. Could also mention per-member split: 13 batteries doesn't divide evenly among 7; 7 each would",
+ "outputSha256": "cd24d84f7c4cc7190c7d46876095391e8f73a5d125219d05976e3c03a71888cc",
+ "outputTokens": 384,
+ "peakVramGb": 20.54,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: ffdd73e9837ccfb434ed024ad5ba3110]\nYou are helping a small robotics club plan a weekend build. Work through each part carefully and show your reasoning.\n\n1. The club has 7 members and a budget of 412 dollars. A motor driver costs 18.50, a microcontroller 23.75, and each member wants one of each plus a shared 3D-printer spool at 27.90. After buying everything, they split the remainder evenly on batteries priced at 6.35 each. How many batteries can they buy in total, and how much money is left over?\n\n2. Two members disagree about wheel size. Alice says a larger wheel gives more torque at the ground; Ben says it gives more speed. Explain who is right, what tradeoff is actually involved, and how gear ratio changes the answer.\n\n3. Write a short, plain-English procedure (six to nine steps) for safely testing a new motor circuit for the first time, including what to check before applying power.\n\n4. Finally, propose one creative feature for the robot that would be unusual for a club project, and give two concrete risks with how you would mitigate each.\n\nAnswer all four parts in order with clear headings.",
+ "promptSha256": "9000edaadb16fc77ab78b39917245a03d4d7585c3ba770cb045a47a0e0683445",
+ "promptTokens": 317,
+ "quantization": "UD-IQ4_NL",
+ "tokSOut": 53.8,
+ "tokSPrefill": 302.7,
+ "tokSTotal": 85.9,
+ "ttftMs": 1036.58
+}
