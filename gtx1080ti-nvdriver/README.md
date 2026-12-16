@@ -22,6 +22,16 @@ Details: [qwen4/strata-quality-20261207/](qwen4/strata-quality-20261207/).
 
 **Update 12-09/10, a third engine and LocalMaxxing Verified runs:** [Chinook](https://github.com/danexpo/chinook) v0.9.1 to v0.9.4 and main ran clean on the two cards (no Xid, no wedge, no HTTP 500), and 36 runs were uploaded to LocalMaxxing with its fixed prompts. Same GGUF, same cards: on Qwen4-35B-A3B UD-IQ4_NL Strata is about 1.8x faster than Chinook (93.6 / 84.4 against 52.7 / 46.7 tok/s; Chinook's MTP sidecar moved it +2% / +6%); on the GSQ-RCO Q2_K_XL file Chinook is 1.4-1.7x faster than llama.cpp at decode (95.8 / 78.4 against 56.5 / 55.8) and llama.cpp prefills faster; on gemma-4-26B-A4B llama.cpp is faster (65.4 against 46.8 / 44.8), and LocalMaxxing's server flagged those two llama.cpp runs as above its decode ceiling for the card. Details, method and every run link: [chinook-localmaxxing-20261210/](chinook-localmaxxing-20261210/).
 
+**Update 12-11, a smaller quant and two-card determinism:** ISTA-DASLab's GSQ-RCO IQ3_XXS of Qwen4-35B-A3B runs on all three engines after we added native kernels to Strata and Chinook; Chinook on two cards reaches 127 / 114 tok/s with it, but its KL divergence from Q8_0 is 2.7-3.5x that of UD-IQ4_NL, so production stays on UD-IQ4_NL. A 20-task practical A/B tied 59/60 each (too easy to separate them). Strata PR #8738 added 25-28% prefill on that file on our cards. Details: [iq3xxs-20261211/](iq3xxs-20261211/). Same night: why our two-card Strata expert-parallel mode gave different answers to the same prompt, and the fix now in Strata PR #9420 (45 of 45 identical, no speed loss); a debug build of ours wedged the GPUs and the bench was rebooted: [strata-ep2-determinism-20261211/](strata-ep2-determinism-20261211/). Unsloth LoRA fine-tuning works on the 1080 Ti with a CUDA 12.6 PyTorch: [unsloth-pascal-20261211/](unsloth-pascal-20261211/).
+
+**Update 12-13 to 12-15, a third-party two-card engine:** Hypo30285's sFNX engines run unmodified on nvdriver, including their BAR1 peer-to-peer transport. Qwen4-35B-A3B (their Uncensored fine-tune) 102-116 tok/s on two cards; Inkling-2-Mini 150 tok/s with their drafter, reproduced token for token on a clean rebuild. Details and caveats: [sfnx-20261213/](sfnx-20261213/).
+
+**Update 12-14/15, DeepSeek V4.1 Flash (476B) on two 1080 Tis:** ISTA-DASLab's expert-pruned 2-bit DeepSeek runs: about 4 tok/s on llama.cpp, 7.3 tok/s warm on Strata's DeepSeek engine at 48 GB of RAM and 7.8-8.3 at 64 GB, after a Pascal fix in the engine (struct-held pointers compile to loads that skip L1 on sm_61; not a driver problem). **Two corrections:** the "DSpark 6.92 > 6.03" we posted compared a warm cache with a colder one (warm vs warm, DSpark is slower here), and the 7.15 tok/s we posted for the 1017 Coder came from a test build we could not reproduce (our rebuilds: 5.4-5.7). Details: [deepseek-v41-flash-20261214/](deepseek-v41-flash-20261214/). The 12-15 queue at 48 GB also ran Qwen3-Coder-Next 80B-A3B at 33.4 tok/s (llama.cpp, `--no-mmap`) and confirmed Chinook's fix for our two-card out-of-memory: [bench-queue-20261215/](bench-queue-20261215/).
+
+**Update 12-15, 64 GB of RAM:** a used RAM kit took the bench from 48 to 64 GB. At XMP 3200 the mixed sticks corrupted data on the first boot (one journal block on disk; scrub found nothing else); it runs at DDR4-2933 after a 20-minute stress test. Coder-Next lost 4% (33.4 -> 32.1); DeepSeek gained (7.32 -> 7.81/8.27); mmap became usable for the 48.7 GB model. Details: [ram-64gb-20261215/](ram-64gb-20261215/).
+
+**Driver notes 12-13 to 12-15:** stock-selected GP102 graphics firmware from nvdriver #1475 (no change on the 1080 Ti), a driver candidate that tested equal to production and was not installed, GP102 NVENC on both encoders ([driver-notes-20261213-14/](driver-notes-20261213-14/)); a cold-boot register read for #545 (the cards come up un-POSTed), a PMU DMEM dump for #1186, and the 1080 Ti running with every graphics firmware piece from NVIDIA's own R580 driver instead of linux-firmware ([driver-notes-20261215/](driver-notes-20261215/)). The first two steps toward Pascal support in the Windows driver, nvdriver-windows PRs #88 and #89, including the finding that NVIDIA's Windows 582.78 and Linux 580.178.04 Pascal firmware images are byte-identical: [nvdriver-windows-pascal-20261215/](nvdriver-windows-pascal-20261215/).
+
 nvdriver is a hobbyist project. This directory is a record of one card on one box, not a claim about
 the driver in general, and nothing here is a criticism of NVIDIA's driver: Pascal support in it is
 mature, and the 580 branch plus its CUDA userspace is what makes any of this run at all (nvdriver
@@ -30,7 +40,7 @@ replaces the kernel module only; `libcuda` and the rest are NVIDIA's 580.178.04 
 ## Setup
 
 - **Box:** used gaming PC bought 2026-12-02 for $400. EVGA GeForce GTX 1080 Ti (GP102, `10de:1b06`,
-  11 GB GDDR5X, VBIOS 86.02.39.00.90), Intel i7-9700K, ASUS Prime Z390-A, 16 GB DDR4-3200.
+  11 GB GDDR5X, VBIOS 86.02.39.00.90), Intel i7-9700K, ASUS Prime Z390-A, 16 GB DDR4-3200 (48 GB from the week of 12-07, 64 GB at DDR4-2933 from 12-15 evening; the folders say which they ran on).
   See [HARDWARE.md](../HARDWARE.md).
 - **OS:** openSUSE Tumbleweed, kernel 7.3.6-2-default. GPU is headless.
 - **Driver under test:** nvdriver `nvidia_rs.ko`, development branches for GP102 (the module build
@@ -272,5 +282,14 @@ without a cool-down, so its idle figure is not comparable.
 - `twocard-27b-speed-20261207/` — two-card Qwen4 and Qwen3.8-27B speed results.
 - `chinook-localmaxxing-20261210/` — Chinook v0.9.1 to main reports, LocalMaxxing Verified runs (36 uploads, posted bodies, links), method, per-run summaries.
 - `cudnn/` — test scripts and three logs.
+- `iq3xxs-20261211/` — Qwen4 GSQ-RCO IQ3_XXS: speed on three engines, KL divergence, 20-task A/B, Strata PR #8738 test, our native-kernel patches.
+- `strata-ep2-determinism-20261211/` — Strata two-card expert-parallel determinism and prefill (overnight report, harnesses, queue logs).
+- `unsloth-pascal-20261211/` — Unsloth LoRA on the 1080 Ti (report).
+- `sfnx-20261213/` — Hypo30285's sFNX engines (Qwen4 and Inkling-2-Mini) on two cards.
+- `deepseek-v41-flash-20261214/` — DeepSeek V4.1 Flash 1017 Coder and 1214 pruned: llama.cpp and Strata runs, the Pascal cached-load diagnosis, the engine patch, the DSpark and 7.15 corrections.
+- `bench-queue-20261215/` — 48 GB queue: Qwen3-Coder-Next 80B on llama.cpp, Chinook #48.
+- `ram-64gb-20261215/` — the 48 -> 64 GB upgrade: the bad XMP boot, stress test, Coder-Next before/after.
+- `driver-notes-20261213-14/`, `driver-notes-20261215/` — #1475 firmware test, candidate A/B, NVENC, cold-boot read, PMU DMEM dump, R580 graphics firmware.
+- `nvdriver-windows-pascal-20261215/` — nvdriver-windows steps 1 and 2 (VFIO A/B, firmware source).
 
 Paths and the hostname (`cha0tikbench`) are left as they were on the box.
