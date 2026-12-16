@@ -41,3 +41,7 @@
 - [STEP1-VFIO-RESULTS.md](STEP1-VFIO-RESULTS.md) -- step 1 pre-run record, both runs, log lines, restore
 - `step1-vfio/` -- PnP status after install and after reboot for A and B, host-side log of the card hand-off
 - [NOTES-STEP2.md](NOTES-STEP2.md) -- step 2 working notes, including the correction
+
+## 22:49: PR-1 read-only probe on the card (local branch, not yet a PR)
+
+A read-only state probe on the StartDevice refusal path (branch `pascal-readonly-probe` `a8f615d`, stacked on #88; validate_all 6/6) ran in the VFIO VM on a 1080 Ti: same Code 43 and clean unload, plus two `PreGspProbe` lines. The card arrived POSTed with 11264 MiB VRAM readable, because our Linux host driver had initialized it before the hand-off; we had expected the un-POSTed state seen after a full power-off. Details: [pr1-probe-vfio/](pr1-probe-vfio/). Also tonight: the complete GP102 firmware set (43 records) stages from 582.78 and passes validate_all 6/6 (local branch `pascal-firmware-gp102-full`, stacked on #89).
