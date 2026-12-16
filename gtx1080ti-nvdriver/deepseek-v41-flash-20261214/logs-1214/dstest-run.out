@@ -1,0 +1,59 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: claude deepseek v4.1 coder test 2026-12-14T10:40:19-08:00
+== Mon Dec 14 10:40:19 AM PST 2026 free:
+Mem:              46           0          21           0          25          45
+== ncmoe 40
+      inherited LD_LIBRARY_PATH=/home/dino/llama.cpp-src/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs
+59. [planned] exec: execvp /home/dino/llama.cpp-src/build/bin/llama-bench -m /home/dino/models/dsv41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf -ngl 99 -ncmoe 40 -fa on -t 7 -p 512 -n 64 -r 1
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | ------: | --: | --------------: | -------------------: |
+| deepseek41 ?B IQ2_XXS - 2.0625 bpw | 170.16 GiB |   476.66 B | CUDA       |  99 |         40 |       7 |   1 |           pp512 |         16.44 ± 0.00 |
+| deepseek41 ?B IQ2_XXS - 2.0625 bpw | 170.16 GiB |   476.66 B | CUDA       |  99 |         40 |       7 |   1 |            tg64 |          3.00 ± 0.00 |
+
+build: a105b19 (1)
+== ncmoe 34
+59. [planned] exec: execvp /home/dino/llama.cpp-src/build/bin/llama-bench -m /home/dino/models/dsv41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf -ngl 99 -ncmoe 34 -fa on -t 7 -p 512 -n 64 -r 1
+ggml_backend_cuda_buffer_type_alloc_buffer: allocating 12957.30 MiB on device 1: cudaMalloc failed: out of memory
+ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA1 buffer of size 13586716672
+llama_model_load: error loading model: unable to allocate CUDA1 buffer
+llama_model_load_from_file_impl: failed to load model
+llama_bench: error: failed to load model '/home/dino/models/dsv41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf'
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | ------: | --: | --------------: | -------------------: |
+== ncmoe 28
+59. [planned] exec: execvp /home/dino/llama.cpp-src/build/bin/llama-bench -m /home/dino/models/dsv41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf -ngl 99 -ncmoe 28 -fa on -t 7 -p 512 -n 64 -r 1
+ggml_backend_cuda_buffer_type_alloc_buffer: allocating 22542.30 MiB on device 1: cudaMalloc failed: out of memory
+ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA1 buffer of size 23637318400
+llama_model_load: error loading model: unable to allocate CUDA1 buffer
+llama_model_load_from_file_impl: failed to load model
+llama_bench: error: failed to load model '/home/dino/models/dsv41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf'
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | ------: | --: | --------------: | -------------------: |
+== quick answer check
+45. [planned] mkdir: create directory /tmp/rmapi-ns-gn2ykzfp/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-gn2ykzfp/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 282 symlinks /tmp/rmapi-ns-gn2ykzfp/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-gn2ykzfp/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-gn2ykzfp/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-gn2ykzfp/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-gn2ykzfp/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-gn2ykzfp/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-gn2ykzfp/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-gn2ykzfp/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-gn2ykzfp/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-gn2ykzfp/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/llama.cpp-src/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs
+59. [planned] exec: execvp /home/dino/llama.cpp-src/build/bin/llama-cli -m /home/dino/models/dsv41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf -ngl 99 -ncmoe 34 -fa on -t 7 -n 120 -no-cnv --temp 0 -p Write a Python function that returns the nth Fibonacci number iteratively.
+error: invalid argument: -no-cnv
+GPU_OWNER: free 2026-12-14T10:44:05-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}

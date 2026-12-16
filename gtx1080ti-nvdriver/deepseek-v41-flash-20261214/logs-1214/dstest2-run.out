@@ -1,0 +1,53 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: claude deepseek v4.1 coder test r2 2026-12-14T11:00:16-08:00
+== ncmoe 38 ts 1,1
+| deepseek41 ?B IQ2_XXS - 2.0625 bpw | 170.16 GiB |   476.66 B | CUDA       |  99 |         38 |       7 |   1 | 1.00         |           pp512 |         10.78 ± 0.00 |
+| deepseek41 ?B IQ2_XXS - 2.0625 bpw | 170.16 GiB |   476.66 B | CUDA       |  99 |         38 |       7 |   1 | 1.00         |            tg64 |          3.25 ± 0.00 |
+| deepseek41 ?B IQ2_XXS - 2.0625 bpw | 170.16 GiB |   476.66 B | CUDA       |  99 |         38 |       7 |   1 | 1.00         |           pp512 |         15.69 ± 0.00 |
+| deepseek41 ?B IQ2_XXS - 2.0625 bpw | 170.16 GiB |   476.66 B | CUDA       |  99 |         38 |       7 |   1 | 1.00         |            tg64 |          3.99 ± 0.00 |
+== ncmoe 36 ts 1,1
+llama_model_load: error loading model: unable to allocate CUDA0 buffer
+llama_bench: error: failed to load model '/home/dino/models/dsv41-coder/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf'
+| model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa | ts           |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ---------: | ------: | --: | ------------ | --------------: | -------------------: |
+== answer (ncmoe 40)
+Mode: real
+Staging directory: /tmp/rmapi-ns-fpq11th0
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-fpq11th0/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+ 5. [planned] write_file: empty mount point for /dev/null
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+ 7. [planned] write_file: empty mount point for /dev/zero
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+ 9. [planned] write_file: empty mount point for /dev/full
+Traceback (most recent call last):
+FileNotFoundError: [Errno 2] No such file or directory
+== perf line
+GPU_OWNER: free 2026-12-14T11:04:46-08:00
+ERROR: llama-qwen4.service exited before becoming healthy
+Hint: You are currently not seeing messages from other users and the system.
+      Users in the 'systemd-journal' group can see all messages. Pass -q to
+      turn off this notice.
+Dec 13 15:38:59 cha0tikbench llama-qwen4[346639]: [strata] thinking: 264 of max 300 tokens, 73.3 tok/s, 4 s
+Dec 13 15:39:00 cha0tikbench llama-qwen4[346639]: [strata] done: 300 tokens in 5 s (72.3 tok/s) (length, cancel=False), expert cache 82.3% hit (+0.1% of the routed experts over PCIe)
+Dec 13 15:39:00 cha0tikbench llama-qwen4[346639]: [strata] the reply reached max tokens while still thinking, so it has no answer: a thinking budget (reasoning_budget_tokens, in the request or in strata-<model>.json for every request) leaves room to answer
+Dec 13 18:46:25 cha0tikbench llama-qwen4[346639]: [strata] stopping (Ctrl+C again to end the engine at once) ...
+Dec 13 18:46:25 cha0tikbench llama-qwen4[346639]: [strata] stopped
+Dec 13 18:46:46 cha0tikbench llama-qwen4[368901]: [strata] Drafting: MTP (DFlash2 is for Qwen3.8-Flash-Next only)
+Dec 13 18:46:57 cha0tikbench llama-qwen4[368901]: ready: http://<lan-ip>:8040/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, API key required)
+Dec 13 18:46:57 cha0tikbench llama-qwen4[368901]:        open http://<lan-ip>:8040/ in a browser to chat; close this window to stop the model
+Dec 13 18:46:57 cha0tikbench llama-qwen4[368901]:        from other devices: http://<lan-ip>:8040/   (API: http://<lan-ip>:8040/v1)
+Dec 14 10:40:19 cha0tikbench llama-qwen4[368901]: [strata] stopping (Ctrl+C again to end the engine at once) ...
+Dec 14 10:40:19 cha0tikbench llama-qwen4[368901]: [strata] stopped
+Dec 14 10:44:28 cha0tikbench llama-qwen4[483462]: ready: http://<lan-ip>:8040/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, API key required)
+Dec 14 10:44:28 cha0tikbench llama-qwen4[483462]:        open http://<lan-ip>:8040/ in a browser to chat; close this window to stop the model
+Dec 14 10:44:28 cha0tikbench llama-qwen4[483462]:        from other devices: http://<lan-ip>:8040/   (API: http://<lan-ip>:8040/v1)
+Dec 14 11:00:15 cha0tikbench llama-qwen4[483462]: [strata] stopping (Ctrl+C again to end the engine at once) ...
+Dec 14 11:00:16 cha0tikbench llama-qwen4[483462]: [strata] stopped
+Dec 14 11:05:06 cha0tikbench llama-qwen4[487769]: ready: http://<lan-ip>:8040/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, API key required)
+Dec 14 11:05:06 cha0tikbench llama-qwen4[487769]:        open http://<lan-ip>:8040/ in a browser to chat; close this window to stop the model
+Dec 14 11:05:06 cha0tikbench llama-qwen4[487769]:        from other devices: http://<lan-ip>:8040/   (API: http://<lan-ip>:8040/v1)
+Dec 14 11:05:08 cha0tikbench llama-qwen4[487769]: [strata] stopping (Ctrl+C again to end the engine at once) ...

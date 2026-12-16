@@ -1,0 +1,125 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-4c8s5w4r
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-4c8s5w4r/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-4c8s5w4r/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-4c8s5w4r/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-4c8s5w4r/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-4c8s5w4r/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-4c8s5w4r/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-4c8s5w4r/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-4c8s5w4r/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-4c8s5w4r/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-4c8s5w4r/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-4c8s5w4r/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-4c8s5w4r/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-4c8s5w4r/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-4c8s5w4r/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-4c8s5w4r/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-4c8s5w4r/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-4c8s5w4r/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-4c8s5w4r/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-4c8s5w4r/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-4c8s5w4r/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-4c8s5w4r/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-4c8s5w4r/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-4c8s5w4r/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-4c8s5w4r/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-4c8s5w4r/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-4c8s5w4r/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-4c8s5w4r/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-4c8s5w4r/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-4c8s5w4r/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-4c8s5w4r/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-4c8s5w4r/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-4c8s5w4r/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-4c8s5w4r/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-4c8s5w4r/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-4c8s5w4r/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-4c8s5w4r/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-4c8s5w4r/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-4c8s5w4r/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-4c8s5w4r/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-4c8s5w4r/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-4c8s5w4r/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [planned] mkdir: create directory /tmp/rmapi-ns-4c8s5w4r/sys-module
+45. [planned] mkdir: create directory /tmp/rmapi-ns-4c8s5w4r/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-4c8s5w4r/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 282 symlinks /tmp/rmapi-ns-4c8s5w4r/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-4c8s5w4r/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-4c8s5w4r/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-4c8s5w4r/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-4c8s5w4r/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-4c8s5w4r/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-4c8s5w4r/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-4c8s5w4r/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-4c8s5w4r/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-4c8s5w4r/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64
+59. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+60. [planned] exec: execvp timeout 1500 /home/dino/engines/strata-venv/bin/python speed.py /home/dino/engines/strata-dsv41/build-dsv41-sm61/strata-dsv41 /home/dino/engines/strata-dsv41/pack-1214 0,1
+prompt tokens: 389
+wall s: 58.7  exit 0
+--- stderr tail
+exl3: CUDA0 decodes with v1.1.8's kernels
+exl3: CUDA0 gives a block 49152 bytes of shared memory, the several-activation kernels need 59392 - a verify window's tokens run one at a time there
+exl3: CUDA1 decodes with v1.1.8's kernels
+exl3: CUDA1 gives a block 49152 bytes of shared memory, the several-activation kernels need 59392 - a verify window's tokens run one at a time there
+ds4: tensor parallel 2 -> 1: the experts' 256-value blocks split n_ff 2304 no other way (each GPU its own layers)
+ds4: the one-GPU decode path (in-place pulls, windows streamed, landings): off (v1.1.27's path: not NVIDIA + one GPU)
+ds4: the experts VRAM leaves over (~55.4 GB) are read in place from the model's files (--mmap-experts off copies them into RAM) (61.9 GB of RAM free to keep them: the most-routed 0.0 GB read ahead; prompts in chunks of 4096)
+ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 14.3 s
+ds4: prompt path: the chunked pass from 96 tokens, windows of 16 below
+ds4: CUDA0 layers [0, 20]: weights 2.87 GB, experts 5.31 GB (625 of 4032 in VRAM), caches 0.01 GB, 576 MiB free
+ds4: CUDA1 layers [21, 39] + head: weights 2.83 GB, experts 5.50 GB (591 of 3648 in VRAM), caches 0.00 GB, 582 MiB free
+ds4: 6464 routed experts on the CPU lane (55.8 GB, in place in the model's files), 7 threads
+prompt: 389 tokens in 9433 ms (41.24 tok/s, windows of 4096)
+prompt's Engram rows: 18672, 85.9% without a read (repeats and the row cache), 2640 read
+dspark: 199 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+dspark per position (kept / reached):
+decode: 200 tokens in 25496 ms (7.81 tok/s); CPU lane: 22020 of 47760 experts, streamed to the GPU: 0; the cache moved 100 (205 in all)
+decode per token: layers 17.33 ms (of it: routing waits 0.00, CPU lane 78.97, the rest host launches), head wait 110.22, Engram reads 15.02
+Engram per token: 48 rows, 8.2% without a read (the row cache holds 11408 of 1016800), 44.1 read, the reads 28.40 ms from asking to the last one (left to wait: 15.02)
+decode reads from the disk: 20.2 MB a token
+store: 98.3% of the CPU lane's experts were in RAM (108.8 hits, 1.9 misses a token); read 16.5 MB a token (demand and guesses), the CPU lane waited 17.1 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 407 evictions, 0 failed reads; the GPU computed 0.0 experts a token from the store (0 slots visible)
+--- stdout tail
+67,37998,343,9832,513,8850,868,795,8850,223,19,2136,93478,201,671,25454,75593,270,2894,12740,538,6464,16,660,260,16453,13973,566,3189,270,2619,31222,8058,343,10688,11,9318,666,12927,270,3756,294,270,2894,12740,29,270,25454,23332,270,12740,20711,509,396,3756,343,5356,36357,14,469,538,260,23809,396,12927,260,7610,294,270,2305,797,455,13248,344,1539,1813,21655,832,270,982,6695,12,27650,9285,270,2502,12740,339,12,16221,93033,13248,438,3608,18,90,1457,18,37419,455,25454,23332,270,223,22,10531,592,12740,509,3756,3608,18,90,1457,18,66,305,9206,13248,438,3608,18,90,1457,22,108526,795,8850,223,20,2136,

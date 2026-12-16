@@ -1,0 +1,44 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: claude dsv41 1214 test round 2 2026-12-15T06:01:37-08:00
+== 06:01:37 start, phases: q1017 q1214 s1214 l1214 l1214d ppl
+Mem:              46           1           1           0          44          45
+== 06:01:37 strata quality 1017
+
+== 1017/fib exit 0 wall 36.6s tokens 59 | prompt: 23 tokens in 2860 ms (8.04 tok/s, windows of 4096) | dspark: 58 rounds, 0 drafts offered, 0 accepted (1.02 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows) | decode: 59 tokens in 10537 ms (5.50 tok/s); CPU lane: 6471 of 13920 experts, streamed to the GPU: 0; the cache moved 443 (451 in all)
+== 1017/bugfix exit 0 wall 61.3s tokens 179 | prompt: 114 tokens in 8747 ms (13.03 tok/s, windows of 4096) | dspark: 178 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows) | decode: 179 tokens in 31296 ms (5.69 tok/s); CPU lane: 17636 of 42720 experts, streamed to the GPU: 0; the cache moved 622 (746 in all)
+== 1017/explain exit 0 wall 41.1s tokens 70 | prompt: 40 tokens in 6103 ms (6.55 tok/s, windows of 4096) | dspark: 69 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows) | decode: 70 tokens in 14746 ms (4.68 tok/s); CPU lane: 11079 of 16560 experts, streamed to the GPU: 0; the cache moved 549 (565 in all)
+   rc 0
+== 06:03:57 strata quality 1214
+
+== 1214/fib exit 0 wall 36.0s tokens 54 | prompt: 23 tokens in 2561 ms (8.98 tok/s, windows of 4096) | dspark: 53 rounds, 0 drafts offered, 0 accepted (1.02 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows) | decode: 54 tokens in 10805 ms (4.91 tok/s); CPU lane: 6972 of 12720 experts, streamed to the GPU: 0; the cache moved 330 (338 in all)
+== 1214/bugfix exit 0 wall 68.4s tokens 226 | prompt: 114 tokens in 8550 ms (13.33 tok/s, windows of 4096) | dspark: 225 rounds, 0 drafts offered, 0 accepted (1.00 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows) | decode: 226 tokens in 37703 ms (5.97 tok/s); CPU lane: 22257 of 54000 experts, streamed to the GPU: 0; the cache moved 573 (660 in all)
+== 1214/explain exit 0 wall 43.8s tokens 121 | prompt: 40 tokens in 4286 ms (9.33 tok/s, windows of 4096) | dspark: 120 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows) | decode: 121 tokens in 19158 ms (6.26 tok/s); CPU lane: 12874 of 28800 experts, streamed to the GPU: 0; the cache moved 577 (593 in all)
+   rc 0
+== 06:06:25 strata speed 1214
+prompt tokens: 389
+wall s: 62.2  exit 0
+prompt: 389 tokens in 9996 ms (38.91 tok/s, windows of 4096)
+dspark: 199 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+dspark per position (kept / reached):
+decode: 200 tokens in 33000 ms (6.03 tok/s); CPU lane: 21604 of 47760 experts, streamed to the GPU: 0; the cache moved 233 (353 in all)
+decode per token: layers 12.31 ms (of it: routing waits 0.00, CPU lane 122.98, the rest host launches), head wait 152.93, Engram reads 9.91
+store: 89.1% of the CPU lane's experts were in RAM (96.7 hits, 11.8 misses a token); read 102.2 MB a token (demand and guesses), the CPU lane waited 56.9 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 3309 of 3309, 2522 evictions, 0 failed
+   rc 0
+== 06:07:28 llama.cpp 1214-nodraft: -ncmoe 38
+   loaded at 06:08:05
+   prompt 389 tok at 1.80 tok/s | decode 200 tok at 2.60 tok/s | drafts offered - accepted -
+   text: '# How a CPU Executes an Instruction\n\nA CPU executes machine-code instructions through a repeating loop often called the **instruction cycle**. Below is the step-by-step flow, followed by the four opti'
+== 06:12:59 llama.cpp 1214-dspark: -ncmoe 38 -md /home/dino/models/dsv41-1214/dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 3
+   loaded at 06:13:40
+   prompt 389 tok at 1.33 tok/s | decode 200 tok at 2.77 tok/s | drafts offered 249 accepted 115
+   text: '# How a CPU Executes an Instruction\n\nA CPU executes machine-code instructions through a repeating loop often called the **instruction cycle**. Below is the step-by-step flow, followed by the four opti'
+== 06:19:45 perplexity 1017
+[1]1.1905,[2]1.2159,[3]1.1900,[4]1.2408,[5]1.2101,[6]1.1882,[7]1.2283,[8]1.3987,
+19.54.189.140 I Final estimate: PPL = 1.3987 +/- 0.03334
+== 06:39:41 perplexity 1214
+[1]1.3783,[2]1.2845,[3]1.2417,[4]1.2927,[5]1.2505,[6]1.2352,[7]1.2633,[8]1.4277,
+17.41.014.696 I Final estimate: PPL = 1.4277 +/- 0.03566
+== 06:57:23 done
+Mem:              46           1           1           0          45          45
+GPU_OWNER: free 2026-12-15T06:57:24-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}

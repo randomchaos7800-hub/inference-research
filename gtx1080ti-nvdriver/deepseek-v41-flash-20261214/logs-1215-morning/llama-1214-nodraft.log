@@ -1,0 +1,135 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-_vkprf_m
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-_vkprf_m/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-_vkprf_m/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-_vkprf_m/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-_vkprf_m/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-_vkprf_m/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-_vkprf_m/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-_vkprf_m/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-_vkprf_m/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-_vkprf_m/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-_vkprf_m/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-_vkprf_m/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-_vkprf_m/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-_vkprf_m/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-_vkprf_m/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-_vkprf_m/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-_vkprf_m/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-_vkprf_m/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-_vkprf_m/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-_vkprf_m/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-_vkprf_m/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-_vkprf_m/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-_vkprf_m/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-_vkprf_m/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-_vkprf_m/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-_vkprf_m/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-_vkprf_m/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-_vkprf_m/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-_vkprf_m/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-_vkprf_m/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-_vkprf_m/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-_vkprf_m/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-_vkprf_m/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-_vkprf_m/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-_vkprf_m/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-_vkprf_m/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-_vkprf_m/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-_vkprf_m/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-_vkprf_m/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-_vkprf_m/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-_vkprf_m/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-_vkprf_m/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [planned] mkdir: create directory /tmp/rmapi-ns-_vkprf_m/sys-module
+45. [planned] mkdir: create directory /tmp/rmapi-ns-_vkprf_m/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-_vkprf_m/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 283 symlinks /tmp/rmapi-ns-_vkprf_m/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-_vkprf_m/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-_vkprf_m/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-_vkprf_m/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-_vkprf_m/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-_vkprf_m/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-_vkprf_m/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-_vkprf_m/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-_vkprf_m/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-_vkprf_m/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/llama.cpp-1215/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64
+59. [planned] exec: execvp timeout 2400 /home/dino/llama.cpp-1215/build/bin/llama-server -m /home/dino/models/dsv41-1214/pruned-192/DeepSeek-V4.1-Flash-1214-GSQ-RCO-Coder192-IQ2_XXS-00001-of-00007.gguf -ngl 99 -ts 1,1 -c 4096 -ub 256 -fa on -t 7 -np 1 --host 127.0.0.1 --port 8099 --no-webui -ncmoe 38
+0.00.028.252 I srv  llama_server: initializing ...
+0.00.028.262 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.028.412 I srv  init_listene: The UI is disabled
+0.00.028.413 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.028.483 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.030.149 I srv    load_model: loading model '/home/dino/models/dsv41-1214/pruned-192/DeepSeek-V4.1-Flash-1214-GSQ-RCO-Coder192-IQ2_XXS-00001-of-00007.gguf'
+0.00.435.663 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.31.263.741 W resolve_fused_ops: layer 21 is assigned to device CUDA1 but fused DeepSeek V4 HC pre is assigned to device CUDA0 (usually due to missing support)
+0.31.263.744 W resolve_fused_ops: fused DeepSeek V4 HC pre not supported, set to disabled
+0.31.294.726 I cmn          init: llama threadpool init, n_threads = 7
+0.35.280.424 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.35.301.677 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.35.302.537 I srv  server_run_i: model loaded
+0.35.303.521 I srv  server_on_li: listening on http://127.0.0.1:8099
+0.36.164.442 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.36.164.464 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+2.34.010.849 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    129, progress = 0.33, t = 117.72 s / 1.10 tokens per second
+4.10.308.223 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    385, progress = 0.99, t = 214.14 s / 1.80 tokens per second
+4.53.210.384 I slot print_timing: id  0 | task 0 | n_gen =    100, tg =   2.41 t/s, tg_3s =   2.44 t/s
+4.56.663.860 I slot print_timing: id  0 | task 0 | n_gen =    109, tg =   2.43 t/s, tg_3s =   2.61 t/s
+4.59.972.454 I slot print_timing: id  0 | task 0 | n_gen =    118, tg =   2.45 t/s, tg_3s =   2.72 t/s
+5.03.013.269 I slot print_timing: id  0 | task 0 | n_gen =    127, tg =   2.48 t/s, tg_3s =   2.96 t/s
+5.06.198.117 I slot print_timing: id  0 | task 0 | n_gen =    137, tg =   2.52 t/s, tg_3s =   3.14 t/s
+5.09.608.804 I slot print_timing: id  0 | task 0 | n_gen =    148, tg =   2.56 t/s, tg_3s =   3.23 t/s
+5.12.725.498 I slot print_timing: id  0 | task 0 | n_gen =    159, tg =   2.61 t/s, tg_3s =   3.53 t/s
+5.15.813.520 I slot print_timing: id  0 | task 0 | n_gen =    166, tg =   2.59 t/s, tg_3s =   2.27 t/s
+5.18.949.866 I slot print_timing: id  0 | task 0 | n_gen =    172, tg =   2.56 t/s, tg_3s =   1.91 t/s
+5.21.999.536 I slot print_timing: id  0 | task 0 | n_gen =    181, tg =   2.58 t/s, tg_3s =   2.95 t/s
+5.25.394.226 I slot print_timing: id  0 | task 0 | n_gen =    190, tg =   2.58 t/s, tg_3s =   2.65 t/s
+5.28.592.167 I slot print_timing: id  0 | task 0 | n_gen =    199, tg =   2.59 t/s, tg_3s =   2.81 t/s
+5.28.779.199 I slot print_timing: id  0 | task 0 | prompt eval time =  216009.41 ms /   389 tokens (  555.29 ms per token,     1.80 tokens per second)
+5.28.779.202 I slot print_timing: id  0 | task 0 |        eval time =   76598.23 ms /   200 tokens (  384.92 ms per token,     2.60 tokens per second)
+5.28.779.203 I slot print_timing: id  0 | task 0 |       total time =  292607.64 ms /   589 tokens
+5.28.779.770 I slot print_timing: id  0 | task 0 |    graphs reused =        197
+5.28.779.773 I slot print_timing: id  0 | task 0 |   graph reallocs =          3    /     0        (same size) / (changed size)
+5.28.782.652 I slot      release: id  0 | task 0 | stop processing: n_tokens = 588, truncated = 0
+5.28.849.856 I srv    operator(): operator(): cleaning up before exit...
+5.28.854.439 W ~llama_context:      CUDA0 compute buffer size of 1183.8748 MiB, does not match expectation of 681.6279 MiB

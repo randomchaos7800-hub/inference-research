@@ -1,0 +1,18 @@
+# 1017 / fib  exit 0  wall 36.6s  tokens 59
+# prompt: 23 tokens in 2860 ms (8.04 tok/s, windows of 4096)
+# dspark: 58 rounds, 0 drafts offered, 0 accepted (1.02 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+# decode: 59 tokens in 10537 ms (5.50 tok/s); CPU lane: 6471 of 13920 experts, streamed to the GPU: 0; the cache moved 443 (451 in all)
+
+## PROMPT
+Write a Python function that returns the nth Fibonacci number iteratively. Reply with only the code.
+
+## REPLY
+```python
+def fibonacci(n):
+    if n < 0:
+        raise ValueError("n must be non-negative")
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+```<｜end▁of▁sentence｜>

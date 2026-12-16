@@ -1,0 +1,41 @@
+# 1214 / bugfix  exit 0  wall 68.4s  tokens 226
+# prompt: 114 tokens in 8550 ms (13.33 tok/s, windows of 4096)
+# dspark: 225 rounds, 0 drafts offered, 0 accepted (1.00 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+# decode: 226 tokens in 37703 ms (5.97 tok/s); CPU lane: 22257 of 54000 experts, streamed to the GPU: 0; the cache moved 573 (660 in all)
+
+## PROMPT
+This Python function has bugs. Find them and give the corrected function, with one sentence per bug explaining it. An empty list should return 0.0.
+
+```python
+def average(nums):
+    total = 0
+    for i in range(1, len(nums)):
+        total += nums[i]
+    return total / len(nums)
+
+print(average([2, 4, 6]))   # expected 4.0, prints 3.3333333333333335
+print(average([]))          # crashes
+```
+
+## REPLY
+# Bugs found
+
+1. **Loop starts at index 1 instead of 0** — `range(1, len(nums))` skips the first element, so `nums[0]` is never added to `total`.
+2. **Empty list causes division by zero** — when `nums` is empty, `len(nums)` is 0 and `total / len(nums)` raises `ZeroDivisionError`; the spec requires returning `0.0` instead.
+
+# Corrected function
+
+```python
+def average(nums):
+    if not nums:
+        return 0.0
+    total = 0
+    for i in range(len(nums)):
+        total += nums[i]
+    return total / len(nums)
+
+print(average([2, 4, 6]))   # 4.0
+print(average([]))          # 0.0
+```
+
+The first bug is fixed by starting the loop at index 0 (or using `for x in nums`), and the second by an early `if not nums: return 0.0` guard before dividing.<｜end▁of▁sentence｜>

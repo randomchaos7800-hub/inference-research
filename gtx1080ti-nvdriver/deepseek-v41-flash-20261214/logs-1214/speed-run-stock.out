@@ -1,0 +1,35 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: claude strata deepseek smoke 2026-12-14T11:22:39-08:00
+== speed
+
+prompt tokens: 389
+wall s: 100.2  exit 0
+--- stderr tail
+exl3: CUDA0 decodes with v1.1.8's kernels
+exl3: CUDA0 gives a block 49152 bytes of shared memory, the several-activation kernels need 59392 - a verify window's tokens run one at a time there
+exl3: CUDA1 decodes with v1.1.8's kernels
+exl3: CUDA1 gives a block 49152 bytes of shared memory, the several-activation kernels need 59392 - a verify window's tokens run one at a time there
+ds4: tensor parallel 2 -> 1: the experts' 256-value blocks split n_ff 2304 no other way (each GPU its own layers)
+ds4: the one-GPU decode path (in-place pulls, windows streamed, landings): off (v1.1.27's path: not NVIDIA + one GPU)
+ds4: the experts VRAM leaves over (~55.4 GB) are read in place from the model's files (--mmap-experts off copies them into RAM) (45.1 GB of RAM free to keep them: the most-routed 0.0 GB read ahead; prompts in chunks of 4096)
+ds4: RAM store: 42.3 GB of RAM free after the GPU's weights: store sized 30.3 GB, not 36.8
+ds4: RAM store: up to 2947 slots of 10.3 MB (30.3 GB), policy 0, 8 reader threads, unbuffered reads
+ds4: RAM store: 2947 of the profile's hottest experts read in (22.9 GB) in 6.5 s
+ds4: prompt path: the chunked pass from 96 tokens, windows of 16 below
+ds4: CUDA0 layers [0, 20]: weights 2.87 GB, experts 5.31 GB (625 of 4032 in VRAM), caches 0.01 GB, 576 MiB free
+ds4: CUDA1 layers [21, 39] + head: weights 2.83 GB, experts 5.50 GB (591 of 3648 in VRAM), caches 0.00 GB, 582 MiB free
+ds4: 6464 routed experts on the CPU lane (55.8 GB, in place in the model's files), 6 threads
+prompt: 389 tokens in 9792 ms (39.73 tok/s, windows of 4096)
+prompt's Engram rows: 18672, 85.9% without a read (repeats and the row cache), 2640 read
+dspark: 199 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+dspark per position (kept / reached):
+decode: 200 tokens in 74677 ms (2.66 tok/s); CPU lane: 21131 of 47760 experts, streamed to the GPU: 0; the cache moved 798 (937 in all)
+decode per token: layers 11.54 ms (of it: routing waits 0.00, CPU lane 105.59, the rest host launches), head wait 363.54, Engram reads 9.40
+Engram per token: 48 rows, 11.6% without a read (the row cache holds 11088 of 1016800), 42.5 read, the reads 15.80 ms from asking to the last one (left to wait: 9.40)
+decode reads from the disk: 185.6 MB a token
+store: 83.0% of the CPU lane's experts were in RAM (88.2 hits, 18.0 misses a token); read 155.5 MB a token (demand and guesses), the CPU lane waited 41.5 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 2947 of 2947, 4256 evictions, 0 failed reads; the GPU computed 0.0 experts a token from the store (0 slots visible)
+--- stdout tail
+2,223,19,16,93478,271,671,25454,21778,2346,270,12740,538,1009,4688,2136,8600,260,2305,734,26490,8308,14,260,36756,12740,8007,14,469,260,91249,11137,5607,295,260,9318,469,12740,17437,339,666,9832,11490,455,108639,469,12740,25019,23332,270,2894,1720,8308,17,101528,538,270,2305,734,12740,8007,343,71,3588,1042,260,26490,8308,5554,295,260,42285,14,469,260,91249,12740,295,260,17491,28499,2008,666,2919,9857,2511,11490,660,260,552,24695,14,270,12740,25019,23332,3608,42627,66,538,270,26490,8308,5554,1055,270,12740,9318,1936,59524,339,36954,372,223,20,16,5629,1184,271,671,14099,12740,344,25914,1055,411,
+== smoke exit 0
+GPU_OWNER: free 2026-12-14T11:24:20-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}

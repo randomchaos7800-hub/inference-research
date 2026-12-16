@@ -1,0 +1,56 @@
+diff --git a/src/dsv41/ds4_gguf.cu b/src/dsv41/ds4_gguf.cu
+index 68aa6d403..bb1b61d01 100644
+--- a/src/dsv41/ds4_gguf.cu
++++ b/src/dsv41/ds4_gguf.cu
+@@ -850,10 +850,15 @@ __global__ void __launch_bounds__(kThreads) mx_set_kernel(const SetK a) {
+ // the same on the tensor cores: a block BM rows x BN outputs, 8 warps each 16 rows x 32 outputs (2 fragments, gate and
+ // up: 4), a 32-value MXFP4 block of K a step (2 WMMA k-steps), the tiles in shared memory as F16
+ #if !defined(STRATA_USE_HIP)
++#if !defined(__CUDA_ARCH__) || __CUDA_ARCH__ >= 700
+ namespace wm = nvcuda::wmma;
++#endif
+ constexpr int kLdT = 40;   // halves a tile row (32 + 8: WMMA wants a multiple of 8; the pad spreads the banks)
+ template <bool GATE_UP>
+ __global__ void __launch_bounds__(kThreads) mx_set_tc_kernel(const SetK a) {
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ < 700
++    __trap();   // (Pascal: tc_ok() never launches this; <mma.h> has no WMMA below sm_70)
++#else
+     struct Tiles {
+         __half x[BM][kLdT], wg[BN][kLdT], wu[GATE_UP ? BN : 1][kLdT];
+     };
+@@ -940,6 +945,7 @@ __global__ void __launch_bounds__(kThreads) mx_set_tc_kernel(const SetK a) {
+         if (GATE_UP) a.h[lr * a.ldo + c0 + c] = __float2half_rn(swiglu(O.g[r][c], O.u[r][c], a.limit));
+         else a.y[lr * a.ldo + c0 + c] = O.g[r][c];
+     }
++#endif
+ }
+ #endif
+ #if defined(STRATA_USE_HIP)
+diff --git a/src/dsv41/ds4_iq.cu b/src/dsv41/ds4_iq.cu
+index 7d816d4aa..1463628f9 100644
+--- a/src/dsv41/ds4_iq.cu
++++ b/src/dsv41/ds4_iq.cu
+@@ -815,10 +815,15 @@ __global__ void __launch_bounds__(kThreads) set_kernel(const SetArgs a) {
+ 
+ #if !defined(STRATA_USE_HIP)
+ // the same on the tensor cores (sm_70+): 8 warps each 16 rows x 32 outputs, the tiles F16 in shared memory
++#if !defined(__CUDA_ARCH__) || __CUDA_ARCH__ >= 700
+ namespace wm = nvcuda::wmma;
++#endif
+ constexpr int kLdT = 40;
+ template <int T, bool GATE_UP>
+ __global__ void __launch_bounds__(kThreads) set_tc_kernel(const SetArgs a) {
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ < 700
++    __trap();   // (Pascal: tc_ok() never launches this; <mma.h> has no WMMA below sm_70)
++#else
+     struct Tiles {
+         __half x[BM][kLdT], wg[BN][kLdT], wu[GATE_UP ? BN : 1][kLdT];
+     };
+@@ -899,6 +904,7 @@ __global__ void __launch_bounds__(kThreads) set_tc_kernel(const SetArgs a) {
+         if (GATE_UP) a.h[lr * a.ldo + c0 + c] = __half_as_ushort(__float2half_rn(swiglu(O.g[r][c], O.u[r][c], a.limit)));
+         else a.y[lr * a.ldo + c0 + c] = O.g[r][c];
+     }
++#endif
+ }
+ #endif
+ 

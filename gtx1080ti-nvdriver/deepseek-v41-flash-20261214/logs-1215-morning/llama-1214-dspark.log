@@ -1,0 +1,144 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-my0jifak
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-my0jifak/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-my0jifak/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-my0jifak/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-my0jifak/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-my0jifak/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-my0jifak/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-my0jifak/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-my0jifak/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-my0jifak/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-my0jifak/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-my0jifak/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-my0jifak/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-my0jifak/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-my0jifak/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-my0jifak/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-my0jifak/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-my0jifak/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-my0jifak/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-my0jifak/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-my0jifak/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-my0jifak/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-my0jifak/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-my0jifak/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-my0jifak/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-my0jifak/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-my0jifak/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-my0jifak/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-my0jifak/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-my0jifak/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-my0jifak/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-my0jifak/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-my0jifak/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-my0jifak/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-my0jifak/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-my0jifak/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-my0jifak/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-my0jifak/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-my0jifak/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-my0jifak/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-my0jifak/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-my0jifak/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [planned] mkdir: create directory /tmp/rmapi-ns-my0jifak/sys-module
+45. [planned] mkdir: create directory /tmp/rmapi-ns-my0jifak/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-my0jifak/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 283 symlinks /tmp/rmapi-ns-my0jifak/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-my0jifak/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-my0jifak/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-my0jifak/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-my0jifak/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-my0jifak/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-my0jifak/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-my0jifak/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-my0jifak/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-my0jifak/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/llama.cpp-1215/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64
+59. [planned] exec: execvp timeout 2400 /home/dino/llama.cpp-1215/build/bin/llama-server -m /home/dino/models/dsv41-1214/pruned-192/DeepSeek-V4.1-Flash-1214-GSQ-RCO-Coder192-IQ2_XXS-00001-of-00007.gguf -ngl 99 -ts 1,1 -c 4096 -ub 256 -fa on -t 7 -np 1 --host 127.0.0.1 --port 8099 --no-webui -ncmoe 38 -md /home/dino/models/dsv41-1214/dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 3
+0.00.025.029 I srv  llama_server: initializing ...
+0.00.025.038 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.025.169 I srv  init_listene: The UI is disabled
+0.00.025.170 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.025.232 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.026.838 I srv    load_model: loading model '/home/dino/models/dsv41-1214/pruned-192/DeepSeek-V4.1-Flash-1214-GSQ-RCO-Coder192-IQ2_XXS-00001-of-00007.gguf'
+0.00.434.785 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.00.447.006 W operator(): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.00.530.359 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.30.143.560 W resolve_fused_ops: layer 21 is assigned to device CUDA1 but fused DeepSeek V4 HC pre is assigned to device CUDA0 (usually due to missing support)
+0.30.143.562 W resolve_fused_ops: fused DeepSeek V4 HC pre not supported, set to disabled
+0.30.168.985 I cmn          init: llama threadpool init, n_threads = 7
+0.33.439.124 I common_speculative_init_result: loading draft model '/home/dino/models/dsv41-1214/dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf'
+0.37.521.703 W resolve_fused_ops: layer 2 is assigned to device CUDA1 but fused DeepSeek V4 HC pre is assigned to device CUDA0 (usually due to missing support)
+0.37.521.707 W resolve_fused_ops: fused DeepSeek V4 HC pre not supported, set to disabled
+0.37.525.382 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 4096, kv_unified = 'false'
+0.37.525.405 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dspark'
+0.37.525.406 I common_speculative_impl_draft_dflash: - n_max=3, n_min=0, p_min=0.00
+0.37.525.406 I common_speculative_impl_draft_dflash: - block_size=5, mask_token_id=128799, n_extract=3
+0.37.525.410 I common_speculative_impl_draft_dspark: - sample_from_anchor=true, has_markov_context=false
+0.37.525.499 I init: DFlash target features via device buffer
+0.37.540.340 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.37.540.375 I srv  server_run_i: model loaded
+0.37.540.552 I srv  server_on_li: listening on http://127.0.0.1:8099
+0.40.048.988 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.40.049.007 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+3.31.854.334 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    129, progress = 0.33, t = 171.77 s / 0.75 tokens per second
+5.30.012.202 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens =    385, progress = 0.99, t = 289.90 s / 1.33 tokens per second
+6.10.912.158 I slot print_timing: id  0 | task 0 | n_gen =    100, tg =   2.51 t/s, tg_3s =   2.54 t/s
+6.14.343.044 I slot print_timing: id  0 | task 0 | n_gen =    110, tg =   2.54 t/s, tg_3s =   2.91 t/s
+6.17.506.072 I slot print_timing: id  0 | task 0 | n_gen =    120, tg =   2.59 t/s, tg_3s =   3.16 t/s
+6.21.567.451 I slot print_timing: id  0 | task 0 | n_gen =    128, tg =   2.54 t/s, tg_3s =   1.97 t/s
+6.25.195.350 I slot print_timing: id  0 | task 0 | n_gen =    140, tg =   2.59 t/s, tg_3s =   3.31 t/s
+6.29.298.724 I slot print_timing: id  0 | task 0 | n_gen =    153, tg =   2.63 t/s, tg_3s =   3.17 t/s
+6.32.847.682 I slot print_timing: id  0 | task 0 | n_gen =    163, tg =   2.64 t/s, tg_3s =   2.82 t/s
+6.36.240.184 I slot print_timing: id  0 | task 0 | n_gen =    175, tg =   2.69 t/s, tg_3s =   3.54 t/s
+6.39.591.536 I slot print_timing: id  0 | task 0 | n_gen =    184, tg =   2.69 t/s, tg_3s =   2.69 t/s
+6.43.007.169 I slot print_timing: id  0 | task 0 | n_gen =    198, tg =   2.76 t/s, tg_3s =   4.10 t/s
+6.43.293.745 I slot print_timing: id  0 | task 0 | prompt eval time =  291462.61 ms /   389 tokens (  749.26 ms per token,     1.33 tokens per second)
+6.43.293.748 I slot print_timing: id  0 | task 0 |        eval time =   71782.11 ms /   200 tokens (  360.71 ms per token,     2.77 tokens per second)
+6.43.293.749 I slot print_timing: id  0 | task 0 |       total time =  363244.71 ms /   589 tokens
+6.43.295.286 I slot print_timing: id  0 | task 0 |    graphs reused =         80
+6.43.295.288 I slot print_timing: id  0 | task 0 |   graph reallocs =          2    /     0        (same size) / (changed size)
+6.43.299.592 I slot print_timing: id  0 | task 0 | draft acceptance = 0.46185 (  115 accepted /   249 generated), mean len =  2.37
+6.43.300.659 I slot      release: id  0 | task 0 | stop processing: n_tokens = 588, truncated = 0
+6.43.387.752 I srv    operator(): operator(): cleaning up before exit...
+6.43.420.559 W ~llama_context:      CUDA0 compute buffer size of 1183.9041 MiB, does not match expectation of 681.6279 MiB

@@ -1,0 +1,101 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: claude dsv41 1214 pruned vs 1017 test 2026-12-15T05:56:04-08:00
+== 05:56:04 start, phases: s1017 q1017 q1214 s1214 s1214d l1214 l1214d ppl
+Mem:              46           1          21           0          25          45
+== 05:56:04 strata speed 1017
+prompt tokens: 389
+wall s: 70.7  exit 0
+prompt: 389 tokens in 10669 ms (36.46 tok/s, windows of 4096)
+dspark: 199 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+dspark per position (kept / reached):
+decode: 200 tokens in 37017 ms (5.38 tok/s); CPU lane: 22074 of 47760 experts, streamed to the GPU: 0; the cache moved 794 (877 in all)
+decode per token: layers 20.37 ms (of it: routing waits 0.00, CPU lane 139.00, the rest host launches), head wait 165.06, Engram reads 17.95
+store: 84.9% of the CPU lane's experts were in RAM (94.2 hits, 16.7 misses a token); read 144.2 MB a token (demand and guesses), the CPU lane waited 66.0 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 3309 of 3309, 3994 evictions, 0 failed
+   rc 0
+== 05:57:15 strata quality 1017
+
+Traceback (most recent call last):
+  File "/home/dino/engines/dsv41-1214-results/quality.py", line 7, in <module>
+    import smoke
+ModuleNotFoundError: No module named 'smoke'
+   rc 1
+== 05:57:16 strata quality 1214
+
+Traceback (most recent call last):
+  File "/home/dino/engines/dsv41-1214-results/quality.py", line 7, in <module>
+    import smoke
+ModuleNotFoundError: No module named 'smoke'
+   rc 1
+== 05:57:16 strata speed 1214
+prompt tokens: 389
+wall s: 65.8  exit 0
+prompt: 389 tokens in 15041 ms (25.86 tok/s, windows of 4096)
+dspark: 199 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+dspark per position (kept / reached):
+decode: 200 tokens in 40340 ms (4.93 tok/s); CPU lane: 26432 of 47760 experts, streamed to the GPU: 0; the cache moved 1213 (1295 in all)
+decode per token: layers 16.66 ms (of it: routing waits 0.00, CPU lane 158.51, the rest host launches), head wait 185.15, Engram reads 14.26
+store: 81.8% of the CPU lane's experts were in RAM (108.7 hits, 24.2 misses a token); read 208.0 MB a token (demand and guesses), the CPU lane waited 55.1 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 3309 of 3309, 2524 evictions, 0 faile
+   rc 0
+== 05:58:22 strata speed 1214-dspark
+prompt tokens: 389
+wall s: 54.9  exit 0
+prompt: 389 tokens in 8977 ms (43.33 tok/s, windows of 4096)
+dspark: 94 rounds, 157 drafts offered, 105 accepted (2.13 tokens a round); drafting 15.83 ms a round, verifying 22321.7 ms in all (0 windows)
+dspark per position (kept / reached): 1: 47/61 77% 2: 31/39 79% 3: 15/18 83% 4: 7/8 88% 5: 5/7 71%
+decode: 200 tokens in 28741 ms (6.92 tok/s); CPU lane: 43235 of 63705 experts, streamed to the GPU: 0; the cache moved 57 (100 in all)
+decode per token: layers 6.33 ms (of it: routing waits 0.00, CPU lane 92.52, the rest host launches), head wait 103.09, Engram reads 4.36
+store: 91.3% of the CPU lane's experts were in RAM (120.3 hits, 11.5 misses a token); read 99.1 MB a token (demand and guesses), the CPU lane waited 7.7 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 3309 of 3309, 2939 evictions, 0 failed 
+   rc 0
+== 05:59:17 llama.cpp 1214-nodraft: -ncmoe 38
+   server did not come up; log tail:
+/home/dino/llama.cpp-1215/build/bin/libllama-common.so.1(_Z23common_init_from_paramsR13common_paramsb+0x40b) [0x7f32d3eade3b]
+/home/dino/llama.cpp-1215/build/bin/libllama-server-impl.so(_ZN19server_context_impl10load_modelER13common_params+0x64c) [0x7f32d441124c]
+/home/dino/llama.cpp-1215/build/bin/libllama-server-impl.so(+0x1158bd) [0x7f32d43158bd]
+/home/dino/llama.cpp-1215/build/bin/libllama-server-impl.so(_Z12llama_serveriPPc+0x108) [0x7f32d43167f8]
+/lib64/libc.so.6(+0x2b53e) [0x7f32c682b53e]
+/lib64/libc.so.6(__libc_start_main+0x8d) [0x7f32c682b66b]
+/home/dino/llama.cpp-1215/build/bin/llama-server() [0x401075]
+timeout: the monitored command dumped core
+./run1214.sh: line 72: 690992 Aborted                    sudo env LD_LIBRARY_PATH=$LB:$CU $LNCH -- timeout 2400 $LB/llama-server -m $M14 -ngl 99 -ts 1,1 -c 4096 -ub 256 -fa on -t 7 -np 1 --host 127.0.0.1 --port 8099 --no-webui "$@" > $R/logs/llama-$label.log 2>&1
+== 05:59:48 llama.cpp 1214-dspark: -ncmoe 38 -md /home/dino/models/dsv41-1214/dspark-DeepSeek-V4.1-Flash-1214-Q8_0.gguf --spec-type draft-dspark --spec-draft-n-max 3
+   server did not come up; log tail:
+/home/dino/llama.cpp-1215/build/bin/libllama-common.so.1(_Z23common_init_from_paramsR13common_paramsb+0x40b) [0x7f431d2ade3b]
+/home/dino/llama.cpp-1215/build/bin/libllama-server-impl.so(_ZN19server_context_impl10load_modelER13common_params+0x64c) [0x7f431d81124c]
+/home/dino/llama.cpp-1215/build/bin/libllama-server-impl.so(+0x1158bd) [0x7f431d7158bd]
+/home/dino/llama.cpp-1215/build/bin/libllama-server-impl.so(_Z12llama_serveriPPc+0x108) [0x7f431d7167f8]
+/lib64/libc.so.6(+0x2b53e) [0x7f430fc2b53e]
+/lib64/libc.so.6(__libc_start_main+0x8d) [0x7f430fc2b66b]
+/home/dino/llama.cpp-1215/build/bin/llama-server() [0x401075]
+timeout: the monitored command dumped core
+./run1214.sh: line 72: 691062 Aborted                    sudo env LD_LIBRARY_PATH=$LB:$CU $LNCH -- timeout 2400 $LB/llama-server -m $M14 -ngl 99 -ts 1,1 -c 4096 -ub 256 -fa on -t 7 -np 1 --host 127.0.0.1 --port 8099 --no-webui "$@" > $R/logs/llama-$label.log 2>&1
+== 06:00:18 perplexity 1017
+./run1214.sh: line 84: 691356 Aborted                    sudo env LD_LIBRARY_PATH=$LB:$CU $LNCH -- timeout 1800 $LB/llama-perplexity -m ${m#*:} -ngl 99 -ncmoe 38 -ts 1,1 -c 512 -b 512 -ub 256 -fa on -t 7 --chunks 8 -f $R/ppl-text.py > $R/logs/ppl-${m%%:*}.log 2>&1
+== 06:00:54 perplexity 1214
+./run1214.sh: line 84: 691376 Aborted                    sudo env LD_LIBRARY_PATH=$LB:$CU $LNCH -- timeout 1800 $LB/llama-perplexity -m ${m#*:} -ngl 99 -ncmoe 38 -ts 1,1 -c 512 -b 512 -ub 256 -fa on -t 7 --chunks 8 -f $R/ppl-text.py > $R/logs/ppl-${m%%:*}.log 2>&1
+== 06:01:31 done
+Mem:              46           1           0           0          45          45
+GPU_OWNER: free 2026-12-15T06:01:31-08:00
+ERROR: llama-qwen4.service exited before becoming healthy
+Hint: You are currently not seeing messages from other users and the system.
+      Users in the 'systemd-journal' group can see all messages. Pass -q to
+      turn off this notice.
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:   File "<frozen runpy>", line 88, in _run_code
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:   File "/home/dino/engines/strata/terminal/serve/server.py", line 10577, in <module>
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:     sys.exit(main())
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:              ~~~~^^
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:   File "/home/dino/engines/strata/terminal/serve/server.py", line 9692, in main
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:     return _main(argv, lifecycle_event=lifecycle_event, interrupt_exit_code=interrupt_exit_code)
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:   File "/home/dino/engines/strata/terminal/serve/server.py", line 10198, in _main
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:     engine = start_engine_or_fallback(cfg, exe, effort_end, env, lazy, tok, offline=a.offline, batch_telemetry=a.batch_telemetry)
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:   File "/home/dino/engines/strata/terminal/serve/server.py", line 9467, in start_engine_or_fallback
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:     return StrataEngine(exe, engine_args(cfg, exe) + extra, cwd=cfg.get("cwd"), log=cfg.get("log"), env=env, lazy=lazy,
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:                         retry_args=mtp_retry_args(cfg, exe, extra or None), retry_vram_args=nodraft_retry_args(cfg, exe, extra or None),
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:                         inkling=inkling_kind.is_inkling(cfg))
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:   File "/home/dino/engines/strata/terminal/serve/server.py", line 975, in __init__
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:     line = ready_q.get(timeout=left if left is None or ready_window is None else min(left, READY_POLL_S))
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:   File "/usr/lib64/python3.13/queue.py", line 210, in get
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:     self.not_empty.wait(remaining)
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:   File "/usr/lib64/python3.13/threading.py", line 363, in wait
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]:     gotit = waiter.acquire(True, timeout)
+Dec 15 06:01:37 cha0tikbench llama-qwen4[691537]: KeyboardInterrupt

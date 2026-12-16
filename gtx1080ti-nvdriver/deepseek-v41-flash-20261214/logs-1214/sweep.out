@@ -1,0 +1,54 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: claude strata deepseek tuning sweep 2026-12-14T11:29:27-08:00
+=== --cpu-threads 7
+wall s: 101.9  exit 0
+ds4: RAM store: 42.6 GB of RAM free after the GPU's weights: store sized 30.6 GB, not 36.8
+ds4: RAM store: up to 2983 slots of 10.3 MB (30.6 GB), policy 0, 8 reader threads, unbuffered reads
+ds4: RAM store: 2983 of the profile's hottest experts read in (23.2 GB) in 6.9 s
+prompt: 389 tokens in 9623 ms (40.42 tok/s, windows of 4096)
+decode: 200 tokens in 76060 ms (2.62 tok/s); CPU lane: 22043 of 47760 experts, streamed to the GPU: 0; the cache moved 761 (921 in all)
+decode per token: layers 9.37 ms (of it: routing waits 0.00, CPU lane 110.80, the rest host launches), head wait 372.24, Engram reads 7.06
+store: 83.1% of the CPU lane's experts were in RAM (92.1 hits, 18.7 misses a token); read 161.8 MB a token (demand and guesses), the CPU lane waited 41.3 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 2983 of 
+Mem:              46           1          32           0          14          45
+=== --cpu-threads 8
+wall s: 106.4  exit 0
+ds4: RAM store: 42.4 GB of RAM free after the GPU's weights: store sized 30.4 GB, not 36.8
+ds4: RAM store: up to 2963 slots of 10.3 MB (30.4 GB), policy 0, 8 reader threads, unbuffered reads
+ds4: RAM store: 2963 of the profile's hottest experts read in (23.0 GB) in 6.4 s
+prompt: 389 tokens in 9610 ms (40.48 tok/s, windows of 4096)
+decode: 200 tokens in 81036 ms (2.46 tok/s); CPU lane: 20929 of 47760 experts, streamed to the GPU: 0; the cache moved 720 (902 in all)
+decode per token: layers 7.12 ms (of it: routing waits 0.00, CPU lane 126.36, the rest host launches), head wait 399.33, Engram reads 4.91
+store: 83.5% of the CPU lane's experts were in RAM (87.8 hits, 17.4 misses a token); read 149.9 MB a token (demand and guesses), the CPU lane waited 43.0 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 2963 of 
+Mem:              46           1          31           0          14          45
+=== --cpu-threads 7 --ssd-cache 34
+wall s: 100.4  exit 0
+ds4: RAM store: up to 3309 slots of 10.3 MB (34.0 GB), policy 0, 8 reader threads, unbuffered reads
+ds4: RAM store: 3309 of the profile's hottest experts read in (25.7 GB) in 7.2 s
+prompt: 389 tokens in 9613 ms (40.47 tok/s, windows of 4096)
+decode: 200 tokens in 74165 ms (2.68 tok/s); CPU lane: 21137 of 47760 experts, streamed to the GPU: 0; the cache moved 730 (908 in all)
+decode per token: layers 7.33 ms (of it: routing waits 0.00, CPU lane 98.29, the rest host launches), head wait 364.66, Engram reads 5.00
+store: 86.0% of the CPU lane's experts were in RAM (91.3 hits, 14.9 misses a token); read 128.8 MB a token (demand and guesses), the CPU lane waited 33.1 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 3309 of 
+Mem:              46           0          34           0          11          45
+=== --cpu-threads 7 --ssd-policy lfu
+wall s: 101.7  exit 0
+ds4: RAM store: 42.3 GB of RAM free after the GPU's weights: store sized 30.3 GB, not 36.9
+ds4: RAM store: up to 2947 slots of 10.3 MB (30.3 GB), policy 1, 8 reader threads, unbuffered reads
+ds4: RAM store: 2947 of the profile's hottest experts read in (22.9 GB) in 6.7 s
+prompt: 389 tokens in 9654 ms (40.30 tok/s, windows of 4096)
+decode: 200 tokens in 75942 ms (2.62 tok/s); CPU lane: 21202 of 47760 experts, streamed to the GPU: 0; the cache moved 735 (912 in all)
+decode per token: layers 7.76 ms (of it: routing waits 0.00, CPU lane 107.45, the rest host launches), head wait 373.00, Engram reads 5.46
+store: 82.8% of the CPU lane's experts were in RAM (88.2 hits, 18.4 misses a token); read 159.1 MB a token (demand and guesses), the CPU lane waited 40.9 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 2947 of 
+Mem:              46           1          31           0          14          45
+=== --cpu-threads 7 --experts 5
+wall s: 98.0  exit 0
+ds4: RAM store: 42.4 GB of RAM free after the GPU's weights: store sized 30.4 GB, not 36.8
+ds4: RAM store: up to 2959 slots of 10.3 MB (30.4 GB), policy 0, 8 reader threads, unbuffered reads
+ds4: RAM store: 2959 of the profile's hottest experts read in (23.0 GB) in 6.1 s
+prompt: 389 tokens in 9000 ms (43.22 tok/s, windows of 4096)
+decode: 200 tokens in 73607 ms (2.70 tok/s); CPU lane: 17013 of 39800 experts, streamed to the GPU: 0; the cache moved 725 (890 in all)
+decode per token: layers 7.71 ms (of it: routing waits 0.00, CPU lane 91.16, the rest host launches), head wait 361.28, Engram reads 5.43
+store: 82.1% of the CPU lane's experts were in RAM (70.2 hits, 15.3 misses a token); read 132.2 MB a token (demand and guesses), the CPU lane waited 37.3 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 2959 of 
+Mem:              46           1          31           0          14          45
+=== SWEEP DONE
+GPU_OWNER: free 2026-12-14T11:37:58-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
