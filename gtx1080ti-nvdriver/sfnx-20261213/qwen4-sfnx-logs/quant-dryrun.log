@@ -1,0 +1,71 @@
+ggml_cuda_init: failed to initialize CUDA: no CUDA-capable device is detected
+version: 1.1.1-dev (build 1, commit a105b19)
+built with GNU 14.4.0 for Linux x86_64
+llama_quantize: calculating quantization size for '/home/dino/hypo-sfnx/models/q8/Qwen4-35B-A3B-Uncensored-Q8_0-Z420-00001-of-00002.gguf' as Q8_0
+llama_model_loader: additional 1 GGUFs metadata loaded.
+llama_model_loader: loaded meta data with 69 key-value pairs and 912 tensors from /home/dino/hypo-sfnx/models/q8/Qwen4-35B-A3B-Uncensored-Q8_0-Z420-00001-of-00002.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = qwen4exp
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                     general.sampling.top_k i32              = 20
+llama_model_loader: - kv   3:                     general.sampling.top_p f32              = 0.950000
+llama_model_loader: - kv   4:                      general.sampling.temp f32              = 1.000000
+llama_model_loader: - kv   5:                         general.size_label str              = 256x23B
+llama_model_loader: - kv   6:                            general.license str              = apache-2.0
+llama_model_loader: - kv   7:                               general.tags arr[str,1]       = ["image-text-to-text"]
+llama_model_loader: - kv   8:                       qwen4exp.block_count u32              = 41
+llama_model_loader: - kv   9:                    qwen4exp.context_length u32              = 1048576
+llama_model_loader: - kv  10:                  qwen4exp.embedding_length u32              = 2048
+llama_model_loader: - kv  11:              qwen4exp.attention.head_count u32              = 16
+llama_model_loader: - kv  12:           qwen4exp.attention.head_count_kv u32              = 2
+llama_model_loader: - kv  13:           qwen4exp.rope.dimension_sections arr[i32,4]       = [11, 11, 10, 0]
+llama_model_loader: - kv  14:                    qwen4exp.rope.freq_base f32              = 10000000.000000
+llama_model_loader: - kv  15:  qwen4exp.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv  16:                      qwen4exp.expert_count u32              = 256
+llama_model_loader: - kv  17:                 qwen4exp.expert_used_count u32              = 8
+llama_model_loader: - kv  18:              qwen4exp.attention.key_length u32              = 256
+llama_model_loader: - kv  19:            qwen4exp.attention.value_length u32              = 256
+llama_model_loader: - kv  20:        qwen4exp.expert_feed_forward_length u32              = 512
+llama_model_loader: - kv  21: qwen4exp.expert_shared_feed_forward_length u32              = 512
+llama_model_loader: - kv  22:              qwen4exp.nextn_predict_layers u32              = 1
+llama_model_loader: - kv  23:                   qwen4exp.ssm.conv_kernel u32              = 4
+llama_model_loader: - kv  24:                    qwen4exp.ssm.state_size u32              = 128
+llama_model_loader: - kv  25:                   qwen4exp.ssm.group_count u32              = 16
+llama_model_loader: - kv  26:                qwen4exp.ssm.time_step_rank u32              = 32
+llama_model_loader: - kv  27:                    qwen4exp.ssm.inner_size u32              = 4096
+llama_model_loader: - kv  28:        qwen4exp.attention.recurrent_layers arr[bool,41]     = [true, true, true, false, true, true,...
+llama_model_loader: - kv  29:           qwen4exp.full_attention_interval u32              = 4
+llama_model_loader: - kv  30:              qwen4exp.rope.dimension_count u32              = 64
+llama_model_loader: - kv  31:            qwen4exp.hyper_connection.count u32              = 4
+llama_model_loader: - kv  32:         qwen4exp.hyper_connection.low_rank u32              = 256
+... [trimmed: 1120 lines] ...
+[ 888/ 912] blk.40.attn_v.weight                 - [  2048,    512,      1,      1], type =   q8_0, size = 1.06 MiB
+[ 889/ 912] blk.40.ffn_down_exps.weight          - [   512,   2048,    256,      1], type =   q8_0, size = 272.00 MiB -> 144.00 MiB (q4_K)
+[ 890/ 912] blk.40.ffn_down_shexp.weight         - [   512,   2048,      1,      1], type =   q8_0, size = 1.06 MiB
+[ 891/ 912] blk.40.ffn_gate_exps.weight          - [  2048,    512,    256,      1], type =   q8_0, size = 272.00 MiB -> 144.00 MiB (q4_K)
+[ 892/ 912] blk.40.ffn_gate_inp.weight           - [  2048,    256,      1,      1], type =    f32, size = 2.00 MiB
+[ 893/ 912] blk.40.ffn_gate_inp_shexp.weight     - [  2048,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 894/ 912] blk.40.ffn_gate_shexp.weight         - [  2048,    512,      1,      1], type =   q8_0, size = 1.06 MiB
+[ 895/ 912] blk.40.ffn_up_exps.weight            - [  2048,    512,    256,      1], type =   q8_0, size = 272.00 MiB -> 144.00 MiB (q4_K)
+[ 896/ 912] blk.40.ffn_up_shexp.weight           - [  2048,    512,      1,      1], type =   q8_0, size = 1.06 MiB
+[ 897/ 912] blk.40.hc_attn_down_inject.weight    - [  8192,    260,      1,      1], type =   q8_0, size = 2.16 MiB
+[ 898/ 912] blk.40.hc_attn_norm.weight           - [  8192,      1,      1,      1], type =    f32, size = 0.03 MiB
+[ 899/ 912] blk.40.hc_attn_up.weight             - [   256,   8192,      1,      1], type =   q8_0, size = 2.12 MiB
+[ 900/ 912] blk.40.hc_ffn_down_inject.weight     - [  8192,    260,      1,      1], type =   q8_0, size = 2.16 MiB
+[ 901/ 912] blk.40.hc_ffn_norm.weight            - [  8192,      1,      1,      1], type =    f32, size = 0.03 MiB
+[ 902/ 912] blk.40.hc_ffn_up.weight              - [   256,   8192,      1,      1], type =   q8_0, size = 2.12 MiB
+[ 903/ 912] blk.40.indexer.k_norm.weight         - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 904/ 912] blk.40.indexer.k_proj.weight         - [  2048,    128,      1,      1], type =    f32, size = 1.00 MiB
+[ 905/ 912] blk.40.indexer.q_norm.weight         - [   128,      1,      1,      1], type =    f32, size = 0.00 MiB
+[ 906/ 912] blk.40.indexer.q_proj.weight         - [  2048,    512,      1,      1], type =    f32, size = 4.00 MiB
+[ 907/ 912] blk.40.nextn.eh_proj.weight          - [  4096,   2048,      1,      1], type =   q8_0, size = 8.50 MiB
+[ 908/ 912] blk.40.nextn.enorm.weight            - [  2048,      1,      1,      1], type =    f32, size = 0.01 MiB
+[ 909/ 912] blk.40.nextn.hc_head_down.weight     - [  8192,    256,      1,      1], type =   q8_0, size = 2.12 MiB
+[ 910/ 912] blk.40.nextn.hc_head_norm.weight     - [  8192,      1,      1,      1], type =    f32, size = 0.03 MiB
+[ 911/ 912] blk.40.nextn.hc_head_up.weight       - [   256,   8192,      1,      1], type =   q8_0, size = 2.12 MiB
+[ 912/ 912] blk.40.nextn.hnorm.weight            - [  8192,      1,      1,      1], type =    f32, size = 0.03 MiB
+llama_model_quantize_impl: model size  = 57231.07 MiB ( 8.5157 BPW)
+llama_model_quantize_impl: quant size  = 41487.07 MiB ( 6.1731 BPW)
+
+llama_quantize: quantize time =    99.13 ms
+llama_quantize:    total time =    99.13 ms

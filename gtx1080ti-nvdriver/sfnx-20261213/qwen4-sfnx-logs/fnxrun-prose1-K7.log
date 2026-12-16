@@ -1,0 +1,114 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-kpybch7r
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-kpybch7r/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-kpybch7r/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-kpybch7r/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-kpybch7r/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-kpybch7r/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-kpybch7r/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-kpybch7r/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-kpybch7r/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-kpybch7r/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-kpybch7r/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-kpybch7r/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-kpybch7r/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-kpybch7r/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-kpybch7r/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-kpybch7r/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-kpybch7r/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-kpybch7r/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-kpybch7r/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-kpybch7r/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-kpybch7r/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-kpybch7r/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-kpybch7r/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-kpybch7r/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-kpybch7r/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-kpybch7r/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-kpybch7r/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-kpybch7r/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-kpybch7r/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-kpybch7r/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-kpybch7r/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-kpybch7r/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-kpybch7r/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-kpybch7r/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-kpybch7r/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-kpybch7r/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-kpybch7r/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-kpybch7r/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-kpybch7r/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-kpybch7r/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-kpybch7r/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-kpybch7r/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [planned] mkdir: create directory /tmp/rmapi-ns-kpybch7r/sys-module
+45. [planned] mkdir: create directory /tmp/rmapi-ns-kpybch7r/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-kpybch7r/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 282 symlinks /tmp/rmapi-ns-kpybch7r/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-kpybch7r/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-kpybch7r/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-kpybch7r/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-kpybch7r/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-kpybch7r/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-kpybch7r/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-kpybch7r/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-kpybch7r/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-kpybch7r/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+59. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+60. [planned] exec: execvp /home/dino/hypo-sfnx/fnxenv.sh bin/fnx_run /home/dino/hypo-sfnx/models/q4k/Qwen4-35B-A3B-Uncensored-Q4_K-Z420-00001-of-00002.gguf dflash2 /home/dino/hypo-sfnx/models/q8/dflash2/Qwen4-35B-A3B-Dflash2-Q8_0.gguf ref/prose1.bin 512 7
+fnx: FNX_SKIP_BAR1_CHECK=1: the cards' BAR1 is not checked against their memory
+fnx: token_embd.weight and per_layer_token_embd.weight (22.3 GB) locked in RAM in 0.5 s
+fnx: n-gram table: per_layer_token_embd.weight locked in RAM (FNX_NGRAM=ram)
+fnx: VRAM budget (GPU1 reserve 1024 MiB, overhead 2624 MiB/card, non-routed 2024 MiB/card, avail 5.23 GiB/card for hot experts): keeping >= 6.41 GiB of routed experts in host RAM
+fnx: 3890 of 10240 routed experts (6.41 GiB) in RAM (ExpertCache), 6350 (10.46 GiB) in VRAM, ranked by data/expert-routes-qwen4-35b.bin
+fnx: weights read in 6.1 s of reading (18.6 GB from the disk, 2.1 GB from the page cache), placed in 6.8 s
+dflash2: loaded (5 layers, B=8, SWA=2048, causal=1, taps=[20,24,28,32,36], ~160 MiB/card, CPU selector 0 MiB VRAM)
+fnx: card 0: 28 SMs: the hc read runs its 64 blocks of work on 28
+fnx: card 1: 28 SMs: the hc read runs its 64 blocks of work on 28
+fnx: kernel stores between the cards: 2 pairs, 5.7 to 5.8 GB/s (512 KiB a pair)
+fnx: arena: card 0: 2898 MiB free after its arena
+fnx: arena: card 1: 2898 MiB free after its arena
+fnx: arena: the K/V pool's own 41 pages (7872 positions), up to 3593 (689856 positions) by lending the slots of 6350 x 0.84 MiB (5.2 GiB), 6350 x 0.84 MiB (5.2 GiB)
+gdn_prompt: card 0 gives a block 49152 bytes of shared memory, the sub-chunk kernel takes 74372: k_gdn_ch_rec61 (47748) instead
+gdn_prompt: card 1 gives a block 49152 bytes of shared memory, the sub-chunk kernel takes 74372: k_gdn_ch_rec61 (47748) instead
+prompt: 37 tokens in 0.30 s (122 tok/s, prompt path)
+decode: 511 tokens in 4341 ms, 117.7 tok/s, 2.21 tokens a round, 18.79 ms a round (verify gpu 14.02, drafting 4.59), drafts 280 of 502

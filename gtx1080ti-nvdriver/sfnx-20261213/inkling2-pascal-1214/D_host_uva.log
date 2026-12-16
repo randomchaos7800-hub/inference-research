@@ -1,0 +1,14 @@
+ink: card 0 -> GPU 0: NVIDIA GeForce GTX 1080 Ti (sm_61, 28 SMs, 11168 MiB VRAM)
+ink: card 1 -> GPU 1: NVIDIA GeForce GTX 1080 Ti (sm_61, 28 SMs, 11168 MiB VRAM)
+ink: Pascal Driver Requirement: Current NVIDIA drivers (590+/R595+) DO NOT support Pascal (sm_61). Multi-GPU GeForce GTX/Titan cards (NVIDIA GeForce GTX 1080 Ti) MUST use nvdriver (https://github.com/nvdriver/nvdriver on Linux, or https://github.com/nvdriver/nvdriver-windows on Windows) to enable direct BAR1 P2P. Factory NVIDIA 580 LTS drivers only support multi-GPU BAR1 P2P on Quadro/Tesla cards.
+ink: ring transport fallback -> Pinned-Host UVA (2 cards, 64 KiB hop median 22.391 us, 2.92689 GB/s, 0 missing words)
+ink: lm_head mode -> VHead6p2 lossless 6+2 split-plane (0 MiB extra weight VRAM)
+ink: MoE residency -> 100% VRAM (6.64 GiB/card, min free headroom >= 1.85 GiB)
+dspark: loaded /home/dino/models/inkling2-mini/dspark-Inkling-2-Mini-Z420-Q8_0.gguf (3 layers, TP=2, block=8, taps=[5,23,41,48], markov_w1=VRAM (51.9 MiB Q8_0) [free_after_res=1016 MiB], graphs=on, stop={p_min=0.000,p_cum=0.450,min=1})
+ink_run: loaded in 4.08 s | NCARD=2 | VRAM used: 8938/11168 MiB 8938/11168 MiB
+run 1/5: pp=52 tok (364.04 tok/s) | tg=128 tok (139.65 tok/s) | dspark_acc=64.67% (rounds=31, avg_T=5.84, ds=2.5ms/rd, ver=26.8ms/rd)
+run 2/5: pp=52 tok (288.23 tok/s) | tg=128 tok (139.50 tok/s) | dspark_acc=64.67% (rounds=31, avg_T=5.84, ds=2.5ms/rd, ver=26.8ms/rd)
+run 3/5: pp=52 tok (287.72 tok/s) | tg=128 tok (139.52 tok/s) | dspark_acc=64.67% (rounds=31, avg_T=5.84, ds=2.5ms/rd, ver=26.8ms/rd)
+run 4/5: pp=52 tok (372.43 tok/s) | tg=128 tok (133.72 tok/s) | dspark_acc=64.67% (rounds=31, avg_T=5.84, ds=2.6ms/rd, ver=28.0ms/rd)
+run 5/5: pp=52 tok (376.27 tok/s) | tg=128 tok (139.23 tok/s) | dspark_acc=64.67% (rounds=31, avg_T=5.84, ds=2.5ms/rd, ver=26.9ms/rd)
+MEDIAN (5 runs): pp=364.04 tok/s | tg=139.50 tok/s | dspark_acc=64.67%

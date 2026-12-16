@@ -1,0 +1,157 @@
+=== sfnx-inkling2-pascal Pure-Pascal sm_61 Unit Test Suite (INK_NCARD=2) ===
+[PASS] peer_probe BAR1_P2P                            BAR1 P2P (2 cards, 64 KiB hop median 15.063 us, 4.35079 GB/s, 0 missing words)
+[PASS] ring_BAR1_P2P_fp16 (T=1)                       max_err=2.675e-03 ring_err=0x0
+[PASS] ring_BAR1_P2P_fp16 (T=8)                       max_err=2.892e-03 ring_err=0x0
+[PASS] ring_BAR1_P2P_f32 (T=1)                        max_err=2.384e-07 ring_err=0x0
+[PASS] ring_BAR1_P2P_f32 (T=8)                        max_err=2.384e-07 ring_err=0x0
+[PASS] peer_probe HOST_UVA                            Pinned-Host UVA (2 cards, 64 KiB hop median 22.757 us, 2.87982 GB/s, 0 missing words)
+[PASS] ring_HOST_UVA_fp16 (T=1)                       max_err=2.851e-03 ring_err=0x0
+[PASS] ring_HOST_UVA_fp16 (T=8)                       max_err=2.887e-03 ring_err=0x0
+[PASS] ring_HOST_UVA_f32 (T=1)                        max_err=2.384e-07 ring_err=0x0
+[PASS] ring_HOST_UVA_f32 (T=8)                        max_err=2.384e-07 ring_err=0x0
+[PASS] rms_norm_quant F32 output                      max_err=3.940e-07 rmse=5.991e-08 cos=1.0000000
+[PASS] rms_norm_quant Split-Q8 fidelity               max_err=9.925e-03 rmse=4.874e-03 cos=0.9999889
+[PASS] rms_norm_quant BlockQ8_1 fidelity              max_err=1.023e-02 rmse=4.883e-03 cos=0.9999889
+[PASS] rms_norm_quant BlockQ8_1 sum field             q8_1_sum_err=7.996e-03
+[PASS] attn_res_mix (4 queries, 3 blocks, T=4)        max_err=2.750e-07 rmse=4.951e-08 cos=1.0000000
+[PASS] loop_control rank-64 (F32, T=3)                max_err=8.143e-07 rmse=1.188e-07 cos=1.0000000
+[PASS] loop_control rank-64 (Split-Q8S, T=3)          max_err=4.193e-02 rmse=6.245e-03 cos=0.9999848
+[PASS] short_conv static+res                          max_err=1.084e-07 rmse=2.372e-08 cos=1.0000000
+[PASS] short_conv static+res rollback snap            max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] short_conv static+res final state              max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] short_conv static+res commit(3) resume         max_err=1.084e-07 rmse=2.386e-08 cos=1.0000000
+[PASS] short_conv dynamic                             max_err=1.478e-07 rmse=2.161e-08 cos=1.0000000
+[PASS] short_conv dynamic rollback snap               max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] short_conv dynamic final state                 max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] short_conv dynamic commit(3) resume            max_err=1.478e-07 rmse=2.232e-08 cos=1.0000000
+[PASS] global tau(pos)                                max_err=4.778e-08 rmse=2.925e-08 cos=1.0000000
+[PASS] clip_l2 dim=128 + scale + tau                  max_err=1.215e-06 rmse=1.481e-07 cos=1.0000000
+[PASS] clip_l2 dim=16 + scale + tau                   max_err=5.983e-07 rmse=1.279e-07 cos=1.0000000
+[PASS] V RMSNorm (parameter-free, hd=128)             max_err=2.582e-07 rmse=5.899e-08 cos=1.0000000
+[PASS] dense Q8S [256x2304] T=1                       max_err=8.063e-07 rmse=2.598e-07 cos=1.0000000
+[PASS] dense Q8S [128x5120] T=17 (prefill tile)       max_err=1.825e-06 rmse=4.390e-07 cos=1.0000000
+[PASS] dense Q8S [256x64] T=4                         max_err=1.522e-07 rmse=2.975e-08 cos=1.0000000
+[PASS] dense Q6_K [256x2304] T=5 (BlockQ8_1)          max_err=1.150e-05 rmse=2.938e-06 cos=1.0000000
+[PASS] dense Q6_K [256x2304] T=5 (Split-Q8)           max_err=1.295e-05 rmse=2.950e-06 cos=1.0000000
+[PASS] logit_softcap (cap=30.0)                       max_err=4.572e-06 rmse=1.039e-06 cos=1.0000000
+[PASS] argmax_rows (unpadded vocab guard)             idx_match=1 val_err=2.137e-06
+[PASS] attn SWA FP16 wrap (exact cache)               max_err=1.995e-08 rmse=3.347e-09 cos=1.0000000
+[PASS] attn SWA FP16 wrap (vs FP32 KV)                max_err=1.514e-05 rmse=2.941e-06 cos=1.0000000
+[PASS] attn SWA KV8 wrap (exact cache)                max_err=2.762e-08 rmse=3.452e-09 cos=1.0000000
+[PASS] attn SWA KV8 wrap (vs FP32 KV)                 max_err=2.964e-04 rmse=5.988e-05 cos=0.9999889
+[PASS] attn Global FP16 direct (exact cache)          max_err=1.961e-08 rmse=3.158e-09 cos=1.0000000
+[PASS] attn Global FP16 direct (vs FP32 KV)           max_err=1.302e-05 rmse=2.731e-06 cos=1.0000000
+[PASS] attn Global FP16 split-K (exact cache)         max_err=1.139e-08 rmse=2.200e-09 cos=1.0000000
+[PASS] attn Global FP16 split-K (vs FP32 KV)          max_err=1.361e-05 rmse=2.723e-06 cos=1.0000000
+[PASS] attn Global KV8 split-K (exact cache)          max_err=1.385e-08 rmse=2.231e-09 cos=1.0000000
+[PASS] attn Global KV8 split-K (vs FP32 KV)           max_err=3.530e-04 rmse=5.609e-05 cos=0.9999888
+[PASS] moe_route top-8 biased selection + hist        exact 32/32 expert ids + hist match
+[PASS] moe_route unbiased sigmoid weights * 8.0       max_err=1.508e-07 rmse=6.450e-08 cos=1.0000000
+[PASS] moe_gate_up Split-Q8S (N=2304, 4x512+256)      max_err=1.788e-06 rmse=3.062e-07 cos=1.0000000
+[PASS] moe_ecache_update CLOCK fill & ref=1           filled_slots=6/6
+[PASS] moe_gate_up Split-Q8S + CLOCK ExpertCache      max_err=1.443e-06 rmse=3.076e-07 cos=1.0000000
+[PASS] moe_gate_up Raw Q6_K (LPR=4, 9 grp/lane)       max_err=1.875e-05 rmse=2.767e-06 cos=1.0000000
+[PASS] moe_gate_up Raw Q4_K (LPR=4, 5+4 passes)       max_err=3.527e-05 rmse=6.409e-06 cos=1.0000000
+[PASS] moe_situ_quant SiTU fidelity                   max_err=1.975e-02 rmse=8.348e-03 cos=0.9999759
+[PASS] moe_situ_quant exact int32 hsum                100% bit-exact
+[PASS] moe_down_accum Split-Q8S (ffs=576)             max_err=5.194e-06 rmse=1.022e-06 cos=1.0000000
+[PASS] moe_down_accum Split-Q8S (ffs=160)             max_err=2.417e-06 rmse=5.174e-07 cos=1.0000000
+[PASS] moe_down_accum Split-Q4_0 (ffs=576)            max_err=5.937e-06 rmse=1.002e-06 cos=1.0000000
+[PASS] moe_down_accum Split-Q4_0 (ffs=1152)           max_err=6.607e-06 rmse=1.488e-06 cos=1.0000000
+[PASS] moe_down_accum Split-Q4_1 (ffs=288)            max_err=4.610e-06 rmse=9.087e-07 cos=1.0000000
+[PASS] moe_down_accum Split-Q4_1 (ffs=128)            max_err=3.208e-06 rmse=6.060e-07 cos=1.0000000
+
+--- [5] Pure-Pascal sm_61 GPU Top-128 + Sparse Penalties + Leviathan/Chen Speculative Sampling ---
+[PASS] k_topk_rows unpenalized + pad-mask             row=0 mismatches=0 max_dv=0.00e+00
+[PASS] k_topk_rows sparse GPU penalties               row=1 mismatches=0 max_dv=0.00e+00
+[PASS] k_topk_rows wide-tie (>256 tied)               row=2 mismatches=0 max_dv=0.00e+00
+[PASS] Leviathan/Chen speculative sampling exact target distribution N=200000 max_prob_err=0.0017
+
+--- [6] Pure-Pascal sm_61 DSpark Stage 1+2 Kernels (argmax_prob, radix_top64, w1_pack_joint_q8) ---
+[PASS] k_ds_argmax_prob 100K exact argmax + sum_exp   idx=127703(ref=127703) dv=0.00e+00 rel_sum=8.19e-09
+[PASS] k_ds_argmax_prob tie-break + -INF + ctl_opt    idx=1234(ref=1234) val=15.25 rel_sum=1.57e-07
+[PASS] k_ds_argmax_prob 2-shard full-200K p_step=1/Z  id=150000 p_got=0.008937 p_ref=0.008937 dp=7.28e-10
+[PASS] k_ds_radix_top64 100K exact sorted top-64      mismatches=0 max_dv=0.00e+00
+[PASS] k_ds_radix_top64 wide-tie (400 tied) + ctl_opt mismatches=0 max_dv=0.00e+00
+[PASS] k_ds_radix_top64 small vocab (<64) sentinels   n=37 mismatches=0
+[PASS] k_ds_w1_pack_joint_q8 bit-exact vs host dequant+pack cases=3 xq_mism=0 max_xd_err=0.00e+00
+
+--- [6] Stage 3 MoE: Active-Expert Compaction, Exact xsum, Q6K/Q4K Grouped, Down LPR Sweep, float4 Weighted Sum ---
+[PASS] k_moe_group_pairs active_exp compaction        tested T={2,4,8,16} (4 cases, 4-warp prefix sum)
+[PASS] rms_norm_quant exact xsum (SMEM dim=2304)      T=8 dim=2304 blocks=576 mismatches=0
+[PASS] rms_norm_quant exact xsum (large dim=4640)     T=2 dim=4640 blocks=290 mismatches=0
+[PASS] rms_norm_quant exact xsum + BlockQ8_1          T=4 dim=2304 blocks=288 mismatches=0
+[PASS] k_moe_gu_q8s_grp compacted (T=8)               max_err=2.273e-07 rmse=4.048e-08 cos=1.0000000
+[PASS] k_moe_gu_q6k_grp Split-Q8 hoisted (T=8)        max_err=4.928e-06 rmse=8.607e-07 cos=1.0000000
+[PASS] k_moe_gu_q6k Split-Q8 int4 (T=1)               max_err=3.812e-06 rmse=6.116e-07 cos=1.0000000
+[PASS] k_moe_gu_q4k_grp Split-Q8+xsum (T=8)           max_err=1.086e-05 rmse=1.558e-06 cos=1.0000000
+[PASS] k_moe_gu_q4k_grp Split-Q8 no-xsum (T=8)        max_err=1.050e-05 rmse=1.561e-06 cos=1.0000000
+[PASS] k_moe_gu_q4k Split-Q8+xsum (T=1)               max_err=6.444e-06 rmse=1.322e-06 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_0> ffs=576 LPR=0         max_err=3.296e-06 rmse=5.219e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_0> ffs=576 LPR=2         max_err=3.970e-06 rmse=5.420e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_0> ffs=576 LPR=4         max_err=3.296e-06 rmse=5.219e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_0> ffs=576 LPR=8         max_err=3.725e-06 rmse=5.256e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_1> ffs=576 LPR=0         max_err=4.200e-06 rmse=7.318e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_1> ffs=576 LPR=2         max_err=3.906e-06 rmse=7.673e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_1> ffs=576 LPR=4         max_err=4.200e-06 rmse=7.318e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_1> ffs=576 LPR=8         max_err=3.898e-06 rmse=7.337e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_1> ffs=288 LPR=0         max_err=2.776e-06 rmse=4.893e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_1> ffs=288 LPR=2         max_err=2.778e-06 rmse=4.968e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_1> ffs=288 LPR=4         max_err=2.776e-06 rmse=4.877e-07 cos=1.0000000
+[PASS] k_moe_down_q4s_grp<Q4_1> ffs=288 LPR=8         max_err=2.776e-06 rmse=4.893e-07 cos=1.0000000
+[PASS] k_moe_down_q8s_grp ffs=576 LPR=0               max_err=3.580e-06 rmse=5.670e-07 cos=1.0000000
+[PASS] k_moe_down_q8s_grp ffs=576 LPR=4               max_err=3.901e-06 rmse=5.920e-07 cos=1.0000000
+[PASS] k_moe_down_q8s_grp ffs=576 LPR=8               max_err=3.580e-06 rmse=5.670e-07 cos=1.0000000
+[PASS] k_moe_down_q8s_grp ffs=576 LPR=16              max_err=4.460e-06 rmse=5.664e-07 cos=1.0000000
+[PASS] k_moe_down_q8s_grp ffs=288 LPR=0               max_err=2.639e-06 rmse=3.858e-07 cos=1.0000000
+[PASS] k_moe_down_q8s_grp ffs=288 LPR=4               max_err=2.116e-06 rmse=3.736e-07 cos=1.0000000
+[PASS] k_moe_down_q8s_grp ffs=288 LPR=8               max_err=2.639e-06 rmse=3.723e-07 cos=1.0000000
+[PASS] k_moe_down_q8s_grp ffs=288 LPR=16              max_err=2.639e-06 rmse=3.858e-07 cos=1.0000000
+[PASS] k_moe_weighted_sum float4 bit-exact fmaf       elems=18432 bit_diffs=0 max_err=0.000e+00
+
+--- [6] Stage 3b: dense_gemv_q8s (TB=8) + Fused float4 loop_control ---
+[PASS] dense_gemv_q8s TB=8 [1536x2304] T=5            max_err=1.313e-06 rmse=2.511e-07 cos=1.0000000
+[PASS] dense_gemv_q8s TB=8 [1536x2304] T=5 vs TB=4    max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] dense_gemv_q8s TB=8 [512x2304] T=7+bias        max_err=1.218e-06 rmse=2.611e-07 cos=1.0000000
+[PASS] dense_gemv_q8s TB=8 [512x2304] T=7+bias vs TB=4 max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] dense_gemv_q8s TB=8 [2304x1536] T=8+add        max_err=1.004e-06 rmse=2.029e-07 cos=1.0000000
+[PASS] dense_gemv_q8s TB=8 [2304x1536] T=8+add vs TB=4 max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] dense_gemv_q8s TB=8 [256x2304] T=9 (2 tiles)   max_err=1.212e-06 rmse=2.691e-07 cos=1.0000000
+[PASS] dense_gemv_q8s TB=8 [256x2304] T=9 (2 tiles) vs TB=4 max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] loop_control fused vs unfused (F32, T=1)       max_err=1.073e-06 rmse=2.102e-07 cos=1.0000000
+[PASS] loop_control fused vs unfused (F32, T=2)       max_err=1.192e-06 rmse=2.091e-07 cos=1.0000000
+[PASS] loop_control fused vs unfused (F32, T=4)       max_err=1.356e-06 rmse=2.239e-07 cos=1.0000000
+[PASS] loop_control fused vs unfused (F32, T=7)       max_err=1.431e-06 rmse=2.137e-07 cos=1.0000000
+[FAIL] loop_control fused vs unfused (F32, T=8)       max_err=3.222e+00 rmse=4.907e-01 cos=0.9067091
+[FAIL] loop_control fused in-place out==cur (T=8)     max_err=3.222e+00 rmse=4.907e-01 cos=0.9067091
+
+--- [7] Stage 4B: Lossless 6+2 LM Head (N_EMB=2304) + Clustered DSpark FASTHEAD ---
+[PASS] build_vhead_spherical_kmeans bijection & bounds K=32 n_valid=2000/2048 cent_elems=73728
+[PASS] 6+2 N_EMB=2304 zero-padding exact 34B/blk      hi=432 u32 lo=144 u32 total=2448 B vs Q8S 2448 B
+[PASS] vhead_all_logits_6p2 (identity, T=1) vs Q8S    max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] vhead_verify_6p2 (identity, T=1, cap=30+unpad) idx_diff=0 pad_leak=0 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 unpen (identity, T=1)     id_diff=0/128 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 penalized (identity, T=1) id_diff=0/128 max_dv=0.000e+00
+[PASS] vhead_all_logits_6p2 (identity, T=4) vs Q8S    max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] vhead_verify_6p2 (identity, T=4, cap=30+unpad) idx_diff=0 pad_leak=0 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 unpen (identity, T=4)     id_diff=0/512 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 penalized (identity, T=4) id_diff=0/512 max_dv=0.000e+00
+[PASS] vhead_all_logits_6p2 (identity, T=8) vs Q8S    max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] vhead_verify_6p2 (identity, T=8, cap=30+unpad) idx_diff=0 pad_leak=0 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 unpen (identity, T=8)     id_diff=0/1024 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 penalized (identity, T=8) id_diff=0/1024 max_dv=0.000e+00
+[PASS] vhead_all_logits_6p2 (clustered, T=1) vs Q8S   max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] vhead_verify_6p2 (clustered, T=1, cap=30+unpad) idx_diff=0 pad_leak=0 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 unpen (clustered, T=1)    id_diff=0/128 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 penalized (clustered, T=1) id_diff=0/128 max_dv=0.000e+00
+[PASS] vhead_all_logits_6p2 (clustered, T=4) vs Q8S   max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] vhead_verify_6p2 (clustered, T=4, cap=30+unpad) idx_diff=0 pad_leak=0 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 unpen (clustered, T=4)    id_diff=0/512 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 penalized (clustered, T=4) id_diff=0/512 max_dv=0.000e+00
+[PASS] vhead_all_logits_6p2 (clustered, T=8) vs Q8S   max_err=0.000e+00 rmse=0.000e+00 cos=1.0000000
+[PASS] vhead_verify_6p2 (clustered, T=8, cap=30+unpad) idx_diff=0 pad_leak=0 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 unpen (clustered, T=8)    id_diff=0/1024 max_dv=0.000e+00
+[PASS] vhead_top_tokens_6p2 penalized (clustered, T=8) id_diff=0/1024 max_dv=0.000e+00
+[PASS] DSpark FASTHEAD K=32/32 (full-recall+DSControl) markov+argmax+top64 M=2000 am_id=198835/198835 am_dv=0.00e+00 se_rel=3.42e-08 top64_diff=0 top_dv=1.91e-06
+[PASS] DSpark FASTHEAD K=8/32 (shortlist+pen) markov+argmax+top64 M=510 am_id=198512/198512 am_dv=9.54e-07 se_rel=7.75e-07 top64_diff=0 top_dv=9.54e-07
+=== SUMMARY: 143 passed, 2 failed ===

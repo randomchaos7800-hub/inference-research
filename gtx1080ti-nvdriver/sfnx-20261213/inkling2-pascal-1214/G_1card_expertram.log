@@ -1,0 +1,10 @@
+ink: card 0 -> GPU 0: NVIDIA GeForce GTX 1080 Ti (sm_61, 28 SMs, 11168 MiB VRAM)
+ink: single-card sm_61 mode (NCARD=1, zero ring overhead)
+ink: lm_head mode -> VHead6p2 lossless 6+2 split-plane (0 MiB extra weight VRAM)
+ink: MoE residency -> CLOCK ExpertCache (1684 / 3072 hot slots = 54.8% VRAM, 7.28 GiB/card)
+dspark: loaded /home/dino/models/inkling2-mini/dspark-Inkling-2-Mini-Z420-Q8_0.gguf (3 layers, TP=1, block=8, taps=[5,23,41,48], markov_w1=host RAM [free_after_res=182 MiB], graphs=on, stop={p_min=0.000,p_cum=0.450,min=1})
+ink_run: loaded in 5.92 s | NCARD=1 | VRAM used: 10180/11168 MiB
+run 1/3: pp=52 tok (23.47 tok/s) | tg=128 tok (31.97 tok/s) | dspark_acc=61.54% (rounds=32, avg_T=5.88, ds=4.0ms/rd, ver=120.0ms/rd)
+run 2/3: pp=52 tok (34.25 tok/s) | tg=128 tok (32.09 tok/s) | dspark_acc=61.54% (rounds=32, avg_T=5.88, ds=4.0ms/rd, ver=119.6ms/rd)
+run 3/3: pp=52 tok (33.72 tok/s) | tg=128 tok (31.82 tok/s) | dspark_acc=61.54% (rounds=32, avg_T=5.88, ds=4.0ms/rd, ver=120.7ms/rd)
+MEDIAN (3 runs): pp=33.72 tok/s | tg=31.97 tok/s | dspark_acc=61.54%
