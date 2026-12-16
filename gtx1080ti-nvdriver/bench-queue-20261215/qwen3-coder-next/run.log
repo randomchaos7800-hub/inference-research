@@ -1,0 +1,48 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: claude test2 qwen3-coder-next llama.cpp 2026-12-15T11:38:54-08:00
+== 11:38:54 start
+Mem:              46           1          21           0          24          45
+== 11:38:54 llama-bench new-38-1x1 (llama.cpp-new, fusion on) -ncmoe 38 -ts 1/1
+   | model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa | ts           |            test |                  t/s |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         38 |       7 |   1 | 1.00/1.00    |           pp512 |        97.21 ± 11.64 |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         38 |       7 |   1 | 1.00/1.00    |            tg64 |         27.72 ± 0.15 |
+   rc 0
+== using llama.cpp-new 
+== 11:39:44 llama-bench new-34-41x7 (llama.cpp-new, fusion on) -ncmoe 34 -ts 41/7
+   | model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa | ts           |            test |                  t/s |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         34 |       7 |   1 | 41.00/7.00   |           pp512 |        67.57 ± 20.56 |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         34 |       7 |   1 | 41.00/7.00   |            tg64 |         25.64 ± 0.67 |
+   rc 0
+== 11:42:01 llama-bench new-32-40x8 (llama.cpp-new, fusion on) -ncmoe 32 -ts 40/8
+   | model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa | ts           |            test |                  t/s |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         32 |       7 |   1 | 40.00/8.00   |           pp512 |        35.37 ± 14.93 |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         32 |       7 |   1 | 40.00/8.00   |            tg64 |         22.53 ± 3.18 |
+   rc 0
+== 11:48:25 llama-bench new-30-39x9 (llama.cpp-new, fusion on) -ncmoe 30 -ts 39/9
+   | model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa | ts           |            test |                  t/s |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         30 |       7 |   1 | 39.00/9.00   |           pp512 |        40.05 ± 16.05 |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         30 |       7 |   1 | 39.00/9.00   |            tg64 |         23.73 ± 2.65 |
+   rc 0
+== 11:55:48 llama-bench new-28-38x10 (llama.cpp-new, fusion on) -ncmoe 28 -ts 38/10
+   | model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa | ts           |            test |                  t/s |
+   ! ggml_backend_cuda_buffer_type_alloc_buffer: allocating 11184.20 MiB on device 0: cudaMalloc failed: out of memory
+   ! ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA0 buffer of size 11727487488
+   ! llama_model_load: error loading model: unable to allocate CUDA0 buffer
+   ! llama_model_load_from_file_impl: failed to load model
+   rc 1
+== best -ncmoe 38 -ts 1/1 (tg64 27.72)
+== 12:01:17 llama-bench b1215-best (llama.cpp-1215, GGML_CUDA_DISABLE_FUSION=1) -ncmoe 38 -ts 1/1
+   | model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa | ts           |            test |                  t/s |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         38 |       7 |   1 | 1.00/1.00    |           pp512 |        67.22 ± 19.59 |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         38 |       7 |   1 | 1.00/1.00    |            tg64 |         24.14 ± 0.19 |
+   rc 0
+== 12:07:29 llama-server llama.cpp-new -ncmoe 38 -ts 1/1 -c 16384
+   loaded at 12:13:25
+== fib: prompt 27 tok at 20.1 tok/s | decode 59 tok at 12.52 tok/s | finish stop | wall 6.0s
+== bugfix: prompt 128 tok at 13.2 tok/s | decode 129 tok at 18.22 tok/s | finish stop | wall 16.7s
+== explain: prompt 44 tok at 11.3 tok/s | decode 98 tok at 21.68 tok/s | finish stop | wall 8.4s
+== speed: prompt 386 tok at 62.0 tok/s | decode 200 tok at 23.52 tok/s | finish length | wall 14.7s
+== 12:14:13 done
+Mem:              46           1           1           0          44          45
+GPU_OWNER: free 2026-12-15T12:14:18-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}

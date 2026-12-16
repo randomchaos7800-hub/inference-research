@@ -1,0 +1,52 @@
+##### 12:24:10 c14-default :: llama-server -c 32768 -np 1 -t 7 
+healthy after ~24s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=IQ4_NL - 4.5 bpw size=30.8GiB engine=core cached-TP spec_d=2 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off prompt_chunk=8192 (default) md=bundled/none mmproj=none lora=none draft_subset=/home/dino/engines/chinook-0140p48/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=off (auto) est=13.05/13.05GiB of 10.9/10.9GiB host_avail=45218MiB host_need=36448MiB host_reserve=1024MiB autoconfig=on
+ME3 settings (cache): swap-every=4 swap-cap=96 swap-min-gain=1.5 swap-min-use=2 swap-decay=0.7 split=0.3 split-fixed=off split-auto=1 split-windows=48,96,96 split-min-cpu=300 split-off-after=2000 split-round=0.05 split-min-change=0.0375 split-clamp=0.1,0.6 split-k=1 worker-cpus=derived service-cpu=derived decode-cpu=derived helper-cpus=derived park-ms=20 short-read=64 routed-rows=256 prompt-chunk=8192 lend-pct=85 min-keep=128 lend-region=1 refill-overlap=1 refill-batch-layers=4 ring-mib=256 group-mib=64 route-cover=875 prompt-cpu-share=auto prompt-cpu-share-max=1024; reserve 768 MiB
+ME3 settings (request JSON): {"swap-every": {"value": "4", "given": false}, "swap-cap": {"value": "96", "given": false}, "swap-min-gain": {"value": "1.5", "given": false}, "swap-min-use": {"value": "2", "given": false}, "swap-decay": {"value": "0.7", "given": false}, "split": {"value": "0.3", "given": false}, "split-fixed": {"value": "off", "given": false}, "split-auto": {"value": "1", "given": false}, "split-windows": {"value": "48,96,96", "given": false}, "split-min-cpu": {"value": "300", "given": false}, "split-off-after": {"value": "2000", "given": false}, "split-round": {"value": "0.05", 
+FNFL: --fnfl-prompt-chunk 8192 (default)
+FNFL: --fnfl-hmix-route peer (default); --fnfl-hc-packed off (default); --fnfl-hc-route peer (default); --fnfl-graph-copy-skip off (default); --fnfl-prompt-graphs on (default); --fnfl-hc-up-staged off (default); --fnfl-dense-grouped off (default)
+FNFL: BG3 checkpoint books: pinned host memory, 1 slots x 5 checkpoints x 34.4 / 34.4 MiB (cards 0 / 1) = 0.336 GiB; MemAvailable 42.548 GiB
+FNFL: model loaded in 1.90 s (open 0.48, fill 1.32, reserve 0.10) at 32768 cells; free 6.865 / 6.867 GiB
+  pool 5.985 GiB (6426700288 bytes) a device: class slots 5.477 GiB in 6115 slots (rounding 0.000 GiB), zone 0.508 GiB, lent region 0.000 GiB
+  class 0: IQ4_XS/Q4_K, 24 layers, entry 892928 bytes a device, 3669 slots and 610 zone slots of 6144 experts (69.6%)
+  class 1: Q4_K/Q5_K, 16 layers, entry 1064960 bytes a device, 2446 slots and 0 zone slots of 4096 experts (59.7%)
+  prompt zone: 610 slots in 2 x 0.254 GiB at pool offset 5881440768 (lent to a prompt's staging, refilled after it); a prompt of one half of at most 256 rows stages its routed experts
+expert cache: the largest loan (startup, every expert staged): 610 of 610 zone slots (0.507 GiB), of 6725 slots; spans 0.000 GiB, staging 0.254 GiB + 0.254 GiB; cap 85 %, min-keep 128
+FNFL settings: slots 1; cells 32768; draft on, attention dense (SP2's switch), d 2, subset /home/dino/engines/chinook-0140p48/models/draft-vocab-qwen3.8-flash-next.txt; end-of-generation IDs [248044,248046,248063,248064,248065]; launch sampler T 0.80 top-k 20 top-p 0.95 min-p 0.05 (per request: fnfl_set_sampling); decision variants captured: 2 (the second: 18 graphs, 0.039 s, 36.0 / 36.0 MiB on cards 0 / 1); test-fail-step 0 (SV1 test switch, 0 off); step log off (SV1 test switch); executor graph (ME3; graphs 66.0 / 68.0 MiB on cards 0 / 1); adaptive depth on (J12: window 64, cooldown 64, marg
+0.25.658.486 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768
+short run1: prompt_n=11 pp=68.8 t/s gen_n=128 tg=40.17 t/s draft=122/66 wall=3.3s md5=293f758b68
+  OUT: '\n\nA GPU driver is a software component that allows the operating system to communicate with the graphics processing unit (GPU). It translates general graphics commands from applications and the OS int'
+short run2: prompt_n=11 pp=74.4 t/s gen_n=128 tg=50.94 t/s draft=122/67 wall=2.6s md5=7e836cf15f
+short run3: prompt_n=11 pp=72.9 t/s gen_n=128 tg=52.73 t/s draft=116/69 wall=2.6s md5=82f18e8041
+DONE short requests=3 failed=0
+long run1: prompt_n=4401 pp=865.0 t/s gen_n=64 tg=41.43 t/s draft=61/31 wall=6.6s md5=f1ce313752
+  OUT: '\n\nThe text is a highly repetitive, formulaic log consisting of 111 sequential sections, each describing a quick brown fox jumping over a lazy dog with incrementing numbers, alongside a committee revie'
+long run2: prompt_n=4401 pp=1061.7 t/s gen_n=64 tg=42.91 t/s draft=59/32 wall=5.6s md5=6ff9812c5c
+long run3: prompt_n=4401 pp=1050.0 t/s gen_n=64 tg=46.08 t/s draft=56/34 wall=5.6s md5=2d77442755
+DONE long requests=3 failed=0
+xl run1: prompt_n=22126 pp=1083.4 t/s gen_n=64 tg=48.57 t/s draft=56/35 wall=21.7s md5=d1e2469745
+  OUT: '\n\nThe text is a highly structured, repetitive sequence of 520 sections, each containing a variation of the pangram "The quick brown fox jumps over lazy dog" with incrementing numbers, a committee revi'
+xl run2: prompt_n=22126 pp=1082.3 t/s gen_n=64 tg=48.15 t/s draft=57/34 wall=21.8s md5=15bb7b043c
+DONE xl requests=2 failed=0
+log errors: error_word=0 err_all_nan=0 oom=0
+GPU0: peak VRAM 10514 MiB, max temp 70 C
+GPU1: peak VRAM 10514 MiB, max temp 71 C
+GPU      mount(source=/dev/full: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/dev/null: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/dev/nvidia-rs-rmapi-ctl: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu0: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/dev/nvidia-rs-rmapi-gpu1: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/dev/nvidia-rs-uvm: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/dev/pts: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/dev/random: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/dev/tty: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/dev/urandom: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/dev/zero: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=None: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/sys/module: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=tmpfs: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/tmp/rmapi-ns-t_sam5vz/dev: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/tmp/rmapi-ns-t_sam5vz/nvidia-modprobe-mask: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/tmp/rmapi-ns-t_sam5vz/proc-driver-nvidia: peak VRAM 0 MiB, max temp 0 C
+GPU      mount(source=/tmp/rmapi-ns-t_sam5vz/sys-module: peak VRAM 0 MiB, max temp 0 C
+##### END c14-default 12:25:51

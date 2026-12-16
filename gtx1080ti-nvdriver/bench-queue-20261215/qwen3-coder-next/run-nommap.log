@@ -1,0 +1,14 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: claude test2 extra qwen3-coder-next no-mmap 2026-12-15T12:20:31-08:00
+== 12:20:31 llama-bench nommap-38-1x1 -lm none -ncmoe 38 -ts 1/1
+   rc 0
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         38 |       7 |   1 | 1.00/1.00    |       none |           pp512 |        142.02 ± 0.76 |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         38 |       7 |   1 | 1.00/1.00    |       none |            tg64 |         28.56 ± 0.17 |
+   Mem:              46           1          35           0          10          45
+== 12:21:19 llama-bench nommap-32-40x8 -lm none -ncmoe 32 -ts 40/8
+   rc 0
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         32 |       7 |   1 | 40.00/8.00   |       none |           pp512 |        161.28 ± 0.82 |
+   | qwen3next 80B.A3B Q4_K - Medium |  45.38 GiB |    79.67 B | CUDA       |  99 |         32 |       7 |   1 | 40.00/8.00   |       none |            tg64 |         32.18 ± 0.15 |
+   Mem:              46           1          30           0          16          45
+GPU_OWNER: free 2026-12-15T12:22:02-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}

@@ -58,12 +58,17 @@ A 35B MoE at 33–37 tok/s on integrated graphics. See [p14-krackan](p14-krackan
 
 | Component | Spec |
 |---|---|
-| GPU | EVGA GeForce GTX 1080 Ti 11 GB GDDR5X (Pascal GP102, 2017) |
-| CPU | Intel Core i7-9700K |
-| Board / RAM | ASUS Prime Z390-A, 16 GB DDR4-3200 |
+| GPU | 2x GeForce GTX 1080 Ti 11 GB GDDR5X (Pascal GP102, 2017): the EVGA card the PC came with, plus a second used card from 2026-12-07; PCIe 3.0 x8/x8 off the CPU |
+| CPU | Intel Core i7-9700K (8 cores) |
+| Board | ASUS Prime Z390-A |
+| RAM | **64 GB DDR4-2933** since 2026-12-15 (4x 16 GB: a Corsair Vengeance LPX pair and a Corsair Vengeance RGB Pro pair, all bought used) |
 | OS | openSUSE Tumbleweed, kernel 7.3 |
 
-Bought used as a complete PC for $400 on 2026-12-02. Runs the open-source
+Bought used as a complete PC for $400 on 2026-12-02; about $700 with the second card.
+
+RAM history, because several results depend on it: 16 GB DDR4-3200 as bought (2x 8 GB); 48 GB DDR4-3200 from the week of 12-07 (a used 2x 16 GB LPX kit added); 64 GB from the evening of 12-15 (the 2x 8 GB replaced by a used 2x 16 GB RGB Pro pair). **It runs at 2933, not its rated 3200:** with the three different stick revisions mixed, the XMP 3200 profile corrupted data on the first boot (btrfs checksum errors within 70 s, one damaged block on disk). At 2933 it passed a 20-minute stress test and a full scrub. The 4% decode cost of the lower speed is measured in [gtx1080ti-nvdriver/ram-64gb-20261215/](gtx1080ti-nvdriver/ram-64gb-20261215/).
+
+The bench runs the open-source
 [nvdriver](https://github.com/nvdriver/nvdriver) kernel module with NVIDIA's 580.178.04
 userspace, and NVIDIA's own module for comparison. See [gtx1080ti-nvdriver](gtx1080ti-nvdriver/).
 

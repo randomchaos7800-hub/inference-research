@@ -1,0 +1,22 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: claude test2 qwen3-coder-next llama.cpp 2026-12-15T11:37:23-08:00
+== 11:37:23 start
+Mem:              46           1          21           0          25          45
+== 11:37:23 llama-bench new-36 (llama.cpp-new, fusion on) -ncmoe 36
+   | model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa | ts           |            test |                  t/s |
+   ! ggml_backend_cuda_buffer_type_alloc_buffer: allocating 12343.83 MiB on device 1: cudaMalloc failed: out of memory
+   ! ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA1 buffer of size 12943440640
+   ! llama_model_load: error loading model: unable to allocate CUDA1 buffer
+   ! llama_model_load_from_file_impl: failed to load model
+   rc 1
+== 11:37:42 llama-bench b1215-36 (llama.cpp-1215, GGML_CUDA_DISABLE_FUSION=1) -ncmoe 36
+   | model                          |       size |     params | backend    | ngl |  n_cpu_moe | threads |  fa | ts           |            test |                  t/s |
+   ! ggml_backend_cuda_buffer_type_alloc_buffer: allocating 12343.83 MiB on device 1: cudaMalloc failed: out of memory
+   ! ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA1 buffer of size 12943440640
+   ! llama_model_load: error loading model: unable to allocate CUDA1 buffer
+   ! llama_model_load_from_file_impl: failed to load model
+   rc 1
+== using llama.cpp-1215 GGML_CUDA_DISABLE_FUSION=1
+== 11:37:51 llama-bench b1215-32 (llama.cpp-1215, GGML_CUDA_DISABLE_FUSION=1) -ncmoe 32
+GPU_OWNER: free 2026-12-15T11:38:12-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}

@@ -1,0 +1,81 @@
++ export PKG_CONFIG_PATH=/home/dino/engines/ucx-prefix/lib/pkgconfig
++ PKG_CONFIG_PATH=/home/dino/engines/ucx-prefix/lib/pkgconfig
++ export PATH=/home/dino/cuda-12.9/bin:/home/dino/bin:/usr/local/bin:/usr/bin:/bin CUDAToolkit_ROOT=/home/dino/cuda-12.9 LD_LIBRARY_PATH=/home/dino/engines/ucx-prefix/lib:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64
++ PATH=/home/dino/cuda-12.9/bin:/home/dino/bin:/usr/local/bin:/usr/bin:/bin
++ CUDAToolkit_ROOT=/home/dino/cuda-12.9
++ LD_LIBRARY_PATH=/home/dino/engines/ucx-prefix/lib:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64
++ export CPATH=/home/dino/torch-venv/lib/python3.13/site-packages/nvidia/nvtx/include
++ CPATH=/home/dino/torch-venv/lib/python3.13/site-packages/nvidia/nvtx/include
++ ps -eo comm,args
++ awk '$1=="bash" && $0 ~ /build-dlcm.sh/{f=1} END{exit !f}'
++ cd /home/dino/engines/chinook-0140p48
++ git log -1 '--format=%h %s'
+682c2ff feat(prefill): add runtime --fnfl-prompt-chunk flag for VRAM headroom (#48)
++ '[' -f build-fnflggml/lib/libggml.a ']'
++ ./tools/build-ggml-cpu.sh /home/dino/engines/chinook-0140p48/build-fnflggml
++ SHA=0f72a8695adfe759481a4e2f46b440e71fd255f2
++ TREE_DIGEST=3db7c965909d71dfa41b7eb3c3899ca0ff5b13c1fc22b36861c7d37d2bda4645
++ TREE_FILES=1672
+++ pwd
++ OUT=/home/dino/engines/chinook-0140p48
+++ echo 0f72a8695adfe759481a4e2f46b440e71fd255f2
+++ cut -c1-7
++ SHORT=0f72a86
+++ mktemp -d
++ WORK=/tmp/tmp.Vct7FXlZTF
++ trap 'rm -rf "$WORK"' EXIT
++ git init -q /tmp/tmp.Vct7FXlZTF/src
++ cd /tmp/tmp.Vct7FXlZTF/src
++ git remote add origin https://github.com/ggml-org/llama.cpp
++ git fetch -q --depth 1 origin 0f72a8695adfe759481a4e2f46b440e71fd255f2
++ git archive --format=tar --prefix=ggml/ FETCH_HEAD:ggml
++ gzip -9
++ mkdir -p /tmp/tmp.Vct7FXlZTF/check
++ tar -xzf /home/dino/engines/chinook-0140p48/ggml-0f72a86.tgz -C /tmp/tmp.Vct7FXlZTF/check
++ cd /tmp/tmp.Vct7FXlZTF/check/ggml
+++ find . -type f
+++ wc -l
++ N=1672
+++ find . -type f -print0
+++ sort -z
+... [trimmed] ...
+[ 29%] Built target fnfl-kernels-round
+[ 33%] Built target fnfl-kernels-samp
+[ 41%] Built target fnfl-kernels-ple
+[ 41%] Built target fnfl-kernels-head
+[ 45%] Built target fnfl-kernels-draft
+[ 50%] Built target fnfl-kernels-qsa-attn
+[ 83%] Built target fnfl-kernels-experts
+[ 87%] Built target fnfl-kernels-experts-ladder
+[100%] Built target fnfl-model
+[100%] Building CXX object fn/CMakeFiles/fnfl-prompt-chunk-test.dir/runtime/prompt_chunk_test.cpp.o
+[100%] Linking CXX executable ../bin/fnfl-prompt-chunk-test
+[100%] Built target fnfl-prompt-chunk-test
++ build-sm61/bin/fnfl-adaptive-test
++ tail -2
+fnfl-adaptive-test: ctx-aware depth: 2K -> d4 (100.0% of the best d's throughput, 7 changes); 128K -> d7 (100.0%); the static path at 128K stays d2 (74.2%); fit: a 5.79 ms, r 1.20 ms a row, b 0.201 ms a 1K tokens (true 5.90 / 1.20 / 0.200); delta_online(7) 1.04 ms, wall_now 39.89 ms
+fnfl-adaptive-test: 1666 pass, 0 fail
++ build-sm61/bin/fnfl-safety state-blob-test
++ tail -2
+state-blob-test: tiled QSA summaries prefix (target rows_n, draft rows_index): PASS
+state-blob-test: PASS 0 failure(s)
++ '[' -x build-sm61/bin/fnfl-prompt-chunk-test ']'
++ build-sm61/bin/fnfl-prompt-chunk-test
++ tail -3
+prompt-chunk-test: 2-card 8192->4096 saves 504.5 MiB/card (PF1+PB1)
+prompt-chunk-test: 63 passed, 0 failed
++ build-sm61/bin/llama-server --help
++ grep -E 'prompt-chunk|resident'
++ head
+                                        keeping them resident (requires mmap)
+                                        - off: always keep them resident
+--fnfl-single-resident on|off|auto      FNFL (SR1, with --fnfl-single-card): every routed expert resident on
+                                        resident when the plan's estimate fits the card
+                                        resident TP, bf16 otherwise). Qwen3.5/3.8 accepts fp16 (default),
+--fnfl-expert-prompt-chunk N            FNFL (ME3): the bulk prompt's largest chunk (rows; 256..8192, a
+                                        routes cover this much of its nonresident bytes (0: from its second
+                                        share of its routed nonresident experts of at most 8 pairs, fewest
+--fnfl-prompt-chunk N                   FNFL (qwen4exp): prefill chunk size in rows for arena and staging
+                                        10 to 1000 (default: 100, one card's single resident 20; live through
++ echo BUILD-DONE
+BUILD-DONE
