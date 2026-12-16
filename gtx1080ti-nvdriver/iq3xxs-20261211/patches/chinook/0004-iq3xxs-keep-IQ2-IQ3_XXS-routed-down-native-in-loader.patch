@@ -1,0 +1,87 @@
+From: Dino
+Date: Fri, 11 Dec 2026 13:15:11 -0800
+Subject: [PATCH 4/6] iq3xxs: keep IQ2/IQ3_XXS routed down native in loader and
+ glue
+
+Stop converting IQ2_XXS/IQ2_XS/IQ2_S/IQ3_XXS routed down tensors to Q8_0
+when n_ff_card % 256 == 0 (non-draft), and update VRAM/backing estimators
+in fnfl_glue.cpp to their native packed byte sizes.
+
+Co-Authored-By: Neon
+---
+ fn/glue/fnfl_glue.cpp | 21 +++++++++++++++++++--
+ fn/loader/loader.cpp  | 12 ++++++------
+ 2 files changed, 25 insertions(+), 8 deletions(-)
+
+diff --git a/fn/glue/fnfl_glue.cpp b/fn/glue/fnfl_glue.cpp
+index f750acb..28de92d 100644
+--- a/fn/glue/fnfl_glue.cpp
++++ b/fn/glue/fnfl_glue.cpp
+@@ -516,7 +516,16 @@ int64_t core_tensor_device_bytes(const fnfl_gguf_tensor & t, bool is_draft, bool
+         if (ty == "q6_K") {
+             return (!is_draft && dn256_ok) ? (n / 256) * 224 : (n / 32) * 34;
+         }
+-        if (ty == "iq3_s") {
++        if (ty == "iq2_xxs") {
++            return (!is_draft && dn256_ok) ? (n / 256) * 72 : (n / 32) * 34;
++        }
++        if (ty == "iq2_xs") {
++            return (!is_draft && dn256_ok) ? (n / 256) * 80 : (n / 32) * 34;
++        }
++        if (ty == "iq2_s") {
++            return (!is_draft && dn256_ok) ? (n / 256) * 96 : (n / 32) * 34;
++        }
++        if (ty == "iq3_xxs" || ty == "iq3_s") {
+             return (!is_draft && dn256_ok) ? (n / 256) * 128 : (n / 32) * 34;
+         }
+         if (ty == "iq4_xs") {
+@@ -688,6 +697,8 @@ int64_t cache_host_bytes(const fnfl_load_params & p, int64_t & backing, int64_t
+                                            t.type_name == "iq4_nl" || t.type_name == "q2_0");
+             const bool dn_256_native = down && k_down_ok &&
+                                        (t.type_name == "q4_K" || t.type_name == "q5_K" || t.type_name == "q6_K" ||
++                                        t.type_name == "iq2_xxs" || t.type_name == "iq2_xs" ||
++                                        t.type_name == "iq2_s" || t.type_name == "iq3_xxs" ||
+                                         t.type_name == "iq3_s" || t.type_name == "iq4_xs");
+             const bool dn_to_q8 = down && !dn_small && !dn_256_native;
+             const bool gu_to_q8 = !down && (t.type_name == "iq1_s" || t.type_name == "iq1_m" ||
+@@ -702,7 +713,13 @@ int64_t cache_host_bytes(const fnfl_load_params & p, int64_t & backing, int64_t
+             } else if (down && k_down_ok && (t.type_name == "q5_K" || t.type_name == "q6_K")) {
+                 // Packed Q5_K / Q6_K down: 56 bytes per 64 weights = 224 bytes per 256
+                 backing += (n / 256) * 224;
+-            } else if (down && k_down_ok && t.type_name == "iq3_s") {
++            } else if (down && k_down_ok && t.type_name == "iq2_xxs") {
++                backing += (n / 256) * 72;
++            } else if (down && k_down_ok && t.type_name == "iq2_xs") {
++                backing += (n / 256) * 80;
++            } else if (down && k_down_ok && t.type_name == "iq2_s") {
++                backing += (n / 256) * 96;
++            } else if (down && k_down_ok && (t.type_name == "iq3_xxs" || t.type_name == "iq3_s")) {
+                 backing += (n / 256) * 128;
+             } else if (down && k_down_ok && t.type_name == "iq4_xs") {
+                 backing += (n / 256) * 144;
+diff --git a/fn/loader/loader.cpp b/fn/loader/loader.cpp
+index d52235f..06d95cd 100644
+--- a/fn/loader/loader.cpp
++++ b/fn/loader/loader.cpp
+@@ -1179,12 +1179,12 @@ bool resolve_format(model::model & m, int32_t t, const fnfl_gguf_tensor & g, std
+                     res = "Q8_0", rblk = 32, rbb = 34, src.conv = kq_q8;
+                     break;
+                 }
+-                // GSQ-RCO / Unsloth Dynamic: IQ1_S / IQ1_M routed gate/up and down (no IQ1 codec) and IQ2 / IQ3_XXS
+-                // routed down (no down codec) held Q8_0. IQ3_S routed down stays native when n_ff_card is a multiple
+-                // of 256 (Qwen4); Flash-Next (n_ff_card = 320) and drafts still hold IQ3_S down as Q8_0.
+-                const bool iq3s_dn_native = tp.lay == layout::ex1_down && iq_q8 == model::src_conv::iq3_s_q8_0 &&
+-                                            experts::n_ff_card % 256 == 0 && !is_draft;
+-                if (iq_q8 != model::src_conv::none && !iq3s_dn_native && (iq1 || tp.lay == layout::ex1_down)) {
++                // GSQ-RCO / Unsloth Dynamic: IQ1_S / IQ1_M routed gate/up and down (no IQ1 codec) held Q8_0.
++                // IQ2_XXS / IQ2_XS / IQ2_S / IQ3_XXS / IQ3_S routed down stay native when n_ff_card is a multiple
++                // of 256 (Qwen4); Flash-Next (n_ff_card = 320) and drafts still hold IQ2/IQ3 down as Q8_0.
++                const bool iq_dn_native = tp.lay == layout::ex1_down && iq_q8 != model::src_conv::none && !iq1 &&
++                                          experts::n_ff_card % 256 == 0 && !is_draft;
++                if (iq_q8 != model::src_conv::none && !iq_dn_native && (iq1 || tp.lay == layout::ex1_down)) {
+                     res = "Q8_0", rblk = 32, rbb = 34, src.conv = iq_q8;
+                     break;
+                 }
+-- 
+2.56.1
+

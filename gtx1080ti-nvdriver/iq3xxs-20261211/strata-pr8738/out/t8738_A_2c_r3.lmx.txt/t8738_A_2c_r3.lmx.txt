@@ -1,0 +1,52 @@
+== lmx-submit  DRY-RUN (nothing is submitted)
+   hfId unsloth/Qwen4-35B-A3B-GGUF | strata 0.1.76 | GSQ-RCO-IQ3_XXS | hw bench-2x | out /home/dino/work/strata-8738/out/20261211T181003-t8738_A_2c_r3
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+Traceback (most recent call last):
+  File "/home/dino/work/lmx/lmx-submit.py", line 493, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/dino/work/lmx/lmx-submit.py", line 446, in main
+    code, body = server_dry_run(pf, key)
+                 ~~~~~~~~~~~~~~^^^^^^^^^
+  File "/home/dino/work/lmx/lmx-submit.py", line 373, in server_dry_run
+    code, body, _ = http_json(API + "/api/speed-tests/dry-run", key, payload)
+                    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dino/work/lmx/lmx-submit.py", line 90, in http_json
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/usr/lib64/python3.13/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/lib64/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/lib64/python3.13/urllib/request.py", line 1379, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/urllib/request.py", line 1335, in do_open
+    r = h.getresponse()
+  File "/usr/lib64/python3.13/http/client.py", line 1484, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/usr/lib64/python3.13/http/client.py", line 348, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib64/python3.13/http/client.py", line 309, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.13/ssl.py", line 1315, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.13/ssl.py", line 1149, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out

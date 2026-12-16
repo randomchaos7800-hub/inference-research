@@ -1,0 +1,50 @@
+BATCH START 15:02:01
+=== ROW iq_chinook_S_2c_mtp 15:03:42
+0.01.079.121 E srv  llama_server: exiting due to model loading error
+GPU0: max VRAM 0 MiB, max temp 30 C, max power 25 W
+GPU1: max VRAM 0 MiB, max temp 32 C, max power 25 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_chinook_S_2c_mtp
+##### END iq_chinook_S_2c_mtp 15:18:49
+ROW iq_chinook_S_2c_mtp: LOAD FAILED
+0.01.078.806 E srv    load_model: FNFL failed to load '/home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf': load: cudaSetDevice: CUDA-capable device(s) is/are busy or unavailable
+0.01.079.121 E srv  llama_server: exiting due to model loading error
+ME3 settings (cache): swap-every=4 swap-cap=96 swap-min-gain=1.5 swap-min-use=2 swap-decay=0.7 split=0.3 split-fixed=off split-auto=1 split-windows=48,96,96 split-min-cpu=300 split-off-after=2000 split-round=0.05 split-min-change=0.0375 split-clamp=0.1,0.6 split-k=1 worker-cpus=derived service-cpu=derived decode-cpu=derived helper-cpus=derived park-ms=20 short-read=64 routed-rows=256 prompt-chunk=8192 lend-pct=85 min-keep=128 lend-region=1 refill-overlap=1 refill-batch-layers=4 ring-mib=256 group-mib=64 route-cover=875 prompt-cpu-share=auto prompt-cpu-share-max=1024; reserve 768 MiB
+ME3 settings (request JSON): {"swap-every": {"value": "4", "given": false}, "swap-cap": {"value": "96", "given": false}, "swap-min-gain": {"value": "1.5", "given": false}, "swap-min-use": {"value": "2", "given": false}, "swap-decay": {"value": "0.7", "given": false}, "split": {"value": "0.3", "given": false}, "split-fixed": {"value": "off", "given": false}, "split-auto": {"value": "1", "given": false}, "split-windows": {"value": "48,96,96", "given": false}, "split-min-cpu": {"value": "300", "given": false}, "split-off-after": {"value": "2000", "given": false}, "split-round": {"value": "0.05", "given": false}, "split-min-change": {"value": "0.0375", "given": false}, "split-clamp": {"value": "0.1,0.6", "given": false}, "split-k": {"value": "1", "given": false}, "worker-cpus": {"value": "derived", "given": false}, "service-cpu": {"value": "derived", "given": false}, "decode-cpu": {"value": "derived", "given": false}, "helper-cpus": {"value": "derived", "given": false}, "park-ms": {"value": "20", "given": false}, "short-read": {"value": "64", "given": false}, "routed-rows": {"value": "256", "given": false}, "prompt-chunk": {"value": "8192", "given": false}, "lend-pct": {"value": "85", "given": false}, "min-keep": {"value": "128", "given": false}, "lend-region": {"value": "1", "given": false}, "refill-overlap": {"value": "1", "given": false}, "refill-batch-layers": {"value": "4", "given": false}, "ring-mib": {"value": "256", "given": false}, "group-mib": {"value": "64", "given": false}, "route-cover": {"value": "875", "given": false}, "prompt-cpu-share": {"value": "auto", "given": false}, "prompt-cpu-share-max": {"value": "1024", "given": false}, "executor": {"value": "graph", "given": false}, "kv-window": {"value": "32768", "given": false}, "kv-gather": {"value": "10240", "given": false}}
+FNFL: --fnfl-kv-format bf16 (default: --fnfl-cached-tp has no q8)
+FNFL: --fnfl-lookup 6 (lookup drafts: on)
+FNFL: --fnfl-hmix-route peer (default); --fnfl-hc-packed off (default); --fnfl-hc-route peer (default); --fnfl-graph-copy-skip off (default); --fnfl-prompt-graphs on (default); --fnfl-hc-up-staged off (default); --fnfl-dense-grouped off (default)
+0.01.078.806 E srv    load_model: FNFL failed to load '/home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf': load: cudaSetDevice: CUDA-capable device(s) is/are busy or unavailable
+0.01.078.809 I srv    operator(): operator(): cleaning up before exit...
+0.01.079.121 E srv  llama_server: exiting due to model loading error
+GPU0: max VRAM 0 MiB, max temp 30 C, max power 25 W
+GPU1: max VRAM 0 MiB, max temp 32 C, max power 25 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_chinook_S_2c_mtp
+##### END iq_chinook_S_2c_mtp 15:18:49
+CUDA OK after iq_chinook_S_2c_mtp
+=== ROW iq_strata_xxs_2c_nomtp 15:20:33
+  strata generate: native embedding: cannot pin 970 MiB: CUDA-capable device(s) is/are busy or unavailable, nor place it in VRAM
+GPU0: max VRAM 8 MiB, max temp 29 C, max power 25 W
+GPU1: max VRAM 196 MiB, max temp 36 C, max power 111 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_strata_xxs_2c_nomtp
+##### END iq_strata_xxs_2c_nomtp 15:30:39
+ROW iq_strata_xxs_2c_nomtp: LOAD FAILED
+LOAD FAILED / not healthy
+[strata] could not check for engines left by an earlier run: PermissionError
+the engine process ended: exit code 1
+the engine log's last lines:
+  [strata] 2026-12-11 15:20:34 engine started: /home/dino/engines/strata/build-iq3xxs/strata --serve --pack /home/dino/engines/strata-data/gsq-iq3xxs/pack-trunk40 --native /home/dino/engines/strata-data/gsq-iq3xxs/trunk40.gguf --native-dense-gguf /home/dino/engines/strata-data/gsq-iq3xxs/trunk40.gguf --ple-gguf /home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /home/dino/engines/strata-data/gsq-iq3xxs/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --max-context 32768 --kv int8 --spec 2 --vram-reserve-mib 512 --layer-split auto --conversation-cache-mib 9984
+  strata generate: memory guard: limit 46.9 GiB (source: meminfo), current 1.6 GiB, reclaimable cache credited 0.0 GiB; available 45.3 GiB (MemAvailable 45.3 GiB), floor 2560 MiB
+  strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+  strata generate: PCIe probe failed -> pcie_frac default 0.55
+  strata generate: CPU expert kernels: AVX-2
+  strata generate: native embedding: cannot pin 970 MiB: CUDA-capable device(s) is/are busy or unavailable, nor place it in VRAM
+GPU0: max VRAM 8 MiB, max temp 29 C, max power 25 W
+GPU1: max VRAM 196 MiB, max temp 36 C, max power 111 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_strata_xxs_2c_nomtp
+##### END iq_strata_xxs_2c_nomtp 15:30:39
+CUDA OK after iq_strata_xxs_2c_nomtp
+BATCH END 15:30:41

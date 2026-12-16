@@ -1,0 +1,53 @@
+| session | MTP | env/args | unique outputs of 5 (prose / code / count) | median decode tok/s |
+|---|---|---|---|---|
+| E0_s1 | off | STRATA_EP2=1 | 5 / 5 / 5 | 83.4 |
+| L0_s1 | off | none (default) | 5 / 5 / 5 | 61.8 |
+| L1_s1 | on | none (default) | 5 / 5 / 5 | 88.1 |
+| E1_s1 | on | STRATA_EP2=1 | 5 / 5 / 5 | 113.8 |
+| L0_det | off | STRATA_DETERMINISTIC=1 | 1 / 1 / 1 | 62.8 |
+| E0_det | off | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 5 / 5 / 5 | 83.9 |
+| E0_adapt0 | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 | 5 / 4 / 5 | 81.7 |
+| E0_hostmbox | off | STRATA_EP2=1 STRATA_EP2_HOST_MBOX=1 | 5 / 5 / 5 | 83.4 |
+| E0_cost11 | off | STRATA_EP2=1 STRATA_EP2_CARD_COST=1,1 | 5 / 5 / 5 | 83.4 |
+| E0_adapt0_fixed | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_SPEC_FIXED=1 STRATA_PREFILL_CPU_SHARE=0 | 1 / 2 / 2 | 86.4 |
+| E0_a0_share0 | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 | 2 / 1 / 3 | 86.9 |
+| E0_a0_specfix | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_SPEC_FIXED=1 | 5 / 5 / 5 | 81.1 |
+| E0_share0_specfix_adapton | off | STRATA_EP2=1 STRATA_SPEC_FIXED=1 STRATA_PREFILL_CPU_SHARE=0 | 5 / 5 / 5 | 83.8 |
+| E0_a0_fixed_s2 | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_SPEC_FIXED=1 STRATA_PREFILL_CPU_SHARE=0 | 2 / 2 / 2 | 86.9 |
+| E0_a0_fixed_s3 | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_SPEC_FIXED=1 STRATA_PREFILL_CPU_SHARE=0 | 1 / 1 / 1 | 87.0 |
+| E0_sfx0 | off | STRATA_EP2=1 | 5 / 5 / 5 | 83.2 |
+| E0_a0_share0_sfx0_s1 | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 | 1 / 1 / 1 | 86.4 |
+| E0_a0_share0_sfx0_s2 | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 | 1 / 1 / 1 | 86.2 |
+| E0_a0_share0_sfx0_s3 | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 | 1 / 1 / 1 | 86.2 |
+| E0_a0s0f0_cost_s1 | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 STRATA_EP2_CARD_COST=1,1 | 1 / 1 / 1 | 86.6 |
+| E0_a0s0f0_cost_s2 | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 STRATA_EP2_CARD_COST=1,1 | 1 / 1 / 1 | 86.5 |
+| E0_a0s0f0_cost_s3 | off | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 STRATA_EP2_CARD_COST=1,1 | 1 / 1 / 1 | 86.3 |
+| E1_det | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 5 / 5 / 5 | 118.0 |
+| E1_all_s1 | on | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 STRATA_EP2_CARD_COST=1,1 STRATA_SPEC_FIXED=1 | 1 / 2 / 3 | 111.7 |
+| E1_all_s2 | on | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 STRATA_EP2_CARD_COST=1,1 STRATA_SPEC_FIXED=1 | 1 / 2 / 3 | 114.5 |
+| E1_all_s3 | on | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 STRATA_EP2_CARD_COST=1,1 STRATA_SPEC_FIXED=1 | 1 / 2 / 3 | 114.3 |
+| E1_all_sfx0 | on | STRATA_EP2=1 STRATA_EP2_ADAPT=0 STRATA_PREFILL_CPU_SHARE=0 STRATA_EP2_CARD_COST=1,1 STRATA_SPEC_FIXED=1 | 1 / 1 / 1 | 119.9 |
+| D0_s1 | off | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 2 / 2 | 87.7 |
+| D0_s2 | off | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 2 / 2 | 87.1 |
+| D0_s3 | off | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 2 / 2 | 87.1 |
+| D0flag_s1 | off | STRATA_EP2=1 | 1 / 2 / 2 | 86.9 |
+| D0sfx0_s1 | off | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 1 / 1 | 87.1 |
+| D0sfx0_s2 | off | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 1 / 1 | 86.9 |
+| D1_s1 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 2 / 3 | 114.9 |
+| D1_s2 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 2 / 3 | 114.8 |
+| D1sfx0_s1 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 1 / 1 | 120.8 |
+| D1sfx0_s2 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 1 / 1 | 120.8 |
+| S_def_r1 | on | STRATA_EP2=1 | 5 / 5 / 5 | 122.2 |
+| S_det_r1 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 2 / 3 | 115.5 |
+| S_detsfx0_r1 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 1 / 1 | 120.8 |
+| S_detsfx0_r2 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 1 / 1 | 121.4 |
+| S_det_r2 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 2 / 3 | 115.3 |
+| S_def_r2 | on | STRATA_EP2=1 | 5 / 5 / 5 | 112.7 |
+| S_def_r3 | on | STRATA_EP2=1 | 5 / 5 / 5 | 114.6 |
+| S_det_r3 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 2 / 3 | 114.8 |
+| S_detsfx0_r3 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | 1 / 1 / 1 | 119.1 |
+| E0_audit | off | STRATA_EP2=1 STRATA_EP2_CPU_AUDIT=1 STRATA_DETERMINISTIC=1 | None / None / None | None | FAIL
+| F0sfx0 | off | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | None / None / None | None | FAIL
+| F1sfx0 | on | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | None / None / None | None | FAIL
+| F0 | off | STRATA_EP2=1 STRATA_DETERMINISTIC=1 | None / None / None | None | FAIL
+| G0 | off | STRATA_EP2=1 | None / None / None | None | FAIL

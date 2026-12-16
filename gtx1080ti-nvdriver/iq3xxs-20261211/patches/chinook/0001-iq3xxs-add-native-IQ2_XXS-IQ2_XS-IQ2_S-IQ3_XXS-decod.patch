@@ -1,0 +1,631 @@
+From: Dino
+Date: Fri, 11 Dec 2026 13:15:11 -0800
+Subject: [PATCH 1/6] iq3xxs: add native IQ2_XXS/IQ2_XS/IQ2_S/IQ3_XXS decode
+ down codecs and profiles
+
+Add dn_codec specializations, down_chunks/down_d_bytes/down_grid_off,
+pack_down/down_bytes, and GSQ-RCO/Q4 down profile instances for IQ2_XXS
+(72 B/256), IQ2_XS (80 B/256), IQ2_S (96 B/256), and IQ3_XXS (128 B/256)
+with Q8_0 shared down on n_ff_card % 256 == 0 (Qwen4).
+
+Co-Authored-By: Neon
+---
+ fn/kernels/experts/codec_down.cuh  | 279 ++++++++++++++++++++++++++++-
+ fn/kernels/experts/experts.cu      | 135 +++++++++++++-
+ fn/kernels/experts/experts.h       |   2 +-
+ fn/kernels/experts/experts_dev.cuh |  33 +++-
+ fn/kernels/experts/experts_inst.h  |   4 +
+ fn/kernels/experts/profiles.h      |   6 +-
+ 6 files changed, 441 insertions(+), 18 deletions(-)
+
+diff --git a/fn/kernels/experts/codec_down.cuh b/fn/kernels/experts/codec_down.cuh
+index ea6607b..0d2da95 100644
+--- a/fn/kernels/experts/codec_down.cuh
++++ b/fn/kernels/experts/codec_down.cuh
+@@ -46,11 +46,11 @@ static_assert(sizeof(dn_d_q5k) == 24, "Q5_K down d entry is 24 bytes");
+ 
+ template <fmt F> struct dn_slot {
+     uint4 c[down_chunks(F)];
+-    // FP16 d (Q2_0: low half; IQ4_NL, Q8_0, IQ4_XS: 4 B); Q5_1/IQ3_S: uint4; Q5_K: dn_d_q5k (24 B); Q6_K/Q4_K: uint2
++    // FP16 d (Q2_0, IQ2_XXS: low half; IQ4_NL, Q8_0, IQ4_XS, IQ2_XS: 4 B); Q5_1/IQ3_XXS/IQ3_S: uint4; Q5_K: dn_d_q5k (24 B); Q6_K/Q4_K/IQ2_S: uint2
+     std::conditional_t<
+-        F == fmt::q5_1 || F == fmt::iq3_s, uint4,
++        F == fmt::q5_1 || F == fmt::iq3_xxs || F == fmt::iq3_s, uint4,
+         std::conditional_t<F == fmt::q5_k, dn_d_q5k,
+-                           std::conditional_t<F == fmt::q6_k || F == fmt::q4_k, uint2, uint32_t>>>
++                           std::conditional_t<F == fmt::q6_k || F == fmt::q4_k || F == fmt::iq2_s, uint2, uint32_t>>>
+         d;
+ };
+ 
+@@ -463,6 +463,267 @@ template <> struct dn_codec<fmt::q6_k> {
+     }
+ };
+ 
++// IQ2_XXS (n_ff_card % 256 == 0): 1 chunk (runs 2j, 2j+1: 4 index B + aux1 each) + 2 B d entry (FP16 d)
++template <> struct dn_codec<fmt::iq2_xxs> {
++    static constexpr fmt     f      = fmt::iq2_xxs;
++    static constexpr int32_t chunks = 1, d_bytes = 2, threads = dn_fixed_threads, depth = 2;
++    static constexpr int64_t expert_bytes = int64_t(n_item_k) * (chunks * 16 + d_bytes) * D;
++    static constexpr bool    strided = false, transposed = false, kvalues = false;
++    static constexpr bool    lanes = true;
++    using slot_t                   = dn_slot<f>;
++
++    static __device__ __forceinline__ slot_t load(const uint8_t * pc, const uint8_t * pd, uint32_t z) {
++        slot_t v;
++        v.c[0] = __ldcs(reinterpret_cast<const uint4 *>(pc + z));
++        v.d    = __ldcs(reinterpret_cast<const unsigned short *>(pd + z));
++        return v;
++    }
++
++    template <int B, bool ALL, typename S>
++    static __device__ __forceinline__ void item(S &            s,
++                                                const slot_t & v,
++                                                int32_t        j5,
++                                                int32_t        n,
++                                                uint32_t       mask,
++                                                int32_t        slot,
++                                                [[maybe_unused]] const uint32_t (&kv)[4],
++                                                const uint32_t * grid) {
++        const int32_t kb   = 2 * j5;
++        const float   d_sb = half_lo(v.d);
++        const float   dw0  = d_sb * (0.5f + static_cast<float>(v.c[0].y >> 28)) * 0.25f;
++        const float   dw1  = d_sb * (0.5f + static_cast<float>(v.c[0].w >> 28)) * 0.25f;
++        uint32_t      gw[16];
++#pragma unroll
++        for (int32_t c = 0; c < 2; ++c) {
++            const uint32_t qx = c == 0 ? v.c[0].x : v.c[0].z;
++            const uint32_t qy = c == 0 ? v.c[0].y : v.c[0].w;
++#pragma unroll
++            for (int32_t l = 0; l < 4; ++l) {
++                const uint32_t g32 = __ldg(grid + __byte_perm(qx, 0, 0x4440 + l));
++                iq2_signed(g32, sign8_of7((qy >> (7 * l)) & 0x7fu), gw[8 * c + 2 * l], gw[8 * c + 2 * l + 1]);
++            }
++        }
++        dn_rows<B, ALL>(mask, slot, [&](int32_t slot) {
++            const uint4 * ap    = reinterpret_cast<const uint4 *>(s.act + slot * act_stride + j5 * 64);
++            int32_t       is[2] = { 0, 0 };
++#pragma unroll
++            for (int32_t c = 0; c < 2; ++c) {
++                const uint4 a0 = ap[2 * c], a1 = ap[2 * c + 1];
++#pragma unroll
++                for (int32_t wi = 0; wi < 4; ++wi) {
++                    is[c] = __dp4a(static_cast<int32_t>(gw[8 * c + wi]), static_cast<int32_t>(word_of(a0, wi)), is[c]);
++                    is[c] =
++                        __dp4a(static_cast<int32_t>(gw[8 * c + 4 + wi]), static_cast<int32_t>(word_of(a1, wi)), is[c]);
++                }
++            }
++            const float dot = (dw0 * s.da[slot][kb]) * static_cast<float>(is[0]) +
++                              (dw1 * s.da[slot][kb + 1]) * static_cast<float>(is[1]);
++            s.part[slot][j5][n] = dot;
++        });
++    }
++};
++
++// IQ2_XS (n_ff_card % 256 == 0): 1 chunk (qs[16*j..+15]) + 4 B d entry (FP16 d, scales[2j], scales[2j+1])
++template <> struct dn_codec<fmt::iq2_xs> {
++    static constexpr fmt     f      = fmt::iq2_xs;
++    static constexpr int32_t chunks = 1, d_bytes = 4, threads = dn_fixed_threads, depth = 2;
++    static constexpr int64_t expert_bytes = int64_t(n_item_k) * (chunks * 16 + d_bytes) * D;
++    static constexpr bool    strided = false, transposed = false, kvalues = false;
++    static constexpr bool    lanes = true;
++    using slot_t                   = dn_slot<f>;
++
++    static __device__ __forceinline__ slot_t load(const uint8_t * pc, const uint8_t * pd, uint32_t z) {
++        slot_t v;
++        v.c[0] = __ldcs(reinterpret_cast<const uint4 *>(pc + z));
++        v.d    = __ldcs(reinterpret_cast<const uint32_t *>(pd + z));
++        return v;
++    }
++
++    template <int B, bool ALL, typename S>
++    static __device__ __forceinline__ void item(S &            s,
++                                                const slot_t & v,
++                                                int32_t        j5,
++                                                int32_t        n,
++                                                uint32_t       mask,
++                                                int32_t        slot,
++                                                [[maybe_unused]] const uint32_t (&kv)[4],
++                                                const uint32_t * grid) {
++        const int32_t  kb   = 2 * j5;
++        const float    d_sb = half_lo(v.d);
++        const uint32_t sc0  = (v.d >> 16) & 0xffu;
++        const uint32_t sc1  = (v.d >> 24) & 0xffu;
++        const float    dw00 = d_sb * (0.5f + static_cast<float>(sc0 & 0xfu)) * 0.25f;
++        const float    dw01 = d_sb * (0.5f + static_cast<float>(sc0 >> 4)) * 0.25f;
++        const float    dw10 = d_sb * (0.5f + static_cast<float>(sc1 & 0xfu)) * 0.25f;
++        const float    dw11 = d_sb * (0.5f + static_cast<float>(sc1 >> 4)) * 0.25f;
++        uint32_t       gw[16];
++#pragma unroll
++        for (int32_t c = 0; c < 2; ++c) {
++            const uint32_t qx = c == 0 ? v.c[0].x : v.c[0].z;
++            const uint32_t qy = c == 0 ? v.c[0].y : v.c[0].w;
++#pragma unroll
++            for (int32_t l = 0; l < 4; ++l) {
++                const uint32_t qv  = ((l < 2 ? qx : qy) >> (16 * (l & 1))) & 0xffffu;
++                const uint32_t g32 = __ldg(grid + (qv & 511u));
++                iq2_signed(g32, sign8_of7(qv >> 9), gw[8 * c + 2 * l], gw[8 * c + 2 * l + 1]);
++            }
++        }
++        dn_rows<B, ALL>(mask, slot, [&](int32_t slot) {
++            const uint4 * ap = reinterpret_cast<const uint4 *>(s.act + slot * act_stride + j5 * 64);
++            int32_t       il0 = 0, ih0 = 0, il1 = 0, ih1 = 0;
++            const uint4   a0 = ap[0], a1 = ap[1], a2 = ap[2], a3 = ap[3];
++#pragma unroll
++            for (int32_t wi = 0; wi < 4; ++wi) {
++                il0 = __dp4a(static_cast<int32_t>(gw[wi]), static_cast<int32_t>(word_of(a0, wi)), il0);
++                ih0 = __dp4a(static_cast<int32_t>(gw[4 + wi]), static_cast<int32_t>(word_of(a1, wi)), ih0);
++                il1 = __dp4a(static_cast<int32_t>(gw[8 + wi]), static_cast<int32_t>(word_of(a2, wi)), il1);
++                ih1 = __dp4a(static_cast<int32_t>(gw[12 + wi]), static_cast<int32_t>(word_of(a3, wi)), ih1);
++            }
++            const float da0     = s.da[slot][kb];
++            const float da1     = s.da[slot][kb + 1];
++            const float t0      = (dw00 * da0) * static_cast<float>(il0) + (dw01 * da0) * static_cast<float>(ih0);
++            const float t1      = (dw10 * da1) * static_cast<float>(il1) + (dw11 * da1) * static_cast<float>(ih1);
++            s.part[slot][j5][n] = t0 + t1;
++        });
++    }
++};
++
++// IQ2_S (n_ff_card % 256 == 0): 1 chunk (run 2j qs/signs, run 2j+1 qs/signs) + 8 B d entry (qh[2], scales[2], FP16 d, pad)
++template <> struct dn_codec<fmt::iq2_s> {
++    static constexpr fmt     f      = fmt::iq2_s;
++    static constexpr int32_t chunks = 1, d_bytes = 8, threads = dn_fixed_threads, depth = 2;
++    static constexpr int64_t expert_bytes = int64_t(n_item_k) * (chunks * 16 + d_bytes) * D;
++    static constexpr bool    strided = false, transposed = false, kvalues = false;
++    static constexpr bool    lanes = true;
++    using slot_t                   = dn_slot<f>;
++
++    static __device__ __forceinline__ slot_t load(const uint8_t * pc, const uint8_t * pd, uint32_t z) {
++        slot_t v;
++        v.c[0] = __ldcs(reinterpret_cast<const uint4 *>(pc + z));
++        v.d    = __ldcs(reinterpret_cast<const uint2 *>(pd + z));
++        return v;
++    }
++
++    template <int B, bool ALL, typename S>
++    static __device__ __forceinline__ void item(S &            s,
++                                                const slot_t & v,
++                                                int32_t        j5,
++                                                int32_t        n,
++                                                uint32_t       mask,
++                                                int32_t        slot,
++                                                [[maybe_unused]] const uint32_t (&kv)[4],
++                                                const uint32_t * grid) {
++        const int32_t  kb   = 2 * j5;
++        const float    d_sb = half_lo(v.d.y);
++        const uint32_t qh0  = v.d.x & 0xffu;
++        const uint32_t qh1  = (v.d.x >> 8) & 0xffu;
++        const uint32_t sc0  = (v.d.x >> 16) & 0xffu;
++        const uint32_t sc1  = (v.d.x >> 24) & 0xffu;
++        const float    dw00 = d_sb * (0.5f + static_cast<float>(sc0 & 0xfu)) * 0.25f;
++        const float    dw01 = d_sb * (0.5f + static_cast<float>(sc0 >> 4)) * 0.25f;
++        const float    dw10 = d_sb * (0.5f + static_cast<float>(sc1 & 0xfu)) * 0.25f;
++        const float    dw11 = d_sb * (0.5f + static_cast<float>(sc1 >> 4)) * 0.25f;
++        uint32_t       gw[16];
++#pragma unroll
++        for (int32_t c = 0; c < 2; ++c) {
++            const uint32_t qs = c == 0 ? v.c[0].x : v.c[0].z;
++            const uint32_t sg = c == 0 ? v.c[0].y : v.c[0].w;
++            const uint32_t qh = c == 0 ? qh0 : qh1;
++#pragma unroll
++            for (int32_t l = 0; l < 4; ++l) {
++                const uint32_t idx = __byte_perm(qs, 0, 0x4440 + l) | ((qh << (8 - 2 * l)) & 0x300u);
++                const uint32_t g32 = __ldg(grid + idx);
++                iq2_signed(g32, sg >> (8 * l), gw[8 * c + 2 * l], gw[8 * c + 2 * l + 1]);
++            }
++        }
++        dn_rows<B, ALL>(mask, slot, [&](int32_t slot) {
++            const uint4 * ap = reinterpret_cast<const uint4 *>(s.act + slot * act_stride + j5 * 64);
++            int32_t       il0 = 0, ih0 = 0, il1 = 0, ih1 = 0;
++            const uint4   a0 = ap[0], a1 = ap[1], a2 = ap[2], a3 = ap[3];
++#pragma unroll
++            for (int32_t wi = 0; wi < 4; ++wi) {
++                il0 = __dp4a(static_cast<int32_t>(gw[wi]), static_cast<int32_t>(word_of(a0, wi)), il0);
++                ih0 = __dp4a(static_cast<int32_t>(gw[4 + wi]), static_cast<int32_t>(word_of(a1, wi)), ih0);
++                il1 = __dp4a(static_cast<int32_t>(gw[8 + wi]), static_cast<int32_t>(word_of(a2, wi)), il1);
++                ih1 = __dp4a(static_cast<int32_t>(gw[12 + wi]), static_cast<int32_t>(word_of(a3, wi)), ih1);
++            }
++            const float da0     = s.da[slot][kb];
++            const float da1     = s.da[slot][kb + 1];
++            const float t0      = (dw00 * da0) * static_cast<float>(il0) + (dw01 * da0) * static_cast<float>(ih0);
++            const float t1      = (dw10 * da1) * static_cast<float>(il1) + (dw11 * da1) * static_cast<float>(ih1);
++            s.part[slot][j5][n] = t0 + t1;
++        });
++    }
++};
++
++// IQ3_XXS (n_ff_card % 256 == 0): 1 chunk (qs[16*j..+15]) + 16 B d entry (aux[2j], aux[2j+1], FP16 d, pad).
++// Every iq3xxs_grid byte is in [0x04..0x3e] (never 0), so (g ^ m) + (m & 0x01010101u) negates marked bytes without carry.
++template <> struct dn_codec<fmt::iq3_xxs> {
++    static constexpr fmt     f      = fmt::iq3_xxs;
++    static constexpr int32_t chunks = 1, d_bytes = 16, threads = dn_fixed_threads, depth = 2;
++    static constexpr int64_t expert_bytes = int64_t(n_item_k) * (chunks * 16 + d_bytes) * D;
++    static constexpr bool    strided = false, transposed = false, kvalues = false;
++    static constexpr bool    lanes = true;
++    using slot_t                   = dn_slot<f>;
++
++    static __device__ __forceinline__ slot_t load(const uint8_t * pc, const uint8_t * pd, uint32_t z) {
++        slot_t v;
++        v.c[0] = __ldcs(reinterpret_cast<const uint4 *>(pc + z));
++        v.d    = __ldcs(reinterpret_cast<const uint4 *>(pd + z));
++        return v;
++    }
++
++    template <int B, bool ALL, typename S>
++    static __device__ __forceinline__ void item(S &            s,
++                                                const slot_t & v,
++                                                int32_t        j5,
++                                                int32_t        n,
++                                                uint32_t       mask,
++                                                int32_t        slot,
++                                                [[maybe_unused]] const uint32_t (&kv)[4],
++                                                const uint32_t * grid) {
++        const int32_t kb   = 2 * j5;
++        const float   d_sb = half_lo(v.d.z);
++        const float   dw0  = d_sb * (0.5f + static_cast<float>(v.d.x >> 28)) * 0.5f;
++        const float   dw1  = d_sb * (0.5f + static_cast<float>(v.d.y >> 28)) * 0.5f;
++        uint32_t      gw[16];
++#pragma unroll
++        for (int32_t c = 0; c < 2; ++c) {
++            const uint32_t q0 = c == 0 ? v.c[0].x : v.c[0].z;
++            const uint32_t q1 = c == 0 ? v.c[0].y : v.c[0].w;
++            const uint32_t sg = c == 0 ? v.d.x : v.d.y;
++#pragma unroll
++            for (int32_t i = 0; i < 8; ++i) {
++                gw[8 * c + i] = __ldg(grid + __byte_perm(i < 4 ? q0 : q1, 0, 0x4440 + (i & 3)));
++            }
++#pragma unroll
++            for (int32_t l = 0; l < 4; ++l) {
++                uint32_t m0, m1;
++                sign_masks7((sg >> (7 * l)) & 0x7fu, m0, m1);
++                gw[8 * c + 2 * l]     = (gw[8 * c + 2 * l] ^ m0) + (m0 & 0x01010101u);
++                gw[8 * c + 2 * l + 1] = (gw[8 * c + 2 * l + 1] ^ m1) + (m1 & 0x01010101u);
++            }
++        }
++        dn_rows<B, ALL>(mask, slot, [&](int32_t slot) {
++            const uint4 * ap    = reinterpret_cast<const uint4 *>(s.act + slot * act_stride + j5 * 64);
++            int32_t       is[2] = { 0, 0 };
++#pragma unroll
++            for (int32_t c = 0; c < 2; ++c) {
++                const uint4 a0 = ap[2 * c], a1 = ap[2 * c + 1];
++#pragma unroll
++                for (int32_t wi = 0; wi < 4; ++wi) {
++                    is[c] = __dp4a(static_cast<int32_t>(gw[8 * c + wi]), static_cast<int32_t>(word_of(a0, wi)), is[c]);
++                    is[c] =
++                        __dp4a(static_cast<int32_t>(gw[8 * c + 4 + wi]), static_cast<int32_t>(word_of(a1, wi)), is[c]);
++                }
++            }
++            const float dot = (dw0 * s.da[slot][kb]) * static_cast<float>(is[0]) +
++                              (dw1 * s.da[slot][kb + 1]) * static_cast<float>(is[1]);
++            s.part[slot][j5][n] = dot;
++        });
++    }
++};
++
+ // IQ3_S (n_ff_card % 256 == 0): 1 chunk (qs[16]) + 16 B d entry (signs[8], qh[2], scales[1], pad, FP16 d, pad)
+ template <> struct dn_codec<fmt::iq3_s> {
+     static constexpr fmt     f      = fmt::iq3_s;
+@@ -665,7 +926,9 @@ template <fmt F> constexpr bool dn_codec_ok() {
+ 
+ static_assert(dn_codec_ok<fmt::iq4_nl>() && dn_codec_ok<fmt::q2_0>() && dn_codec_ok<fmt::q8_0>() &&
+                   dn_codec_ok<fmt::q5_1>() && dn_codec_ok<fmt::q4_k>() && dn_codec_ok<fmt::q5_k>() &&
+-                  dn_codec_ok<fmt::q6_k>() && dn_codec_ok<fmt::iq3_s>() && dn_codec_ok<fmt::iq4_xs>(),
++                  dn_codec_ok<fmt::q6_k>() && dn_codec_ok<fmt::iq2_xxs>() && dn_codec_ok<fmt::iq2_xs>() &&
++                  dn_codec_ok<fmt::iq2_s>() && dn_codec_ok<fmt::iq3_xxs>() && dn_codec_ok<fmt::iq3_s>() &&
++                  dn_codec_ok<fmt::iq4_xs>(),
+               "the down codecs' bytes are the packed layout's");
+ 
+ // routed down format f has a lanes form (its codec's lanes), for the host's checks: one switch over the codecs
+@@ -685,6 +948,14 @@ constexpr bool dn_lanes(fmt f) {
+             return dn_codec<fmt::q5_k>::lanes;
+         case fmt::q6_k:
+             return dn_codec<fmt::q6_k>::lanes;
++        case fmt::iq2_xxs:
++            return dn_codec<fmt::iq2_xxs>::lanes;
++        case fmt::iq2_xs:
++            return dn_codec<fmt::iq2_xs>::lanes;
++        case fmt::iq2_s:
++            return dn_codec<fmt::iq2_s>::lanes;
++        case fmt::iq3_xxs:
++            return dn_codec<fmt::iq3_xxs>::lanes;
+         case fmt::iq3_s:
+             return dn_codec<fmt::iq3_s>::lanes;
+         case fmt::iq4_xs:
+diff --git a/fn/kernels/experts/experts.cu b/fn/kernels/experts/experts.cu
+index a66e47a..ca94021 100644
+--- a/fn/kernels/experts/experts.cu
++++ b/fn/kernels/experts/experts.cu
+@@ -498,10 +498,11 @@ __global__ void __launch_bounds__(NT, 1) down_kernel(down_args a) {
+     }
+     __syncthreads();
+ 
+-    const uint32_t * iq3s_g = reinterpret_cast<const uint32_t *>(a.grids + iq3s_grid_off);
+-    walk.template run<B>(s, rg, kv, iq3s_g, mz);
++    const uint32_t * iq_g = reinterpret_cast<const uint32_t *>(a.grids + down_grid_off(F));
++    walk.template run<B>(s, rg, kv, iq_g, mz);
+     if (walk.has_sh) {
+-        dn_codec<FS>::template item<B, true>(s, shv, walk.sh_j5, walk.sh_n, (1u << B) - 1u, m.n_slots, kv, iq3s_g);
++        const uint32_t * sh_g = reinterpret_cast<const uint32_t *>(a.grids + down_grid_off(FS));
++        dn_codec<FS>::template item<B, true>(s, shv, walk.sh_j5, walk.sh_n, (1u << B) - 1u, m.n_slots, kv, sh_g);
+     }
+     __syncthreads();
+ 
+@@ -694,14 +695,15 @@ __global__ void __launch_bounds__(dn_codec<F>::threads, 1) down_kernel_lanes(
+             // the staged slots, as down_kernel stores and converts them, once for the lane's vbs
+             stage_lane_slots<F, FS, B, C, NT, n_raw_per, n_c16, n_raw16>(s, raw_v, m, tid);
+         }
+-        const uint32_t * iq3s_g = reinterpret_cast<const uint32_t *>(a.grids + iq3s_grid_off);
+-        walk.template run<B>(s, rg, kv, iq3s_g, mz);
++        const uint32_t * iq_g = reinterpret_cast<const uint32_t *>(a.grids + down_grid_off(F));
++        walk.template run<B>(s, rg, kv, iq_g, mz);
+         if (walk.has_sh) {
+             if (sh_late) {
+                 shv = dn_codec<FS>::load(a.sh_w + dn_code_off<FS>(walk.sh_j5, n0 + walk.sh_n),
+                                          a.sh_w + dn_d_off<FS>(walk.sh_j5, n0 + walk.sh_n), 0u);
+             }
+-            dn_codec<FS>::template item<B, true>(s, shv, walk.sh_j5, walk.sh_n, (1u << B) - 1u, m.n_slots, kv, iq3s_g);
++            const uint32_t * sh_g = reinterpret_cast<const uint32_t *>(a.grids + down_grid_off(FS));
++            dn_codec<FS>::template item<B, true>(s, shv, walk.sh_j5, walk.sh_n, (1u << B) - 1u, m.n_slots, kv, sh_g);
+         }
+         __syncthreads();
+         // the weighted sum, route order, then the shared expert's term (down_kernel's); FMS2 item 6: a chunk of the
+@@ -807,10 +809,11 @@ __device__ __forceinline__ void dn_run_vb(dn_smem<C> & s, const down_args & a, c
+         shv = dn_codec<FS>::load(a.sh_w + dn_code_off<FS>(walk.sh_j5, n0 + walk.sh_n),
+                                  a.sh_w + dn_d_off<FS>(walk.sh_j5, n0 + walk.sh_n), 0u);
+     }
+-    const uint32_t * iq3s_g = reinterpret_cast<const uint32_t *>(a.grids + iq3s_grid_off);
+-    walk.template run<B>(s, rg, kv, iq3s_g, mz);
++    const uint32_t * iq_g = reinterpret_cast<const uint32_t *>(a.grids + down_grid_off(F));
++    walk.template run<B>(s, rg, kv, iq_g, mz);
+     if (walk.has_sh) {
+-        dn_codec<FS>::template item<B, true>(s, shv, walk.sh_j5, walk.sh_n, (1u << B) - 1u, m.n_slots, kv, iq3s_g);
++        const uint32_t * sh_g = reinterpret_cast<const uint32_t *>(a.grids + down_grid_off(FS));
++        dn_codec<FS>::template item<B, true>(s, shv, walk.sh_j5, walk.sh_n, (1u << B) - 1u, m.n_slots, kv, sh_g);
+     }
+     __syncthreads();
+     // the weighted sum, route order, then the shared expert's term; ME3: without the CPU's slots (X)
+@@ -1215,6 +1218,10 @@ int64_t down_bytes(fmt f) {
+            f == fmt::q4_k   ? (n_ff_card % 256 == 0 ? dn_codec<fmt::q4_k>::expert_bytes : 0) :
+            f == fmt::q5_k   ? (n_ff_card % 256 == 0 ? dn_codec<fmt::q5_k>::expert_bytes : 0) :
+            f == fmt::q6_k   ? (n_ff_card % 256 == 0 ? dn_codec<fmt::q6_k>::expert_bytes : 0) :
++           f == fmt::iq2_xxs ? (n_ff_card % 256 == 0 ? dn_codec<fmt::iq2_xxs>::expert_bytes : 0) :
++           f == fmt::iq2_xs  ? (n_ff_card % 256 == 0 ? dn_codec<fmt::iq2_xs>::expert_bytes : 0) :
++           f == fmt::iq2_s   ? (n_ff_card % 256 == 0 ? dn_codec<fmt::iq2_s>::expert_bytes : 0) :
++           f == fmt::iq3_xxs ? (n_ff_card % 256 == 0 ? dn_codec<fmt::iq3_xxs>::expert_bytes : 0) :
+            f == fmt::iq3_s  ? (n_ff_card % 256 == 0 ? dn_codec<fmt::iq3_s>::expert_bytes : 0) :
+            f == fmt::iq4_xs ? (n_ff_card % 256 == 0 ? dn_codec<fmt::iq4_xs>::expert_bytes : 0) :
+                               0;
+@@ -1416,6 +1423,116 @@ bool pack_gate_up(fmt f, const uint8_t * gate, const uint8_t * up, size_t row_by
+ }
+ 
+ bool pack_down(fmt f, const uint8_t * down_rows_, size_t row_bytes, uint8_t * dst) {
++    if (f == fmt::iq2_xxs) {
++        if constexpr (n_ff_card % 256 != 0) {
++            return false;
++        } else {
++            constexpr int32_t n_sb = n_ff_card / 256;
++            if (down_rows_ == nullptr || dst == nullptr || row_bytes < size_t(n_sb) * 66) {
++                return false;
++            }
++            const int64_t d_plane = int64_t(n_item_k) * 1 * D * 16;
++            for (int32_t n = 0; n < D; ++n) {
++                const uint8_t * row = down_rows_ + size_t(n) * row_bytes;
++                for (int32_t sb = 0; sb < n_sb; ++sb) {
++                    const uint8_t * blk = row + size_t(sb) * 66;
++                    for (int32_t j = 0; j < 4; ++j) {
++                        const int32_t j5 = sb * 4 + j;
++                        put(dst + (int64_t(j5) * D + n) * 16, blk + 2 + 16 * j, 16);
++                        put(dst + d_plane + (int64_t(j5) * D + n) * 2, blk, 2);
++                    }
++                }
++            }
++            return true;
++        }
++    }
++    if (f == fmt::iq2_xs) {
++        if constexpr (n_ff_card % 256 != 0) {
++            return false;
++        } else {
++            constexpr int32_t n_sb = n_ff_card / 256;
++            if (down_rows_ == nullptr || dst == nullptr || row_bytes < size_t(n_sb) * 74) {
++                return false;
++            }
++            const int64_t d_plane = int64_t(n_item_k) * 1 * D * 16;
++            for (int32_t n = 0; n < D; ++n) {
++                const uint8_t * row = down_rows_ + size_t(n) * row_bytes;
++                for (int32_t sb = 0; sb < n_sb; ++sb) {
++                    const uint8_t * blk = row + size_t(sb) * 74;
++                    for (int32_t j = 0; j < 4; ++j) {
++                        const int32_t j5 = sb * 4 + j;
++                        uint8_t de[4];
++                        std::memcpy(de, blk, 2);
++                        de[2] = blk[66 + 2 * j];
++                        de[3] = blk[66 + 2 * j + 1];
++                        put(dst + (int64_t(j5) * D + n) * 16, blk + 2 + 16 * j, 16);
++                        put(dst + d_plane + (int64_t(j5) * D + n) * 4, de, 4);
++                    }
++                }
++            }
++            return true;
++        }
++    }
++    if (f == fmt::iq2_s) {
++        if constexpr (n_ff_card % 256 != 0) {
++            return false;
++        } else {
++            constexpr int32_t n_sb = n_ff_card / 256;
++            if (down_rows_ == nullptr || dst == nullptr || row_bytes < size_t(n_sb) * 82) {
++                return false;
++            }
++            const int64_t d_plane = int64_t(n_item_k) * 1 * D * 16;
++            for (int32_t n = 0; n < D; ++n) {
++                const uint8_t * row = down_rows_ + size_t(n) * row_bytes;
++                for (int32_t sb = 0; sb < n_sb; ++sb) {
++                    const uint8_t * blk = row + size_t(sb) * 82;
++                    for (int32_t j = 0; j < 4; ++j) {
++                        const int32_t j5 = sb * 4 + j;
++                        uint8_t ch[16];
++                        std::memcpy(ch + 0, blk + 2 + 8 * j, 4);
++                        std::memcpy(ch + 4, blk + 34 + 8 * j, 4);
++                        std::memcpy(ch + 8, blk + 2 + 8 * j + 4, 4);
++                        std::memcpy(ch + 12, blk + 34 + 8 * j + 4, 4);
++                        uint8_t de[8] = {};
++                        de[0] = blk[66 + 2 * j];
++                        de[1] = blk[66 + 2 * j + 1];
++                        de[2] = blk[74 + 2 * j];
++                        de[3] = blk[74 + 2 * j + 1];
++                        std::memcpy(de + 4, blk, 2);
++                        put(dst + (int64_t(j5) * D + n) * 16, ch, 16);
++                        put(dst + d_plane + (int64_t(j5) * D + n) * 8, de, 8);
++                    }
++                }
++            }
++            return true;
++        }
++    }
++    if (f == fmt::iq3_xxs) {
++        if constexpr (n_ff_card % 256 != 0) {
++            return false;
++        } else {
++            constexpr int32_t n_sb = n_ff_card / 256;
++            if (down_rows_ == nullptr || dst == nullptr || row_bytes < size_t(n_sb) * 98) {
++                return false;
++            }
++            const int64_t d_plane = int64_t(n_item_k) * 1 * D * 16;
++            for (int32_t n = 0; n < D; ++n) {
++                const uint8_t * row = down_rows_ + size_t(n) * row_bytes;
++                for (int32_t sb = 0; sb < n_sb; ++sb) {
++                    const uint8_t * blk = row + size_t(sb) * 98;
++                    for (int32_t j = 0; j < 4; ++j) {
++                        const int32_t j5 = sb * 4 + j;
++                        uint8_t de[16] = {};
++                        std::memcpy(de, blk + 66 + 8 * j, 8);
++                        std::memcpy(de + 8, blk, 2);
++                        put(dst + (int64_t(j5) * D + n) * 16, blk + 2 + 16 * j, 16);
++                        put(dst + d_plane + (int64_t(j5) * D + n) * 16, de, 16);
++                    }
++                }
++            }
++            return true;
++        }
++    }
+     if (f == fmt::iq3_s) {
+         if constexpr (n_ff_card % 256 != 0) {
+             return false;
+diff --git a/fn/kernels/experts/experts.h b/fn/kernels/experts/experts.h
+index dcd0008..fd37988 100644
+--- a/fn/kernels/experts/experts.h
++++ b/fn/kernels/experts/experts.h
+@@ -352,7 +352,7 @@ bool gate_up_inst(int32_t i, fmt & f, fn::dense::fmt & fg, fn::dense::fmt & fu,
+ bool down_inst(int32_t i, fmt & f, fmt & fs, int32_t & first_layer);
+ // ME1: the Q4 candidate's instantiations (experts_inst.h FN_EXPERTS_Q4_*), not deployed: the tests' list
+ constexpr int32_t n_q4_gate_up_inst = 4;
+-constexpr int32_t n_q4_down_inst = 7;
++constexpr int32_t n_q4_down_inst = 11;
+ bool q4_gate_up_inst(int32_t i, fmt & f, fn::dense::fmt & fg, fn::dense::fmt & fu, int32_t & first_layer);
+ bool q4_down_inst(int32_t i, fmt & f, fmt & fs, int32_t & first_layer);
+ // ME7: the Q2 draft's instantiations (experts_inst.h FN_EXPERTS_DRAFT_Q2_*), opt-in: the tests' list
+diff --git a/fn/kernels/experts/experts_dev.cuh b/fn/kernels/experts/experts_dev.cuh
+index 633ae8e..2e51741 100644
+--- a/fn/kernels/experts/experts_dev.cuh
++++ b/fn/kernels/experts/experts_dev.cuh
+@@ -85,8 +85,20 @@ constexpr int32_t red_stride = gu_warps + 1; // floats per row of the reduction
+ 
+ // TTTS3: the gate/up packed layouts (gu_layout_of, gu_layout_k, tile_bytes and the plane offsets) are the codecs'
+ // (codec.cuh)
+-constexpr int32_t kvalues_off = 17408;
++constexpr int32_t iq3xxs_grid_off = 14336;
+ constexpr int32_t iq3s_grid_off = 15360;
++constexpr int32_t kvalues_off = 17408;
++constexpr int32_t iq2xxs_sel_off = 17424;
++constexpr int32_t iq2xs_sel_off = 18448;
++constexpr int32_t iq2s_sel_off = 20496;
++
++__host__ __device__ constexpr int32_t down_grid_off(fmt f) {
++    return f == fmt::iq2_xxs ? iq2xxs_sel_off
++         : f == fmt::iq2_xs  ? iq2xs_sel_off
++         : f == fmt::iq2_s   ? iq2s_sel_off
++         : f == fmt::iq3_xxs ? iq3xxs_grid_off
++                             : iq3s_grid_off;
++}
+ 
+ // ---- down packed layout ------------------------------------------------------------------------------------------
+ // Per expert: item j5 (0..4) covers input columns 64 j5 .. 64 j5 + 63 of every output row n.
+@@ -95,6 +107,12 @@ constexpr int32_t iq3s_grid_off = 15360;
+ //   Q8_0 (DR1): chunks [j5][c][n] 16 B (c = 0..3: block 2 j5 + c / 2's int8 weights 16 (c & 1) ..), then d as IQ4_NL
+ //   Q5_1 (ME1): chunks as IQ4_NL (block j10's qs: byte t = weight t (low) and t + 16 (high)), then [j5][n] of 16 B:
+ //               the two blocks' qh words, then FP16 d0, m0, d1, m1
++//   IQ2_XXS (n_ff_card % 256 == 0): chunk [j5][n] 16 B (qs[16*j..+15]), then d [j5][n] 2 B: FP16 d
++//   IQ2_XS  (n_ff_card % 256 == 0): chunk [j5][n] 16 B (qs[16*j..+15]), then d [j5][n] 4 B: FP16 d, scales[2*j..+1]
++//   IQ2_S   (n_ff_card % 256 == 0): chunk [j5][n] 16 B (run 2j qs/signs, run 2j+1 qs/signs), then d [j5][n] 8 B:
++//               qh[2*j..+1] (2 B), scales[2*j..+1] (2 B), FP16 d (2 B), pad (2 B)
++//   IQ3_XXS (n_ff_card % 256 == 0): chunk [j5][n] 16 B (qs[16*j..+15]), then d [j5][n] 16 B:
++//               aux[2*j..+1] (8 B), FP16 d (2 B), pad (6 B)
+ //   IQ3_S (n_ff_card % 256 == 0): chunk [j5][n] 16 B (qs[16*j..+15]), then d [j5][n] 16 B:
+ //               signs[8*j..+7] (8 B), qh[2*j..+1] (2 B), scales[j] (1 B), pad (1 B), FP16 d (2 B), pad (2 B)
+ //   Q4_K  (n_ff_card % 256 == 0): 2 nibble chunks (as Q5_K), then d [j5][n] 8 B: FP16 d, FP16 dmin, sc0, m0, sc1, m1
+@@ -102,11 +120,20 @@ constexpr int32_t iq3s_grid_off = 15360;
+ constexpr int32_t n_item_k = n_ff_card / 64;
+ 
+ __host__ __device__ constexpr int32_t down_chunks(fmt f) {
+-    return f == fmt::q2_0 || f == fmt::iq3_s ? 1 : f == fmt::q8_0 ? 4 : f == fmt::q6_k ? 3 : 2;
++    return f == fmt::q2_0 || f == fmt::iq2_xxs || f == fmt::iq2_xs || f == fmt::iq2_s || f == fmt::iq3_xxs ||
++                   f == fmt::iq3_s
++               ? 1
++           : f == fmt::q8_0 ? 4
++           : f == fmt::q6_k ? 3
++                            : 2;
+ }
+ // bytes of item j5's d entry of one output row
+ __host__ __device__ constexpr int32_t down_d_bytes(fmt f) {
+-    return f == fmt::q2_0 ? 2 : f == fmt::q5_1 || f == fmt::iq3_s ? 16 : f == fmt::q5_k ? 24 : f == fmt::q6_k || f == fmt::q4_k ? 8 : 4;
++    return f == fmt::q2_0 || f == fmt::iq2_xxs                         ? 2
++           : f == fmt::q5_1 || f == fmt::iq3_xxs || f == fmt::iq3_s    ? 16
++           : f == fmt::q5_k                                            ? 24
++           : f == fmt::q6_k || f == fmt::q4_k || f == fmt::iq2_s       ? 8
++                                                                       : 4;
+ }
+ 
+ // ---- the distinct experts of the launch (both kernels): experts_meta.cuh's meta, read at entry (XB2) ----------
+diff --git a/fn/kernels/experts/experts_inst.h b/fn/kernels/experts/experts_inst.h
+index 6030039..c74f134 100644
+--- a/fn/kernels/experts/experts_inst.h
++++ b/fn/kernels/experts/experts_inst.h
+@@ -82,6 +82,10 @@
+     X(q4_k, q8_0, 0)   /* Qwen4 Q4_K_M / UD-Q4_K_XL Q4_K down layers (n_ff_card % 256 == 0) */                         \
+     X(q5_k, q8_0, 0)   /* Qwen4 UD-Q4_K_XL Q5_K down layers + draft */                                                 \
+     X(q6_k, q8_0, 1)   /* Qwen4 UD-Q4_K_XL Q6_K down layers */                                                         \
++    X(iq2_xxs, q8_0, 1) /* Qwen4 GSQ-RCO IQ2_XXS down layers (n_ff_card % 256 == 0) */                                 \
++    X(iq2_xs, q8_0, 1)  /* Qwen4 GSQ-RCO IQ2_XS down layers (n_ff_card % 256 == 0) */                                  \
++    X(iq2_s, q8_0, 1)   /* Qwen4 GSQ-RCO IQ2_S down layers (n_ff_card % 256 == 0) */                                   \
++    X(iq3_xxs, q8_0, 1) /* Qwen4 GSQ-RCO IQ3_XXS down layers (n_ff_card % 256 == 0) */                                 \
+     X(iq3_s, q8_0, 1)  /* Qwen4 UD-IQ3_S / GSQ-RCO IQ3_S down layers (n_ff_card % 256 == 0) */                         \
+     X(iq4_xs, q8_0, 0) /* Qwen4 UD-IQ4_NL / UD-IQ4_XS IQ4_XS down layers (n_ff_card % 256 == 0) */                     \
+     X(q8_0, q8_0, 2)   /* layers 2,4,30,46,47 (the deployed list's draft entry, at B = 5 too) */
+diff --git a/fn/kernels/experts/profiles.h b/fn/kernels/experts/profiles.h
+index 6cf514f..b649b80 100644
+--- a/fn/kernels/experts/profiles.h
++++ b/fn/kernels/experts/profiles.h
+@@ -31,7 +31,7 @@ struct dn_inst {
+ };
+ 
+ constexpr int32_t profile_max_gu = 40;  // the IQ3_XXS + Coder triples, with room
+-constexpr int32_t profile_max_dn = 8;
++constexpr int32_t profile_max_dn = 16;
+ 
+ struct gu_list {
+     int32_t n                 = 0;
+@@ -149,6 +149,10 @@ constexpr bool profile_has_dn(const expert_profile & p, fmt f, fmt s) {
+ static_assert(expert_profiles[5].gu.n == 10 && expert_profiles[5].dn.n == n_q4_down_inst &&
+                   profile_has_dn(expert_profiles[5], fmt::q8_0, fmt::q8_0) &&
+                   profile_has_dn(expert_profiles[5], fmt::q4_k, fmt::q8_0) &&
++                  profile_has_dn(expert_profiles[5], fmt::iq2_xxs, fmt::q8_0) &&
++                  profile_has_dn(expert_profiles[5], fmt::iq2_xs, fmt::q8_0) &&
++                  profile_has_dn(expert_profiles[5], fmt::iq2_s, fmt::q8_0) &&
++                  profile_has_dn(expert_profiles[5], fmt::iq3_xxs, fmt::q8_0) &&
+                   profile_has_dn(expert_profiles[5], fmt::iq3_s, fmt::q8_0) &&
+                   profile_has_dn(expert_profiles[5], fmt::iq4_xs, fmt::q8_0) &&
+                   profile_has_gu(expert_profiles[5], fmt::iq2_xxs, fn::dense::fmt::q8_0, fn::dense::fmt::q8_0) &&
+-- 
+2.56.1
+

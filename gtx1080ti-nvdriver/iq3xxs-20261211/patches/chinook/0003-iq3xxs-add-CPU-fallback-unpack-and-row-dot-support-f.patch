@@ -1,0 +1,285 @@
+From: Dino
+Date: Fri, 11 Dec 2026 13:15:11 -0800
+Subject: [PATCH 3/6] iq3xxs: add CPU fallback unpack and row-dot support for
+ IQ2/IQ3_XXS down
+
+Add exact pack_down inverses in unpack_down_card and generalize IQ
+AVX2 down row-dot dispatch across IQ2_XXS, IQ2_XS, IQ2_S, IQ3_XXS, IQ3_S.
+
+Co-Authored-By: Neon
+---
+ fn/kernels/experts/cpu_iq_avx2.cpp |  65 +++++++++---------
+ fn/kernels/experts/cpu_kernels.h   |   4 +-
+ fn/kernels/experts/experts_cpu.cpp | 107 +++++++++++++++++++++++++++--
+ 3 files changed, 139 insertions(+), 37 deletions(-)
+
+diff --git a/fn/kernels/experts/cpu_iq_avx2.cpp b/fn/kernels/experts/cpu_iq_avx2.cpp
+index 2fe153f..41eee2e 100644
+--- a/fn/kernels/experts/cpu_iq_avx2.cpp
++++ b/fn/kernels/experts/cpu_iq_avx2.cpp
+@@ -630,19 +630,34 @@ void iq4nl_down_rows(const uint8_t * w, size_t row_bytes, int n, const void * co
+ 
+ namespace {
+ 
+-template <int NT>
+-void iq3s_dn_rows(const uint8_t * w, size_t row_bytes, int n, const block_q8_k * const * y, float * const * out, int r0,
+-                  int r1) {
++template <int TY, int NT>
++void iq_dn_rows(const uint8_t * w, size_t row_bytes, int n, const block_q8_k * const * y, float * const * out, int r0,
++                int r1) {
+     const int nb = n / qk_k;
+     float res[NT];
+     for (int r = r0; r < r1; ++r) {
+-        row_dot<21, NT>(w + static_cast<size_t>(r) * row_bytes, nb, y, res);
++        row_dot_any<TY, NT>(w + static_cast<size_t>(r) * row_bytes, nb, y, res);
+         for (int t = 0; t < NT; ++t) {
+             out[t][r] = res[t];
+         }
+     }
+ }
+ 
++template <int TY>
++void iq_dn_rows_nt(int nt, const uint8_t * w, size_t row_bytes, int n, const block_q8_k * const * y,
++                   float * const * out, int r0, int r1) {
++    switch (nt) {
++        case 1: iq_dn_rows<TY, 1>(w, row_bytes, n, y, out, r0, r1); break;
++        case 2: iq_dn_rows<TY, 2>(w, row_bytes, n, y, out, r0, r1); break;
++        case 3: iq_dn_rows<TY, 3>(w, row_bytes, n, y, out, r0, r1); break;
++        case 4: iq_dn_rows<TY, 4>(w, row_bytes, n, y, out, r0, r1); break;
++        case 5: iq_dn_rows<TY, 5>(w, row_bytes, n, y, out, r0, r1); break;
++        case 6: iq_dn_rows<TY, 6>(w, row_bytes, n, y, out, r0, r1); break;
++        case 7: iq_dn_rows<TY, 7>(w, row_bytes, n, y, out, r0, r1); break;
++        default: iq_dn_rows<TY, 8>(w, row_bytes, n, y, out, r0, r1); break;
++    }
++}
++
+ template <int NT>
+ void iq4xs_dn_rows(const uint8_t * w, size_t row_bytes, int n, const block_q8_k * const * y, float * const * out,
+                    int r0, int r1) {
+@@ -658,40 +673,28 @@ void iq4xs_dn_rows(const uint8_t * w, size_t row_bytes, int n, const block_q8_k
+ 
+ } // namespace
+ 
+-void iq3s_down_rows(const uint8_t * w, size_t row_bytes, int n, const void * const * act, int nt, float * const * out,
+-                    int r0, int r1) {
++void iq_down_rows(fmt f, const uint8_t * w, size_t row_bytes, int n, const void * const * act, int nt,
++                  float * const * out, int r0, int r1) {
+     const block_q8_k * y[max_nt];
+     for (int t = 0; t < nt; ++t) {
+         y[t] = static_cast<const block_q8_k *>(act[t]);
+     }
+-    switch (nt) {
+-        case 1:
+-            iq3s_dn_rows<1>(w, row_bytes, n, y, out, r0, r1);
+-            break;
+-        case 2:
+-            iq3s_dn_rows<2>(w, row_bytes, n, y, out, r0, r1);
+-            break;
+-        case 3:
+-            iq3s_dn_rows<3>(w, row_bytes, n, y, out, r0, r1);
+-            break;
+-        case 4:
+-            iq3s_dn_rows<4>(w, row_bytes, n, y, out, r0, r1);
+-            break;
+-        case 5:
+-            iq3s_dn_rows<5>(w, row_bytes, n, y, out, r0, r1);
+-            break;
+-        case 6:
+-            iq3s_dn_rows<6>(w, row_bytes, n, y, out, r0, r1);
+-            break;
+-        case 7:
+-            iq3s_dn_rows<7>(w, row_bytes, n, y, out, r0, r1);
+-            break;
+-        default:
+-            iq3s_dn_rows<8>(w, row_bytes, n, y, out, r0, r1);
+-            break;
++    switch (f) {
++        case fmt::iq2_xxs: iq_dn_rows_nt<16>(nt, w, row_bytes, n, y, out, r0, r1); break;
++        case fmt::iq2_xs:  iq_dn_rows_nt<17>(nt, w, row_bytes, n, y, out, r0, r1); break;
++        case fmt::iq3_xxs: iq_dn_rows_nt<18>(nt, w, row_bytes, n, y, out, r0, r1); break;
++        case fmt::iq3_s:   iq_dn_rows_nt<21>(nt, w, row_bytes, n, y, out, r0, r1); break;
++        case fmt::iq2_s:   iq_dn_rows_nt<22>(nt, w, row_bytes, n, y, out, r0, r1); break;
++        case fmt::iq4_xs:  iq_dn_rows_nt<20>(nt, w, row_bytes, n, y, out, r0, r1); break;
++        default: break;
+     }
+ }
+ 
++void iq3s_down_rows(const uint8_t * w, size_t row_bytes, int n, const void * const * act, int nt, float * const * out,
++                    int r0, int r1) {
++    iq_down_rows(fmt::iq3_s, w, row_bytes, n, act, nt, out, r0, r1);
++}
++
+ void iq4xs_down_rows(const uint8_t * w, size_t row_bytes, int n, const void * const * act, int nt, float * const * out,
+                      int r0, int r1) {
+     const block_q8_k * y[max_nt];
+diff --git a/fn/kernels/experts/cpu_kernels.h b/fn/kernels/experts/cpu_kernels.h
+index 9e19364..a41a04a 100644
+--- a/fn/kernels/experts/cpu_kernels.h
++++ b/fn/kernels/experts/cpu_kernels.h
+@@ -84,7 +84,9 @@ void kq_gu_rows(fmt f, const uint8_t * gate, const uint8_t * up, size_t gu_row,
+ // down of IQ4_NL (Strata iq4nl256_down_rows)
+ void iq4nl_down_rows(const uint8_t * w, size_t row_bytes, int n, const void * const * act, int nt, float * const * out,
+                      int r0, int r1);
+-// down of IQ3_S / IQ4_XS against block_q8_k activations
++// down of IQ2_XXS / IQ2_XS / IQ2_S / IQ3_XXS / IQ3_S / IQ4_XS against block_q8_k activations
++void iq_down_rows(fmt f, const uint8_t * w, size_t row_bytes, int n, const void * const * act, int nt,
++                  float * const * out, int r0, int r1);
+ void iq3s_down_rows(const uint8_t * w, size_t row_bytes, int n, const void * const * act, int nt, float * const * out,
+                     int r0, int r1);
+ void iq4xs_down_rows(const uint8_t * w, size_t row_bytes, int n, const void * const * act, int nt, float * const * out,
+diff --git a/fn/kernels/experts/experts_cpu.cpp b/fn/kernels/experts/experts_cpu.cpp
+index 0f47830..7b3b23a 100644
+--- a/fn/kernels/experts/experts_cpu.cpp
++++ b/fn/kernels/experts/experts_cpu.cpp
+@@ -247,6 +247,96 @@ template <fmt F> void unpack_tile(const uint8_t * tile, uint8_t * dst) {
+ 
+ // one card's n_ch columns of output rows n0 .. n0 + n - 1 into dst (row i at i x rb + col_off)
+ void unpack_down_card(fmt f, const uint8_t * w, int32_t n0, int32_t n, uint8_t * dst, int64_t rb, int64_t col_off) {
++    if (f == fmt::iq2_xxs) { // exact inverse of pack_down(iq2_xxs) into GGUF block_iq2_xxs (66 B per 256 weights)
++        constexpr int32_t n_sb = n_ch / 256;
++        const int64_t d_plane = int64_t(n_item_k) * 1 * d_model * 16;
++        for (int32_t sb = 0; sb < n_sb; ++sb) {
++            for (int32_t i = 0; i < n; ++i) {
++                const int32_t nn = n0 + i;
++                uint8_t * blk = dst + i * rb + col_off + int64_t(sb) * 66;
++                for (int32_t j = 0; j < 4; ++j) {
++                    const int32_t j5 = sb * 4 + j;
++                    const uint8_t * qs = w + (int64_t(j5) * d_model + nn) * 16;
++                    const uint8_t * de = w + d_plane + (int64_t(j5) * d_model + nn) * 2;
++                    cp(blk + 2 + 16 * j, qs, 16);
++                    if (j == 0) {
++                        cp(blk, de, 2);
++                    }
++                }
++            }
++        }
++        return;
++    }
++    if (f == fmt::iq2_xs) { // exact inverse of pack_down(iq2_xs) into GGUF block_iq2_xs (74 B per 256 weights)
++        constexpr int32_t n_sb = n_ch / 256;
++        const int64_t d_plane = int64_t(n_item_k) * 1 * d_model * 16;
++        for (int32_t sb = 0; sb < n_sb; ++sb) {
++            for (int32_t i = 0; i < n; ++i) {
++                const int32_t nn = n0 + i;
++                uint8_t * blk = dst + i * rb + col_off + int64_t(sb) * 74;
++                for (int32_t j = 0; j < 4; ++j) {
++                    const int32_t j5 = sb * 4 + j;
++                    const uint8_t * qs = w + (int64_t(j5) * d_model + nn) * 16;
++                    const uint8_t * de = w + d_plane + (int64_t(j5) * d_model + nn) * 4;
++                    cp(blk + 2 + 16 * j, qs, 16);
++                    blk[66 + 2 * j] = de[2];
++                    blk[66 + 2 * j + 1] = de[3];
++                    if (j == 0) {
++                        cp(blk, de, 2);
++                    }
++                }
++            }
++        }
++        return;
++    }
++    if (f == fmt::iq2_s) { // exact inverse of pack_down(iq2_s) into GGUF block_iq2_s (82 B per 256 weights)
++        constexpr int32_t n_sb = n_ch / 256;
++        const int64_t d_plane = int64_t(n_item_k) * 1 * d_model * 16;
++        for (int32_t sb = 0; sb < n_sb; ++sb) {
++            for (int32_t i = 0; i < n; ++i) {
++                const int32_t nn = n0 + i;
++                uint8_t * blk = dst + i * rb + col_off + int64_t(sb) * 82;
++                for (int32_t j = 0; j < 4; ++j) {
++                    const int32_t j5 = sb * 4 + j;
++                    const uint8_t * ch = w + (int64_t(j5) * d_model + nn) * 16;
++                    const uint8_t * de = w + d_plane + (int64_t(j5) * d_model + nn) * 8;
++                    cp(blk + 2 + 8 * j, ch + 0, 4);
++                    cp(blk + 34 + 8 * j, ch + 4, 4);
++                    cp(blk + 2 + 8 * j + 4, ch + 8, 4);
++                    cp(blk + 34 + 8 * j + 4, ch + 12, 4);
++                    blk[66 + 2 * j] = de[0];
++                    blk[66 + 2 * j + 1] = de[1];
++                    blk[74 + 2 * j] = de[2];
++                    blk[74 + 2 * j + 1] = de[3];
++                    if (j == 0) {
++                        cp(blk, de + 4, 2);
++                    }
++                }
++            }
++        }
++        return;
++    }
++    if (f == fmt::iq3_xxs) { // exact inverse of pack_down(iq3_xxs) into GGUF block_iq3_xxs (98 B per 256 weights)
++        constexpr int32_t n_sb = n_ch / 256;
++        const int64_t d_plane = int64_t(n_item_k) * 1 * d_model * 16;
++        for (int32_t sb = 0; sb < n_sb; ++sb) {
++            for (int32_t i = 0; i < n; ++i) {
++                const int32_t nn = n0 + i;
++                uint8_t * blk = dst + i * rb + col_off + int64_t(sb) * 98;
++                for (int32_t j = 0; j < 4; ++j) {
++                    const int32_t j5 = sb * 4 + j;
++                    const uint8_t * qs = w + (int64_t(j5) * d_model + nn) * 16;
++                    const uint8_t * de = w + d_plane + (int64_t(j5) * d_model + nn) * 16;
++                    cp(blk + 2 + 16 * j, qs, 16);
++                    cp(blk + 66 + 8 * j, de, 8);
++                    if (j == 0) {
++                        cp(blk, de + 8, 2);
++                    }
++                }
++            }
++        }
++        return;
++    }
+     if (f == fmt::iq3_s) { // exact inverse of pack_down(iq3_s) into GGUF block_iq3_s (110 B per 256 weights)
+         constexpr int32_t n_sb = n_ch / 256;
+         const int64_t d_plane = int64_t(n_item_k) * 1 * d_model * 16;
+@@ -478,7 +568,8 @@ bool down_supported(fmt f) {
+     if (f == fmt::q2_0 || f == fmt::iq4_nl || f == fmt::q5_1 || f == fmt::q8_0) {
+         return true;
+     }
+-    if (f == fmt::q4_k || f == fmt::q5_k || f == fmt::q6_k || f == fmt::iq3_s || f == fmt::iq4_xs) {
++    if (f == fmt::q4_k || f == fmt::q5_k || f == fmt::q6_k || f == fmt::iq2_xxs || f == fmt::iq2_xs ||
++        f == fmt::iq2_s || f == fmt::iq3_xxs || f == fmt::iq3_s || f == fmt::iq4_xs) {
+         return n_ff_card % 256 == 0 && n_ch % 256 == 0 && down_bytes(f) > 0;
+     }
+     return false;
+@@ -496,6 +587,10 @@ int64_t dn_row_bytes(fmt f) {
+            : f == fmt::q4_k   ? (down_supported(f) ? (n_ff / 256) * 144 : 0)
+            : f == fmt::q5_k   ? (down_supported(f) ? (n_ff / 256) * 176 : 0)
+            : f == fmt::q6_k   ? (down_supported(f) ? (n_ff / 256) * 210 : 0)
++           : f == fmt::iq2_xxs ? (down_supported(f) ? (n_ff / 256) * 66 : 0)
++           : f == fmt::iq2_xs  ? (down_supported(f) ? (n_ff / 256) * 74 : 0)
++           : f == fmt::iq2_s   ? (down_supported(f) ? (n_ff / 256) * 82 : 0)
++           : f == fmt::iq3_xxs ? (down_supported(f) ? (n_ff / 256) * 98 : 0)
+            : f == fmt::iq3_s  ? (down_supported(f) ? (n_ff / 256) * 110 : 0)
+            : f == fmt::iq4_xs ? (down_supported(f) ? (n_ff / 256) * 136 : 0)
+                               : 0;
+@@ -632,7 +727,8 @@ bool to_f16(const float * x, int64_t n, uint16_t * out) {
+ int64_t dn_act_bytes(fmt f) {
+     return f == fmt::q2_0                                                                      ? int64_t(sizeof(act_q))
+            : f == fmt::q5_1                                                                    ? int64_t(n_ff / 32) * int64_t(sizeof(block_q8_1))
+-           : f == fmt::q4_k || f == fmt::q5_k || f == fmt::q6_k || f == fmt::iq3_s || f == fmt::iq4_xs
++           : f == fmt::q4_k || f == fmt::q5_k || f == fmt::q6_k || f == fmt::iq2_xxs || f == fmt::iq2_xs ||
++                     f == fmt::iq2_s || f == fmt::iq3_xxs || f == fmt::iq3_s || f == fmt::iq4_xs
+                ? int64_t(n_ff / 256) * int64_t(sizeof(block_q8_k))
+                : int64_t(n_ff / 32) * int64_t(sizeof(block_q8_0));
+ }
+@@ -646,7 +742,8 @@ void down_act(fmt f, const float * h, void * act) {
+         quantize_act_q(h, n_ff, *static_cast<act_q *>(act));
+     } else if (f == fmt::q5_1) {
+         quantize_q8_1(h, act, n_ff);
+-    } else if (f == fmt::q4_k || f == fmt::q5_k || f == fmt::q6_k || f == fmt::iq3_s || f == fmt::iq4_xs) {
++    } else if (f == fmt::q4_k || f == fmt::q5_k || f == fmt::q6_k || f == fmt::iq2_xxs || f == fmt::iq2_xs ||
++               f == fmt::iq2_s || f == fmt::iq3_xxs || f == fmt::iq3_s || f == fmt::iq4_xs) {
+         quantize_q8_k(h, act, n_ff);
+     } else {
+         quantize_q8_0(h, act, n_ff);
+@@ -671,8 +768,8 @@ void down_rows(fmt f, const uint8_t * rows, int64_t row_bytes, int32_t n, const
+         q2_down_rows(rows, rb, n_ff / 64, reinterpret_cast<const act_q * const *>(act), nt, out, 0, n);
+     } else if (f == fmt::iq4_nl) {
+         iq4nl_down_rows(rows, rb, n_ff, act, nt, out, 0, n);
+-    } else if (f == fmt::iq3_s) {
+-        iq3s_down_rows(rows, rb, n_ff, act, nt, out, 0, n);
++    } else if (f == fmt::iq2_xxs || f == fmt::iq2_xs || f == fmt::iq2_s || f == fmt::iq3_xxs || f == fmt::iq3_s) {
++        iq_down_rows(f, rows, rb, n_ff, act, nt, out, 0, n);
+     } else if (f == fmt::iq4_xs) {
+         iq4xs_down_rows(rows, rb, n_ff, act, nt, out, 0, n);
+     } else {
+-- 
+2.56.1
+

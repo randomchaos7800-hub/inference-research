@@ -1,0 +1,84 @@
+{
+ "valid": true,
+ "parsed": {
+  "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+  "modelRevision": "main",
+  "hardware": {
+   "hwClass": "DISCRETE_GPU",
+   "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+   "gpuCount": 2,
+   "vramGb": 22,
+   "cpu": "Intel Core i7-9700K",
+   "ramGb": 47,
+   "os": "openSUSE Tumbleweed (Linux 7.3.6)"
+  },
+  "engineName": "llama.cpp",
+  "engineVersion": "1.1.1-dev",
+  "engineCommit": "a105b19",
+  "quantization": "XXS",
+  "backend": "cuda",
+  "promptTokens": 250,
+  "outputTokens": 384,
+  "contextLength": 32768,
+  "batchSize": 1,
+  "prefillTokens": 0,
+  "ttftMs": 419.73,
+  "tokSOut": 53.3,
+  "tokSPrefill": 563.1,
+  "tokSTotal": 83.2,
+  "peakVramGb": 14.6,
+  "gpuPowerWatts": [
+   170.3,
+   181.8
+  ],
+  "engineFlags": {
+   "gpuLayers": 99,
+   "splitMode": "layer",
+   "kvCacheDtype": "f16",
+   "flashAttn": true,
+   "numParallel": 1,
+   "concurrency": 1,
+   "temperature": 0,
+   "commandSnippet": "env LD_LIBRARY_PATH=/home/dino/llama.cpp-src/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs /home/dino/llama.cpp-src/build/bin/llama-server -m /home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -sm layer -ts 1,1 --n-cpu-moe 0 -ngl 99 -fa on -c 32768 -np 1 -t 7 -ot per_layer_token_embd=CPU"
+  },
+  "notes": "Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 53.62364211777264 tok/s.",
+  "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+  "promptSample": "[LocalMaxxing cache-bust nonce: cebe7d4ab7f2d10d790e14f7e202bd6c]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+  "outputSha256": "3baa3e8b715e53de5dd2a118544c67401a03d2f11c841f87e52cc46e3f770dab",
+  "outputSample": "The user wants a CLI tool `logtally` in Python, standard library only. Then explain percentile method and list three edge cases.\n\nLet me write clean code.\n\nDesign:\n- argparse with `--since`\n- parse `--since` as ISO-8601; handle timezone-aware vs naive. Normalize: if naive, assume UTC.\n- Read stdin line by line, json.loads, validate.\n- Count malformed lines with reasons maybe.\n- Percentiles: nearest-rank method on sorted list. Explain choice: deterministic, no interpolation, standard for latency reporting, avoids assuming distribution shape.\n\nLet me write the code.\n\n```python\n#!/usr/bin/env python3\n\"\"\"logtally \u2014 tally newline-delimited JSON log records from stdin.\"\"\"\n\nfrom __future__ import annotations\n\nimport argparse\nimport json\nimport sys\nfrom collections import Counter, defaultdict\nfrom datetime import datetime, timezone\nfrom typing import Any, Dict, List, Optional\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\n\ndef parse_since(raw: str) -> datetime:\n    \"\"\"Parse an ISO-8601 timestamp; naive values are assumed to be UTC.\"\"\"\n    text = raw.strip()\n    if text.endswith((\"Z\", \"z\")):\n        text = text[:-1] + \"+00:00\"\n    dt = datetime.fromisoformat(text)\n    if dt.tzinfo is None:\n        dt = dt.replace(tzinfo=timezone.utc)\n    return dt.astimezone(timezone.utc)\n\n\ndef parse_ts(raw: Any) -> Optional[datetime]:\n    if not isinstance(raw, str):\n        return None\n    text = raw.strip()\n    if text.endswith((\"Z\", \"z\")):\n        text = text[:-1] + \"+",
+  "engineTimingsRaw": {
+   "timings": {
+    "cache_n": 13,
+    "predicted_ms": 7142.372,
+    "predicted_n": 384,
+    "predicted_per_second": 53.62364211777264,
+    "predicted_per_token_ms": 18.6484908616188,
+    "prompt_ms": 420.884,
+    "prompt_n": 237,
+    "prompt_per_second": 563.1005217589644,
+    "prompt_per_token_ms": 1.7758818565400845
+   },
+   "usage": {
+    "completion_tokens": 384,
+    "prompt_tokens": 250,
+    "prompt_tokens_details": {
+     "cached_tokens": 13
+    },
+    "total_tokens": 634
+   }
+  }
+ },
+ "modelFile": {
+  "status": "mismatch",
+  "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+  "reason": "Model file \"Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf\" from the launch command is not in unsloth/Qwen4-35B-A3B-GGUF and its name does not match that model; submit the run under the repository that contains the file."
+ },
+ "verification": {
+  "verified": true,
+  "issues": [],
+  "canonicalPrompt": {
+   "id": "code-v1",
+   "title": "Code generation"
+  }
+ }
+}

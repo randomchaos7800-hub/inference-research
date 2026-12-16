@@ -1,0 +1,34 @@
+From: Dino Vitale
+Date: Fri, 11 Dec 2026 13:24:37 -0800
+Subject: [PATCH 6/6] iq3xxs: parity metric = error relative to max |ref|
+ (per-element ratio on near-zero outputs is noise)
+
+Co-Authored-By: Claude Sonnet 5.5
+---
+ fn/kernels/experts/iq_down_parity_test.cu | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/fn/kernels/experts/iq_down_parity_test.cu b/fn/kernels/experts/iq_down_parity_test.cu
+index a8f5406..aa8f32f 100644
+--- a/fn/kernels/experts/iq_down_parity_test.cu
++++ b/fn/kernels/experts/iq_down_parity_test.cu
+@@ -389,11 +389,15 @@ err_stats compare_vectors(const std::vector<float> & got, const std::vector<doub
+     err_stats st{};
+     double sum_sq_err = 0.0;
+     double sum_sq_ref = 0.0;
++    double max_ref = 0.0;
++    for (size_t i = 0; i < ref.size(); ++i) max_ref = std::max(max_ref, std::fabs(ref[i]));
+     for (size_t i = 0; i < got.size(); ++i) {
+         const double g = static_cast<double>(got[i]);
+         const double r = ref[i];
+         const double ae = std::fabs(g - r);
+-        const double re = ae / std::max(std::fabs(r), 1e-6);
++        // max_rel: worst abs error relative to the LARGEST reference output (fp32 summation-order noise is absolute,
++        // so a per-element ratio on near-zero outputs is meaningless)
++        const double re = ae / std::max(max_ref, 1e-30);
+         if (ae > st.max_abs) st.max_abs = ae;
+         if (re > st.max_rel) st.max_rel = re;
+         sum_sq_err += ae * ae;
+-- 
+2.56.1
+

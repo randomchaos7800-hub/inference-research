@@ -1,0 +1,83 @@
+{
+ "valid": true,
+ "parsed": {
+  "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+  "modelRevision": "main",
+  "hardware": {
+   "hwClass": "DISCRETE_GPU",
+   "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+   "gpuCount": 2,
+   "vramGb": 22,
+   "cpu": "Intel Core i7-9700K",
+   "ramGb": 47,
+   "os": "openSUSE Tumbleweed (Linux 7.3.6)"
+  },
+  "engineName": "llama.cpp",
+  "engineVersion": "1.1.1-dev",
+  "engineCommit": "a105b19",
+  "quantization": "UD",
+  "backend": "cuda",
+  "promptTokens": 250,
+  "outputTokens": 384,
+  "contextLength": 32768,
+  "batchSize": 1,
+  "prefillTokens": 0,
+  "ttftMs": 374.28,
+  "tokSOut": 55.6,
+  "tokSPrefill": 690.6,
+  "tokSTotal": 87,
+  "peakVramGb": 20.81,
+  "gpuPowerWatts": [
+   176.8,
+   191.2
+  ],
+  "engineFlags": {
+   "gpuLayers": 99,
+   "splitMode": "layer",
+   "kvCacheDtype": "f16",
+   "flashAttn": true,
+   "numParallel": 1,
+   "concurrency": 1,
+   "temperature": 0,
+   "commandSnippet": "env LD_LIBRARY_PATH=/home/dino/llama.cpp-src/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs /home/dino/llama.cpp-src/build/bin/llama-server -m /home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -sm layer -ts 1,1 --n-cpu-moe 0 -ngl 99 -fa on -c 32768 -np 1 -t 7 -ot per_layer_token_embd=CPU"
+  },
+  "notes": "Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 55.586323964643036 tok/s.",
+  "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+  "promptSample": "[LocalMaxxing cache-bust nonce: ceb8c51cc23ab3fcde3d5f6969f416a9]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+  "outputSha256": "0e061cd74607ac5a38ffae162d1b309715bc17ef5ef4f32fc0e0ba52063e659b",
+  "outputSample": "The user wants a CLI tool. Let me write clean, complete code using only stdlib.\n\nKey design decisions:\n- Read stdin line by line, parse JSON, validate fields.\n- Percentiles: I'll implement linear interpolation (the \"inclusive\" / numpy default method, R type 7) on sorted latency values. Explain why: standard, deterministic, matches numpy/pandas defaults, avoids the \"pick nearest\" jumpiness.\n- Edge cases for tests.\n\nLet me write the code carefully.\n\nStructure:\n- `LEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")`\n- `Record` dataclass or just dicts.\n- Accumulate per service: `{\"counts\": Counter, \"latencies\": list}`.\n- Malformed counting: categorize reasons \u2014 bad JSON, not an object, missing/invalid fields, bad ts, unparseable ts.\n- `--since` parsing: parse ISO timestamp; handle naive vs aware. If `--since` is naive and record ts is aware, assume UTC for naive. Use a helper `parse_ts` returning aware datetime (assume UTC if naive).\n- Records with unparseable ts: count as malformed? Or keep but ignore for since filter? I'd say: if ts is missing/unparseable, it's malformed (can't order it). But maybe better: count as malformed with reason \"bad_ts\". Hmm, but a record could be valid otherwise. I'll treat missing/invalid ts as malformed since we can't apply the time filter \u2014 document it. Actually, let me be a bit more nuanced: if `--since` is not given, a record with a bad ts could still be counted. That's inconsistent behavior though. Simpler and more predictable: ts is required and must parse; otherwise malformed. I'll document that.\n\nActually",
+  "engineTimingsRaw": {
+   "timings": {
+    "cache_n": 13,
+    "predicted_ms": 6890.184,
+    "predicted_n": 384,
+    "predicted_per_second": 55.586323964643036,
+    "predicted_per_token_ms": 17.990036553524806,
+    "prompt_ms": 340.29,
+    "prompt_n": 235,
+    "prompt_per_second": 690.5874401245995,
+    "prompt_per_token_ms": 1.4480425531914896
+   },
+   "usage": {
+    "completion_tokens": 384,
+    "prompt_tokens": 248,
+    "prompt_tokens_details": {
+     "cached_tokens": 13
+    },
+    "total_tokens": 632
+   }
+  }
+ },
+ "modelFile": {
+  "status": "matched",
+  "file": "Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf"
+ },
+ "verification": {
+  "verified": true,
+  "issues": [],
+  "canonicalPrompt": {
+   "id": "code-v1",
+   "title": "Code generation"
+  }
+ }
+}

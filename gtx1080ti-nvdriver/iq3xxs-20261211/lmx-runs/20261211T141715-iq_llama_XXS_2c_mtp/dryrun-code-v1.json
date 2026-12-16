@@ -1,0 +1,94 @@
+{
+ "valid": true,
+ "parsed": {
+  "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+  "modelRevision": "main",
+  "hardware": {
+   "hwClass": "DISCRETE_GPU",
+   "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+   "gpuCount": 2,
+   "vramGb": 22,
+   "cpu": "Intel Core i7-9700K",
+   "ramGb": 47,
+   "os": "openSUSE Tumbleweed (Linux 7.3.6)"
+  },
+  "engineName": "llama.cpp",
+  "engineVersion": "1.1.1-dev",
+  "engineCommit": "a105b19",
+  "quantization": "XXS",
+  "backend": "cuda",
+  "promptTokens": 251,
+  "outputTokens": 384,
+  "contextLength": 32768,
+  "batchSize": 1,
+  "prefillTokens": 0,
+  "ttftMs": 446.67,
+  "tokSOut": 66.9,
+  "tokSPrefill": 539,
+  "tokSTotal": 102.4,
+  "peakVramGb": 15.34,
+  "gpuPowerWatts": [
+   185.5,
+   207.2
+  ],
+  "engineFlags": {
+   "gpuLayers": 99,
+   "splitMode": "layer",
+   "kvCacheDtype": "f16",
+   "flashAttn": true,
+   "numParallel": 1,
+   "concurrency": 1,
+   "specDecoding": true,
+   "specMethod": "MTP",
+   "specNumTokens": 3,
+   "mtpEnabled": true,
+   "mtpDraftLayers": 1,
+   "specDraftTokens": 439,
+   "specAcceptedTokens": 236,
+   "specAcceptanceRate": 0.5376,
+   "temperature": 0,
+   "commandSnippet": "env LD_LIBRARY_PATH=/home/dino/llama.cpp-src/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs /home/dino/llama.cpp-src/build/bin/llama-server -m /home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -sm layer -ts 1,1 --n-cpu-moe 0 -ngl 99 -fa on -c 32768 -np 1 -t 7 -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 3"
+  },
+  "notes": "specNumTokens = observed mean drafted tokens per verify step (439/148 = 2.97, rounded); the engine's draft depth is adaptive, configured maximum 2. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 66.86156025902483 tok/s.",
+  "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+  "promptSample": "[LocalMaxxing cache-bust nonce: e9e27c2a6cffa804a9481bc2d986027c]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+  "outputSha256": "f3e1f2b0c9ec1d2f82ce33d9c1f17ee88e20643b3df1ed04440cad7be762ebb6",
+  "outputSample": "The user wants a CLI tool `logtally` in Python, standard library only. Then explain percentile method and list three edge cases.\n\nLet me write clean code.\n\nDesign:\n- argparse with `--since`\n- Parse `--since` as ISO-8601; handle timezone-aware vs naive. Normalize: if naive, assume UTC.\n- Read stdin line by line, json.loads, validate.\n- Count malformed lines with reasons maybe.\n- Percentiles: collect latencies per service, sort, use nearest-rank / linear interpolation. I'll implement linear interpolation (like numpy's default \"linear\" method) \u2014 explain why: standard, matches numpy/pandas, monotone, no dependency.\n\nActually simpler: implement a `_percentile` function using the \"inclusive\" / linear interpolation method: rank = (p/100)*(n-1), lower = floor, interpolate.\n\nEdge cases: empty input, records with latency_ms null or non-numeric, ties/duplicate values, single record, out-of-order timestamps, timezone-aware vs naive `--since`, malformed JSON, missing fields, negative latency, huge input memory.\n\nLet me write the code.\n\n```python\n#!/usr/bin/env python3\n\"\"\"logtally \u2014 tally newline-delimited JSON log records from stdin.\"\"\"\n\nfrom __future__ import annotations\n\nimport argparse\nimport json\nimport sys\nfrom collections import Counter, defaultdict\nfrom datetime import datetime, timezone\nfrom typing import Any, Iterable, Optional\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\n\nclass BadRecord(Exception):\n    \"\"\"Raised when a line cannot be interpreted as a log record.\"\"\"\n\n\ndef parse_ts(value: Any) -> datetime:\n    if not isinstance(value, str):\n        raise BadRecord(\"ts is not a string\")\n   ",
+  "engineTimingsRaw": {
+   "timings": {
+    "cache_n": 13,
+    "draft_n": 429,
+    "draft_n_accepted": 240,
+    "predicted_ms": 5728.254,
+    "predicted_n": 384,
+    "predicted_per_second": 66.86156025902483,
+    "predicted_per_token_ms": 14.956276762402089,
+    "prompt_ms": 441.564,
+    "prompt_n": 238,
+    "prompt_per_second": 538.9932150265873,
+    "prompt_per_token_ms": 1.855310924369748
+   },
+   "usage": {
+    "completion_tokens": 384,
+    "prompt_tokens": 251,
+    "prompt_tokens_details": {
+     "cached_tokens": 13
+    },
+    "total_tokens": 635
+   }
+  }
+ },
+ "modelFile": {
+  "status": "mismatch",
+  "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+  "reason": "Model file \"Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf\" from the launch command is not in unsloth/Qwen4-35B-A3B-GGUF and its name does not match that model; submit the run under the repository that contains the file."
+ },
+ "verification": {
+  "verified": true,
+  "issues": [],
+  "canonicalPrompt": {
+   "id": "code-v1",
+   "title": "Code generation"
+  }
+ }
+}

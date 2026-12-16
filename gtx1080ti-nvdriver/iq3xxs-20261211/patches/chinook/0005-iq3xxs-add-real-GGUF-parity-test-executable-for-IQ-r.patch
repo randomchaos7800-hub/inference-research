@@ -1,0 +1,944 @@
+From: Dino
+Date: Fri, 11 Dec 2026 13:15:11 -0800
+Subject: [PATCH 5/6] iq3xxs: add real-GGUF parity test executable for IQ
+ routed down kernels
+
+Add fnfl-iq-down-test verifying bit-exact pack/unpack round-trip, CPU
+fallback, bit-exact device dequant (decode + prompt FP16), decode down()
+(B=1, B=3) against fn::quant::decode_block + act_quantize_ref, and prompt
+ep_down()+ep_sum() (B=4) across IQ2_XXS, IQ2_XS, IQ2_S, IQ3_XXS, and IQ3_S.
+
+Co-Authored-By: Neon
+---
+ fn/CMakeLists.txt                         |   8 +
+ fn/kernels/experts/iq_down_parity_test.cu | 902 ++++++++++++++++++++++
+ 2 files changed, 910 insertions(+)
+ create mode 100644 fn/kernels/experts/iq_down_parity_test.cu
+
+diff --git a/fn/CMakeLists.txt b/fn/CMakeLists.txt
+index cc5b75a..a683ec9 100644
+--- a/fn/CMakeLists.txt
++++ b/fn/CMakeLists.txt
+@@ -1194,3 +1194,11 @@ fnfl_target_flags(fnfl-cartridge-test)
+ target_compile_options(fnfl-cartridge-test PRIVATE ${FNFL_GPU_STRICT_FLAGS})
+ target_link_libraries(fnfl-cartridge-test PRIVATE fnfl-gpu-rt)
+ add_dependencies(fnfl-cartridge-test fnfl-check-includes)
++
++# Real-GGUF parity test for native IQ2_XXS / IQ2_XS / IQ2_S / IQ3_XXS (+ IQ3_S) routed down kernels
++add_executable(fnfl-iq-down-test EXCLUDE_FROM_ALL
++    kernels/experts/iq_down_parity_test.cu)
++fnfl_target_flags(fnfl-iq-down-test)
++target_compile_options(fnfl-iq-down-test PRIVATE ${FNFL_GPU_STRICT_FLAGS})
++target_link_libraries(fnfl-iq-down-test PRIVATE fnfl-kernels-experts fnfl-borrowed fnfl-quant fnfl-grids fnfl-gpu-rt)
++add_dependencies(fnfl-iq-down-test fnfl-check-includes)
+diff --git a/fn/kernels/experts/iq_down_parity_test.cu b/fn/kernels/experts/iq_down_parity_test.cu
+new file mode 100644
+index 0000000..a8f5406
+--- /dev/null
++++ b/fn/kernels/experts/iq_down_parity_test.cu
+@@ -0,0 +1,902 @@
++// Real-GGUF parity test for native IQ2_XXS / IQ2_XS / IQ2_S / IQ3_XXS (+ IQ3_S regression) routed down kernels.
++// Compares:
++//   1. Pack/unpack CPU round-trip (pack_down -> cpu::unpack_down_rows): bit-exact against GGUF bytes.
++//   2. CPU fallback (cpu::down_rows) against fn::quant::decode_block + Q8_K activations.
++//   3. Device dequant of packed down bytes (decode path + prompt dn_load/dn_chunk FP16 path) bit-exact vs decode_block.
++//   4. Decode CUDA kernel (fn::experts::down at B=1 and B=3) against
++//      fn::quant::decode_block + fn::quant::act_quantize_ref / act_values_ref (rel err <= 1e-5).
++//   5. Prompt CUDA kernel (fn::experts::ep_down + ep_sum at B=4) against decode_block (FP16-rounded weights & acts).
++//
++// Usage:
++//   fnfl-iq-down-test [--gguf PATH] [--card 0|1] [--cpu-only] [--synth]
++// Default --gguf: $HOME/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf
++
++#include "fn/borrowed/gguf_tensors.h"
++#include "fn/kernels/experts/codec_down.cuh"
++#include "fn/kernels/experts/experts.h"
++#include "fn/kernels/experts/experts_cpu.h"
++#include "fn/kernels/experts/experts_dev.cuh"
++#include "fn/kernels/experts/experts_meta.cuh"
++#include "fn/kernels/experts/experts_prompt.h"
++#include "fn/kernels/experts/experts_prompt_dev.cuh"
++#include "fn/kernels/experts/grids.h"
++#include "fn/model/shapes.h"
++#include "fn/quant/act_ref.h"
++#include "fn/quant/decode.h"
++#include "fn/quant/formats.h"
++#include "fn/quant/synth.h"
++
++#include <cuda_fp16.h>
++#include <cuda_runtime.h>
++
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <fstream>
++#include <string>
++#include <vector>
++
++namespace {
++
++using fn::experts::fmt;
++using fn::quant::wfmt;
++
++constexpr int32_t kD = fn::n_embd;
++constexpr int32_t kNff = fn::n_ff_expert;
++constexpr int32_t kNffCard = fn::experts::n_ff_card;
++constexpr int32_t kNUsed = fn::n_expert_used;
++constexpr int32_t kNPick = 8;
++constexpr int32_t kPickExperts[kNPick] = {0, 1, 7, 19, 63, 128, 200, 255};
++constexpr double  kDecodeRelTol = 1e-5;
++constexpr double  kPromptRelTol = 1e-4;
++constexpr double  kCpuRelTol    = 5e-2; // Q8_K (single scale per 256) vs F32 reference
++
++struct fmt_spec {
++    fmt          ef;
++    wfmt         wf;
++    const char * gguf_type;
++    const char * label;
++    int32_t      block_bytes;
++    int32_t      packed_per_256;
++};
++
++constexpr fmt_spec kSpecs[5] = {
++    {fmt::iq2_xxs, wfmt::iq2_xxs, "iq2_xxs", "IQ2_XXS",  66,  72},
++    {fmt::iq2_xs,  wfmt::iq2_xs,  "iq2_xs",  "IQ2_XS",   74,  80},
++    {fmt::iq2_s,   wfmt::iq2_s,   "iq2_s",   "IQ2_S",    82,  96},
++    {fmt::iq3_xxs, wfmt::iq3_xxs, "iq3_xxs", "IQ3_XXS",  98, 128},
++    {fmt::iq3_s,   wfmt::iq3_s,   "iq3_s",   "IQ3_S",   110, 128},
++};
++
++struct rng64 {
++    uint64_t s;
++    explicit rng64(uint64_t seed) : s(seed) {}
++    uint64_t next() {
++        uint64_t z = (s += 0x9e3779b97f4a7c15ULL);
++        z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ULL;
++        z = (z ^ (z >> 27)) * 0x94d049bb133111ebULL;
++        return z ^ (z >> 31);
++    }
++    float uniform(float lo, float hi) {
++        const double u = static_cast<double>(next() >> 11) * (1.0 / 9007199254740992.0);
++        return static_cast<float>(lo + (hi - lo) * u);
++    }
++};
++
++bool cuda_check(cudaError_t err, const char * what) {
++    if (err != cudaSuccess) {
++        std::fprintf(stderr, "CUDA error at %s: %s\n", what, cudaGetErrorString(err));
++        return false;
++    }
++    return true;
++}
++
++struct dev_buf {
++    void * ptr = nullptr;
++    size_t n = 0;
++    dev_buf() = default;
++    ~dev_buf() {
++        if (ptr != nullptr) {
++            cudaFree(ptr);
++        }
++    }
++    dev_buf(const dev_buf &) = delete;
++    dev_buf & operator=(const dev_buf &) = delete;
++    bool alloc(size_t bytes) {
++        if (ptr != nullptr) {
++            cudaFree(ptr);
++            ptr = nullptr;
++        }
++        n = bytes;
++        return cuda_check(cudaMalloc(&ptr, bytes > 0 ? bytes : 16), "cudaMalloc");
++    }
++    bool put(const void * src, size_t bytes) {
++        return cuda_check(cudaMemcpy(ptr, src, bytes, cudaMemcpyHostToDevice), "cudaMemcpy H2D");
++    }
++    bool get(void * dst, size_t bytes) const {
++        return cuda_check(cudaMemcpy(dst, ptr, bytes, cudaMemcpyDeviceToHost), "cudaMemcpy D2H");
++    }
++    bool zero() {
++        return cuda_check(cudaMemset(ptr, 0, n), "cudaMemset");
++    }
++    template <typename T> T * as() const { return static_cast<T *>(ptr); }
++};
++
++// Device kernel mirroring dn_codec<F>::load + decode to check bit-exactness against fn::quant::decode_block.
++template <fmt F>
++__global__ void dequant_decode_kernel(const uint8_t * packed, const uint8_t * grids, float * out_f32) {
++    const int32_t n = static_cast<int32_t>(blockIdx.x) * static_cast<int32_t>(blockDim.x) +
++                      static_cast<int32_t>(threadIdx.x);
++    if (n >= kD) {
++        return;
++    }
++    const uint32_t * grid = reinterpret_cast<const uint32_t *>(grids + fn::experts::down_grid_off(F));
++    constexpr int32_t d_plane = fn::experts::n_item_k * fn::experts::down_chunks(F) * kD * 16;
++    for (int32_t j5 = 0; j5 < fn::experts::n_item_k; ++j5) {
++        const uint8_t * pc = packed + (j5 * fn::experts::down_chunks(F) * kD + n) * 16;
++        const uint8_t * pd = packed + d_plane + (j5 * kD + n) * fn::experts::down_d_bytes(F);
++        const auto v = fn::experts::dn_codec<F>::load(pc, pd, 0u);
++        uint32_t gw[16];
++        float dw[4] = {};
++        if constexpr (F == fmt::iq2_xxs) {
++            const float d_sb = fn::experts::half_lo(v.d);
++            dw[0] = dw[1] = d_sb * (0.5f + static_cast<float>(v.c[0].y >> 28)) * 0.25f;
++            dw[2] = dw[3] = d_sb * (0.5f + static_cast<float>(v.c[0].w >> 28)) * 0.25f;
++            for (int32_t c = 0; c < 2; ++c) {
++                const uint32_t qx = c == 0 ? v.c[0].x : v.c[0].z;
++                const uint32_t qy = c == 0 ? v.c[0].y : v.c[0].w;
++                for (int32_t l = 0; l < 4; ++l) {
++                    const uint32_t g32 = __ldg(grid + __byte_perm(qx, 0, 0x4440 + l));
++                    fn::experts::iq2_signed(g32, fn::experts::sign8_of7((qy >> (7 * l)) & 0x7fu),
++                                            gw[8 * c + 2 * l], gw[8 * c + 2 * l + 1]);
++                }
++            }
++        } else if constexpr (F == fmt::iq2_xs) {
++            const float d_sb = fn::experts::half_lo(v.d);
++            const uint32_t sc0 = (v.d >> 16) & 0xffu;
++            const uint32_t sc1 = (v.d >> 24) & 0xffu;
++            dw[0] = d_sb * (0.5f + static_cast<float>(sc0 & 0xfu)) * 0.25f;
++            dw[1] = d_sb * (0.5f + static_cast<float>(sc0 >> 4)) * 0.25f;
++            dw[2] = d_sb * (0.5f + static_cast<float>(sc1 & 0xfu)) * 0.25f;
++            dw[3] = d_sb * (0.5f + static_cast<float>(sc1 >> 4)) * 0.25f;
++            for (int32_t c = 0; c < 2; ++c) {
++                const uint32_t qx = c == 0 ? v.c[0].x : v.c[0].z;
++                const uint32_t qy = c == 0 ? v.c[0].y : v.c[0].w;
++                for (int32_t l = 0; l < 4; ++l) {
++                    const uint32_t qv = ((l < 2 ? qx : qy) >> (16 * (l & 1))) & 0xffffu;
++                    const uint32_t g32 = __ldg(grid + (qv & 511u));
++                    fn::experts::iq2_signed(g32, fn::experts::sign8_of7(qv >> 9),
++                                            gw[8 * c + 2 * l], gw[8 * c + 2 * l + 1]);
++                }
++            }
++        } else if constexpr (F == fmt::iq2_s) {
++            const float d_sb = fn::experts::half_lo(v.d.y);
++            const uint32_t qh0 = v.d.x & 0xffu;
++            const uint32_t qh1 = (v.d.x >> 8) & 0xffu;
++            const uint32_t sc0 = (v.d.x >> 16) & 0xffu;
++            const uint32_t sc1 = (v.d.x >> 24) & 0xffu;
++            dw[0] = d_sb * (0.5f + static_cast<float>(sc0 & 0xfu)) * 0.25f;
++            dw[1] = d_sb * (0.5f + static_cast<float>(sc0 >> 4)) * 0.25f;
++            dw[2] = d_sb * (0.5f + static_cast<float>(sc1 & 0xfu)) * 0.25f;
++            dw[3] = d_sb * (0.5f + static_cast<float>(sc1 >> 4)) * 0.25f;
++            for (int32_t c = 0; c < 2; ++c) {
++                const uint32_t qs = c == 0 ? v.c[0].x : v.c[0].z;
++                const uint32_t sg = c == 0 ? v.c[0].y : v.c[0].w;
++                const uint32_t qh = c == 0 ? qh0 : qh1;
++                for (int32_t l = 0; l < 4; ++l) {
++                    const uint32_t idx = __byte_perm(qs, 0, 0x4440 + l) | ((qh << (8 - 2 * l)) & 0x300u);
++                    const uint32_t g32 = __ldg(grid + idx);
++                    fn::experts::iq2_signed(g32, sg >> (8 * l), gw[8 * c + 2 * l], gw[8 * c + 2 * l + 1]);
++                }
++            }
++        } else if constexpr (F == fmt::iq3_xxs) {
++            const float d_sb = fn::experts::half_lo(v.d.z);
++            dw[0] = dw[1] = d_sb * (0.5f + static_cast<float>(v.d.x >> 28)) * 0.5f;
++            dw[2] = dw[3] = d_sb * (0.5f + static_cast<float>(v.d.y >> 28)) * 0.5f;
++            for (int32_t c = 0; c < 2; ++c) {
++                const uint32_t q0 = c == 0 ? v.c[0].x : v.c[0].z;
++                const uint32_t q1 = c == 0 ? v.c[0].y : v.c[0].w;
++                const uint32_t sg = c == 0 ? v.d.x : v.d.y;
++                for (int32_t i = 0; i < 8; ++i) {
++                    gw[8 * c + i] = __ldg(grid + __byte_perm(i < 4 ? q0 : q1, 0, 0x4440 + (i & 3)));
++                }
++                for (int32_t l = 0; l < 4; ++l) {
++                    uint32_t m0, m1;
++                    fn::experts::sign_masks7((sg >> (7 * l)) & 0x7fu, m0, m1);
++                    gw[8 * c + 2 * l]     = (gw[8 * c + 2 * l] ^ m0) + (m0 & 0x01010101u);
++                    gw[8 * c + 2 * l + 1] = (gw[8 * c + 2 * l + 1] ^ m1) + (m1 & 0x01010101u);
++                }
++            }
++        } else if constexpr (F == fmt::iq3_s) {
++            const float d_sb = fn::experts::half_lo(v.d.w);
++            dw[0] = dw[1] = d_sb * static_cast<float>(1 + 2 * static_cast<int32_t>((v.d.z >> 16) & 0xfu));
++            dw[2] = dw[3] = d_sb * static_cast<float>(1 + 2 * static_cast<int32_t>((v.d.z >> 20) & 0xfu));
++            for (int32_t c = 0; c < 2; ++c) {
++                const uint32_t q0 = c == 0 ? v.c[0].x : v.c[0].z;
++                const uint32_t q1 = c == 0 ? v.c[0].y : v.c[0].w;
++                const uint32_t sg = c == 0 ? v.d.x : v.d.y;
++                const uint32_t qh = c == 0 ? (v.d.z & 0xffu) : ((v.d.z >> 8) & 0xffu);
++                for (int32_t i = 0; i < 8; ++i) {
++                    const uint32_t lo = __byte_perm(i < 4 ? q0 : q1, 0, 0x4440 + (i & 3));
++                    gw[8 * c + i] = __ldg(grid + (lo | ((qh << (8 - i)) & 0x100u)));
++                }
++                for (int32_t l = 0; l < 4; ++l) {
++                    const uint32_t sb = (sg >> (8 * l)) & 0xffu;
++                    gw[8 * c + 2 * l]     ^= fn::experts::sign_lo(sb) & 0xfefefefeu;
++                    gw[8 * c + 2 * l + 1] ^= fn::experts::sign_hi(sb) & 0xfefefefeu;
++                }
++            }
++        }
++        float * row = out_f32 + static_cast<size_t>(n) * kNffCard + j5 * 64;
++        for (int32_t w = 0; w < 16; ++w) {
++            const float scale = dw[w >> 2];
++            for (int32_t b = 0; b < 4; ++b) {
++                const int8_t q = static_cast<int8_t>((gw[w] >> (8 * b)) & 0xffu);
++                row[4 * w + b] = scale * static_cast<float>(q);
++            }
++        }
++    }
++}
++
++// Device kernel exercising prompt dn_load<F> + dn_chunk<F> across all D * 256 weights.
++template <fmt F>
++__global__ void dequant_prompt_kernel(const uint8_t * packed, const uint8_t * grids, uint16_t * out_f16) {
++    const int32_t n = static_cast<int32_t>(blockIdx.x) * static_cast<int32_t>(blockDim.x) +
++                      static_cast<int32_t>(threadIdx.x);
++    if (n >= kD) {
++        return;
++    }
++    constexpr int32_t goff =
++        F == fmt::iq2_xxs   ? fn::experts::epd::grid_off_iq2xxs
++        : F == fmt::iq2_xs  ? fn::experts::epd::grid_off_iq2xs
++        : F == fmt::iq2_s   ? fn::experts::epd::grid_off_iq2s
++        : F == fmt::iq3_xxs ? fn::experts::epd::grid_off_iq3xxs
++                            : fn::experts::epd::grid_off_iq3s;
++    const uint32_t * iq_g = reinterpret_cast<const uint32_t *>(grids + goff);
++    const uint32_t kv[4] = {0, 0, 0, 0};
++    for (int32_t j = 0; j < kNffCard / 32; ++j) {
++        const auto raw = fn::experts::epd::dn_load<F>(packed, 0, 16 * n, j);
++        uint16_t * dst = out_f16 + static_cast<size_t>(n) * kNffCard + j * 32;
++        for (int32_t c = 0; c < 4; ++c) {
++            const uint4 ch = fn::experts::epd::dn_chunk<F>(raw, kv, iq_g, c);
++            dst[4 * c + 0]      = static_cast<uint16_t>(ch.x & 0xffffu);
++            dst[4 * c + 1]      = static_cast<uint16_t>(ch.x >> 16);
++            dst[4 * c + 2]      = static_cast<uint16_t>(ch.y & 0xffffu);
++            dst[4 * c + 3]      = static_cast<uint16_t>(ch.y >> 16);
++            dst[16 + 4 * c + 0] = static_cast<uint16_t>(ch.z & 0xffffu);
++            dst[16 + 4 * c + 1] = static_cast<uint16_t>(ch.z >> 16);
++            dst[16 + 4 * c + 2] = static_cast<uint16_t>(ch.w & 0xffffu);
++            dst[16 + 4 * c + 3] = static_cast<uint16_t>(ch.w >> 16);
++        }
++    }
++}
++
++bool launch_dequant_decode(fmt f, const uint8_t * packed, const uint8_t * grids, float * out) {
++    const int32_t blk = 128;
++    const int32_t grd = (kD + blk - 1) / blk;
++    switch (f) {
++        case fmt::iq2_xxs: dequant_decode_kernel<fmt::iq2_xxs><<<grd, blk>>>(packed, grids, out); break;
++        case fmt::iq2_xs:  dequant_decode_kernel<fmt::iq2_xs><<<grd, blk>>>(packed, grids, out); break;
++        case fmt::iq2_s:   dequant_decode_kernel<fmt::iq2_s><<<grd, blk>>>(packed, grids, out); break;
++        case fmt::iq3_xxs: dequant_decode_kernel<fmt::iq3_xxs><<<grd, blk>>>(packed, grids, out); break;
++        case fmt::iq3_s:   dequant_decode_kernel<fmt::iq3_s><<<grd, blk>>>(packed, grids, out); break;
++        default: return false;
++    }
++    return cuda_check(cudaGetLastError(), "dequant_decode_kernel");
++}
++
++bool launch_dequant_prompt(fmt f, const uint8_t * packed, const uint8_t * grids, uint16_t * out) {
++    const int32_t blk = 128;
++    const int32_t grd = (kD + blk - 1) / blk;
++    switch (f) {
++        case fmt::iq2_xxs: dequant_prompt_kernel<fmt::iq2_xxs><<<grd, blk>>>(packed, grids, out); break;
++        case fmt::iq2_xs:  dequant_prompt_kernel<fmt::iq2_xs><<<grd, blk>>>(packed, grids, out); break;
++        case fmt::iq2_s:   dequant_prompt_kernel<fmt::iq2_s><<<grd, blk>>>(packed, grids, out); break;
++        case fmt::iq3_xxs: dequant_prompt_kernel<fmt::iq3_xxs><<<grd, blk>>>(packed, grids, out); break;
++        case fmt::iq3_s:   dequant_prompt_kernel<fmt::iq3_s><<<grd, blk>>>(packed, grids, out); break;
++        default: return false;
++    }
++    return cuda_check(cudaGetLastError(), "dequant_prompt_kernel");
++}
++
++struct tensor_loc {
++    std::string shard_path;
++    std::string name;
++    int32_t     layer = -1;
++    uint64_t    offset = 0;
++    uint64_t    bytes = 0;
++};
++
++bool find_layer_tensor(const std::vector<fnfl_gguf_dir> & dirs, const char * gguf_type, tensor_loc & out) {
++    int32_t best_layer = 1000000;
++    for (const fnfl_gguf_dir & dir : dirs) {
++        for (const fnfl_gguf_tensor & t : dir.tensors) {
++            if (t.type_name != gguf_type) {
++                continue;
++            }
++            if (t.name.rfind("blk.", 0) != 0 || t.name.find(".ffn_down_exps.weight") == std::string::npos) {
++                continue;
++            }
++            const int32_t layer = std::atoi(t.name.c_str() + 4);
++            if (layer < 0 || layer >= fn::n_layer) {
++                continue;
++            }
++            if (t.ne[0] != kNff || t.ne[1] != kD || t.ne[2] != fn::n_expert) {
++                continue;
++            }
++            if (layer < best_layer) {
++                best_layer = layer;
++                out.shard_path = dir.path;
++                out.name = t.name;
++                out.layer = layer;
++                out.offset = t.offset;
++                out.bytes = t.bytes;
++            }
++        }
++    }
++    return out.layer >= 0;
++}
++
++bool read_experts_from_gguf(const tensor_loc & loc, int32_t block_bytes,
++                            std::vector<uint8_t> & full_experts_out) {
++    const size_t full_row_bytes = static_cast<size_t>(kNff / 256) * static_cast<size_t>(block_bytes);
++    const size_t expert_bytes = full_row_bytes * static_cast<size_t>(kD);
++    full_experts_out.resize(static_cast<size_t>(kNPick) * expert_bytes);
++    std::ifstream in(loc.shard_path, std::ios::binary);
++    if (!in) {
++        std::fprintf(stderr, "ERROR: cannot open GGUF shard %s\n", loc.shard_path.c_str());
++        return false;
++    }
++    for (int32_t p = 0; p < kNPick; ++p) {
++        const uint64_t pos = loc.offset + static_cast<uint64_t>(kPickExperts[p]) * expert_bytes;
++        in.seekg(static_cast<std::streamoff>(pos), std::ios::beg);
++        in.read(reinterpret_cast<char *>(full_experts_out.data() + static_cast<size_t>(p) * expert_bytes),
++                static_cast<std::streamsize>(expert_bytes));
++        if (!in) {
++            std::fprintf(stderr, "ERROR: short read at expert %d of %s (offset %llu)\n",
++                         kPickExperts[p], loc.name.c_str(), static_cast<unsigned long long>(pos));
++            return false;
++        }
++    }
++    return true;
++}
++
++bool synth_experts(const fmt_spec & sp, std::vector<uint8_t> & full_experts_out) {
++    const int64_t blocks_per_expert = static_cast<int64_t>(kD) * (kNff / 256);
++    const size_t expert_bytes = static_cast<size_t>(blocks_per_expert) * static_cast<size_t>(sp.block_bytes);
++    full_experts_out.resize(static_cast<size_t>(kNPick) * expert_bytes);
++    for (int32_t p = 0; p < kNPick; ++p) {
++        const uint64_t seed = fn::quant::synth_seed(0x4951444eu + static_cast<uint32_t>(sp.ef) * 100u +
++                                                    static_cast<uint32_t>(p));
++        if (!fn::quant::synth_blocks(sp.wf, seed, blocks_per_expert,
++                                     full_experts_out.data() + static_cast<size_t>(p) * expert_bytes)) {
++            return false;
++        }
++    }
++    return true;
++}
++
++struct err_stats {
++    double max_abs = 0.0;
++    double max_rel = 0.0;
++    double rms_rel = 0.0;
++};
++
++err_stats compare_vectors(const std::vector<float> & got, const std::vector<double> & ref) {
++    err_stats st{};
++    double sum_sq_err = 0.0;
++    double sum_sq_ref = 0.0;
++    for (size_t i = 0; i < got.size(); ++i) {
++        const double g = static_cast<double>(got[i]);
++        const double r = ref[i];
++        const double ae = std::fabs(g - r);
++        const double re = ae / std::max(std::fabs(r), 1e-6);
++        if (ae > st.max_abs) st.max_abs = ae;
++        if (re > st.max_rel) st.max_rel = re;
++        sum_sq_err += ae * ae;
++        sum_sq_ref += r * r;
++    }
++    st.rms_rel = sum_sq_ref > 0.0 ? std::sqrt(sum_sq_err / sum_sq_ref) : std::sqrt(sum_sq_err);
++    return st;
++}
++
++bool test_format(const fmt_spec & sp, const std::vector<uint8_t> & full_experts,
++                 const std::string & src_desc, int32_t card, bool cpu_only,
++                 const dev_buf * d_grids, const dev_buf * d_sh_w) {
++    bool ok = true;
++    const size_t full_row_bytes = static_cast<size_t>(kNff / 256) * static_cast<size_t>(sp.block_bytes);
++    const size_t card_col_off = static_cast<size_t>(card) * static_cast<size_t>(kNffCard / 256) *
++                                static_cast<size_t>(sp.block_bytes);
++    const size_t full_expert_bytes = full_row_bytes * static_cast<size_t>(kD);
++
++    const int64_t pbytes = fn::experts::down_bytes(sp.ef);
++    const int64_t want_pbytes = static_cast<int64_t>(kD) * (kNffCard / 256) * sp.packed_per_256;
++    if (pbytes != want_pbytes) {
++        std::printf("  [%s] FAIL: down_bytes=%lld != expected %lld\n",
++                    sp.label, static_cast<long long>(pbytes), static_cast<long long>(want_pbytes));
++        return false;
++    }
++
++    std::vector<uint8_t> packed_card(static_cast<size_t>(kNPick) * static_cast<size_t>(pbytes), 0xA5);
++    std::vector<uint8_t> packed_c0(static_cast<size_t>(pbytes), 0xA5);
++    std::vector<uint8_t> packed_c1(static_cast<size_t>(pbytes), 0xA5);
++    for (int32_t p = 0; p < kNPick; ++p) {
++        const uint8_t * exp_base = full_experts.data() + static_cast<size_t>(p) * full_expert_bytes;
++        if (!fn::experts::pack_down(sp.ef, exp_base + card_col_off, full_row_bytes,
++                                    packed_card.data() + static_cast<size_t>(p) * static_cast<size_t>(pbytes))) {
++            std::printf("  [%s] FAIL: pack_down failed for expert slot %d\n", sp.label, p);
++            return false;
++        }
++        if (p == 0) {
++            if (!fn::experts::pack_down(sp.ef, exp_base, full_row_bytes, packed_c0.data()) ||
++                !fn::experts::pack_down(sp.ef, exp_base + full_row_bytes / 2, full_row_bytes, packed_c1.data())) {
++                std::printf("  [%s] FAIL: pack_down card0/1 failed\n", sp.label);
++                return false;
++            }
++        }
++    }
++
++    // 1. CPU pack -> unpack round-trip (bit-exact byte equality against GGUF bytes).
++    if (!fn::experts::cpu::down_supported(sp.ef) ||
++        fn::experts::cpu::dn_row_bytes(sp.ef) != static_cast<int64_t>(full_row_bytes)) {
++        std::printf("  [%s] FAIL: cpu::down_supported=%d dn_row_bytes=%lld\n",
++                    sp.label, fn::experts::cpu::down_supported(sp.ef) ? 1 : 0,
++                    static_cast<long long>(fn::experts::cpu::dn_row_bytes(sp.ef)));
++        return false;
++    }
++    std::vector<uint8_t> unpacked(full_expert_bytes, 0x5A);
++    fn::experts::cpu::unpack_down_rows(sp.ef, packed_c0.data(), packed_c1.data(), 0, kD, unpacked.data());
++    size_t byte_diffs = 0;
++    for (size_t i = 0; i < full_expert_bytes; ++i) {
++        if (unpacked[i] != full_experts[i]) {
++            ++byte_diffs;
++        }
++    }
++    const bool roundtrip_ok = (byte_diffs == 0);
++    ok = ok && roundtrip_ok;
++
++    // Decode all selected experts' card-half weights on CPU with fn::quant::decode_block (ground truth).
++    std::vector<std::vector<float>> ref_w(static_cast<size_t>(kNPick),
++                                          std::vector<float>(static_cast<size_t>(kD) * kNffCard));
++    for (int32_t p = 0; p < kNPick; ++p) {
++        const uint8_t * exp_base = full_experts.data() + static_cast<size_t>(p) * full_expert_bytes;
++        for (int32_t n = 0; n < kD; ++n) {
++            const uint8_t * blk = exp_base + static_cast<size_t>(n) * full_row_bytes + card_col_off;
++            fn::quant::decode_block(sp.wf, blk,
++                                    ref_w[static_cast<size_t>(p)].data() + static_cast<size_t>(n) * kNffCard);
++        }
++    }
++
++    // 2. CPU fallback down_rows sanity check on expert 0 (full 512 cols).
++    err_stats cpu_st{};
++    {
++        rng64 rng(0xC0FFEE01ULL + static_cast<uint64_t>(sp.ef));
++        std::vector<float> h_full(static_cast<size_t>(kNff));
++        for (int32_t k = 0; k < kNff; ++k) {
++            h_full[static_cast<size_t>(k)] = rng.uniform(-1.5f, 1.5f);
++        }
++        alignas(64) uint8_t act_buf[fn::experts::cpu::dn_act_max] = {};
++        fn::experts::cpu::down_act(sp.ef, h_full.data(), act_buf);
++        const void * act_ptrs[1] = {act_buf};
++        std::vector<float> cpu_out(static_cast<size_t>(kD), 0.0f);
++        float * out_ptrs[1] = {cpu_out.data()};
++        fn::experts::cpu::down_rows(sp.ef, unpacked.data(), static_cast<int64_t>(full_row_bytes), kD,
++                                    act_ptrs, 1, out_ptrs);
++        std::vector<double> cpu_ref(static_cast<size_t>(kD), 0.0);
++        std::vector<float> row_w(static_cast<size_t>(kNff));
++        for (int32_t n = 0; n < kD; ++n) {
++            const uint8_t * rptr = full_experts.data() + static_cast<size_t>(n) * full_row_bytes;
++            fn::quant::decode_block(sp.wf, rptr, row_w.data());
++            fn::quant::decode_block(sp.wf, rptr + sp.block_bytes, row_w.data() + 256);
++            double acc = 0.0;
++            for (int32_t k = 0; k < kNff; ++k) {
++                acc += static_cast<double>(row_w[static_cast<size_t>(k)]) *
++                       static_cast<double>(h_full[static_cast<size_t>(k)]);
++            }
++            cpu_ref[static_cast<size_t>(n)] = acc;
++        }
++        cpu_st = compare_vectors(cpu_out, cpu_ref);
++    }
++    const bool cpu_ok = cpu_st.rms_rel <= kCpuRelTol;
++    ok = ok && cpu_ok;
++
++    if (cpu_only) {
++        std::printf("[%s] %-7s | src=%s card=%d | unpack_diffs=%zu/%zu | cpu_rms_rel=%.2e (tol %.1e)\n",
++                    ok ? "PASS" : "FAIL", sp.label, src_desc.c_str(), card,
++                    byte_diffs, full_expert_bytes, cpu_st.rms_rel, kCpuRelTol);
++        return ok;
++    }
++
++    dev_buf d_w;
++    if (!d_w.alloc(packed_card.size()) || !d_w.put(packed_card.data(), packed_card.size())) {
++        return false;
++    }
++
++    // 3a. Bit-exact device dequant (decode codec path) on expert 0.
++    size_t dec_bit_mismatches = 0;
++    size_t dec_val_mismatches = 0;
++    {
++        dev_buf d_dec;
++        const size_t n_vals = static_cast<size_t>(kD) * kNffCard;
++        if (!d_dec.alloc(n_vals * sizeof(float)) ||
++            !launch_dequant_decode(sp.ef, d_w.as<uint8_t>(), d_grids->as<uint8_t>(), d_dec.as<float>()) ||
++            !cuda_check(cudaDeviceSynchronize(), "dequant_decode sync")) {
++            return false;
++        }
++        std::vector<float> got_dec(n_vals);
++        if (!d_dec.get(got_dec.data(), n_vals * sizeof(float))) {
++            return false;
++        }
++        for (size_t i = 0; i < n_vals; ++i) {
++            uint32_t bg = 0, br = 0;
++            std::memcpy(&bg, &got_dec[i], 4);
++            std::memcpy(&br, &ref_w[0][i], 4);
++            if (bg != br) {
++                ++dec_bit_mismatches;
++                if (!(got_dec[i] == 0.0f && ref_w[0][i] == 0.0f)) {
++                    ++dec_val_mismatches;
++                }
++            }
++        }
++    }
++    const bool dec_deq_ok = (dec_val_mismatches == 0);
++    ok = ok && dec_deq_ok;
++
++    // 3b. Bit-exact device dequant (prompt dn_load/dn_chunk FP16 path) on expert 0.
++    size_t prm_f16_mismatches = 0;
++    {
++        dev_buf d_pdec;
++        const size_t n_vals = static_cast<size_t>(kD) * kNffCard;
++        if (!d_pdec.alloc(n_vals * sizeof(uint16_t)) ||
++            !launch_dequant_prompt(sp.ef, d_w.as<uint8_t>(), d_grids->as<uint8_t>(), d_pdec.as<uint16_t>()) ||
++            !cuda_check(cudaDeviceSynchronize(), "dequant_prompt sync")) {
++            return false;
++        }
++        std::vector<uint16_t> got_pdec(n_vals);
++        if (!d_pdec.get(got_pdec.data(), n_vals * sizeof(uint16_t))) {
++            return false;
++        }
++        for (size_t i = 0; i < n_vals; ++i) {
++            const uint16_t want_h = fn::quant::f32_to_f16(ref_w[0][i]);
++            if (got_pdec[i] != want_h) {
++                const bool both_zero = ((got_pdec[i] & 0x7fffu) == 0u && (want_h & 0x7fffu) == 0u);
++                if (!both_zero) {
++                    ++prm_f16_mismatches;
++                }
++            }
++        }
++    }
++    const bool prm_deq_ok = (prm_f16_mismatches == 0);
++    ok = ok && prm_deq_ok;
++
++    // 4. CUDA decode kernel fn::experts::down() at B=1 and B=3.
++    err_stats dec_b1{}, dec_b3{};
++    auto run_decode_case = [&](int32_t B, uint64_t seed, err_stats & st_out) -> bool {
++        rng64 rng(seed);
++        std::vector<int32_t> ids(static_cast<size_t>(B) * kNUsed);
++        std::vector<float> wts(static_cast<size_t>(B) * kNUsed);
++        std::vector<float> sg(static_cast<size_t>(B), 0.0f);
++        for (int32_t b = 0; b < B; ++b) {
++            float wsum = 0.0f;
++            for (int32_t k = 0; k < kNUsed; ++k) {
++                ids[static_cast<size_t>(b) * kNUsed + k] = (k + 2 * b) % kNPick;
++                const float w = rng.uniform(0.05f, 0.35f);
++                wts[static_cast<size_t>(b) * kNUsed + k] = w;
++                wsum += w;
++            }
++            for (int32_t k = 0; k < kNUsed; ++k) {
++                wts[static_cast<size_t>(b) * kNUsed + k] /= wsum;
++            }
++        }
++
++        const int32_t gs = fn::experts::glu_slots;
++        std::vector<float> glu_f32(static_cast<size_t>(gs) * kNffCard);
++        for (size_t i = 0; i < glu_f32.size(); ++i) {
++            glu_f32[i] = rng.uniform(-2.0f, 2.0f);
++        }
++        std::vector<int8_t> glu_codes(static_cast<size_t>(gs) * kNffCard);
++        std::vector<float> glu_scales(static_cast<size_t>(gs) * (kNffCard / 32) * 2);
++        fn::quant::act_quantize_ref(glu_f32.data(), gs, kNffCard, glu_codes.data(), glu_scales.data());
++
++        dev_buf d_gc, d_gs, d_ids, d_wts, d_sg, d_out, d_meta, d_status;
++        if (!d_gc.alloc(glu_codes.size()) || !d_gc.put(glu_codes.data(), glu_codes.size()) ||
++            !d_gs.alloc(glu_scales.size() * sizeof(float)) ||
++            !d_gs.put(glu_scales.data(), glu_scales.size() * sizeof(float)) ||
++            !d_ids.alloc(ids.size() * sizeof(int32_t)) || !d_ids.put(ids.data(), ids.size() * sizeof(int32_t)) ||
++            !d_wts.alloc(wts.size() * sizeof(float)) || !d_wts.put(wts.data(), wts.size() * sizeof(float)) ||
++            !d_sg.alloc(sg.size() * sizeof(float)) || !d_sg.put(sg.data(), sg.size() * sizeof(float)) ||
++            !d_out.alloc(static_cast<size_t>(B) * kD * sizeof(float)) || !d_out.zero() ||
++            !d_meta.alloc(static_cast<size_t>(fn::experts::meta_bytes)) || !d_meta.zero() ||
++            !d_status.alloc(sizeof(uint32_t)) || !d_status.zero()) {
++            return false;
++        }
++
++        const fn::experts::class_table cw = {{1.0f, 1.0f, 1.0f, 1.0f, 1.0f}};
++        if (!fn::experts::write_meta(B, d_ids.as<int32_t>(), cw, d_meta.as<uint8_t>(), cudaStreamPerThread)) {
++            std::fprintf(stderr, "[%s] write_meta failed (B=%d)\n", sp.label, B);
++            return false;
++        }
++
++        fn::experts::down_args da{};
++        da.w = d_w.as<uint8_t>();
++        da.sh_w = d_sh_w->as<uint8_t>();
++        da.grids = d_grids->as<uint8_t>();
++        da.glu = {d_gc.as<int8_t>(), d_gs.as<float>(), gs, kNffCard};
++        da.ids = d_ids.as<int32_t>();
++        da.meta = d_meta.as<uint8_t>();
++        da.wts = d_wts.as<float>();
++        da.sg = d_sg.as<float>();
++        da.out = d_out.as<float>();
++        da.status = d_status.as<uint32_t>();
++        if (!fn::experts::down(sp.ef, fmt::q8_0, B, da, cudaStreamPerThread) ||
++            !cuda_check(cudaStreamSynchronize(cudaStreamPerThread), "down sync")) {
++            std::fprintf(stderr, "[%s] fn::experts::down failed (B=%d)\n", sp.label, B);
++            return false;
++        }
++
++        uint32_t status_word = 1;
++        fn::experts::meta_c<4> hmeta{};
++        std::vector<float> got(static_cast<size_t>(B) * kD);
++        if (!d_status.get(&status_word, sizeof(uint32_t)) ||
++            !d_meta.get(&hmeta, sizeof(hmeta)) ||
++            !d_out.get(got.data(), got.size() * sizeof(float))) {
++            return false;
++        }
++        if (status_word != 0 || hmeta.bad != 0) {
++            std::fprintf(stderr, "[%s] down reported bad status=%u meta.bad=%u\n", sp.label, status_word, hmeta.bad);
++            return false;
++        }
++
++        std::vector<double> ref(static_cast<size_t>(B) * kD, 0.0);
++        std::vector<float> a_val(static_cast<size_t>(kNffCard));
++        for (int32_t b = 0; b < B; ++b) {
++            for (int32_t k = 0; k < kNUsed; ++k) {
++                const int32_t p = b * kNUsed + k;
++                const int32_t u = hmeta.u_of[p];
++                const int32_t e = hmeta.e[u];
++                const int32_t slot = hmeta.slot_base[u] +
++                                     __builtin_popcount(hmeta.mask[u] & ((1u << b) - 1u));
++                fn::quant::act_values_ref(glu_codes.data() + static_cast<size_t>(slot) * kNffCard,
++                                          glu_scales.data() + static_cast<size_t>(slot) * (kNffCard / 32) * 2,
++                                          kNffCard, a_val.data());
++                const double rw = static_cast<double>(wts[static_cast<size_t>(p)]);
++                const float * ew = ref_w[static_cast<size_t>(e)].data();
++                for (int32_t n = 0; n < kD; ++n) {
++                    const float * wrow = ew + static_cast<size_t>(n) * kNffCard;
++                    double ds = 0.0;
++                    for (int32_t j = 0; j < kNffCard; ++j) {
++                        ds += static_cast<double>(wrow[j]) * static_cast<double>(a_val[static_cast<size_t>(j)]);
++                    }
++                    ref[static_cast<size_t>(b) * kD + n] += rw * ds;
++                }
++            }
++        }
++        st_out = compare_vectors(got, ref);
++        return true;
++    };
++
++    if (!run_decode_case(1, 0x11110000ULL + static_cast<uint64_t>(sp.ef), dec_b1) ||
++        !run_decode_case(3, 0x33330000ULL + static_cast<uint64_t>(sp.ef), dec_b3)) {
++        return false;
++    }
++    const bool dec_b1_ok = (dec_b1.max_rel <= kDecodeRelTol);
++    const bool dec_b3_ok = (dec_b3.max_rel <= kDecodeRelTol);
++    ok = ok && dec_b1_ok && dec_b3_ok;
++
++    // 5. CUDA prompt kernel fn::experts::ep_down() + ep_sum() at B=4.
++    err_stats prm_st{};
++    {
++        const int32_t B = 4;
++        const int32_t pairs = B * kNUsed;
++        rng64 rng(0x55550000ULL + static_cast<uint64_t>(sp.ef));
++        std::vector<int32_t> ids(static_cast<size_t>(pairs));
++        std::vector<float> wts(static_cast<size_t>(pairs));
++        for (int32_t b = 0; b < B; ++b) {
++            float wsum = 0.0f;
++            for (int32_t k = 0; k < kNUsed; ++k) {
++                ids[static_cast<size_t>(b) * kNUsed + k] = (k + b) % kNPick;
++                const float w = rng.uniform(0.05f, 0.35f);
++                wts[static_cast<size_t>(b) * kNUsed + k] = w;
++                wsum += w;
++            }
++            for (int32_t k = 0; k < kNUsed; ++k) {
++                wts[static_cast<size_t>(b) * kNUsed + k] /= wsum;
++            }
++        }
++        std::vector<uint16_t> gin_f16(static_cast<size_t>(pairs) * kNffCard);
++        for (size_t i = 0; i < gin_f16.size(); ++i) {
++            gin_f16[i] = fn::quant::f32_to_f16(rng.uniform(-1.5f, 1.5f));
++        }
++
++        dev_buf d_ids, d_off, d_sorted, d_pos, d_tasks, d_cnt, d_gin, d_wts, d_part, d_out, d_stat;
++        if (!d_ids.alloc(ids.size() * sizeof(int32_t)) || !d_ids.put(ids.data(), ids.size() * sizeof(int32_t)) ||
++            !d_off.alloc((fn::n_expert + 1) * sizeof(int32_t)) || !d_off.zero() ||
++            !d_sorted.alloc(static_cast<size_t>(pairs) * sizeof(int32_t)) || !d_sorted.zero() ||
++            !d_pos.alloc(static_cast<size_t>(pairs) * sizeof(int32_t)) || !d_pos.zero() ||
++            !d_tasks.alloc(static_cast<size_t>(fn::experts::ep_max_tasks) * 16) || !d_tasks.zero() ||
++            !d_cnt.alloc(8 * sizeof(int32_t)) || !d_cnt.zero() ||
++            !d_gin.alloc(gin_f16.size() * sizeof(uint16_t)) ||
++            !d_gin.put(gin_f16.data(), gin_f16.size() * sizeof(uint16_t)) ||
++            !d_wts.alloc(wts.size() * sizeof(float)) || !d_wts.put(wts.data(), wts.size() * sizeof(float)) ||
++            !d_part.alloc(static_cast<size_t>(pairs) * kD * sizeof(float)) || !d_part.zero() ||
++            !d_out.alloc(static_cast<size_t>(B) * kD * sizeof(float)) || !d_out.zero() ||
++            !d_stat.alloc(sizeof(uint32_t)) || !d_stat.zero()) {
++            return false;
++        }
++        const fn::experts::ep_route rt = {d_off.as<int32_t>(), d_sorted.as<int32_t>(), d_pos.as<int32_t>(),
++                                          d_tasks.as<int32_t>(), d_cnt.as<int32_t>()};
++        if (!fn::experts::ep_group(B, 16, d_ids.as<int32_t>(), rt, d_stat.as<uint32_t>(), cudaStreamPerThread)) {
++            std::fprintf(stderr, "[%s] ep_group failed\n", sp.label);
++            return false;
++        }
++        const fn::experts::ep_down_args da = {d_w.as<uint8_t>(), d_grids->as<uint8_t>(),
++                                              d_gin.as<uint16_t>(), rt, d_part.as<float>()};
++        const fn::experts::ep_sum_args sa = {d_part.as<float>(), rt, d_wts.as<float>(), nullptr, d_out.as<float>()};
++        if (!fn::experts::ep_down(sp.ef, B, da, cudaStreamPerThread) ||
++            !fn::experts::ep_sum(B, sa, cudaStreamPerThread) ||
++            !cuda_check(cudaStreamSynchronize(cudaStreamPerThread), "ep_down/sum sync")) {
++            std::fprintf(stderr, "[%s] ep_down/ep_sum failed\n", sp.label);
++            return false;
++        }
++        std::vector<int32_t> h_pos(static_cast<size_t>(pairs));
++        std::vector<float> got(static_cast<size_t>(B) * kD);
++        if (!d_pos.get(h_pos.data(), h_pos.size() * sizeof(int32_t)) ||
++            !d_out.get(got.data(), got.size() * sizeof(float))) {
++            return false;
++        }
++        std::vector<double> ref(static_cast<size_t>(B) * kD, 0.0);
++        for (int32_t b = 0; b < B; ++b) {
++            for (int32_t k = 0; k < kNUsed; ++k) {
++                const int32_t p = b * kNUsed + k;
++                const int32_t e = ids[static_cast<size_t>(p)];
++                const int32_t sp_row = h_pos[static_cast<size_t>(p)];
++                const uint16_t * a16 = gin_f16.data() + static_cast<size_t>(sp_row) * kNffCard;
++                const double rw = static_cast<double>(wts[static_cast<size_t>(p)]);
++                const float * ew = ref_w[static_cast<size_t>(e)].data();
++                for (int32_t n = 0; n < kD; ++n) {
++                    const float * wrow = ew + static_cast<size_t>(n) * kNffCard;
++                    double ds = 0.0;
++                    for (int32_t j = 0; j < kNffCard; ++j) {
++                        const float wh = fn::quant::f16_to_f32(fn::quant::f32_to_f16(wrow[j]));
++                        const float ah = fn::quant::f16_to_f32(a16[j]);
++                        ds += static_cast<double>(wh) * static_cast<double>(ah);
++                    }
++                    ref[static_cast<size_t>(b) * kD + n] += rw * ds;
++                }
++            }
++        }
++        prm_st = compare_vectors(got, ref);
++    }
++    const bool prm_ok = (prm_st.max_rel <= kPromptRelTol);
++    ok = ok && prm_ok;
++
++    std::printf(
++        "[%s] %-7s | src=%s card=%d | unpack=%zuB | deq_dec=%zu(bit:%zu) deq_prm=%zu | "
++        "dec_B1 abs=%.2e rel=%.2e | dec_B3 abs=%.2e rel=%.2e (tol %.1e) | "
++        "ep_B4 abs=%.2e rel=%.2e (tol %.1e) | cpu_rms=%.2e\n",
++        ok ? "PASS" : "FAIL", sp.label, src_desc.c_str(), card, byte_diffs,
++        dec_val_mismatches, dec_bit_mismatches, prm_f16_mismatches,
++        dec_b1.max_abs, dec_b1.max_rel, dec_b3.max_abs, dec_b3.max_rel, kDecodeRelTol,
++        prm_st.max_abs, prm_st.max_rel, kPromptRelTol, cpu_st.rms_rel);
++    return ok;
++}
++
++} // namespace
++
++int main(int argc, char ** argv) {
++    const char * home = std::getenv("HOME");
++    std::string gguf_path =
++        std::string(home != nullptr ? home : "/home/dino") +
++        "/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf";
++    int32_t card = 0;
++    bool cpu_only = false;
++    bool use_synth = false;
++
++    for (int i = 1; i < argc; ++i) {
++        const std::string arg = argv[i];
++        if (arg == "--gguf" && i + 1 < argc) {
++            gguf_path = argv[++i];
++        } else if (arg == "--card" && i + 1 < argc) {
++            card = std::atoi(argv[++i]);
++        } else if (arg == "--cpu-only") {
++            cpu_only = true;
++        } else if (arg == "--synth") {
++            use_synth = true;
++        } else if (arg == "-h" || arg == "--help") {
++            std::printf("Usage: %s [--gguf PATH] [--card 0|1] [--cpu-only] [--synth]\n", argv[0]);
++            return 0;
++        } else {
++            std::fprintf(stderr, "Unknown argument: %s\n", arg.c_str());
++            return 2;
++        }
++    }
++    if (card != 0 && card != 1) {
++        std::fprintf(stderr, "ERROR: --card must be 0 or 1\n");
++        return 2;
++    }
++
++    std::vector<fnfl_gguf_dir> dirs;
++    if (!use_synth) {
++        std::vector<std::string> shards;
++        std::string err;
++        if (!fnfl_gguf_shard_paths(gguf_path, shards, err)) {
++            shards.push_back(gguf_path);
++        }
++        for (size_t i = 0; i < shards.size(); ++i) {
++            const std::string & sp = shards[i];
++            if (i > 0) {
++                std::ifstream probe(sp, std::ios::binary);
++                if (!probe) {
++                    continue; // secondary shard (e.g. ngram-BF16) not present; weights live in shard 1
++                }
++            }
++            fnfl_gguf_dir d;
++            if (!fnfl_gguf_read_dir(sp, d, err)) {
++                std::fprintf(stderr, "ERROR: fnfl_gguf_read_dir(%s): %s\n", sp.c_str(), err.c_str());
++                return 1;
++            }
++            dirs.push_back(std::move(d));
++        }
++        std::printf("IQ down parity test | GGUF=%s (%zu shard(s)) | card=%d | mode=%s\n",
++                    gguf_path.c_str(), dirs.size(), card, cpu_only ? "CPU-ONLY" : "GPU");
++    } else {
++        std::printf("IQ down parity test | SYNTHETIC blocks | card=%d | mode=%s\n",
++                    card, cpu_only ? "CPU-ONLY" : "GPU");
++    }
++    std::printf("Tolerances: dequant=0 mismatches (bit-exact), decode rel<=%.1e, prompt(FP16) rel<=%.1e, cpu(Q8_K) rms<=%.1e\n",
++                kDecodeRelTol, kPromptRelTol, kCpuRelTol);
++
++    dev_buf d_grids, d_sh_w;
++    if (!cpu_only) {
++        std::vector<uint8_t> h_grids(fn::experts::grid_bytes, 0);
++        if (!fn::experts::grid_table(fn::experts::grid_src, fn::experts::grid_src_bytes, h_grids.data())) {
++            std::fprintf(stderr, "ERROR: grid_table() failed\n");
++            return 1;
++        }
++        if (!d_grids.alloc(h_grids.size()) || !d_grids.put(h_grids.data(), h_grids.size())) {
++            return 1;
++        }
++        const int64_t sh_bytes = fn::experts::down_bytes(fmt::q8_0);
++        if (!d_sh_w.alloc(static_cast<size_t>(sh_bytes)) || !d_sh_w.zero()) {
++            return 1;
++        }
++    }
++
++    bool all_ok = true;
++    for (const fmt_spec & sp : kSpecs) {
++        std::vector<uint8_t> full_experts;
++        std::string src_desc;
++        if (use_synth) {
++            if (!synth_experts(sp, full_experts)) {
++                std::fprintf(stderr, "[FAIL] %s: synth_blocks failed\n", sp.label);
++                all_ok = false;
++                continue;
++            }
++            src_desc = "synth";
++        } else {
++            tensor_loc loc;
++            if (!find_layer_tensor(dirs, sp.gguf_type, loc)) {
++                std::fprintf(stderr, "[FAIL] %s: no trunk ffn_down_exps tensor of type %s in GGUF\n",
++                             sp.label, sp.gguf_type);
++                all_ok = false;
++                continue;
++            }
++            if (!read_experts_from_gguf(loc, sp.block_bytes, full_experts)) {
++                std::fprintf(stderr, "[FAIL] %s: failed reading %s\n", sp.label, loc.name.c_str());
++                all_ok = false;
++                continue;
++            }
++            src_desc = loc.name;
++        }
++        const bool fmt_ok = test_format(sp, full_experts, src_desc, card, cpu_only,
++                                        cpu_only ? nullptr : &d_grids,
++                                        cpu_only ? nullptr : &d_sh_w);
++        all_ok = all_ok && fmt_ok;
++    }
++
++    std::printf("OVERALL: %s\n", all_ok ? "PASS" : "FAIL");
++    return all_ok ? 0 : 1;
++}
+-- 
+2.56.1
+

@@ -1,0 +1,383 @@
+BATCH START 14:00:20
+=== ROW iq_strata_xxs_2c 14:00:20
+##### iq_strata_xxs_2c 14:00:20 :: -C /home/dino/engines/strata/terminal PYTHONNOUSERSITE=1 /home/dino/engines/strata-venv/bin/python -m serve.server --engine strata --host 127.0.0.1 --port 8099 --no-api-key --config /home/dino/engines/cfg-iq-xxs2.json
+healthy after ~18s
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 97.9 | TTFT 1310.55 ms | prefill 238.4 | out 384 tok | peakVRAM 18.59 GB
+      spec: drafted 241 accepted 201 rate 0.834
+      server dry-run: HTTP 400 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Validation failed", "details": {"formErrors": [], "fieldErrors": {"engineCommit": ["Engine commit must be a 7\u201364 character Git commit hash"]}}}
+      LOCAL CHECK : engineCommit not 7-64 hex
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 79.8 | TTFT 1160.95 ms | prefill 200.1 | out 384 tok | peakVRAM 18.59 GB
+      spec: drafted 237 accepted 162 rate 0.6835
+      server dry-run: HTTP 400 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Validation failed", "details": {"formErrors": [], "fieldErrors": {"engineCommit": ["Engine commit must be a 7\u201364 character Git commit hash"]}}}
+      LOCAL CHECK : engineCommit not 7-64 hex
+
+Dry-run complete. NOT all Verified-eligible - see issues. Re-run with --submit to post.
+short run1: prompt_n=41 pp=127.3 t/s  gen_n=128 tg=75.50 t/s draft_n=73 acc=54
+short run2: prompt_n=40 pp=137.1 t/s  gen_n=128 tg=80.40 t/s draft_n=72 acc=55
+short run3: prompt_n=42 pp=134.4 t/s  gen_n=128 tg=81.30 t/s draft_n=73 acc=54
+clocks gpc max/med=1582/1582 mem max=5508 temp max=54.0C power max/med=-0/-0 W
+last out: A GPU driver is a critical piece of software that acts as a translator between t
+long run1: prompt_n=4432 pp=647.2 t/s  gen_n=106 tg=78.10 t/s draft_n=59 acc=48
+long run2: prompt_n=4432 pp=683.7 t/s  gen_n=76 tg=77.50 t/s draft_n=45 acc=34
+long run3: prompt_n=4431 pp=681.1 t/s  gen_n=98 tg=83.70 t/s draft_n=53 acc=46
+long run4: prompt_n=4431 pp=682.6 t/s  gen_n=75 tg=78.30 t/s draft_n=42 acc=32
+clocks gpc max/med=1582/1582 mem max=5508 temp max=59.0C power max/med=-0/-0 W
+last out: The text is a 111-section formulaic document in which a quick brown fox jumps ov
+GPU0: max VRAM 8692 MiB, max temp 59 C, max power 0 W
+GPU1: max VRAM 10452 MiB, max temp 67 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_strata_xxs_2c
+##### END iq_strata_xxs_2c 14:02:47
+=== ROW iq_chinook_UD_2c_mtp 14:02:47
+##### iq_chinook_UD_2c_mtp 14:02:47 :: LD_LIBRARY_PATH=/home/dino/engines/ucx-prefix/lib:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 /home/dino/engines/chinook/build-iq3xxs/bin/llama-server -m /home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf -md /home/dino/llama/models/qwen4/MTP-1207/mtp-Qwen4-35B-A3B-Q8_0.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~48s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=IQ4_NL - 4.5 bpw size=30.8GiB engine=core cached-TP spec_d=2 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=/home/dino/llama/models/qwen4/MTP-1207/mtp-Qwen4-35B-A3B-Q8_0.gguf mmproj=none draft_subset=/home/dino/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=off (auto) est=13.68/13.68GiB of 10.9/10.9GiB host_avail=44066MiB host_need=36448MiB host_reserve=1024MiB autoconfig=on
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 54.7 | TTFT 1042.52 ms | prefill 306.1 | out 384 tok | peakVRAM 20.54 GB
+      spec: drafted 307 accepted 240 rate 0.7818
+      server dry-run: HTTP 500 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Internal server error"}
+      LOCAL CHECK : engineCommit not 7-64 hex
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 44.4 | TTFT 981.24 ms | prefill 255.6 | out 384 tok | peakVRAM 20.54 GB
+      spec: drafted 337 accepted 215 rate 0.638
+      server dry-run: HTTP 500 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Internal server error"}
+      LOCAL CHECK : engineCommit not 7-64 hex
+
+Dry-run complete. NOT all Verified-eligible - see issues. Re-run with --submit to post.
+short run1: prompt_n=40 pp=56.2 t/s  gen_n=112 tg=31.13 t/s draft_n=98 acc=63
+short run2: prompt_n=42 pp=63.3 t/s  gen_n=108 tg=33.90 t/s draft_n=102 acc=57
+short run3: prompt_n=42 pp=56.0 t/s  gen_n=123 tg=36.62 t/s draft_n=108 acc=69
+clocks gpc max/med=1936/1936 mem max=5508 temp max=65.0C power max/med=157/141 W
+last out: A GPU driver is a critical piece of software that acts as a translator between t
+long run1: prompt_n=4430 pp=1064.7 t/s  gen_n=74 tg=35.23 t/s draft_n=58 acc=45
+long run2: prompt_n=4429 pp=1048.6 t/s  gen_n=75 tg=27.83 t/s draft_n=56 acc=47
+long run3: prompt_n=4431 pp=1048.2 t/s  gen_n=85 tg=33.49 t/s draft_n=72 acc=49
+long run4: prompt_n=4431 pp=1044.0 t/s  gen_n=74 tg=38.33 t/s draft_n=54 acc=47
+clocks gpc max/med=1936/1885 mem max=5508 temp max=69.0C power max/med=308/191 W
+last out: This is a 111-section formulaic document in which a quick brown fox numbered 1 t
+GPU0: max VRAM 10514 MiB, max temp 69 C, max power 300 W
+GPU1: max VRAM 10514 MiB, max temp 69 C, max power 298 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_chinook_UD_2c_mtp
+##### END iq_chinook_UD_2c_mtp 14:05:54
+=== ROW iq_chinook_XXS_2c_mtp 14:05:54
+##### iq_chinook_XXS_2c_mtp 14:05:54 :: LD_LIBRARY_PATH=/home/dino/engines/ucx-prefix/lib:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 /home/dino/engines/chinook/build-iq3xxs/bin/llama-server -m /home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf -md /home/dino/llama/models/qwen4/MTP-1207/mtp-Qwen4-35B-A3B-Q8_0.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7
+healthy after ~57s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=IQ3_XXS - 3.0625 bpw size=52.6GiB engine=core cached-TP spec_d=2 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=/home/dino/llama/models/qwen4/MTP-1207/mtp-Qwen4-35B-A3B-Q8_0.gguf mmproj=none draft_subset=/home/dino/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=off (auto) est=10.81/10.81GiB of 10.9/10.9GiB host_avail=44533MiB host_need=24400MiB host_reserve=1024MiB autoconfig=on
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 127.4 | TTFT 684.81 ms | prefill 468.0 | out 384 tok | peakVRAM 20.54 GB
+      spec: drafted 321 accepted 240 rate 0.7477
+      server dry-run: HTTP 500 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Internal server error"}
+      LOCAL CHECK : engineCommit not 7-64 hex
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 113.7 | TTFT 636.66 ms | prefill 398.0 | out 384 tok | peakVRAM 20.54 GB
+      spec: drafted 352 accepted 207 rate 0.5881
+      server dry-run: HTTP 500 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Internal server error"}
+      LOCAL CHECK : engineCommit not 7-64 hex
+
+Dry-run complete. NOT all Verified-eligible - see issues. Re-run with --submit to post.
+short run1: prompt_n=42 pp=210.9 t/s  gen_n=128 tg=116.69 t/s draft_n=109 acc=72
+short run2: prompt_n=42 pp=213.7 t/s  gen_n=128 tg=113.27 t/s draft_n=113 acc=70
+short run3: prompt_n=41 pp=222.7 t/s  gen_n=128 tg=119.65 t/s draft_n=107 acc=73
+clocks gpc max/med=1936/1936 mem max=5508 temp max=64.0C power max/med=184/178 W
+last out: A GPU driver is a specialized piece of software that acts as a translator betwee
+long run1: prompt_n=4430 pp=1081.5 t/s  gen_n=78 tg=112.00 t/s draft_n=66 acc=45
+long run2: prompt_n=4430 pp=1076.5 t/s  gen_n=99 tg=118.31 t/s draft_n=80 acc=58
+long run3: prompt_n=4431 pp=1091.8 t/s  gen_n=73 tg=115.64 t/s draft_n=60 acc=43
+long run4: prompt_n=4430 pp=1096.0 t/s  gen_n=109 tg=127.20 t/s draft_n=84 acc=68
+clocks gpc max/med=1936/1847 mem max=5508 temp max=68.0C power max/med=292/203 W
+last out: The text is a 111-section formulaic record in which a quick brown fox numbered 1
+GPU0: max VRAM 10516 MiB, max temp 69 C, max power 292 W
+GPU1: max VRAM 10516 MiB, max temp 70 C, max power 300 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_chinook_XXS_2c_mtp
+##### END iq_chinook_XXS_2c_mtp 14:08:00
+=== ROW iq_chinook_XXS_2c_nomtp 14:08:00
+##### iq_chinook_XXS_2c_nomtp 14:08:00 :: LD_LIBRARY_PATH=/home/dino/engines/ucx-prefix/lib:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 /home/dino/engines/chinook/build-iq3xxs/bin/llama-server -m /home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --spec-type none
+healthy after ~33s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=IQ3_XXS - 3.0625 bpw size=52.6GiB engine=core resident-TP spec_d=0 (off) adaptive_d=off lookup=0 (explicit) host_embd=off md=off mmproj=none draft_subset=/home/dino/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=n/a resident_tp=on (auto) est=9.87/9.87GiB of 10.9/10.9GiB host_avail=44775MiB host_need=256MiB host_reserve=1024MiB autoconfig=on
+== lmx-submit  DRY-RUN (nothing is submitted)
+   hfId unsloth/Qwen4-35B-A3B-GGUF | custom main | XXS | hw bench-2x | out /home/dino/work/iq3xxs/lmx-runs/20261211T140831-iq_chinook_XXS_2c_nomtp
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 95.5 | TTFT 591.19 ms | prefill 538.3 | out 384 tok | peakVRAM 19.68 GB
+      server dry-run: HTTP 500 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Internal server error"}
+      LOCAL CHECK : engineCommit not 7-64 hex
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 95.6 | TTFT 539.53 ms | prefill 462.2 | out 384 tok | peakVRAM 19.68 GB
+      server dry-run: HTTP 500 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Internal server error"}
+      LOCAL CHECK : engineCommit not 7-64 hex
+
+Dry-run complete. NOT all Verified-eligible - see issues. Re-run with --submit to post.
+short run1: prompt_n=42 pp=123.9 t/s  gen_n=128 tg=95.86 t/s draft_n=None acc=None
+short run2: prompt_n=42 pp=123.3 t/s  gen_n=124 tg=95.89 t/s draft_n=None acc=None
+short run3: prompt_n=41 pp=121.1 t/s  gen_n=128 tg=95.81 t/s draft_n=None acc=None
+clocks gpc max/med=1936/1936 mem max=5508 temp max=66.0C power max/med=185/185 W
+last out: A GPU driver is a critical piece of software that acts as a translator between t
+long run1: prompt_n=4431 pp=958.3 t/s  gen_n=67 tg=93.12 t/s draft_n=None acc=None
+long run2: prompt_n=4431 pp=963.3 t/s  gen_n=75 tg=93.15 t/s draft_n=None acc=None
+long run3: prompt_n=4430 pp=929.9 t/s  gen_n=102 tg=83.65 t/s draft_n=None acc=None
+long run4: prompt_n=4430 pp=867.9 t/s  gen_n=73 tg=83.56 t/s draft_n=None acc=None
+clocks gpc max/med=1936/1771 mem max=5508 temp max=70.0C power max/med=322/167 W
+last out: The text is a 111-section log in which a quick brown fox numbered 1 through 111 
+GPU0: max VRAM 10076 MiB, max temp 70 C, max power 0 W
+GPU1: max VRAM 10078 MiB, max temp 70 C, max power 300 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_chinook_XXS_2c_nomtp
+##### END iq_chinook_XXS_2c_nomtp 14:09:51
+=== ROW iq_chinook_XXS_1c_mtp 14:09:51
+##### iq_chinook_XXS_1c_mtp 14:09:51 :: LD_LIBRARY_PATH=/home/dino/engines/ucx-prefix/lib:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64 CHINOOK_HOST_RESERVE_MIB=1024 /home/dino/engines/chinook/build-iq3xxs/bin/llama-server -m /home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf -md /home/dino/llama/models/qwen4/MTP-1207/mtp-Qwen4-35B-A3B-Q8_0.gguf --host 127.0.0.1 --port 8099 --no-webui -c 32768 -np 1 -t 7 --fnfl-single-card 0
+healthy after ~48s
+CHINOOK_PLAN: gpus=2 [0:NVIDIA GeForce GTX 1080 Ti 10.9GiB,1:NVIDIA GeForce GTX 1080 Ti 10.9GiB] arch=qwen4exp ftype=IQ3_XXS - 3.0625 bpw size=52.6GiB engine=core single-card card 0 spec_d=2 (auto) adaptive_d=on (auto) lookup=6 (auto) host_embd=off md=/home/dino/llama/models/qwen4/MTP-1207/mtp-Qwen4-35B-A3B-Q8_0.gguf mmproj=none draft_subset=/home/dino/engines/chinook/models/draft-vocab-qwen3.8-flash-next.txt (default) single_resident=off (auto) est=20.54GiB of 10.9GiB resident_tp=n/a host_avail=45007MiB host_need=24400MiB host_reserve=1024MiB autoconfig=on
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 57.5 | TTFT 1946.41 ms | prefill 189.0 | out 384 tok | peakVRAM 10.27 GB
+      spec: drafted 310 accepted 237 rate 0.7645
+      server dry-run: HTTP 500 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Internal server error"}
+      LOCAL CHECK : engineCommit not 7-64 hex
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 52.9 | TTFT 1270.95 ms | prefill 131.2 | out 384 tok | peakVRAM 10.27 GB
+      spec: drafted 332 accepted 217 rate 0.6536
+      server dry-run: HTTP 500 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Internal server error"}
+      LOCAL CHECK : engineCommit not 7-64 hex
+
+Dry-run complete. NOT all Verified-eligible - see issues. Re-run with --submit to post.
+short run1: prompt_n=41 pp=79.9 t/s  gen_n=128 tg=52.48 t/s draft_n=115 acc=69
+short run2: prompt_n=42 pp=88.2 t/s  gen_n=125 tg=50.18 t/s draft_n=118 acc=67
+short run3: prompt_n=39 pp=80.6 t/s  gen_n=128 tg=50.25 t/s draft_n=121 acc=66
+clocks gpc max/med=1936/1936 mem max=5508 temp max=63.0C power max/med=178/169 W
+last out: A GPU driver is a critical piece of software that acts as a translator between t
+long run1: prompt_n=4432 pp=602.6 t/s  gen_n=85 tg=38.11 t/s draft_n=64 acc=53
+long run2: prompt_n=4432 pp=605.7 t/s  gen_n=109 tg=49.15 t/s draft_n=82 acc=68
+long run3: prompt_n=4431 pp=607.6 t/s  gen_n=96 tg=45.90 t/s draft_n=82 acc=56
+long run4: prompt_n=4431 pp=601.4 t/s  gen_n=67 tg=45.88 t/s draft_n=54 acc=40
+clocks gpc max/med=1936/1847 mem max=5508 temp max=68.0C power max/med=310/189 W
+last out: The text is a 111-section formulaic log in which a numbered quick brown fox jump
+GPU0: max VRAM 10518 MiB, max temp 68 C, max power 0 W
+GPU1: max VRAM 0 MiB, max temp 62 C, max power 90 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_chinook_XXS_1c_mtp
+##### END iq_chinook_XXS_1c_mtp 14:13:11
+=== ROW iq_llama_UD_2c_nospec 14:13:11
+##### iq_llama_UD_2c_nospec 14:13:11 :: env LD_LIBRARY_PATH=/home/dino/llama.cpp-src/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs /home/dino/llama.cpp-src/build/bin/llama-server -m /home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -sm layer -ts 1,1 --n-cpu-moe 0 -ngl 99 -fa on -c 32768 -np 1 -t 7 -ot per_layer_token_embd=CPU
+healthy after ~15s
+== lmx-submit  DRY-RUN (nothing is submitted)
+   hfId unsloth/Qwen4-35B-A3B-GGUF | llama.cpp 1.1.1-dev | UD | hw bench-2x | out /home/dino/work/iq3xxs/lmx-runs/20261211T141324-iq_llama_UD_2c_nospec
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 56.6 | TTFT 410.83 ms | prefill 832.3 | out 384 tok | peakVRAM 20.81 GB
+      server dry-run: HTTP 200 valid=True verified=True modelFile={'status': 'matched', 'file': 'Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf'}
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 55.6 | TTFT 374.28 ms | prefill 690.6 | out 384 tok | peakVRAM 20.81 GB
+      server dry-run: HTTP 200 valid=True verified=True modelFile={'status': 'matched', 'file': 'Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf'}
+
+Dry-run complete. All Verified-eligible. Re-run with --submit to post.
+short run1: prompt_n=42 pp=207.8 t/s  gen_n=128 tg=55.37 t/s draft_n=None acc=None
+short run2: prompt_n=29 pp=145.6 t/s  gen_n=128 tg=56.09 t/s draft_n=None acc=None
+short run3: prompt_n=28 pp=145.7 t/s  gen_n=128 tg=56.44 t/s draft_n=None acc=None
+clocks gpc max/med=1936/1936 mem max=5508 temp max=65.0C power max/med=192/168 W
+last out: A GPU driver is a piece of software that acts as a translator between the operat
+long run1: prompt_n=4419 pp=1437.2 t/s  gen_n=84 tg=53.32 t/s draft_n=None acc=None
+long run2: prompt_n=4419 pp=1474.0 t/s  gen_n=82 tg=53.83 t/s draft_n=None acc=None
+long run3: prompt_n=4418 pp=1483.7 t/s  gen_n=100 tg=53.93 t/s draft_n=None acc=None
+long run4: prompt_n=4417 pp=1470.5 t/s  gen_n=78 tg=54.01 t/s draft_n=None acc=None
+clocks gpc max/med=1936/1790 mem max=5508 temp max=67.0C power max/med=332/182 W
+last out: The text consists of 111 numbered sections, each following an identical template
+GPU0: max VRAM 10594 MiB, max temp 68 C, max power 0 W
+GPU1: max VRAM 10718 MiB, max temp 69 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_llama_UD_2c_nospec
+##### END iq_llama_UD_2c_nospec 14:15:09
+=== ROW iq_llama_XXS_2c_nospec 14:15:09
+##### iq_llama_XXS_2c_nospec 14:15:09 :: env LD_LIBRARY_PATH=/home/dino/llama.cpp-src/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs /home/dino/llama.cpp-src/build/bin/llama-server -m /home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -sm layer -ts 1,1 --n-cpu-moe 0 -ngl 99 -fa on -c 32768 -np 1 -t 7 -ot per_layer_token_embd=CPU
+healthy after ~9s
+== lmx-submit  DRY-RUN (nothing is submitted)
+   hfId unsloth/Qwen4-35B-A3B-GGUF | llama.cpp 1.1.1-dev | XXS | hw bench-2x | out /home/dino/work/iq3xxs/lmx-runs/20261211T141515-iq_llama_XXS_2c_nospec
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 54.5 | TTFT 459.87 ms | prefill 710.4 | out 384 tok | peakVRAM 14.6 GB
+      server dry-run: HTTP 200 valid=True verified=True modelFile={'status': 'mismatch', 'file': 'Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf', 'reason': 'Model file "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf" from the launch command is not in unsloth/Qwen4-35B-A3B-GGUF and its name does not match that model; submit the run under the repository that contains the file.'}
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 53.3 | TTFT 419.73 ms | prefill 563.1 | out 384 tok | peakVRAM 14.6 GB
+      server dry-run: HTTP 200 valid=True verified=True modelFile={'status': 'mismatch', 'file': 'Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf', 'reason': 'Model file "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf" from the launch command is not in unsloth/Qwen4-35B-A3B-GGUF and its name does not match that model; submit the run under the repository that contains the file.'}
+
+Dry-run complete. All Verified-eligible. Re-run with --submit to post.
+short run1: prompt_n=40 pp=156.4 t/s  gen_n=128 tg=50.90 t/s draft_n=None acc=None
+short run2: prompt_n=28 pp=155.2 t/s  gen_n=128 tg=53.59 t/s draft_n=None acc=None
+short run3: prompt_n=29 pp=156.5 t/s  gen_n=128 tg=53.80 t/s draft_n=None acc=None
+clocks gpc max/med=1936/1936 mem max=5508 temp max=67.0C power max/med=190/177 W
+last out: A GPU driver is a specialized piece of software that acts as a translator betwee
+long run1: prompt_n=4419 pp=1150.9 t/s  gen_n=70 tg=48.96 t/s draft_n=None acc=None
+long run2: prompt_n=4419 pp=1289.5 t/s  gen_n=67 tg=50.96 t/s draft_n=None acc=None
+long run3: prompt_n=4419 pp=1321.2 t/s  gen_n=85 tg=52.15 t/s draft_n=None acc=None
+long run4: prompt_n=4418 pp=1309.7 t/s  gen_n=79 tg=50.38 t/s draft_n=None acc=None
+clocks gpc max/med=1936/1771 mem max=5508 temp max=69.0C power max/med=303/167 W
+last out: The text is a 111-section formulaic document in which a quick brown fox jumps ov
+GPU0: max VRAM 7270 MiB, max temp 69 C, max power 0 W
+GPU1: max VRAM 7688 MiB, max temp 71 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_llama_XXS_2c_nospec
+##### END iq_llama_XXS_2c_nospec 14:17:08
+=== ROW iq_llama_XXS_2c_mtp 14:17:08
+##### iq_llama_XXS_2c_mtp 14:17:08 :: env LD_LIBRARY_PATH=/home/dino/llama.cpp-src/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs /home/dino/llama.cpp-src/build/bin/llama-server -m /home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf --host 127.0.0.1 --port 8099 --no-webui -sm layer -ts 1,1 --n-cpu-moe 0 -ngl 99 -fa on -c 32768 -np 1 -t 7 -ot per_layer_token_embd=CPU --spec-type draft-mtp --spec-draft-n-max 3
+healthy after ~9s
+== lmx-submit  DRY-RUN (nothing is submitted)
+   hfId unsloth/Qwen4-35B-A3B-GGUF | llama.cpp 1.1.1-dev | XXS | hw bench-2x | out /home/dino/work/iq3xxs/lmx-runs/20261211T141715-iq_llama_XXS_2c_mtp
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 88 | TTFT 433.24 ms | prefill 674.6 | out 384 tok | peakVRAM 15.34 GB
+      spec: drafted 343 accepted 268 rate 0.7813
+      server dry-run: HTTP 200 valid=True verified=True modelFile={'status': 'mismatch', 'file': 'Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf', 'reason': 'Model file "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf" from the launch command is not in unsloth/Qwen4-35B-A3B-GGUF and its name does not match that model; submit the run under the repository that contains the file.'}
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 66.9 | TTFT 446.67 ms | prefill 539.0 | out 384 tok | peakVRAM 15.34 GB
+      spec: drafted 439 accepted 236 rate 0.5376
+      server dry-run: HTTP 200 valid=True verified=True modelFile={'status': 'mismatch', 'file': 'Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf', 'reason': 'Model file "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf" from the launch command is not in unsloth/Qwen4-35B-A3B-GGUF and its name does not match that model; submit the run under the repository that contains the file.'}
+
+Dry-run complete. All Verified-eligible. Re-run with --submit to post.
+short run1: prompt_n=40 pp=149.7 t/s  gen_n=128 tg=59.05 t/s draft_n=157 acc=74
+short run2: prompt_n=28 pp=138.2 t/s  gen_n=128 tg=59.71 t/s draft_n=159 acc=74
+short run3: prompt_n=28 pp=139.7 t/s  gen_n=128 tg=58.54 t/s draft_n=162 acc=73
+clocks gpc max/med=1582/1582 mem max=5508 temp max=63.0C power max/med=-0/-0 W
+last out: A GPU driver is a specialized piece of software that acts as a translator betwee
+long run1: prompt_n=4419 pp=1109.2 t/s  gen_n=111 tg=70.44 t/s draft_n=105 acc=76
+long run2: prompt_n=4419 pp=1100.9 t/s  gen_n=75 tg=64.96 t/s draft_n=78 acc=48
+long run3: prompt_n=4418 pp=1098.1 t/s  gen_n=79 tg=68.11 t/s draft_n=81 acc=51
+long run4: prompt_n=4417 pp=1074.1 t/s  gen_n=72 tg=70.09 t/s draft_n=72 acc=47
+clocks gpc max/med=1582/1582 mem max=5508 temp max=64.0C power max/med=-0/-0 W
+last out: The text is a 111-section formulaic record in which a numbered quick brown fox j
+GPU0: max VRAM 7258 MiB, max temp 68 C, max power 0 W
+GPU1: max VRAM 8458 MiB, max temp 71 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_llama_XXS_2c_mtp
+##### END iq_llama_XXS_2c_mtp 14:18:45
+=== ROW iq_strata_ud_2c_mtp 14:18:45
+##### iq_strata_ud_2c_mtp 14:18:45 :: -C /home/dino/engines/strata/terminal PYTHONNOUSERSITE=1 /home/dino/engines/strata-venv/bin/python -m serve.server --engine strata --host 127.0.0.1 --port 8099 --no-api-key --config /home/dino/engines/cfg-iq-ud2.json
+healthy after ~24s
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 92.1 | TTFT 572.75 ms | prefill 571.9 | out 384 tok | peakVRAM 20.47 GB
+      spec: drafted 221 accepted 193 rate 0.8733
+      server dry-run: HTTP 400 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Validation failed", "details": {"formErrors": [], "fieldErrors": {"engineCommit": ["Engine commit must be a 7\u201364 character Git commit hash"]}}}
+      LOCAL CHECK : engineCommit not 7-64 hex
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 82 | TTFT 494.91 ms | prefill 530.8 | out 384 tok | peakVRAM 20.47 GB
+      spec: drafted 221 accepted 167 rate 0.7557
+      server dry-run: HTTP 400 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Validation failed", "details": {"formErrors": [], "fieldErrors": {"engineCommit": ["Engine commit must be a 7\u201364 character Git commit hash"]}}}
+      LOCAL CHECK : engineCommit not 7-64 hex
+
+Dry-run complete. NOT all Verified-eligible - see issues. Re-run with --submit to post.
+short run1: prompt_n=40 pp=122.9 t/s  gen_n=116 tg=76.90 t/s draft_n=67 acc=48
+short run2: prompt_n=42 pp=137.4 t/s  gen_n=108 tg=78.90 t/s draft_n=62 acc=45
+short run3: prompt_n=40 pp=141.7 t/s  gen_n=121 tg=82.00 t/s draft_n=70 acc=50
+clocks gpc max/med=1936/1936 mem max=5508 temp max=67.0C power max/med=218/195 W
+last out: A GPU driver is a specialized piece of software that acts as a translator betwee
+long run1: prompt_n=4432 pp=889.7 t/s  gen_n=84 tg=81.50 t/s draft_n=45 acc=39
+long run2: prompt_n=4432 pp=886.8 t/s  gen_n=85 tg=80.40 t/s draft_n=47 acc=39
+long run3: prompt_n=4432 pp=891.4 t/s  gen_n=84 tg=84.30 t/s draft_n=47 acc=38
+long run4: prompt_n=4432 pp=893.4 t/s  gen_n=74 tg=81.40 t/s draft_n=42 acc=32
+clocks gpc max/med=1936/1917 mem max=5508 temp max=69.0C power max/med=278/174 W
+last out: The text consists of 111 formulaic sections, each following the same template: a
+GPU0: max VRAM 10626 MiB, max temp 70 C, max power 0 W
+GPU1: max VRAM 10468 MiB, max temp 69 C, max power 0 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_strata_ud_2c_mtp
+##### END iq_strata_ud_2c_mtp 14:21:06
+=== ROW iq_strata_xxs_2c_nomtp 14:21:06
+  strata generate: /home/dino/engines/strata-data/gsq-iq3xxs/pack-trunk40 is a native (IQ) pack: it needs --native SHARD1, --spec T (T >= 2) and --prefill CHUNK
+GPU0: max VRAM 196 MiB, max temp 63 C, max power 127 W
+GPU1: max VRAM 196 MiB, max temp 61 C, max power 130 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_strata_xxs_2c_nomtp
+##### END iq_strata_xxs_2c_nomtp 14:31:12
+ROW iq_strata_xxs_2c_nomtp: LOAD FAILED
+LOAD FAILED / not healthy
+[strata] could not check for engines left by an earlier run: PermissionError
+the engine process ended: exit code 2
+the engine log's last lines:
+  [strata] 2026-12-11 14:21:07 engine started: /home/dino/engines/strata/build-iq3xxs/strata --serve --pack /home/dino/engines/strata-data/gsq-iq3xxs/pack-trunk40 --native /home/dino/engines/strata-data/gsq-iq3xxs/trunk40.gguf --native-dense-gguf /home/dino/engines/strata-data/gsq-iq3xxs/trunk40.gguf --ple-gguf /home/dino/llama/models/qwen4-gsq-rco/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf --expert-profile /home/dino/engines/strata-data/gsq-iq3xxs/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --max-context 32768 --kv int8 --spec 0 --vram-reserve-mib 512 --layer-split auto --conversation-cache-mib 10240
+  strata generate: memory guard: limit 46.9 GiB (source: meminfo), current 1.6 GiB, reclaimable cache credited 0.0 GiB; available 45.3 GiB (MemAvailable 45.3 GiB), floor 2560 MiB
+  strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+  strata generate: PCIe probe: 6.2 GB/s host->device (best of 6.2 6.2 6.2 6.2) -> pcie_frac 0.17 (default 0.55)
+  strata generate: CPU expert kernels: AVX-2
+  strata generate: /home/dino/engines/strata-data/gsq-iq3xxs/pack-trunk40 is a native (IQ) pack: it needs --native SHARD1, --spec T (T >= 2) and --prefill CHUNK
+GPU0: max VRAM 196 MiB, max temp 63 C, max power 127 W
+GPU1: max VRAM 196 MiB, max temp 61 C, max power 130 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_strata_xxs_2c_nomtp
+##### END iq_strata_xxs_2c_nomtp 14:31:12
+CUDA OK after iq_strata_xxs_2c_nomtp
+=== ROW iq_strata_xxs_1c_mtp 14:31:14
+##### iq_strata_xxs_1c_mtp 14:31:14 :: -C /home/dino/engines/strata/terminal PYTHONNOUSERSITE=1 /home/dino/engines/strata-venv/bin/python -m serve.server --engine strata --host 127.0.0.1 --port 8099 --no-api-key --config /home/dino/engines/cfg-iq-xxs1.json
+healthy after ~15s
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 89.1 | TTFT 1056.19 ms | prefill 292.8 | out 384 tok | peakVRAM 10.39 GB
+      spec: drafted 243 accepted 198 rate 0.8148
+      server dry-run: HTTP 400 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Validation failed", "details": {"formErrors": [], "fieldErrors": {"engineCommit": ["Engine commit must be a 7\u201364 character Git commit hash"]}}}
+      LOCAL CHECK : engineCommit not 7-64 hex
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 74.3 | TTFT 975.93 ms | prefill 270.0 | out 384 tok | peakVRAM 10.39 GB
+      spec: drafted 236 accepted 162 rate 0.6864
+      server dry-run: HTTP 400 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Validation failed", "details": {"formErrors": [], "fieldErrors": {"engineCommit": ["Engine commit must be a 7\u201364 character Git commit hash"]}}}
+      LOCAL CHECK : engineCommit not 7-64 hex
+
+Dry-run complete. NOT all Verified-eligible - see issues. Re-run with --submit to post.
+short run1: prompt_n=40 pp=88.6 t/s  gen_n=128 tg=63.60 t/s draft_n=76 acc=51
+short run2: prompt_n=41 pp=123.1 t/s  gen_n=128 tg=75.80 t/s draft_n=73 acc=54
+short run3: prompt_n=42 pp=108.4 t/s  gen_n=126 tg=77.10 t/s draft_n=72 acc=53
+clocks gpc max/med=1936/1929 mem max=5508 temp max=65.0C power max/med=255/240 W
+last out: A GPU driver is a specialized piece of software that acts as a translator betwee
+long run1: prompt_n=4432 pp=641.1 t/s  gen_n=79 tg=61.20 t/s draft_n=49 acc=35
+long run2: prompt_n=4431 pp=658.1 t/s  gen_n=67 tg=77.60 t/s draft_n=36 acc=30
+long run3: prompt_n=4432 pp=659.9 t/s  gen_n=85 tg=79.40 t/s draft_n=45 acc=39
+long run4: prompt_n=4432 pp=657.8 t/s  gen_n=100 tg=80.10 t/s draft_n=55 acc=44
+clocks gpc max/med=1936/1733 mem max=5508 temp max=70.0C power max/med=315/228 W
+last out: The text is a 111-section formulaic log in which a quick brown fox jumps over a 
+GPU0: max VRAM 10692 MiB, max temp 70 C, max power 0 W
+GPU1: max VRAM 0 MiB, max temp 33 C, max power 25 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_strata_xxs_1c_mtp
+##### END iq_strata_xxs_1c_mtp 14:33:46
+=== ROW iq_strata_ud_1c_mtp 14:33:46
+##### iq_strata_ud_1c_mtp 14:33:46 :: -C /home/dino/engines/strata/terminal PYTHONNOUSERSITE=1 /home/dino/engines/strata-venv/bin/python -m serve.server --engine strata --host 127.0.0.1 --port 8099 --no-api-key --config /home/dino/engines/cfg-iq-ud1.json
+healthy after ~18s
+  [lmx] reasoning-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  reasoning-v1: tokSOut 78.4 | TTFT 942.98 ms | prefill 349.6 | out 384 tok | peakVRAM 10.39 GB
+      spec: drafted 210 accepted 189 rate 0.9
+      server dry-run: HTTP 400 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Validation failed", "details": {"formErrors": [], "fieldErrors": {"engineCommit": ["Engine commit must be a 7\u201364 character Git commit hash"]}}}
+      LOCAL CHECK : engineCommit not 7-64 hex
+  [lmx] code-v1: warmup 2 + 3 timed, max_tokens 384, temp 0, batch 1 ...
+  code-v1: tokSOut 72.1 | TTFT 812.78 ms | prefill 318.6 | out 384 tok | peakVRAM 10.39 GB
+      spec: drafted 218 accepted 165 rate 0.7569
+      server dry-run: HTTP 400 valid=None verified=False modelFile=None
+      SERVER ERROR: {"error": "Validation failed", "details": {"formErrors": [], "fieldErrors": {"engineCommit": ["Engine commit must be a 7\u201364 character Git commit hash"]}}}
+      LOCAL CHECK : engineCommit not 7-64 hex
+
+Dry-run complete. NOT all Verified-eligible - see issues. Re-run with --submit to post.
+short run1: prompt_n=42 pp=107.6 t/s  gen_n=111 tg=65.20 t/s draft_n=63 acc=47
+short run2: prompt_n=41 pp=106.3 t/s  gen_n=110 tg=68.10 t/s draft_n=66 acc=43
+short run3: prompt_n=40 pp=116.8 t/s  gen_n=119 tg=66.70 t/s draft_n=67 acc=51
+clocks gpc max/med=1936/1898 mem max=5508 temp max=70.0C power max/med=256/235 W
+last out: A GPU driver is a piece of software that acts as a translator between the operat
+long run1: prompt_n=4432 pp=775.2 t/s  gen_n=78 tg=67.00 t/s draft_n=44 acc=34
+long run2: prompt_n=4430 pp=774.2 t/s  gen_n=73 tg=65.80 t/s draft_n=42 acc=31
+long run3: prompt_n=4432 pp=768.1 t/s  gen_n=78 tg=66.60 t/s draft_n=42 acc=35
+long run4: prompt_n=4431 pp=776.7 t/s  gen_n=76 tg=67.50 t/s draft_n=42 acc=34
+clocks gpc max/med=1936/1885 mem max=5508 temp max=72.0C power max/med=279/237 W
+last out: The text consists of 111 formulaic sections, each following an identical templat
+GPU0: max VRAM 10704 MiB, max temp 72 C, max power 0 W
+GPU1: max VRAM 0 MiB, max temp 33 C, max power 25 W
+log errors: error_word=0 err_all_nan=0 http500=0
+CUDA OK after iq_strata_ud_1c_mtp
+##### END iq_strata_ud_1c_mtp 14:36:43
+BATCH END 14:36:44
