@@ -1,0 +1,118 @@
+nvidia_rs.ko: OK
+== 1580 params check:
+  ok runtime_engines
+  ok pci_target
+  ok driver_version
+  ok gp10x_fan_pmu
+  ok gp10x_mclk_p0
+  ok gp10x_boost3
+Stopping llama-qwen4.service...
+GPU_OWNER: claude PR #1580 event/sync smoke 2026-12-16T07:05:48-08:00
+== prod: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+[07:05:48] gate[prod-before-events]: tainted=12288 D-state=''
+[07:05:48] >> prod-before-events
+[prod-before] torch 2.6.0+cu126 devices 2
+[prod-before] card0-spin: n=2000 mism=0 host_us p50=100.5 p99=106.6 p99.9=187.5 max=23118.7 >1ms=1 >10ms=1 >100ms=0 gpu_ms p50=0.0185 polls p50=0 max=0
+[prod-before] card0-blocking: n=2000 mism=0 host_us p50=97.6 p99=112.8 p99.9=131.2 max=185.4 >1ms=0 >10ms=0 >100ms=0 gpu_ms p50=0.0185
+[prod-before] card1-spin: n=2000 mism=0 host_us p50=97.6 p99=102.8 p99.9=116.2 max=2864.4 >1ms=1 >10ms=0 >100ms=0 gpu_ms p50=0.0171 polls p50=0 max=0
+[prod-before] card1-blocking: n=2000 mism=0 host_us p50=97.5 p99=120.9 p99.9=132.5 max=151.0 >1ms=0 >10ms=0 >100ms=0 gpu_ms p50=0.0165
+[prod-before] cross0to1-spin: n=2000 mism=0 host_us p50=120.9 p99=126.0 p99.9=140.4 max=256.0 >1ms=0 >10ms=0 >100ms=0 polls p50=0 max=0
+[prod-before] cross0to1-blocking: n=2000 mism=0 host_us p50=121.5 p99=154.6 p99.9=160.7 max=185.8 >1ms=0 >10ms=0 >100ms=0
+[prod-before] EVENTS PASS wall=1.6s
+[07:05:51] << prod-before-events rc=0
+== swap to 1580
+[07:05:51] unload: bind-dev-nodes --unbind
+[07:05:56] unbind 0000:01:00.0 rc=0
+[07:06:01] unbind 0000:02:00.0 rc=0
+[07:06:01] rmmod rc=0
+[07:06:01] gate[post-unload]: tainted=12288 D-state=''
+[07:06:01] load /home/dino/test-1580/nvidia_rs.ko  rc=0
+loaded: c7a4bae3b21005f30a115b35b92160325a95c238 srcversion=84DC4F0A3C572F85630EBDC
+0000:01:00.0
+0000:02:00.0
+-- load problems:
+-- gp102_events=3
+[07:06:11] gate[1580-smoke]: tainted=12288 D-state=''
+[07:06:11] >> 1580-smoke
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.43e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=9.19e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 1.58 GB/s byte_exact=True PASS
+SMOKE PASS
+[07:06:33] << 1580-smoke rc=0
+[07:06:33] gate[1580-events]: tainted=12288 D-state=''
+[07:06:33] >> 1580-events
+[1580] torch 2.6.0+cu126 devices 2
+[1580] card0-spin: n=2000 mism=0 host_us p50=101.5 p99=107.4 p99.9=147.3 max=10523.6 >1ms=1 >10ms=1 >100ms=0 gpu_ms p50=0.0173 polls p50=0 max=0
+[1580] card0-blocking: n=2000 mism=0 host_us p50=101.9 p99=136.7 p99.9=159.2 max=185.3 >1ms=0 >10ms=0 >100ms=0 gpu_ms p50=0.0173
+[1580] card1-spin: n=2000 mism=0 host_us p50=101.8 p99=108.3 p99.9=474.9 max=2115.9 >1ms=1 >10ms=0 >100ms=0 gpu_ms p50=0.0174 polls p50=0 max=0
+[1580] card1-blocking: n=2000 mism=0 host_us p50=102.0 p99=137.7 p99.9=150.6 max=37548.9 >1ms=1 >10ms=1 >100ms=0 gpu_ms p50=0.0174
+[1580] cross0to1-spin: n=2000 mism=0 host_us p50=123.8 p99=129.2 p99.9=138.6 max=293.4 >1ms=0 >10ms=0 >100ms=0 polls p50=0 max=0
+[1580] cross0to1-blocking: n=2000 mism=0 host_us p50=125.0 p99=158.0 p99.9=168.6 max=201.5 >1ms=0 >10ms=0 >100ms=0
+[1580] EVENTS PASS wall=1.8s
+[07:06:36] << 1580-events rc=0
+== load both cards 45 s
+[07:06:36] gate[load]: tainted=12288 D-state=''
+t=5 01 gpc=1594 mem=5508 mV=850 P=253W T=65C pwm=44 util=99 | 02 gpc=1594 mem=5508 mV=812 P=234W T=62C pwm=34 util=99 | 
+t=10 01 gpc=1594 mem=5508 mV=850 P=254W T=67C pwm=56 util=99 | 02 gpc=1594 mem=5508 mV=812 P=236W T=64C pwm=44 util=99 | 
+t=15 01 gpc=1594 mem=5508 mV=850 P=250W T=70C pwm=66 util=99 | 02 gpc=1594 mem=5508 mV=812 P=237W T=66C pwm=52 util=99 | 
+t=20 01 gpc=1594 mem=5508 mV=850 P=256W T=71C pwm=76 util=99 | 02 gpc=1594 mem=5508 mV=812 P=239W T=68C pwm=59 util=99 | 
+t=25 01 gpc=1594 mem=5508 mV=850 P=258W T=73C pwm=84 util=99 | 02 gpc=1594 mem=5508 mV=812 P=239W T=69C pwm=64 util=99 | 
+t=30 01 gpc=1594 mem=5508 mV=850 P=260W T=74C pwm=90 util=99 | 02 gpc=1594 mem=5508 mV=812 P=238W T=70C pwm=69 util=99 | 
+t=35 01 gpc=1582 mem=5508 mV=850 P=251W T=75C pwm=96 util=99 | 02 gpc=1594 mem=5508 mV=812 P=240W T=71C pwm=73 util=99 | 
+t=40 01 gpc=1582 mem=5508 mV=850 P=254W T=76C pwm=100 util=99 | 02 gpc=1594 mem=5508 mV=812 P=241W T=71C pwm=77 util=99 | 
+t=45 01 gpc=1582 mem=5508 mV=850 P=261W T=77C pwm=105 util=99 | 02 gpc=1594 mem=5508 mV=812 P=242W T=71C pwm=79 util=99 | 
+load rc=0/0
+card0 NVIDIA GeForce GTX 1080 Ti: 370 sgemm 8192^3 in 45.3s = 8.98 TFLOPS
+card1 NVIDIA GeForce GTX 1080 Ti: 370 sgemm 8192^3 in 45.2s = 9.01 TFLOPS
+idle+8s 01 gpc=607 mem=405 mV=700 P=28W T=67C pwm=106 util=0 | 02 gpc=607 mem=405 mV=668 P=27W T=61C pwm=79 util=0 | 
+[07:07:31] gate[1580-events-postload]: tainted=12288 D-state=''
+[07:07:31] >> 1580-events-postload
+[1580-postload] torch 2.6.0+cu126 devices 2
+[1580-postload] card0-spin: n=2000 mism=0 host_us p50=101.0 p99=106.6 p99.9=122.1 max=10146.2 >1ms=1 >10ms=1 >100ms=0 gpu_ms p50=0.0187 polls p50=0 max=0
+[1580-postload] card0-blocking: n=2000 mism=0 host_us p50=100.9 p99=119.8 p99.9=139.3 max=190.2 >1ms=0 >10ms=0 >100ms=0 gpu_ms p50=0.0188
+[1580-postload] card1-spin: n=2000 mism=0 host_us p50=101.4 p99=106.9 p99.9=125.4 max=2128.8 >1ms=1 >10ms=0 >100ms=0 gpu_ms p50=0.0186 polls p50=0 max=0
+[1580-postload] card1-blocking: n=2000 mism=0 host_us p50=132.8 p99=137.8 p99.9=166.0 max=212.3 >1ms=0 >10ms=0 >100ms=0 gpu_ms p50=0.027
+[1580-postload] cross0to1-spin: n=2000 mism=0 host_us p50=123.5 p99=129.1 p99.9=150.8 max=70530.5 >1ms=1 >10ms=1 >100ms=0 polls p50=0 max=0
+[1580-postload] cross0to1-blocking: n=2000 mism=0 host_us p50=124.4 p99=157.9 p99.9=166.3 max=262.5 >1ms=0 >10ms=0 >100ms=0
+[1580-postload] EVENTS PASS wall=1.9s
+[07:07:34] << 1580-events-postload rc=0
+== dmesg problems on 1580:
+== restore production
+[07:07:34] unload: bind-dev-nodes --unbind
+[07:07:40] unbind 0000:01:00.0 rc=0
+[07:07:47] unbind 0000:02:00.0 rc=0
+[07:07:47] rmmod rc=0
+[07:07:47] gate[post-unload2]: tainted=12288 D-state=''
+[07:07:47] load prod  rc=0
+loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+0000:01:00.0
+0000:02:00.0
+prod loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+[07:07:51] gate[prod-smoke]: tainted=12288 D-state=''
+[07:07:51] >> prod-smoke
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.01e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.76e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 6.27 GB/s byte_exact=True PASS
+SMOKE PASS
+[07:08:07] << prod-smoke rc=0
+[07:08:07] gate[prod-after-events]: tainted=12288 D-state=''
+[07:08:07] >> prod-after-events
+[prod-after] torch 2.6.0+cu126 devices 2
+[prod-after] card0-spin: n=2000 mism=0 host_us p50=103.1 p99=108.2 p99.9=128.5 max=10063.5 >1ms=1 >10ms=1 >100ms=0 gpu_ms p50=0.0175 polls p50=0 max=0
+[prod-after] card0-blocking: n=2000 mism=0 host_us p50=103.3 p99=122.6 p99.9=142.2 max=179.2 >1ms=0 >10ms=0 >100ms=0 gpu_ms p50=0.0176
+[prod-after] card1-spin: n=2000 mism=0 host_us p50=103.2 p99=108.6 p99.9=127.8 max=2856.7 >1ms=1 >10ms=0 >100ms=0 gpu_ms p50=0.0175 polls p50=0 max=0
+[prod-after] card1-blocking: n=2000 mism=0 host_us p50=127.9 p99=135.0 p99.9=148.0 max=194.7 >1ms=0 >10ms=0 >100ms=0 gpu_ms p50=0.0252
+[prod-after] cross0to1-spin: n=2000 mism=0 host_us p50=128.6 p99=134.2 p99.9=145.5 max=273.1 >1ms=0 >10ms=0 >100ms=0 polls p50=0 max=0
+[prod-after] cross0to1-blocking: n=2000 mism=0 host_us p50=128.2 p99=195.0 p99.9=531.0 max=2127.7 >1ms=1 >10ms=0 >100ms=0
+[prod-after] EVENTS PASS wall=1.8s
+[07:08:10] << prod-after-events rc=0
+== dmesg problems on prod-after:
+GPU_OWNER: free 2026-12-16T07:08:10-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+== final module: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60 tainted=12288
+{"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+GPU_OWNER: serving qwen4 on strata (card 1, port 8040) 2026-12-16T07:08:10-08:00
+Unit:      llama-qwen4.service (active)
+RUN COMPLETE

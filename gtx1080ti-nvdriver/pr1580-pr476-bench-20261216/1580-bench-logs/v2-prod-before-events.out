@@ -1,0 +1,107 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-mb6i_m_6
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-mb6i_m_6/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-mb6i_m_6/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-mb6i_m_6/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-mb6i_m_6/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-mb6i_m_6/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-mb6i_m_6/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-mb6i_m_6/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-mb6i_m_6/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-mb6i_m_6/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-mb6i_m_6/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-mb6i_m_6/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-mb6i_m_6/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-mb6i_m_6/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-mb6i_m_6/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-mb6i_m_6/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-mb6i_m_6/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-mb6i_m_6/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-mb6i_m_6/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-mb6i_m_6/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-mb6i_m_6/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-mb6i_m_6/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-mb6i_m_6/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-mb6i_m_6/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-mb6i_m_6/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-mb6i_m_6/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-mb6i_m_6/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-mb6i_m_6/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-mb6i_m_6/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-mb6i_m_6/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-mb6i_m_6/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-mb6i_m_6/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-mb6i_m_6/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-mb6i_m_6/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-mb6i_m_6/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-mb6i_m_6/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-mb6i_m_6/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-mb6i_m_6/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-mb6i_m_6/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-mb6i_m_6/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-mb6i_m_6/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-mb6i_m_6/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [planned] mkdir: create directory /tmp/rmapi-ns-mb6i_m_6/sys-module
+45. [planned] mkdir: create directory /tmp/rmapi-ns-mb6i_m_6/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-mb6i_m_6/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 284 symlinks /tmp/rmapi-ns-mb6i_m_6/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-mb6i_m_6/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-mb6i_m_6/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-mb6i_m_6/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-mb6i_m_6/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-mb6i_m_6/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-mb6i_m_6/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-mb6i_m_6/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-mb6i_m_6/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-mb6i_m_6/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+59. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+60. [planned] exec: execvp timeout -k 5 300 /home/dino/torch-venv/bin/python /home/dino/test-1580/events.py v2-prod-before 2000 1500000
+[v2-prod-before] torch 2.6.0+cu126 devices 2
+[v2-prod-before] card0-spin: n=2000 mism=0 host_us p50=814.7 p99=979.0 p99.9=1006.3 max=10218.0 >1ms=3 >10ms=1 >100ms=0 gpu_ms p50=0.7867 polls p50=1703 max=2104 | steady p50=814.7 p99.9=980.7 max=1219.7 pending_at_wait=1999/2000 wake_ovh_us p50=22.0 p99=25.3 p99.9=42.9 max=352.6
+[v2-prod-before] card0-blocking: n=2000 mism=0 host_us p50=1041.8 p99=1145.4 p99.9=1176.3 max=1192.9 >1ms=1638 >10ms=0 >100ms=0 gpu_ms p50=0.796 | steady p50=1041.8 p99.9=1176.3 max=1192.9 pending_at_wait=2000/2000 wake_ovh_us p50=239.2 p99=332.2 p99.9=352.7 max=379.9
+[v2-prod-before] card1-spin: n=2000 mism=0 host_us p50=814.5 p99=977.9 p99.9=979.8 max=2337.2 >1ms=1 >10ms=0 >100ms=0 gpu_ms p50=0.7868 polls p50=1696 max=2145 | steady p50=814.5 p99.9=979.7 max=984.2 pending_at_wait=1999/2000 wake_ovh_us p50=21.6 p99=24.7 p99.9=26.4 max=40.0
+[v2-prod-before] card1-blocking: n=2000 mism=0 host_us p50=1017.6 p99=1135.4 p99.9=1176.0 max=1193.8 >1ms=1347 >10ms=0 >100ms=0 gpu_ms p50=0.7757 | steady p50=1017.6 p99.9=1176.0 max=1193.8 pending_at_wait=2000/2000 wake_ovh_us p50=233.5 p99=327.2 p99.9=376.1 max=386.5
+[v2-prod-before] cross0to1-spin: n=2000 mism=0 host_us p50=817.3 p99=830.2 p99.9=853.8 max=885.9 >1ms=0 >10ms=0 >100ms=0 polls p50=1592 max=1695 | steady p50=817.3 p99.9=848.2 max=854.1 pending_at_wait=2000/2000
+[v2-prod-before] cross0to1-blocking: n=2000 mism=0 host_us p50=1008.7 p99=1104.9 p99.9=1117.7 max=1125.1 >1ms=1230 >10ms=0 >100ms=0 | steady p50=1008.6 p99.9=1117.7 max=1125.1 pending_at_wait=2000/2000
+[v2-prod-before] EVENTS PASS wall=11.8s
+JSON {"tag": "v2-prod-before", "iters": 2000, "sleep_cycles": 1500000, "torch": "2.6.0+cu126", "phases": {"card0-spin": {"n": 2000, "mismatches": 0, "host_us_p50": 814.7, "p90": 977.1, "p99": 979.0, "p99.9": 1006.3, "max": 10218.0, "mean": 864.0, "gt1ms": 3, "gt10ms": 1, "gt100ms": 0, "steady_excl_iter0": {"p50": 814.7, "p99": 978.9, "p99.9": 980.7, "max": 1219.7, "gt1ms": 2}, "pending_at_wait": 1999, "wake_overhead_us": {"p50": 22.0, "p99": 25.3, "p99.9": 42.9, "max": 352.6}, "gpu_elapsed_ms_p50": 0.7867, "gpu_elapsed_ms_max": 3.697, "query_polls_p50": 1703, "query_polls_max": 2104, "worst_iters": [[0, 10218.0], [518, 1219.7], [1, 1006.3], [349, 980.7], [56, 980.6]]}, "card0-blocking": {"n": 2000, "mismatches": 0, "host_us_p50": 1041.8, "p90": 1073.7, "p99": 1145.4, "p99.9": 1176.3, "max": 1192.9, "mean": 1035.6, "gt1ms": 1638, "gt10ms": 0, "gt100ms": 0, "steady_excl_iter0": {"p50": 1041.8, "p99": 1145.4, "p99.9": 1176.3, "max": 1192.9, "gt1ms": 1638}, "pending_at_wait": 2000, "wake_overhead_us": {"p50": 239.2, "p99": 332.2, "p99.9": 352.7, "max": 379.9}, "gpu_elapsed_ms_p50": 0.796, "gpu_elapsed_ms_max": 0.8239, "worst_iters": [[833, 1192.9], [1298, 1179.4], [1302, 1176.3], [841, 1171.7], [1288, 1169.7]]}, "card1-spin": {"n": 2000, "mismatches": 0, "host_us_p50": 814.5, "p90": 976.4, "p99": 977.9, "p99.9": 979.8, "max": 2337.2, "mean": 853.1, "gt1ms": 1, "gt10ms": 0, "gt100ms": 0, "steady_excl_iter0": {"p50": 814.5, "p99": 977.9, "p99.9": 979.7, "max": 984.2, "gt1ms": 0}, "pending_at_wait": 1999, "wake_overhead_us": {"p50": 21.6, "p99": 24.7, "p99.9": 26.4, "max": 40.0}, "gpu_elapsed_ms_p50": 0.7868, "gpu_elapsed_ms_max": 0.9968, "query_polls_p50": 1696, "query_polls_max": 2145, "worst_iters": [[0, 2337.2], [1, 984.2], [164, 979.8], [299, 979.7], [163, 979.7]]}, "card1-blocking": {"n": 2000, "mismatches": 0, "host_us_p50": 1017.6, "p90": 1052.3, "p99": 1135.4, "p99.9": 1176.0, "max": 1193.8, "mean": 1005.6, "gt1ms": 1347, "gt10ms": 0, "gt100ms": 0, "steady_excl_iter0": {"p50": 1017.6, "p99": 1135.4, "p99.9": 1176.0, "max": 1193.8, "gt1ms": 1347}, "pending_at_wait": 2000, "wake_overhead_us": {"p50": 233.5, "p99": 327.2, "p99.9": 376.1, "max": 386.5}, "gpu_elapsed_ms_p50": 0.7757, "gpu_elapsed_ms_max": 0.8238, "worst_iters": [[1864, 1193.8], [1859, 1178.8], [1877, 1176.0], [1873, 1167.4], [1855, 1161.3]]}, "cross0to1-spin": {"n": 2000, "mismatches": 0, "host_us_p50": 817.3, "p90": 819.8, "p99": 830.2, "p99.9": 853.8, "max": 885.9, "mean": 817.9, "gt1ms": 0, "gt10ms": 0, "gt100ms": 0, "steady_excl_iter0": {"p50": 817.3, "p99": 829.9, "p99.9": 848.2, "max": 854.1, "gt1ms": 0}, "pending_at_wait": 2000, "query_polls_p50": 1592, "query_polls_max": 1695, "cross_device_wait_event": true, "worst_iters": [[0, 885.9], [1, 854.1], [2, 853.8], [8, 848.2], [14, 847.9]]}, "cross0to1-blocking": {"n": 2000, "mismatches": 0, "host_us_p50": 1008.7, "p90": 1082.5, "p99": 1104.9, "p99.9": 1117.7, "max": 1125.1, "mean": 1009.0, "gt1ms": 1230, "gt10ms": 0, "gt100ms": 0, "steady_excl_iter0": {"p50": 1008.6, "p99": 1104.9, "p99.9": 1117.7, "max": 1125.1, "gt1ms": 1229}, "pending_at_wait": 2000, "cross_device_wait_event": true, "worst_iters": [[1922, 1125.1], [1929, 1121.8], [1908, 1117.7], [1915, 1117.2], [1822, 1115.7]]}}, "wall_s": 11.8, "pass": true}

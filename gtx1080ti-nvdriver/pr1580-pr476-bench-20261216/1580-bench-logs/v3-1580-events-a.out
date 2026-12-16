@@ -1,0 +1,105 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-fji3e1az
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-fji3e1az/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-fji3e1az/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-fji3e1az/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-fji3e1az/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-fji3e1az/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-fji3e1az/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-fji3e1az/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-fji3e1az/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-fji3e1az/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-fji3e1az/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-fji3e1az/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-fji3e1az/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-fji3e1az/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-fji3e1az/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-fji3e1az/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-fji3e1az/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-fji3e1az/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-fji3e1az/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-fji3e1az/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-fji3e1az/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-fji3e1az/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-fji3e1az/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-fji3e1az/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-fji3e1az/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-fji3e1az/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-fji3e1az/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-fji3e1az/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-fji3e1az/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-fji3e1az/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-fji3e1az/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-fji3e1az/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-fji3e1az/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-fji3e1az/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-fji3e1az/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-fji3e1az/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-fji3e1az/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-fji3e1az/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-fji3e1az/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-fji3e1az/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-fji3e1az/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-fji3e1az/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+45. [planned] mkdir: create directory /tmp/rmapi-ns-fji3e1az/sys-module
+46. [planned] mkdir: create directory /tmp/rmapi-ns-fji3e1az/sys-module/.host
+47. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-fji3e1az/sys-module/.host, fstype=None, flags=bind, data=None)
+48. [planned] symlink_farm: 285 symlinks /tmp/rmapi-ns-fji3e1az/sys-module/<entry> -> .host/<entry>
+49. [planned] mkdir: create directory /tmp/rmapi-ns-fji3e1az/sys-module/nvidia_uvm
+50. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-fji3e1az/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+51. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-fji3e1az/nvidia-modprobe-mask mode 0644 content ''
+52. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-fji3e1az/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+53. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-fji3e1az/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+54. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-fji3e1az/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+55. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-fji3e1az/dev, target=/dev, fstype=None, flags=move, data=None)
+56. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+57. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+58. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+59. [planned] exec: execvp timeout -k 5 300 /home/dino/torch-venv/bin/python /home/dino/test-1580/events.py v3-1580a 2000 1500000
+[v3-1580a] torch 2.6.0+cu126 devices 2
+[v3-1580a] card0-spin: n=2000 mism=0 host_us p50=820.4 p99=983.1 p99.9=1014.1 max=11148.0 >1ms=3 >10ms=1 >100ms=0 gpu_ms p50=0.7891 polls p50=1699 max=2131 | steady p50=820.4 p99.9=986.5 max=1099.3 pending_at_wait=1999/2000 wake_ovh_us p50=23.2 p99=26.5 p99.9=52.0 max=303.1
+[v3-1580a] card0-blocking: n=2000 mism=0 host_us p50=1079.9 p99=1213.5 p99.9=12812.7 max=84628.3 >1ms=1838 >10ms=5 >100ms=0 gpu_ms p50=0.7986 | steady p50=1079.9 p99.9=12812.7 max=84628.3 pending_at_wait=2000/2000 wake_ovh_us p50=272.1 p99=389.1 p99.9=12003.8 max=83810.9
+[v3-1580a] card1-spin: n=2000 mism=0 host_us p50=796.4 p99=982.0 p99.9=984.3 max=2384.2 >1ms=1 >10ms=0 >100ms=0 gpu_ms p50=0.7648 polls p50=1648 max=2145 | steady p50=796.4 p99.9=984.0 max=987.7 pending_at_wait=1999/2000 wake_ovh_us p50=22.5 p99=25.3 p99.9=26.4 max=30.5
+[v3-1580a] card1-blocking: n=2000 mism=0 host_us p50=1044.5 p99=3623.3 p99.9=64353.3 max=88357.1 >1ms=1706 >10ms=6 >100ms=0 gpu_ms p50=0.782 | steady p50=1044.5 p99.9=64353.3 max=88357.1 pending_at_wait=2000/2000 wake_ovh_us p50=253.1 p99=2833.4 p99.9=63566.0 max=87570.1
+[v3-1580a] cross0to1-spin: n=2000 mism=0 host_us p50=826.7 p99=831.2 p99.9=842.2 max=884.5 >1ms=0 >10ms=0 >100ms=0 polls p50=1607 max=1711 | steady p50=826.7 p99.9=839.7 max=847.4 pending_at_wait=2000/2000
+[v3-1580a] cross0to1-blocking: n=2000 mism=0 host_us p50=1053.8 p99=5037.9 p99.9=69790.1 max=89870.3 >1ms=1350 >10ms=7 >100ms=0 | steady p50=1053.7 p99.9=69790.1 max=89870.3 pending_at_wait=1979/2000
+[v3-1580a] EVENTS PASS wall=32.1s
+JSON {"tag": "v3-1580a", "iters": 2000, "sleep_cycles": 1500000, "torch": "2.6.0+cu126", "phases": {"card0-spin": {"n": 2000, "mismatches": 0, "host_us_p50": 820.4, "p90": 894.8, "p99": 983.1, "p99.9": 1014.1, "max": 11148.0, "mean": 854.2, "gt1ms": 3, "gt10ms": 1, "gt100ms": 0, "steady_excl_iter0": {"p50": 820.4, "p99": 983.0, "p99.9": 986.5, "max": 1099.3, "gt1ms": 2}, "pending_at_wait": 1999, "wake_overhead_us": {"p50": 23.2, "p99": 26.5, "p99.9": 52.0, "max": 303.1}, "gpu_elapsed_ms_p50": 0.7891, "gpu_elapsed_ms_max": 4.4336, "query_polls_p50": 1699, "query_polls_max": 2131, "outliers_gt5ms": [[0, 11148.0]], "worst_iters": [[0, 11148.0], [1523, 1099.3], [1, 1014.1], [3, 986.5], [2, 985.3]]}, "card0-blocking": {"n": 2000, "mismatches": 0, "host_us_p50": 1079.9, "p90": 1120.6, "p99": 1213.5, "p99.9": 12812.7, "max": 84628.3, "mean": 1188.6, "gt1ms": 1838, "gt10ms": 5, "gt100ms": 0, "steady_excl_iter0": {"p50": 1079.9, "p99": 1213.5, "p99.9": 12812.7, "max": 84628.3, "gt1ms": 1837}, "pending_at_wait": 2000, "wake_overhead_us": {"p50": 272.1, "p99": 389.1, "p99.9": 12003.8, "max": 83810.9}, "gpu_elapsed_ms_p50": 0.7986, "gpu_elapsed_ms_max": 0.8326, "outliers_gt5ms": [[309, 12812.7], [395, 82119.2], [1132, 5025.3], [1148, 10221.8], [1302, 84628.3], [1661, 5540.4], [1969, 11082.8]], "worst_iters": [[1302, 84628.3], [395, 82119.2], [309, 12812.7], [1969, 11082.8], [1148, 10221.8]]}, "card1-spin": {"n": 2000, "mismatches": 0, "host_us_p50": 796.4, "p90": 979.3, "p99": 982.0, "p99.9": 984.3, "max": 2384.2, "mean": 835.2, "gt1ms": 1, "gt10ms": 0, "gt100ms": 0, "steady_excl_iter0": {"p50": 796.4, "p99": 981.9, "p99.9": 984.0, "max": 987.7, "gt1ms": 0}, "pending_at_wait": 1999, "wake_overhead_us": {"p50": 22.5, "p99": 25.3, "p99.9": 26.4, "max": 30.5}, "gpu_elapsed_ms_p50": 0.7648, "gpu_elapsed_ms_max": 1.0187, "query_polls_p50": 1648, "query_polls_max": 2145, "outliers_gt5ms": [], "worst_iters": [[0, 2384.2], [1, 987.7], [114, 984.3], [18, 984.0], [111, 983.8]]}, "card1-blocking": {"n": 2000, "mismatches": 0, "host_us_p50": 1044.5, "p90": 1080.7, "p99": 3623.3, "p99.9": 64353.3, "max": 88357.1, "mean": 1246.9, "gt1ms": 1706, "gt10ms": 6, "gt100ms": 0, "steady_excl_iter0": {"p50": 1044.5, "p99": 3623.3, "p99.9": 64353.3, "max": 88357.1, "gt1ms": 1706}, "pending_at_wait": 2000, "wake_overhead_us": {"p50": 253.1, "p99": 2833.4, "p99.9": 63566.0, "max": 87570.1}, "gpu_elapsed_ms_p50": 0.782, "gpu_elapsed_ms_max": 0.8698, "outliers_gt5ms": [[23, 5460.6], [73, 6898.8], [204, 5273.0], [261, 5073.1], [394, 5639.5], [451, 7487.6], [452, 78719.7], [511, 64353.3], [512, 20867.6], [562, 5097.5], [689, 5014.6], [1052, 5737.8], [1234, 5221.2], [1289, 88357.1], [1346, 48334.9], [1347, 37096.7], [1407, 5352.9], [1534, 5112.6], [1768, 5083.5], [1947, 5233.4]], "worst_iters": [[1289, 88357.1], [452, 78719.7], [511, 64353.3], [1346, 48334.9], [1347, 37096.7]]}, "cross0to1-spin": {"n": 2000, "mismatches": 0, "host_us_p50": 826.7, "p90": 828.2, "p99": 831.2, "p99.9": 842.2, "max": 884.5, "mean": 826.5, "gt1ms": 0, "gt10ms": 0, "gt100ms": 0, "steady_excl_iter0": {"p50": 826.7, "p99": 831.1, "p99.9": 839.7, "max": 847.4, "gt1ms": 0}, "pending_at_wait": 2000, "query_polls_p50": 1607, "query_polls_max": 1711, "cross_device_wait_event": true, "outliers_gt5ms": [], "worst_iters": [[0, 884.5], [1, 847.4], [2, 842.2], [327, 839.7], [6, 839.3]]}, "cross0to1-blocking": {"n": 2000, "mismatches": 0, "host_us_p50": 1053.8, "p90": 1076.6, "p99": 5037.9, "p99.9": 69790.1, "max": 89870.3, "mean": 1253.7, "gt1ms": 1350, "gt10ms": 7, "gt100ms": 0, "steady_excl_iter0": {"p50": 1053.7, "p99": 5037.9, "p99.9": 69790.1, "max": 89870.3, "gt1ms": 1349}, "pending_at_wait": 1979, "cross_device_wait_event": true, "outliers_gt5ms": [[59, 5660.8], [192, 5301.6], [371, 5629.4], [425, 5297.0], [606, 40729.9], [607, 48877.6], [657, 89870.3], [720, 5714.8], [902, 5301.1], [1028, 5037.9], [1088, 5049.9], [1228, 5130.6], [1428, 5126.6], [1487, 16456.5], [1488, 69790.1], [1541, 73695.9], [1542, 20176.2], [1593, 5016.4], [1730, 5534.2], [1777, 5627.6], [1912, 5448.6], [1959, 5722.1]], "worst_iters": [[657, 89870.3], [1541, 73695.9], [1488, 69790.1], [607, 48877.6], [606, 40729.9]]}}, "wall_s": 32.1, "pass": true}
