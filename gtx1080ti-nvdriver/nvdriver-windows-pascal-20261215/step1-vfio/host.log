@@ -1,0 +1,180 @@
+[15:34:09] vm: start (nogpu)
+[15:34:12] vm: qemu pid 804153
+--- state 15:37:42 pre-take
+0000:01:00.0 driver=nvidia_rs override=(null)
+0000:02:00.0 driver=nvidia_rs override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+nvidia_rs            7282688  56
+owner: serving qwen4 on strata (card 1, port 8040) 2026-12-15T15:11:41-08:00
+qemu: 
+Stopping llama-qwen4.service...
+GPU_OWNER: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+[15:37:44] bind-dev-nodes --unbind
+--- state 15:37:44 before-unbind-0000:01:00.0
+0000:01:00.0 driver=nvidia_rs override=(null)
+0000:02:00.0 driver=nvidia_rs override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+nvidia_rs            7282688  0
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:37:44] unbind 0000:02:00.1 from nvidia_rs
+[15:37:44] take FAILED at line 25, restoring
+[15:37:44] RESTORE start
+--- state 15:37:44 pre-restore
+0000:01:00.0 driver=nvidia_rs override=(null)
+0000:02:00.0 driver=nvidia_rs override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+nvidia_rs            7282688  0
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:37:44] vm: off
+[15:37:44] vfio-pci unload rc=0
+[15:37:44] build-id 3cc7b59e2148b303a0916675ad0eb4ac8737725b
+--- state 15:37:44 post-restore
+0000:01:00.0 driver=nvidia_rs override=(null)
+0000:02:00.0 driver=nvidia_rs override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+nvidia_rs            7282688  0
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:37:44] RESTORE done (CUDA smoke, bench-gpu free --resume and Qwen4 health are separate steps)
+[15:37:44] unbind 0000:02:00.1 rc=1
+--- state 15:37:44 before-unbind-0000:02:00.0
+0000:01:00.0 driver=nvidia_rs override=(null)
+0000:02:00.0 driver=nvidia_rs override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+nvidia_rs            7282688  0
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:37:44] unbind 0000:02:00.1 from nvidia_rs
+[15:37:44] take FAILED at line 25, restoring
+[15:37:44] RESTORE start
+--- state 15:37:44 pre-restore
+0000:01:00.0 driver=nvidia_rs override=(null)
+0000:02:00.0 driver=nvidia_rs override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+nvidia_rs            7282688  0
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:37:44] vm: off
+[15:37:44] vfio-pci unload rc=0
+[15:37:44] build-id 3cc7b59e2148b303a0916675ad0eb4ac8737725b
+--- state 15:37:44 post-restore
+0000:01:00.0 driver=nvidia_rs override=(null)
+0000:02:00.0 driver=nvidia_rs override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+nvidia_rs            7282688  0
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:37:44] RESTORE done (CUDA smoke, bench-gpu free --resume and Qwen4 health are separate steps)
+[15:37:44] unbind 0000:02:00.1 rc=1
+--- state 15:37:44 before-rmmod
+0000:01:00.0 driver=nvidia_rs override=(null)
+0000:02:00.0 driver=nvidia_rs override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+nvidia_rs            7282688  0
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:37:54] rmmod rc=0
+[15:37:54] unbind 0000:01:00.1 from snd_hda_intel
+[15:37:54] unbind 0000:02:00.1 from snd_hda_intel
+[15:37:54] vfio-pci loaded
+--- state 15:37:54 post-vfio
+0000:01:00.0 driver=vfio-pci override=vfio-pci
+0000:02:00.0 driver=vfio-pci override=vfio-pci
+0000:01:00.1 driver=vfio-pci override=vfio-pci
+0000:02:00.1 driver=vfio-pci override=vfio-pci
+vfio_pci               24576  0
+vfio_pci_core         110592  1 vfio_pci
+vfio_iommu_type1       53248  0
+vfio                   65536  4 vfio_pci_core,vfio_iommu_type1,vfio_pci
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:37:54] take OK: all four functions on vfio-pci
+--- state 15:37:54 manual
+0000:01:00.0 driver=vfio-pci override=vfio-pci
+0000:02:00.0 driver=vfio-pci override=vfio-pci
+0000:01:00.1 driver=vfio-pci override=vfio-pci
+0000:02:00.1 driver=vfio-pci override=vfio-pci
+vfio_pci               24576  0
+vfio_pci_core         110592  1 vfio_pci
+vfio_iommu_type1       53248  0
+vfio                   65536  4 vfio_pci_core,vfio_iommu_type1,vfio_pci
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:38:09] vm: start (gpu)
+[15:38:12] vm: qemu pid 
+[15:41:16] vm: start (gpu)
+[15:41:19] vm: qemu pid 
+[15:41:35] vm: start (gpu)
+[15:41:35] memlock unlimited
+[15:41:38] vm: qemu pid 805888
+[15:45:54] vm: quit
+[15:45:54] vm: off
+[15:45:54] vm: start (gpu)
+[15:45:54] memlock unlimited
+[15:45:57] vm: qemu pid 
+[15:46:04] vm: start (gpu)
+[15:46:04] memlock unlimited
+[15:46:07] vm: qemu pid 806897
+[15:47:40] RESTORE start
+--- state 15:47:40 pre-restore
+0000:01:00.0 driver=vfio-pci override=vfio-pci
+0000:02:00.0 driver=vfio-pci override=vfio-pci
+0000:01:00.1 driver=vfio-pci override=vfio-pci
+0000:02:00.1 driver=vfio-pci override=vfio-pci
+vfio_pci               24576  2
+vfio_pci_core         110592  5 vfio_pci
+vfio_iommu_type1       53248  1
+vfio                   65536  9 vfio_pci_core,vfio_iommu_type1,vfio_pci
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 806897
+[15:47:40] vm: quit
+[15:47:41] vm: off
+[15:47:41] unbind 0000:01:00.0 from vfio-pci rc=0
+[15:47:41] unbind 0000:02:00.0 from vfio-pci rc=0
+[15:47:41] unbind 0000:01:00.1 from vfio-pci rc=0
+[15:47:41] unbind 0000:02:00.1 from vfio-pci rc=0
+[15:47:42] vfio-pci unload rc=0
+[15:47:42] probe 0000:01:00.1
+[15:47:42] probe 0000:02:00.1
+--- state 15:47:42 before-modprobe
+0000:01:00.0 driver= override=(null)
+0000:02:00.0 driver= override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+vfio_iommu_type1       53248  0
+vfio                   65536  1 vfio_iommu_type1
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:47:42] modprobe nvidia_rs rc=0
+[15:47:46] build-id 3cc7b59e2148b303a0916675ad0eb4ac8737725b
+--- state 15:47:46 post-restore
+0000:01:00.0 driver=nvidia_rs override=(null)
+0000:02:00.0 driver=nvidia_rs override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+nvidia_rs            7282688  0
+vfio_iommu_type1       53248  0
+vfio                   65536  1 vfio_iommu_type1
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 
+[15:47:46] RESTORE done (CUDA smoke, bench-gpu free --resume and Qwen4 health are separate steps)
+--- state 15:47:46 manual
+0000:01:00.0 driver=nvidia_rs override=(null)
+0000:02:00.0 driver=nvidia_rs override=(null)
+0000:01:00.1 driver=snd_hda_intel override=(null)
+0000:02:00.1 driver=snd_hda_intel override=(null)
+nvidia_rs            7282688  0
+vfio_iommu_type1       53248  0
+vfio                   65536  1 vfio_iommu_type1
+owner: claude nvdriver-windows step1 VFIO test 2026-12-15T15:37:44-08:00
+qemu: 

@@ -1,0 +1,8 @@
+branch bench/pmu-dmem-dump head e94505c42 (base reserve-neon c47cf337e), built on cha0tikhome for 7.3.6-2-default
+purpose: bench-only debug for nvdriver#1186 (Va55): PMU DMEM 0x2060..0x21c0 dump around the GP102 MCLK P0 switch
+enable: gp10x_pmu_dmem_dump=1 (default off) together with gp10x_mclk_p0=3; GP102 only
+log: dmesg 'pmu_dmem <boot|pre|post|fail> regs ...' then 'pmu_dmem <tag> 0xADDR: w0 w1 w2 w3 w4' per table entry (margin lines 0x2060 x3 words, 0x21ac x5 words)
+build: make modules KERNEL_UNAME=7.3.6-2-default KERNEL_SOURCES=/home/dino/work/kbuild/validation-sysroot/usr/src/linux-7.3.6-2 KERNEL_OUTPUT=.../linux-7.3.6-2-obj/x86_64/default
+sha256:     9757506bc0c23651ae7987ffd4c332643a740479f626dbac9596304af983f1aa
+srcversion: 304C18A89C8AAC58147FEDF
+vermagic:   7.3.6-2-default SMP preempt mod_unload modversions 

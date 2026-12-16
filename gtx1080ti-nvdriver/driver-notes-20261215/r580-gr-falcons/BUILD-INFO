@@ -1,0 +1,46 @@
+branch bench/gp102-r580-gr head 38dbe65e3 (base reserve-neon c47cf337e), built on cha0tikhome for 7.3.6-2-default
+worktree: /home/dino/work/nvdriver-r580gr/wt (LOCAL ONLY, not pushed)
+purpose: nvdriver-windows step 3 (#86) decision experiment. GP102 FECS/GPCCS boot loaders, code, data and
+         LSF signatures taken from NVIDIA 580.178.04 records (gp102-gr.fw) instead of linux-firmware nvidia/gp102/gr.
+         Still from linux-firmware: gr/sw_* tables, acr/bl, acr/ucode_unload, acr/unload_bl, nvdec/scrubber.
+enable: gp102_r580_gr=1 (default 0; GP102 only; fails closed, never falls back to linux-firmware)
+build: make modules KERNEL_UNAME=7.3.6-2-default KERNEL_SOURCES=/home/dino/work/kbuild/validation-sysroot/usr/src/linux-7.3.6-2 KERNEL_OUTPUT=.../linux-7.3.6-2-obj/x86_64/default
+gate:  check_kernel_module passed, largest_stack 1016 (same as base), no memcpy/memset from Rust
+nvidia_rs.ko sha256: fb72f087a1a6083405cb46c52a3f931180f1db037047ccb27bdc7dfbb461d844
+srcversion: 60A3D35B54B4FA3D1653053
+vermagic:   7.3.6-2-default SMP preempt mod_unload modversions
+pack: firmware/nvidia-rs/580.178.04/gp102-gr.fw  35544 B  sha256 e4e81a31d21be15d5a696c646fcc1a07233d1a501905f48ae38a6678cf764d3d
+      7 records (all direct): 0x11482d0 netlist, 0x11492f0/0x11493f8/0x1148ae0 FECS BL/meta/sig, 0x114a478/0x114a568/0x1149c98 GPCCS
+      made by: python3 -I tools/extract_gv100_firmware.py --rm-object <580.178.04 nv-kernel.o_binary> --gp102-gr --out <path>/gp102-gr.fw --manifest <path>/gp102-gr.json
+      (source digest-checked 5269a23f...; manifest gp102-gr.json alongside). Can be regenerated on the bench from its own driver.
+
+RUN PLAN (bench; Dino runs it)
+ 1. Fresh boot first (no WPR/ACR state left from an earlier load with other LS images).
+ 2. sudo install -D -m0644 gp102-gr.fw /lib/firmware/nvidia-rs/580.178.04/gp102-gr.fw
+    sha256sum /lib/firmware/nvidia-rs/580.178.04/gp102-gr.fw   # e4e81a31...
+ 3. A (control, same .ko, param off): load with the production options only:
+      sudo insmod ./nvidia_rs.ko runtime_engines=1 'pci_target=*' driver_version=580.178.04 gp10x_fan_pmu=1 gp10x_mclk_p0=3 gp10x_boost3=1 gp102_cold_post=1
+    expect no 4c47058x notes; baseline 4c470189 0, 4c47018a 0, 4c470046 1, 4c47004a 146500, 4c47004b f0c00, 4c47004c 4c00, 4c470051 146500.
+ 4. Unload as usual, reboot, then B (experiment): same line plus gp102_r580_gr=1
+      sudo insmod ./nvidia_rs.ko runtime_engines=1 'pci_target=*' driver_version=580.178.04 gp10x_fan_pmu=1 gp10x_mclk_p0=3 gp10x_boost3=1 gp102_cold_post=1 gp102_r580_gr=1
+    (if the bench loads via modprobe + /etc/modprobe.d/nvdriver.conf, append gp102_r580_gr=1 there for the B run and remove it after)
+ 5. dmesg | grep -E 'bringup note 4c47(058|0189|018a|0046|0047|0048|0049|004a|004b|004c|0051)'
+
+PROOF the R580 images were used (B run):
+   bringup note 4c470580 00005add   FECS code bytes 23261 (linux-firmware fecs_inst is 20927 = 0x51bf)
+   bringup note 4c470581 00003362   GPCCS code bytes 13154 (linux-firmware 13307 = 0x33fb)
+   bringup note 4c470582 005e0034   BL start tags FECS 94 / GPCCS 52 (linux-firmware 92 / 52)
+   no 4c47058f line
+PROOF FECS/GPCCS came up under ACR with NVIDIA's LS signatures:
+   bringup note 4c470189 00000000   PMU/ACR bootstrap of FECS accepted
+   bringup note 4c47018a 00000000   PMU/ACR bootstrap of GPCCS accepted
+   bringup note 4c470046 00000001   FECS ready
+   bringup note 4c47004a/4b/4c ...  context sizes reported by the R580 FECS (may differ from 146500/f0c00/4c00; record them)
+   bringup note 4c470051 ...        main context accepted for the golden/clone check
+   then the usual CUDA/GR smoke test.
+FAILURE signatures:
+   4c47058f SSSSEEEE   fail-closed before any hardware step: stage 1 pack request (errno 2 = file missing), 2 format,
+                       3 record count, 4 netlist decode, 5 FECS records, 6 GPCCS records
+   4c470189/018a != 0  ACR refused the LS image or signature -> GR down; reboot before the next run
+   4c470047/48/49      FECS ready timeout (ucode booted but never signalled)
+   -110 after 4c47004a context method timeout; an error after 4c470051 = context size/clone check

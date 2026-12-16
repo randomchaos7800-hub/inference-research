@@ -1,0 +1,91 @@
+nvidia_rs.ko: OK
+== warm baseline on production (serving)
+== Qwen4 speed [prod-before]
+completion_tokens=300 wall=5.55s ttft=0.47s decode_tok/s=58.9 e2e_tok/s=54.1 text_start='The user wants a detailed explanation of how a refrigerator '
+completion_tokens=300 wall=4.74s ttft=0.48s decode_tok/s=70.2 e2e_tok/s=63.3 text_start='The user wants a ~300 word explanation of the history of the'
+completion_tokens=300 wall=4.38s ttft=0.15s decode_tok/s=70.6 e2e_tok/s=68.4 text_start='The user wants a detailed explanation of how a refrigerator '
+completion_tokens=300 wall=4.66s ttft=0.12s decode_tok/s=65.9 e2e_tok/s=64.4 text_start='The user wants a ~300 word explanation of the history of the'
+Stopping llama-qwen4.service...
+GPU_OWNER: claude candidate-b A/B verification 2026-12-14T17:43:10-08:00
+== prod: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+  01:00.0 LnkSta: Speed 8GT/s, Width x8 (downgraded)
+  02:00.0 LnkSta: Speed 8GT/s, Width x8 (downgraded)
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.66e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.48e-07 PASS
+peer copy card0->card1 256 MiB x5: 6.24 GB/s byte_exact=True PASS
+SMOKE PASS
+== swap to candidate-b
+[17:43:12] unload: bind-dev-nodes --unbind
+[17:43:17] unbind 0000:01:00.0 rc=0
+[17:43:22] unbind 0000:02:00.0 rc=0
+[17:43:22] rmmod rc=0
+[17:43:22] load /home/dino/candidate-20261214b/nvidia_rs.ko  rc=0
+loaded: d4889c7774968d249680fa2890a0d93bacd4b6a7 srcversion=56C69D1AD6A2808576C1C60
+0000:01:00.0
+0000:02:00.0
+-- problems:
+-- new notes (GR FIFO 4c4701b4/4c4702a0, fuse 4c4701ed/4c4702a1/4c4702a2):
+tainted=12288
+  01:00.0 LnkSta: Speed 2.5GT/s (downgraded), Width x8 (downgraded)
+  02:00.0 LnkSta: Speed 2.5GT/s (downgraded), Width x8 (downgraded)
+== smoke + peer copy
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=9.28e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.83e-07 PASS
+peer copy card0->card1 256 MiB x5: 6.27 GB/s byte_exact=True PASS
+SMOKE PASS
+== link after CUDA
+  01:00.0 LnkSta: Speed 8GT/s, Width x8 (downgraded)
+  02:00.0 LnkSta: Speed 8GT/s, Width x8 (downgraded)
+== load both cards 45 s
+t=5 01 gpc=1594 mem=5508 mV=850 P=252W T=65C pwm=43 util=99 | 02 gpc=1683 mem=5508 mV=825 P=240W T=62C pwm=32 util=99 | 
+t=10 01 gpc=1594 mem=5508 mV=850 P=254W T=68C pwm=56 util=99 | 02 gpc=1683 mem=5508 mV=825 P=234W T=65C pwm=44 util=99 | 
+t=15 01 gpc=1594 mem=5508 mV=850 P=251W T=70C pwm=67 util=99 | 02 gpc=1670 mem=5508 mV=812 P=243W T=67C pwm=53 util=99 | 
+t=20 01 gpc=1594 mem=5508 mV=850 P=257W T=72C pwm=76 util=99 | 02 gpc=1670 mem=5508 mV=812 P=238W T=68C pwm=61 util=99 | 
+t=25 01 gpc=1594 mem=5508 mV=850 P=253W T=73C pwm=84 util=99 | 02 gpc=1670 mem=5508 mV=812 P=244W T=70C pwm=67 util=99 | 
+t=30 01 gpc=1594 mem=5508 mV=850 P=258W T=74C pwm=91 util=99 | 02 gpc=1670 mem=5508 mV=812 P=247W T=71C pwm=72 util=99 | 
+t=35 01 gpc=1582 mem=5508 mV=850 P=261W T=75C pwm=97 util=99 | 02 gpc=1670 mem=5508 mV=812 P=241W T=71C pwm=77 util=99 | 
+t=40 01 gpc=1582 mem=5508 mV=850 P=262W T=77C pwm=102 util=99 | 02 gpc=1657 mem=5508 mV=812 P=240W T=72C pwm=81 util=99 | 
+t=45 01 gpc=1582 mem=5508 mV=850 P=264W T=77C pwm=107 util=99 | 02 gpc=1657 mem=5508 mV=812 P=248W T=72C pwm=83 util=99 | 
+card0 NVIDIA GeForce GTX 1080 Ti: 370 sgemm 8192^3 in 45.3s = 8.98 TFLOPS
+card1 NVIDIA GeForce GTX 1080 Ti: 380 sgemm 8192^3 in 45.2s = 9.24 TFLOPS
+idle+8s 01 gpc=607 mem=405 mV=700 P=29W T=68C pwm=109 util=0 | 02 gpc=607 mem=405 mV=668 P=28W T=63C pwm=83 util=0 | 
+store: card 0 volatile stores into card 1: 67108864 bytes, 0 mismatches PASS
+card 0: context ok
+card 1: context ok
+check: PASS
+== cudnn
+PASS conv2d fwd+bwd fp32: rel_err=5.36e-06 0.29s
+PASS conv2d fwd+bwd fp32 benchmark=True (algo search): rel_err=5.56e-06 0.04s
+FAIL conv2d fwd+bwd fp16: rel_err=4.42e-02 0.06s
+PASS conv_transpose/depthwise/batchnorm/pool: rel_err=3.74e-07 0.05s
+PASS LSTM (cuDNN RNN): rel_err=3.39e-07 0.05s
+PASS train CNN: 124.1 ms/step (516 img/s), loss 1.113
+RESULT 1 FAIL(S)
+== serve on candidate-b
+GPU_OWNER: free 2026-12-14T17:44:52-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+module: d4889c7774968d249680fa2890a0d93bacd4b6a7 srcversion=56C69D1AD6A2808576C1C60
+== Qwen4 speed [cand-b]
+completion_tokens=300 wall=5.63s ttft=0.47s decode_tok/s=57.9 e2e_tok/s=53.3 text_start='The user wants a detailed explanation of how a refrigerator '
+completion_tokens=300 wall=4.70s ttft=0.44s decode_tok/s=70.2 e2e_tok/s=63.8 text_start='The user wants a ~300 word explanation of the history of the'
+completion_tokens=300 wall=4.18s ttft=0.12s decode_tok/s=73.6 e2e_tok/s=71.7 text_start='The user wants a detailed explanation of how a refrigerator '
+completion_tokens=300 wall=4.62s ttft=0.17s decode_tok/s=67.2 e2e_tok/s=65.0 text_start='The user wants a ~300 word explanation of the history of the'
+== dmesg problems since swap:
+Stopping llama-qwen4.service...
+GPU_OWNER: claude candidate-b A/B: restore production 2026-12-14T17:45:49-08:00
+[17:45:49] unload: bind-dev-nodes --unbind
+[17:45:53] unbind 0000:01:00.0 rc=0
+[17:45:58] unbind 0000:02:00.0 rc=0
+[17:45:58] rmmod rc=0
+[17:45:58] load prod  rc=0
+loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+0000:01:00.0
+0000:02:00.0
+GPU_OWNER: free 2026-12-14T17:46:02-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+== final module: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+== Qwen4 speed [prod-after]
+completion_tokens=300 wall=5.61s ttft=0.51s decode_tok/s=58.6 e2e_tok/s=53.5 text_start='The user wants a detailed explanation of how a refrigerator '
+completion_tokens=300 wall=4.70s ttft=0.47s decode_tok/s=70.8 e2e_tok/s=63.9 text_start='The user wants a ~300 word explanation of the history of the'
+completion_tokens=300 wall=4.28s ttft=0.12s decode_tok/s=71.9 e2e_tok/s=70.1 text_start='The user wants a detailed explanation of how a refrigerator '
+completion_tokens=300 wall=4.63s ttft=0.12s decode_tok/s=66.4 e2e_tok/s=64.9 text_start='The user wants a ~300 word explanation of the history of the'

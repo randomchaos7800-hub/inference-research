@@ -1,0 +1,53 @@
+start 2026-12-13T07:49:52-08:00
+Stopping llama-qwen4.service...
+GPU_OWNER: claude festeraeb #1475 stock-selected GP102 firmware test 2026-12-13T07:49:52-08:00
+== no driver bound: fuse reads
+0000:01:00.0 cmd=0002
+0000:02:00.0 cmd=0002
+0000:01:00.0 boot0=0x132000a1 0x21e58=0x00000001 0x21e5c=0x00000000 value=1
+0000:02:00.0 boot0=0x132000a1 0x21e58=0x00000001 0x21e5c=0x00000000 value=1
+== load with stock-selected images
+fw path: /home/dino/fw1475/out
+== nvidia-smi
+name, clocks.current.memory [MHz], temperature.gpu
+NVIDIA GeForce GTX 1080 Ti, 1251 MHz, 55
+== ctxtime x4
+cuInit 5.3 ms  cuCtxCreate 34.7 ms  destroy 9.3 ms  total 49.9 ms
+cuInit 3.5 ms  cuCtxCreate 28.0 ms  destroy 8.2 ms  total 40.4 ms
+cuInit 3.4 ms  cuCtxCreate 26.6 ms  destroy 7.5 ms  total 38.1 ms
+cuInit 3.4 ms  cuCtxCreate 27.6 ms  destroy 7.5 ms  total 39.1 ms
+== cudnn
+PASS conv2d fwd+bwd fp32: rel_err=5.36e-06 0.27s
+PASS conv2d fwd+bwd fp32 benchmark=True (algo search): rel_err=5.56e-06 0.04s
+FAIL conv2d fwd+bwd fp16: rel_err=4.42e-02 0.06s
+PASS conv_transpose/depthwise/batchnorm/pool: rel_err=3.74e-07 0.03s
+PASS LSTM (cuDNN RNN): rel_err=3.39e-07 0.05s
+PASS train CNN: 123.3 ms/step (519 img/s), loss 1.113
+RESULT 1 FAIL(S)
+== notes + firmware lines
+== errors
+== serving with stock-selected images
+GPU_OWNER: free 2026-12-13T07:50:21-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+PHASE A DONE 2026-12-13T07:50:39-08:00
+== restore linux-firmware path + production
+Stopping llama-qwen4.service...
+GPU_OWNER: claude restore after #1475 test 2026-12-13T07:51:30-08:00
+fw path now: '/home/dino/fw1475/out'
+ko sha: 855505b33d0bcbe8
+GPU_OWNER: free 2026-12-13T07:51:42-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+== linux-firmware notes after restore
+owner: serving qwen4 on strata (card 1, port 8040) 2026-12-13T07:51:42-08:00
+DONE 2026-12-13T07:52:03-08:00
+== RETRY restore 2026-12-13T07:52:16-08:00
+== restore linux-firmware path + production
+Stopping llama-qwen4.service...
+GPU_OWNER: claude restore after #1475 test 2026-12-13T07:52:17-08:00
+fw path now: ''
+ko sha: 855505b33d0bcbe8
+GPU_OWNER: free 2026-12-13T07:52:25-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+== linux-firmware notes after restore
+owner: serving qwen4 on strata (card 1, port 8040) 2026-12-13T07:52:25-08:00
+DONE 2026-12-13T07:52:47-08:00

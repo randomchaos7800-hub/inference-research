@@ -1,0 +1,10 @@
+# Step 2 notes (Pascal firmware source), 2026-12-15
+
+- 582.78 nvlddmkm.sys sha256 ae93846067fbb17327d0fc970ce23c533922e811199830d5ac469523c9ca78a3 (from us.download.nvidia.com/Windows/582.78/582.78-desktop-win10-win11-64bit-international-dch-whql.exe).
+- Eric's stage_gsp_firmware.py BINDATA parser does not handle R580: storage flags are 0..6, flags&1 no longer means compressed; comp==actual means stored. Archive groups: 8-byte header + 16 B/entry. ~1990 decodable blobs, 318 archives.
+- vs linux-firmware gp102: only acr/bl and acr/unload_bl payloads match exactly; sw_bundle_init/sw_method_init embedded in blob 1862. FECS/GPCCS/SEC2/scrubber do not match. Expected: our Linux stack does NOT use linux-firmware for signed images; it extracts R580 images from 580.178.04 nv-kernel.o_binary (nvdriver tools/extract_gv100_firmware.py --family gp10x).
+- Next: compare Windows 582.78 BINDATA vs Linux 580.178.04 BINDATA (same R580 branch).
+- RESULT 12-15 evening: Windows 582.78 and Linux 580.178.04 Pascal images are byte-identical (1982/2405 Linux descriptors have an exact Windows blob; every gp10x/gp100 pack record matched by sha256). linux-firmware gp102 = older builds. Scripts: ref/tools/{scan,linux_all,xmatch}.py.
+- Implementation delegated: branch pascal-firmware-source (local only), PR draft STEP2-PR.md.
+- CORRECTION: production c47cf337 GP102 path DOES use linux-firmware nvidia/gp102 for FECS/GPCCS (inst/data/bl/sig), acr/bl, acr/ucode_unload, acr/unload_bl, nvdec/scrubber, gr/sw_*. The R580 NVIDIA packs (gp107-acr, gp107-pmu, gp10x: 22 records) are what's byte-identical in 582.78. 582.78 carries its own (newer) FECS/GPCCS inside GR netlist blobs (e.g. 1862/1863). Step 3 decision: source GR falcons from the stock netlist (parity; test on Linux first) vs linux-firmware.
+- Step 2 committed locally: pascal-firmware-source b7ad6d8 (22 roles, pascal_gp10x.bin 368199 B). Host fmt/clippy/test pass (nv-win-core 48, +6). NOT run: validate_all.ps1 (bench off). PR draft STEP2-PR.md. Do not open PR before validate_all passes in the VM.

@@ -1,0 +1,78 @@
+=== status 2026-12-15T15:46:39.9984301-08:00 boot=12/15/2026 15:46:08
+PCI\VEN_10DE&DEV_10EF&SUBSYS_63933842&REV_A1\4&123FE57D&0&0128 | Status=OK | High Definition Audio Controller
+   DEVPKEY_Device_ProblemCode = 0
+   DEVPKEY_Device_ProblemStatus = 
+   DEVPKEY_Device_DriverInfPath = hdaudbus.inf
+   DEVPKEY_Device_DriverVersion = 10.0.26100.1150
+   DEVPKEY_Device_Service = HDAudBus
+PCI\VEN_10DE&DEV_1B06&SUBSYS_63933842&REV_A1\4&123FE57D&0&0028 | Status=Error | NVIDIA GeForce GTX 1080 Ti (nvdriver-windows)
+   DEVPKEY_Device_ProblemCode = 43
+   DEVPKEY_Device_ProblemStatus = 0x00000000
+   DEVPKEY_Device_DriverInfPath = oem14.inf
+   DEVPKEY_Device_DriverVersion = 20.0.16.2296
+   DEVPKEY_Device_Service = nvdriver_wddm
+--- pnputil /enum-devices /problem
+Microsoft PnP Utility
+
+Instance ID:                PCI\VEN_10DE&DEV_1B06&SUBSYS_63933842&REV_A1\4&123fe57d&0&0028
+Device Description:         NVIDIA GeForce GTX 1080 Ti (nvdriver-windows)
+Class Name:                 Display
+Class GUID:                 {4d36e968-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          nvdriver-windows (Open Source)
+Status:                     Problem
+Problem Code:               43 (0x2B) [CM_PROB_FAILED_POST_START]
+Driver Name:                oem14.inf
+
+--- service
+
+SERVICE_NAME: nvdriver_wddm 
+        TYPE               : 1  KERNEL_DRIVER  
+        STATE              : 1  STOPPED 
+        WIN32_EXIT_CODE    : 1077  (0x435)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+--- display adapters
+
+Name                                          Status ConfigManagerErrorCode DriverVersion
+----                                          ------ ---------------------- -------------
+Microsoft Basic Display Adapter               OK                          0 10.0.26100.1 
+NVIDIA GeForce GTX 1080 Ti (nvdriver-windows) Error                      43 20.0.16.2296 
+
+
+--- dumps
+--- bugcheck events
+
+
+TimeCreated  : 12/15/2026 1:51:27 PM
+Id           : 41
+ProviderName : Microsoft-Windows-Kernel-Power
+Message      : The system has rebooted without cleanly shutting down first. This error could be 
+               caused if the system stopped responding, crashed, or lost power unexpectedly.
+
+TimeCreated  : 12/8/2026 12:37:18 PM
+Id           : 41
+ProviderName : Microsoft-Windows-Kernel-Power
+Message      : The system has rebooted without cleanly shutting down first. This error could be 
+               caused if the system stopped responding, crashed, or lost power unexpectedly.
+
+TimeCreated  : 12/8/2026 12:37:20 PM
+Id           : 6008
+ProviderName : EventLog
+Message      : The previous system shutdown at 12:14:12 PM on ?12/?8/?2026 was unexpected.
+
+
+
+--- klog
+0x00004b2e DxgkInit a=0x0000b004 b=0x00000000 c=0x00000000 d=0x00000000
+0x00004b2e HookMJ a=0x00000000 b=0x00000000 c=0x00000000 d=0x00000000
+0x00004b2e AddDevice a=0x00000000 b=0x00000000 c=0x00000000 d=0x00000000
+0x00004b84 GetDevInf a=0x00000000 b=0x7524ada0 c=0x00000000 d=0x00000000
+StartBAR0 x=0x0000000081000000 y=0x0000000001000000
+StartBAR1 x=0x0000007000000000 y=0x0000000010000000
+StartBAR2 x=0x0000007010000000 y=0x0000000002000000
+0x00004b84 ProbeOK a=0x132000a1 b=0x132a1000 c=0x00000132 d=0x00000002
+0x00004b84 StartUnsup a=0x00000132 b=0x00000002 c=0x00000001 d=0xc00000bb
+StartUnsup Pascal GP102 (chip_id 0x132) not yet supported: no pre-GSP StartDevice path; failing StartDevice
+0x00004f0b RemoveDevice a=0x00000000 b=0x00000000 c=0x00000000 d=0x00000000
+0x00004f11 Unload a=0x00000000 b=0x00000000 c=0x00000000 d=0x00000000

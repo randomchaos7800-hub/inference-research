@@ -1,0 +1,43 @@
+branch bench/gp102-r580-gr head a4437c6c5 (level 1 = 38dbe65e3, base c47cf337e), built on cha0tikhome for 7.3.6-2-default. LOCAL ONLY.
+module: nvidia_rs-l2.ko  sha256 f087a590fade9a63dd71ca531a2b4e3f4089d076687aac4af27f7f31df4a4b32
+        (srcversion 60A3D35B54B4FA3D1653053 is the same as level-1 because srcversion covers only the C files; tell them apart by sha256)
+        vermagic 7.3.6-2-default SMP preempt mod_unload modversions; gate passed, largest_stack 1016, no Rust memcpy/memset
+packs (both needed for level 2, in /lib/firmware/nvidia-rs/580.178.04/):
+  gp102-gr.fw       35544 B  sha256 e4e81a31d21be15d5a696c646fcc1a07233d1a501905f48ae38a6678cf764d3d  (unchanged from level 1)
+  gp102-r580-l2.fw   5704 B  sha256 17b9f16990cbfaca9d7145120db103d9d4abeae4c68ffe506906581370b425f3  (16 records, manifest gp102-r580-l2.json)
+  made by: python3 -I tools/extract_gv100_firmware.py --rm-object <580.178.04 nv-kernel.o_binary> --gp102-r580-l2 --out <dir>/gp102-r580-l2.fw --manifest <dir>/gp102-r580-l2.json
+levels: gp102_r580_gr=0 linux-firmware; =1 as tested 12-15 (FECS/GPCCS only); =2 = level 1 plus everything below. GP102 only.
+
+INSTALL
+  sudo install -D -m0644 gp102-r580-l2.fw /lib/firmware/nvidia-rs/580.178.04/gp102-r580-l2.fw
+  (gp102-gr.fw is already installed from level 1; check sha256 e4e81a31...)
+
+LOAD (control first: the same line with gp102_r580_gr=1 re-confirms level 1 on this .ko)
+  sudo insmod ./nvidia_rs-l2.ko runtime_engines=1 'pci_target=*' driver_version=580.178.04 gp10x_fan_pmu=1 gp10x_mclk_p0=3 gp10x_boost3=1 gp102_cold_post=1 gp102_r580_gr=2
+  dmesg | grep -E 'bringup note 4c47(058|0189|018a|0046|004a|004b|004c|0051|0230|01b7)'
+
+PROOF, at load (per card; some notes repeat if the firmware is prepared more than once):
+  4c470580 00005add / 4c470581 00003362 / 4c470582 005e0034   FECS/GPCCS from R580 (level 1, unchanged)
+  4c470583 000009a8   sw_nonctx  2472 B  (lfw 2496 = 0x9c0)
+  4c470584 00001848   sw_ctx     6216 B  (same size as lfw; one value differs: 0x419f7c = 0x3c4)
+  4c470585 00001e00   sw_bundle_init 7680 B  (byte-identical to lfw)
+  4c470586 00003000   sw_method_init 12288 B (byte-identical to lfw)
+  4c470587 00000500   acr/bl rebuilt from bundle 0x11401d8 (byte-identical to the lfw file)
+  4c470589 00000d00   acr/ucode_unload rebuilt from bundle 0x1140dd8 (NVIDIA build; same size as lfw)
+  4c470588 00000500   acr/unload_bl rebuilt from bundle 0x11432e0 (byte-identical to the lfw file)
+  then as before: 4c470189 0, 4c47018a 0, 4c470046 1, 4c47004a a5e00, 4c47004c 5100, 4c470051 a5e00
+  4c47058a 00001000   nvdec/scrubber rebuilt from bundle 0x1146f18. ONLY when VPR is locked; it is followed by 4c470230 (0 = scrub ok).
+                      Not expected on this box: 4c470230 never appeared in the dmesg-A/B logs.
+PROOF, at unload (rmmod):
+  4c47058b 80000000   the R580 ACR unload ran (bit 31) and the restore succeeded (errno 0); 4c4701b7 0 follows as in A/B.
+                      80000000|errno = the unload ran but the restore failed; 00000000 = restore without a started ACR (unload not run).
+
+FAILURE (fail closed, no fallback): 4c47058f SSSSEEEE, SSSS = stage, EEEE = errno
+  1/2/3 gp102-gr.fw request/format/count (level 1 and the sw tables)   7/8 gp102-r580-l2.fw request (2 = missing) / format or count
+  9 sw_nonctx  10 sw_ctx  11 sw_bundle_init  12 sw_method_init
+  13 acr/bl  14 acr/unload_bl  15 acr/ucode_unload  16 nvdec/scrubber
+  Every piece is requested and checked before the engine that uses it starts, so a 4c47058f aborts before any falcon runs it.
+RISKS
+  - The R580 unload ucode is new to us and runs at rmmod. If it fails, WPR may stay locked (restore errno -> 4c47058b 8000xxxx and
+    4c47003f) and the next load needs a reboot.
+  - Mixed tables are gone at level 2: sw_ctx/sw_nonctx now match the R580 FECS. Level 1 passed with the lfw tables.

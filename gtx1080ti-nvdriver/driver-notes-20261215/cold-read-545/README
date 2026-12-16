@@ -1,0 +1,4 @@
+RAM-swap cold boot 2026-12-15 (hardi-ux #545 ask):
+1) BEFORE shutdown: sudo mv /etc/modules-load.d/nvdriver.conf ~/cold-read-1215/nvdriver.conf.held
+2) after cold boot: sudo python3 ~/cold-read-1215/read.py 0000:01:00.0 0000:02:00.0 | tee ~/cold-read-1215/cold.txt
+3) restore: sudo mv ~/cold-read-1215/nvdriver.conf.held /etc/modules-load.d/nvdriver.conf && sudo modprobe nvidia_rs && sudo systemctl restart nvdriver-devnodes; then bench-gpu free --resume
