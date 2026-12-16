@@ -1,0 +1,14 @@
+# How a CPU Executes an Instruction: Fetch, Decode, Execute, Memory Access, Write-Back
+
+A CPU doesn't execute an instruction as one indivisible act. It runs a **pipeline of stages**, each of which can be overlapped with the others, accelerated by hardware structures, or reordered. Below is the step-by-step model, followed by the four cross-cutting mechanisms with concrete examples.
+
+---
+
+## 1. The Five Stages, Step by Step
+
+### Stage 1 — Fetch
+The CPU must obtain the instruction's bits before it can act on them.
+
+- The **program counter (PC)** register holds the address of the next instruction.
+- The CPU reads the instruction from the **instruction stream** — either from a code cache (JIT-compiled bytecode), a decoded instruction buffer, or directly from memory at the PC address.
+- **Concrete example:** In a JVM, the PC points into a `Bytecode` array; the fetch

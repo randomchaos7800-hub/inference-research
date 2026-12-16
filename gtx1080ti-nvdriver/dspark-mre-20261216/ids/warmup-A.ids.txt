@@ -1,0 +1,15 @@
+# How a CPU Executes an Instruction
+
+A CPU executes machine-code instructions through a repeating loop often called the **instruction cycle** (or "read–modify–execute" cycle). Below is a step-by-step walkthrough, followed by the four advanced topics you asked about, each with a concrete example.
+
+---
+
+## 1. The Basic Instruction Cycle (Step by Step)
+
+### Step 1 — Fetch
+The CPU's **instruction pointer** (a register holding the address of the next instruction) is used to locate the next instruction. The instruction is copied from memory (or from the instruction stream) into a small holding register.
+
+- **Example:** The instruction pointer holds `0x1000`. The CPU reads the 8-byte instruction at address `0x1000` into a register `IR` (instruction register).
+
+### Step 2 — Decode
+The raw bit pattern is interpreted: the opcode is extracted, operand addresses/values are identified, and the

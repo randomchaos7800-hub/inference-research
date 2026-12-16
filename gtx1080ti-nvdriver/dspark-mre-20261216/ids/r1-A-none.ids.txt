@@ -1,0 +1,11 @@
+# How a CPU Executes an Instruction
+
+A CPU executes machine-code instructions through a repeating loop often called the **instruction cycle**: **fetch → decode → execute → memory access → write-back**. Below is a step-by-step walkthrough, followed by the four advanced topics you asked about, each with a concrete example.
+
+---
+
+## 1. Fetch
+
+**What happens:** The CPU obtains the next instruction from wherever the program counter (PC) points. In a simple model, the PC is a register holding the address of the next instruction; the fetch stage reads the instruction bytes from the code segment (or from a cache holding recently used instructions).
+
+**Concrete detail:** On a modern CPU this is not a single memory read. The PC register holds a byte offset into the code segment. The fetch logic reads, say, 8 bytes at that offset, checks that the whole instruction fits before the segment boundary, and advances the PC by the instruction length. If the instruction straddles the

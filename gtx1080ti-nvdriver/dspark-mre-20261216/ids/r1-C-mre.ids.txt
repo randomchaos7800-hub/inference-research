@@ -1,0 +1,14 @@
+# How a CPU Executes an Instruction
+
+A CPU executes machine-code instructions through a repeating loop often called the **instruction cycle** (or "read–modify–execute" loop). Below is a step-by-step walkthrough of the five phases, followed by the four advanced mechanisms you asked about, each with a concrete example.
+
+---
+
+## The Five Phases of the Instruction Cycle
+
+### 1. Fetch
+The CPU obtains the next instruction from wherever it lives.
+
+- **Source:** instructions come from the program's compiled machine code (in memory or on disk), or from an instruction stream fed by a controller.
+- **Mechanism:** the CPU reads the instruction's address (e.g., a program counter pointing into a code array), then retrieves the raw bytes/words of the instruction.
+- **Concrete example:** a program counter `PC = 0x1000` points to a 4-byte instruction at address `0x1000`; the CPU

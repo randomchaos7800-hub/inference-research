@@ -1,0 +1,142 @@
+baseline corr=10 csum=0
+Stopping llama-qwen4.service...
+GPU_OWNER: home1 DSpark-MRE test 2026-12-16T09:45:50-08:00
+== 09:45:50 start
+               total        used        free      shared  buff/cache   available
+Mem:              62           1          21           0          40          61
+Swap:              0           0           0
+== 09:45:50 warmup-A
+   before Mem:              62           1          21           0          40          61
+   prompt tokens: 389
+   wall s: 63.0  exit 0
+   ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+   ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 15.8 s
+   prompt: 389 tokens in 10044 ms (38.73 tok/s, windows of 4096)
+   dspark: 199 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+   decode: 200 tokens in 25818 ms (7.71 tok/s); CPU lane: 21335 of 47760 experts, streamed to the GPU: 0; the cache moved 135 (281 in all)
+   store: 97.2% of the CPU lane's experts were in RAM (104.2 hits, 3.0 misses a token); read 26.0 MB a token (demand and guesses), the CPU lane waited 19.7 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 662 evictions, 0 failed reads; the GPU computed 0.0 experts a tok
+   after  Mem:              62           1          45           0          16          61
+   rc 0
+   safety corr=10 csum=0
+== 09:46:54 r1-A-none
+   before Mem:              62           1          45           0          16          61
+   prompt tokens: 389
+   wall s: 55.7  exit 0
+   ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+   ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 12.7 s
+   prompt: 389 tokens in 9354 ms (41.59 tok/s, windows of 4096)
+   dspark: 199 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+   decode: 200 tokens in 23684 ms (8.40 tok/s); CPU lane: 21584 of 47760 experts, streamed to the GPU: 0; the cache moved 106 (283 in all)
+   store: 97.2% of the CPU lane's experts were in RAM (105.5 hits, 3.0 misses a token); read 26.0 MB a token (demand and guesses), the CPU lane waited 13.4 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 630 evictions, 0 failed reads; the GPU computed 0.0 experts a tok
+   after  Mem:              62           1          46           0          15          61
+   rc 0
+   safety corr=10 csum=0
+== 09:47:50 r1-B-official
+   before Mem:              62           1          46           0          15          61
+   prompt tokens: 389
+   wall s: 61.2  exit 0
+   ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+   ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 12.2 s
+   prompt: 389 tokens in 9707 ms (40.07 tok/s, windows of 4096)
+   dspark: 103 rounds, 142 drafts offered, 96 accepted (1.94 tokens a round); drafting 15.64 ms a round, verifying 20205.4 ms in all (0 windows)
+   decode: 200 tokens in 28440 ms (7.00 tok/s); CPU lane: 42521 of 62490 experts, streamed to the GPU: 0; the cache moved 60 (129 in all)
+   store: 96.6% of the CPU lane's experts were in RAM (131.6 hits, 4.6 misses a token); read 40.0 MB a token (demand and guesses), the CPU lane waited 8.9 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 1153 evictions, 0 failed reads; the GPU computed 0.0 experts a tok
+   after  Mem:              62           1          46           0          15          61
+   rc 0
+   safety corr=10 csum=0
+== 09:48:52 r1-C-mre
+   before Mem:              62           1          46           0          15          61
+   prompt tokens: 389
+   wall s: 58.0  exit 0
+   ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+   ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 11.9 s
+   prompt: 389 tokens in 9395 ms (41.41 tok/s, windows of 4096)
+   dspark: 105 rounds, 148 drafts offered, 94 accepted (1.90 tokens a round); drafting 10.95 ms a round, verifying 21132.3 ms in all (0 windows)
+   decode: 200 tokens in 26830 ms (7.42 tok/s); CPU lane: 36533 of 64725 experts, streamed to the GPU: 0; the cache moved 82 (178 in all)
+   store: 96.6% of the CPU lane's experts were in RAM (113.8 hits, 4.0 misses a token); read 34.7 MB a token (demand and guesses), the CPU lane waited 9.6 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 1045 evictions, 0 failed reads; the GPU computed 0.0 experts a tok
+   after  Mem:              62           1          46           0          15          61
+   rc 0
+   safety corr=10 csum=0
+== 09:49:50 r2-A-none
+   before Mem:              62           1          46           0          15          61
+   prompt tokens: 389
+   wall s: 51.0  exit 0
+   ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+   ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 11.8 s
+   prompt: 389 tokens in 9237 ms (42.11 tok/s, windows of 4096)
+   dspark: 199 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+   decode: 200 tokens in 21249 ms (9.37 tok/s); CPU lane: 21584 of 47760 experts, streamed to the GPU: 0; the cache moved 106 (283 in all)
+   store: 97.2% of the CPU lane's experts were in RAM (105.5 hits, 3.0 misses a token); read 26.0 MB a token (demand and guesses), the CPU lane waited 6.2 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 630 evictions, 0 failed reads; the GPU computed 0.0 experts a toke
+   after  Mem:              62           1          46           0          15          61
+   rc 0
+   safety corr=10 csum=0
+== 09:50:42 r2-B-official
+   before Mem:              62           1          46           0          15          61
+   prompt tokens: 389
+   wall s: 57.8  exit 0
+   ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+   ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 11.7 s
+   prompt: 389 tokens in 9580 ms (40.60 tok/s, windows of 4096)
+   dspark: 103 rounds, 142 drafts offered, 96 accepted (1.94 tokens a round); drafting 14.33 ms a round, verifying 19577.2 ms in all (0 windows)
+   decode: 200 tokens in 26916 ms (7.39 tok/s); CPU lane: 42521 of 62490 experts, streamed to the GPU: 0; the cache moved 60 (129 in all)
+   store: 96.6% of the CPU lane's experts were in RAM (131.6 hits, 4.6 misses a token); read 40.0 MB a token (demand and guesses), the CPU lane waited 2.8 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 1153 evictions, 0 failed reads; the GPU computed 0.0 experts a tok
+   after  Mem:              62           1          46           0          15          61
+   rc 0
+   safety corr=10 csum=0
+== 09:51:40 r2-C-mre
+   before Mem:              62           1          46           0          15          61
+   prompt tokens: 389
+   wall s: 56.8  exit 0
+   ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+   ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 11.5 s
+   prompt: 389 tokens in 9405 ms (41.36 tok/s, windows of 4096)
+   dspark: 105 rounds, 148 drafts offered, 94 accepted (1.90 tokens a round); drafting 11.04 ms a round, verifying 20996.2 ms in all (0 windows)
+   decode: 200 tokens in 26674 ms (7.46 tok/s); CPU lane: 36533 of 64725 experts, streamed to the GPU: 0; the cache moved 82 (178 in all)
+   store: 96.6% of the CPU lane's experts were in RAM (113.8 hits, 4.0 misses a token); read 34.7 MB a token (demand and guesses), the CPU lane waited 9.7 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 1045 evictions, 0 failed reads; the GPU computed 0.0 experts a tok
+   after  Mem:              62           1          46           0          15          61
+   rc 0
+   safety corr=10 csum=0
+== 09:52:37 r3-A-none
+   before Mem:              62           1          46           0          15          61
+   prompt tokens: 389
+   wall s: 50.9  exit 0
+   ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+   ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 11.6 s
+   prompt: 389 tokens in 9231 ms (42.14 tok/s, windows of 4096)
+   dspark: 199 rounds, 0 drafts offered, 0 accepted (1.01 tokens a round); drafting 0.00 ms a round, verifying 0.0 ms in all (0 windows)
+   decode: 200 tokens in 21301 ms (9.34 tok/s); CPU lane: 21584 of 47760 experts, streamed to the GPU: 0; the cache moved 106 (283 in all)
+   store: 97.2% of the CPU lane's experts were in RAM (105.5 hits, 3.0 misses a token); read 26.0 MB a token (demand and guesses), the CPU lane waited 6.3 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 630 evictions, 0 failed reads; the GPU computed 0.0 experts a toke
+   after  Mem:              62           1          46           0          15          61
+   rc 0
+   safety corr=10 csum=0
+== 09:53:29 r3-B-official
+   before Mem:              62           1          46           0          15          61
+   prompt tokens: 389
+   wall s: 60.6  exit 0
+   ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+   ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 11.7 s
+   prompt: 389 tokens in 9540 ms (40.78 tok/s, windows of 4096)
+   dspark: 103 rounds, 142 drafts offered, 96 accepted (1.94 tokens a round); drafting 15.80 ms a round, verifying 21624.7 ms in all (0 windows)
+   decode: 200 tokens in 29659 ms (6.71 tok/s); CPU lane: 42521 of 62490 experts, streamed to the GPU: 0; the cache moved 60 (129 in all)
+   store: 96.6% of the CPU lane's experts were in RAM (131.6 hits, 4.6 misses a token); read 40.0 MB a token (demand and guesses), the CPU lane waited 12.1 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 1153 evictions, 0 failed reads; the GPU computed 0.0 experts a to
+   after  Mem:              62           1          46           0          15          61
+   rc 0
+   safety corr=10 csum=0
+== 09:54:30 r3-C-mre
+   before Mem:              62           1          46           0          15          61
+   prompt tokens: 389
+   wall s: 56.5  exit 0
+   ds4: RAM store: up to 4672 slots of 10.3 MB (48.0 GB), policy 0, 8 reader threads, unbuffered reads
+   ds4: RAM store: 4672 of the profile's hottest experts read in (36.3 GB) in 11.6 s
+   prompt: 389 tokens in 9287 ms (41.89 tok/s, windows of 4096)
+   dspark: 105 rounds, 148 drafts offered, 94 accepted (1.90 tokens a round); drafting 11.01 ms a round, verifying 20230.7 ms in all (0 windows)
+   decode: 200 tokens in 25936 ms (7.67 tok/s); CPU lane: 36533 of 64725 experts, streamed to the GPU: 0; the cache moved 82 (178 in all)
+   store: 96.6% of the CPU lane's experts were in RAM (113.8 hits, 4.0 misses a token); read 34.7 MB a token (demand and guesses), the CPU lane waited 8.5 ms a token for them; 0 prefetched, 0 used, 0 given up unused; slots 4672 of 4672, 1045 evictions, 0 failed reads; the GPU computed 0.0 experts a tok
+   after  Mem:              62           1          46           0          15          61
+   rc 0
+   safety corr=10 csum=0
+== 09:55:27 done
+Mem:              62           1          46           0          15          61
+GPU_OWNER: free 2026-12-16T09:55:27-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+== 09:55:47 trap: profile restored, GPU freed
