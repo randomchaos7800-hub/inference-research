@@ -1,0 +1,1447 @@
+From a3be94eebf98187aeeb1fa1119e01eda77359179 Mon Sep 17 00:00:00 2001
+From: Dino Vitale <chaotikdino@gmail.com>
+Date: Wed, 16 Dec 2026 11:10:03 -0800
+Subject: [PATCH] dsv41: STQ-Trellis PAIR1 expert microbenchmarks on Pascal
+ (CPU lane: Basalt AVX2 rows vendored; GPU: sm_61 kernel)
+
+---
+ cmake/strata_gpu_engine.cmake      |  10 +
+ src/dsv41/vendor/stq_pair.hpp      |  45 +++
+ src/dsv41/vendor/stq_pair_avx2.cpp | 545 +++++++++++++++++++++++++++++
+ src/dsv41/vendor/stq_pair_cpu.cpp  | 128 +++++++
+ tests/dsv41/stq_gpu_bench.cu       | 260 ++++++++++++++
+ tests/dsv41/stq_lane_bench.cpp     | 316 +++++++++++++++++
+ third_party/basalt-stq/NOTICE.md   |  71 ++++
+ 7 files changed, 1375 insertions(+)
+ create mode 100644 src/dsv41/vendor/stq_pair.hpp
+ create mode 100644 src/dsv41/vendor/stq_pair_avx2.cpp
+ create mode 100644 src/dsv41/vendor/stq_pair_cpu.cpp
+ create mode 100644 tests/dsv41/stq_gpu_bench.cu
+ create mode 100644 tests/dsv41/stq_lane_bench.cpp
+ create mode 100644 third_party/basalt-stq/NOTICE.md
+
+diff --git a/cmake/strata_gpu_engine.cmake b/cmake/strata_gpu_engine.cmake
+index 41da8d2dc..e8ce3ed1f 100644
+--- a/cmake/strata_gpu_engine.cmake
++++ b/cmake/strata_gpu_engine.cmake
+@@ -568,6 +568,16 @@ if(STRATA_ENABLE_CUDA OR STRATA_ENABLE_HIP)
+                                  ${CMAKE_CURRENT_SOURCE_DIR}/third_party/ggml)
+       target_link_libraries(ds4_lane_bench PRIVATE strata_dsv41_kernels strata_kernels_cpu Threads::Threads)
+       target_compile_definitions(ds4_lane_bench PRIVATE STRATA_DSV41_TQ_CPU=1)
++      # STQ-Trellis PAIR1 (Basalt's AVX2 rows, vendored) against the CPU lane's i-quants and EXL3 mul1, one expert, no model
++      add_executable(stq_lane_bench tests/dsv41/stq_lane_bench.cpp src/dsv41/ds4_gguf_cpu.cpp src/dsv41/ds4_iq_cpu.cpp
++                     src/dsv41/ds4_tq_cpu.cpp src/dsv41/ds4_gg_cpu.cpp src/dsv41/vendor/stq_pair_cpu.cpp
++                     src/dsv41/vendor/stq_pair_avx2.cpp)
++      set_source_files_properties(src/dsv41/vendor/stq_pair_cpu.cpp src/dsv41/vendor/stq_pair_avx2.cpp tests/dsv41/stq_lane_bench.cpp
++                                  PROPERTIES COMPILE_OPTIONS "-mavx2;-mfma;-mf16c")
++      target_include_directories(stq_lane_bench PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/dsv41
++                                 ${CMAKE_CURRENT_SOURCE_DIR}/third_party/ggml)
++      target_link_libraries(stq_lane_bench PRIVATE strata_dsv41_kernels strata_kernels_cpu Threads::Threads)
++      target_compile_definitions(stq_lane_bench PRIVATE STRATA_DSV41_TQ_CPU=1)
+     endif()
+     # the GGUF kernels against a double-precision reference, the PCIe lane's streamed experts against the VRAM ones' bit for
+     # bit (--lane), and the packed KV caches against the BF16 rows (needs a GPU, no model; built by name)
+diff --git a/src/dsv41/vendor/stq_pair.hpp b/src/dsv41/vendor/stq_pair.hpp
+new file mode 100644
+index 000000000..21e46c2cb
+--- /dev/null
++++ b/src/dsv41/vendor/stq_pair.hpp
+@@ -0,0 +1,45 @@
++// STQ-Trellis PAIR1 (Basalt's "STQ" expert format) on the CPU: the declarations Basalt's stq_pair_avx2.cpp needs,
++// cut down from Basalt include/basalt/kernels/cpu/exl3_cpu.hpp (MIT, Copyright (c) 2026 Jesus Gulfo,
++// https://github.com/jesdga95/basalt commit f6cca213a1edadd10463e826989e29a6a515d859).  The PAIR1 constants are Sushi's
++// (MIT, Copyright (c) 2026 Theinruj Toranavikrai, https://github.com/beamivalice/sushi src/exl3/expert_exl3.zig).
++#pragma once
++#include <cstddef>
++#include <cstdint>
++
++#define BASALT_FORCEINLINE inline __attribute__((always_inline))
++
++namespace basalt::kernels::cpu {
++
++inline constexpr int kExl3Had = 128;
++inline constexpr int kExl3MaxN = 8192;
++inline constexpr int kExl3MaxTokens = 8;
++inline constexpr float kExl3MinAmax = 0x1p-100f;
++inline constexpr int kStqPairMinN = 24;
++inline constexpr int kStqPairMaxN = 64;
++
++struct Exl3Act {
++    alignas(64) int16_t qi[kExl3MaxN];
++    alignas(64) float d[kExl3MaxN / kExl3Had];
++};
++
++struct StqPair {
++    uint32_t mult;
++    uint32_t rot;
++    uint32_t mask0, mask1;
++};
++const StqPair& stq_pair_row(int n);
++inline size_t stq_pair_matrix_bytes(int n, int64_t n_in, int64_t n_out) { return (size_t) (n_in * n_out * n / 128); }
++
++/// a = q15(H(suh * x)) per 128-value block (Basalt's scalar stq_prep)
++void stq_prep(const float* x, const uint16_t* suh_f16, int n, Exl3Act& a);
++/// v = H(v) * svh in place, rows [r0, r1) multiples of 128
++void stq_finish(float* v, const uint16_t* svh_f16, int r0, int r1);
++/// reference: pair-major trellis -> inner matrix, out[r * n_in + k]; exact: the halves' sum unrounded (the CPU kernels'
++/// integer decode), else Sushi's halfSumScaled with its FP16 roundings (the GPU's)
++void stq_dequant_inner(int n, const uint8_t* w, int n_in, int n_out, float* out, bool exact);
++void stq_tile_codewords(const uint8_t* tile, int n, uint16_t cw[128]) noexcept;
++
++namespace exl3_detail {
++void stq_rows_avx2(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, int nt, float* const* out, int r0, int r1);
++}
++}  // namespace basalt::kernels::cpu
+diff --git a/src/dsv41/vendor/stq_pair_avx2.cpp b/src/dsv41/vendor/stq_pair_avx2.cpp
+new file mode 100644
+index 000000000..528868936
+--- /dev/null
++++ b/src/dsv41/vendor/stq_pair_avx2.cpp
+@@ -0,0 +1,545 @@
++// Vendored from Basalt (MIT, Copyright (c) 2026 Jesus Gulfo, https://github.com/jesdga95/basalt commit
++// f6cca213a1edadd10463e826989e29a6a515d859, src/kernels/cpu/stq_pair_avx2.cpp); changes: includes and the log call only.
++// src/kernels/cpu/stq_pair_avx2.cpp - the STQ-Trellis (PAIR1) rows on AVX2 + FMA + F16C.  See
++// include/basalt/kernels/cpu/exl3_cpu.hpp for the format and stq_pair_cpu.cpp for the arithmetic.
++// Compiled for AVX2 only and reached behind cpu_avx2_ok(), so nothing here can fault on an older CPU.
++//
++// Fast path (mirrors exl3_avx2.cpp's INT16 vpmaddwd + reduce8 structure, zero L2 LUT / gather traffic):
++// 1. Odd-step-only extraction tables reordered per chunk so low 128-bit lane = output g (inputs
++//    {0,1,2,3,8,9,10,11} for ch0, {4,5,6,7,12,13,14,15} for ch1) and high 128-bit lane = output g + 8
++//    with the identical input order.
++// 2. Pure-integer exact FP16 halfSum decode (zero vcvtph2ps, zero vpgatherdd / L2 LUT contention across
++//    shared E-core L2 clusters): every PAIR1 mask (n = 24..64) clears FP16 exponent bits 14..12, so each
++//    masked half has exponent e in {0, 1, 2, 3}.  Scaled by 2^24, its magnitude is sig * {1, 1, 2, 4}[e]
++//    where sig = (h & 0x3ff) | min(h & 0xc00, 1024).  Applying sign via vpsignw and summing both halves per
++//    dword via vpmaddwd(sig, sc) yields w * 4096 (max |w * 4096| = 15464).
++// 3. Keeping exact w * 4096 (|w_q| <= 15464) with activations pre-quantized to signed 15-bit q15 by `stq_prep`
++//    (|qi| <= 16384), splitting k = 0..7 into four 2-tile quarters gives 8 products per int32 lane:
++//    max |acc| = 8 * 15464 * 16384 = 2.027e9 < INT32_MAX (mathematically overflow-free, so AVX-VNNI `vpdpwssd`
++//    never saturates and is bit-exact with `vpmaddwd + vpaddd`, AVX-512, and scalar `rows_scalar`).
++// 4. One `__m256i acc[NT]` per token holds both output g and g + 8 (compact inner accumulator; `blk[NT][8]` spills
++//    to L1 stack at higher NT), accumulated per quarter into float and horizontally reduced by `reduce8_f32`, then
++//    scaled by d[b] / 4096.
++// 5. Pair-major band pairing (`band` and `band + 1` together) reads each 2 KiB pair-major weight block and
++//    builds `qa`/`qb` once per 32 output rows instead of twice; non-unrolled g/k loops keep code compact in L1i.
++#include "stq_pair.hpp"
++
++#include <cstdio>
++#include <cstdlib>
++#include <immintrin.h>
++
++namespace basalt::kernels::cpu::exl3_detail {
++namespace {
++
++#define STQ_FORCEINLINE BASALT_FORCEINLINE
++
++struct OddChunk {
++    alignas(32) uint8_t bctl[32];
++    alignas(32) uint32_t bshr[8];
++    int boff;
++};
++
++struct OddTables {
++    OddChunk c[16];
++    int share;   // 2: one 16-byte load serves both chunks of a group (n <= 40); 1: one load per chunk
++};
++
++// Reorder each chunk's 8 pairs so low 128-bit lane holds output g (inputs {0,1,2,3,8,9,10,11} for ch0,
++// {4,5,6,7,12,13,14,15} for ch1) and high 128-bit lane holds output g + 8 with the identical input order.
++constexpr int kLanePair[8] = {0, 4, 1, 5, 2, 6, 3, 7};
++
++inline OddTables make_odd_tables(int n) {
++    OddTables t{};
++    const int bytes = 2 * n;
++    const auto step_end = [&](int s) { return ((s + 1) * n) >> 4; };
++    int pos[16][8][3], lo[16], hi[16];
++    for (int u = 0; u < 16; ++u) {
++        lo[u] = 1 << 30;
++        hi[u] = -1;
++        for (int m = 0; m < 8; ++m) {
++            const int r = kLanePair[m];
++            const int s = 16 * u + 2 * r + 1;   // odd step 2*(8*u + r) + 1
++            const int e = step_end(s), s0 = e - 16;
++            const int sb = s0 >= 0 ? s0 / 8 : -((-s0 + 7) / 8), off = s0 - 8 * sb;
++            for (int j = 0; j < 3; ++j) {
++                const int sj = sb + 2 - j, fl = sj >= 0 ? sj / 4 : -((-sj + 3) / 4);
++                const int p = (j == 0 && off == 0) ? -1 : 4 * (fl + 1) + 3 - (sj - 4 * fl);
++                pos[u][m][j] = p;
++                if (p >= 0) {
++                    lo[u] = p < lo[u] ? p : lo[u];
++                    hi[u] = p > hi[u] ? p : hi[u];
++                }
++            }
++            t.c[u].bshr[m] = (uint32_t) (8 - off);
++        }
++    }
++    const auto place = [&](int u0, int cnt, bool set) {
++        int l = 1 << 30, h = -1;
++        for (int u = u0; u < u0 + cnt; ++u) {
++            l = lo[u] < l ? lo[u] : l;
++            h = hi[u] > h ? hi[u] : h;
++        }
++        const int boff = l < 4 ? -1 : (l - 4 + 16 <= bytes ? l - 4 : bytes - 16), at = boff < 0 ? 0 : boff + 4;
++        if ((l < 4 && u0 != 0) || l < at || h - at > 15) return false;
++        for (int u = u0; set && u < u0 + cnt; ++u) {
++            OddChunk& ch = t.c[u];
++            ch.boff = boff;
++            for (int m = 0; m < 8; ++m)
++                for (int j = 0; j < 4; ++j)
++                    ch.bctl[4 * m + j] = (uint8_t) (j < 3 && pos[u][m][j] >= 0 ? pos[u][m][j] - at : 0x80);
++        }
++        return true;
++    };
++    t.share = 2;
++    for (;; t.share /= 2) {
++        bool ok = true;
++        for (int u = 0; u < 16; u += t.share) ok = ok && place(u, t.share, false);
++        if (ok) break;
++        if (t.share == 1) {
++            std::fprintf(stderr, "stq pair avx2 tables: no window fits rate n=%d\n", n);
++            std::abort();
++        }
++    }
++    for (int u = 0; u < 16; u += t.share) place(u, t.share, true);
++    return t;
++}
++
++inline const OddTables& odd_tables(int n) {
++    struct All {
++        OddTables t[65];
++        All() {
++            for (int r = kStqPairMinN; r <= kStqPairMaxN; r += 2) t[r] = make_odd_tables(r);
++        }
++    };
++    static const All all;
++    return all.t[n];
++}
++
++STQ_FORCEINLINE __m256i bcast16(const uint8_t* p) { return _mm256_broadcastsi128_si256(_mm_loadu_si128((const __m128i*) p)); }
++
++STQ_FORCEINLINE __m256i extract8(__m256i v, __m256i bctl, __m256i bshr) {
++    return _mm256_and_si256(_mm256_srlv_epi32(_mm256_shuffle_epi8(v, bctl), bshr), _mm256_set1_epi32(0xffff));
++}
++
++constexpr float kInvBlockScale = 1.0f / 4096.0f;   // 1 / 4096 (q15 pre-quantized in stq_prep)
++
++// Exact pure-integer decode of 16 FP16 halves from `raw` masked by `mask_abs = mask & 0x0fff0fff`.
++// Every PAIR1 mask (n = 24..64) has sign bit 15 = 1 and exponent bits 14..12 = 0 in both halves, so `x = raw & mask_abs`
++// equals 1024*e + m (e in 0..3, m in 0..1023) in a single vpand, and sign bit 15 of `raw` matches `raw & mask`.
++// Chained saturation: u = x + max(x - 2048, 0) gives {x, x, 2x-2048, 2x-2048}; then u + max(u - 4096, 0) adds
++// 2*(x - 3072) only for e == 3, yielding exact {m, 1024+m, 2048+2m, 4096+4m} <= 8188 in 6 instructions (down from 8).
++STQ_FORCEINLINE __m256i half_signed_from_raw(__m256i raw, __m256i mask_abs) {
++    const __m256i x = _mm256_and_si256(raw, mask_abs);
++    const __m256i u = _mm256_add_epi16(x, _mm256_subs_epu16(x, _mm256_set1_epi16(2048)));
++    const __m256i mag = _mm256_add_epi16(u, _mm256_subs_epu16(u, _mm256_set1_epi16(4096)));
++    return _mm256_sign_epi16(mag, raw);
++}
++
++// Pure-integer decode of 8 PAIR1 codewords into 8 packed `(int16_t w0, int16_t w1)` pairs scaled by 4096 (exact, |w_q| <= 15464).
++// All 21 PAIR1 rates have rot in {3, 19}; since rotl32(x, 19) is rotl32(x, 3) with swapped 16-bit halves and we sum the two
++// halves commutatively, pre-swapping `mask1`'s halves for rot == 19 collapses all rates to a single rot == 3 shift.
++STQ_FORCEINLINE __m256i decode8_int_i16(__m256i cw, __m256i v_mult, __m256i v_m0, __m256i v_m1) {
++    const __m256i prod = _mm256_mullo_epi32(cw, v_mult);
++    const __m256i s0 = half_signed_from_raw(prod, v_m0);
++    const __m256i rot = _mm256_or_si256(_mm256_slli_epi32(prod, 3), _mm256_srli_epi32(prod, 29));
++    const __m256i s1 = half_signed_from_raw(rot, v_m1);
++    const __m256i w0 = _mm256_add_epi16(s0, _mm256_srli_epi32(s0, 16));   // low 16 bits of each dword
++    const __m256i w1 = _mm256_add_epi16(s1, _mm256_slli_epi32(s1, 16));   // high 16 bits of each dword
++    return _mm256_blend_epi16(w0, w1, 0xAA);
++}
++
++// Low-NT (NT <= 2) split-half dot product: feeds `s0` and `s1` directly to `vpdpwssd` against duplicated even/odd
++// activations (`s0_lo*q + s0_hi*q == (s0_lo+s0_hi)*q`), skipping the 5-op pair-sum/blend bit-exactly.
++STQ_FORCEINLINE void decode8_split_s01(__m256i cw, __m256i v_mult, __m256i v_m0, __m256i v_m1, __m256i& s0, __m256i& s1) {
++    const __m256i prod = _mm256_mullo_epi32(cw, v_mult);
++    s0 = half_signed_from_raw(prod, v_m0);
++    const __m256i rot = _mm256_or_si256(_mm256_slli_epi32(prod, 3), _mm256_srli_epi32(prod, 29));
++    s1 = half_signed_from_raw(rot, v_m1);
++}
++
++// Horizontally sum 8 groups' 4-lane float accumulators: low 128-bit lane of acc[g] -> output g,
++// high 128-bit lane -> output g + 8.
++STQ_FORCEINLINE void reduce8_f32(const __m256 (&acc)[8], __m256& lo, __m256& hi) {
++    __m256 q[2];
++    for (int h = 0; h < 2; ++h) {
++        const __m256* x = acc + 4 * h;
++        const __m256 b01 = _mm256_add_ps(_mm256_unpacklo_ps(x[0], x[1]), _mm256_unpackhi_ps(x[0], x[1]));
++        const __m256 b23 = _mm256_add_ps(_mm256_unpacklo_ps(x[2], x[3]), _mm256_unpackhi_ps(x[2], x[3]));
++        const __m256 lo64 = _mm256_castpd_ps(_mm256_unpacklo_pd(_mm256_castps_pd(b01), _mm256_castps_pd(b23)));
++        const __m256 hi64 = _mm256_castpd_ps(_mm256_unpackhi_pd(_mm256_castps_pd(b01), _mm256_castps_pd(b23)));
++        q[h] = _mm256_add_ps(lo64, hi64);
++    }
++    lo = _mm256_permute2f128_ps(q[0], q[1], 0x20);   // outputs 0 .. 7
++    hi = _mm256_permute2f128_ps(q[0], q[1], 0x31);   // outputs 8 .. 15
++}
++
++STQ_FORCEINLINE __m256i stq_dpwssd(__m256i acc, __m256i w, __m256i q) {
++#if defined(BASALT_STQ_VNNI) && BASALT_STQ_VNNI
++    return _mm256_dpwssd_avx_epi32(acc, w, q);
++#else
++    return _mm256_add_epi32(acc, _mm256_madd_epi16(w, q));
++#endif
++}
++
++// NT >= 5: one decoded 2-tile quarter's weights, accumulated in two spill-free token groups (0..3 and 4..NT-1). The
++// 16 YMM registers cannot hold acc[NT] beside decode8_int_i16's temporaries, so each group keeps at most 4 accumulators.
++template<int NT>
++STQ_FORCEINLINE void accum_quarter(const __m256i (&w_pair)[2][2], const __m256i (&qa)[8][NT], const __m256i (&qb)[8][NT],
++                                   int kh, __m256 (&bsum)[NT]) {
++    __m256i acc0[4];
++    for (int t = 0; t < 4; ++t) acc0[t] = _mm256_setzero_si256();
++    for (int dk = 0; dk < 2; ++dk) {
++        const int k = 2 * kh + dk;
++        for (int t = 0; t < 4; ++t) acc0[t] = stq_dpwssd(acc0[t], w_pair[dk][0], qa[k][t]);
++        for (int t = 0; t < 4; ++t) acc0[t] = stq_dpwssd(acc0[t], w_pair[dk][1], qb[k][t]);
++    }
++    for (int t = 0; t < 4; ++t) bsum[t] = _mm256_add_ps(bsum[t], _mm256_cvtepi32_ps(acc0[t]));
++    __m256i acc1[NT - 4];
++    for (int t = 0; t < NT - 4; ++t) acc1[t] = _mm256_setzero_si256();
++    for (int dk = 0; dk < 2; ++dk) {
++        const int k = 2 * kh + dk;
++        for (int t = 4; t < NT; ++t) acc1[t - 4] = stq_dpwssd(acc1[t - 4], w_pair[dk][0], qa[k][t]);
++        for (int t = 4; t < NT; ++t) acc1[t - 4] = stq_dpwssd(acc1[t - 4], w_pair[dk][1], qb[k][t]);
++    }
++    for (int t = 4; t < NT; ++t) bsum[t] = _mm256_add_ps(bsum[t], _mm256_cvtepi32_ps(acc1[t - 4]));
++}
++
++template<int NT, int SH>
++STQ_FORCEINLINE void accum_band_block(const OddTables& tb, const StqPair& p, const uint8_t* blk_base, size_t tile,
++                                      size_t tile_stride, const __m256i (&qa)[8][NT], const __m256i (&qb)[8][NT],
++                                      const Exl3Act* const* a, int b, __m256 (&facc)[NT][2]) {
++    const uint32_t m1_raw = p.rot == 19 ? ((p.mask1 >> 16) | (p.mask1 << 16)) : p.mask1;
++    const __m256i v_mult = _mm256_set1_epi32((int) p.mult);
++    const __m256i v_m0 = _mm256_set1_epi32((int) (p.mask0 & 0x0fff0fffu));
++    const __m256i v_m1 = _mm256_set1_epi32((int) (m1_raw & 0x0fff0fffu));
++    __m256 blk[NT][8];
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++    for (int g = 0; g < 8; ++g) {
++        const OddChunk& ch0 = tb.c[2 * g];
++        const OddChunk& ch1 = tb.c[2 * g + 1];
++        const __m256i bctl0 = _mm256_load_si256((const __m256i*) ch0.bctl);
++        const __m256i bshr0 = _mm256_load_si256((const __m256i*) ch0.bshr);
++        const __m256i bctl1 = _mm256_load_si256((const __m256i*) ch1.bctl);
++        const __m256i bshr1 = _mm256_load_si256((const __m256i*) ch1.bshr);
++        const int off0 = ch0.boff, off1 = ch1.boff;
++        const bool wrap = (g == 0 && (off0 < 0 || (SH == 1 && off1 < 0)));
++        __m256 bsum[NT];
++        for (int t = 0; t < NT; ++t) bsum[t] = _mm256_setzero_ps();
++        // Split k = 0..7 into four 2-tile quarters (8 products/lane each): 8 * 15464 * 16384 = 2.027e9 < INT32_MAX.
++        if constexpr (NT <= 4) {
++            if (!wrap) {
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++                for (int kh = 0; kh < 4; ++kh) {
++                    __m256i acc[NT];
++                    for (int t = 0; t < NT; ++t) acc[t] = _mm256_setzero_si256();
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++                    for (int k = 2 * kh; k < 2 * kh + 2; ++k) {
++                        const uint8_t* tp = blk_base + (size_t) k * tile_stride;
++                        const __m256i v0 = bcast16(tp + off0);
++                        const __m256i v1 = (SH == 2) ? v0 : bcast16(tp + off1);
++                        const __m256i w0 = decode8_int_i16(extract8(v0, bctl0, bshr0), v_mult, v_m0, v_m1);
++                        for (int t = 0; t < NT; ++t) acc[t] = stq_dpwssd(acc[t], w0, qa[k][t]);
++                        const __m256i w1 = decode8_int_i16(extract8(v1, bctl1, bshr1), v_mult, v_m0, v_m1);
++                        for (int t = 0; t < NT; ++t) acc[t] = stq_dpwssd(acc[t], w1, qb[k][t]);
++                    }
++                    for (int t = 0; t < NT; ++t) bsum[t] = _mm256_add_ps(bsum[t], _mm256_cvtepi32_ps(acc[t]));
++                }
++            } else {
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++                for (int kh = 0; kh < 4; ++kh) {
++                    __m256i acc[NT];
++                    for (int t = 0; t < NT; ++t) acc[t] = _mm256_setzero_si256();
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++                    for (int k = 2 * kh; k < 2 * kh + 2; ++k) {
++                        const uint8_t* tp = blk_base + (size_t) k * tile_stride;
++                        const __m128i last = _mm_loadu_si128((const __m128i*) (tp + tile - 16));
++                        const __m256i first = _mm256_broadcastsi128_si256(
++                            _mm_alignr_epi8(_mm_loadu_si128((const __m128i*) tp), last, 12));
++                        const __m256i v0 = off0 < 0 ? first : bcast16(tp + off0);
++                        const __m256i v1 = (SH == 2) ? v0 : (off1 < 0 ? first : bcast16(tp + off1));
++                        const __m256i w0 = decode8_int_i16(extract8(v0, bctl0, bshr0), v_mult, v_m0, v_m1);
++                        for (int t = 0; t < NT; ++t) acc[t] = stq_dpwssd(acc[t], w0, qa[k][t]);
++                        const __m256i w1 = decode8_int_i16(extract8(v1, bctl1, bshr1), v_mult, v_m0, v_m1);
++                        for (int t = 0; t < NT; ++t) acc[t] = stq_dpwssd(acc[t], w1, qb[k][t]);
++                    }
++                    for (int t = 0; t < NT; ++t) bsum[t] = _mm256_add_ps(bsum[t], _mm256_cvtepi32_ps(acc[t]));
++                }
++            }
++        } else {
++            // NT >= 5: decode each quarter once into w_pair (no accumulators live, so decode8_int_i16 spills nothing),
++            // then accumulate it in two groups of at most 4 tokens each.
++            alignas(32) __m256i w_pair[2][2];
++            if (!wrap) {
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++                for (int kh = 0; kh < 4; ++kh) {
++                    for (int dk = 0; dk < 2; ++dk) {
++                        const int k = 2 * kh + dk;
++                        const uint8_t* tp = blk_base + (size_t) k * tile_stride;
++                        const __m256i v0 = bcast16(tp + off0);
++                        const __m256i v1 = (SH == 2) ? v0 : bcast16(tp + off1);
++                        w_pair[dk][0] = decode8_int_i16(extract8(v0, bctl0, bshr0), v_mult, v_m0, v_m1);
++                        w_pair[dk][1] = decode8_int_i16(extract8(v1, bctl1, bshr1), v_mult, v_m0, v_m1);
++                    }
++                    accum_quarter<NT>(w_pair, qa, qb, kh, bsum);
++                }
++            } else {
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++                for (int kh = 0; kh < 4; ++kh) {
++                    for (int dk = 0; dk < 2; ++dk) {
++                        const int k = 2 * kh + dk;
++                        const uint8_t* tp = blk_base + (size_t) k * tile_stride;
++                        const __m128i last = _mm_loadu_si128((const __m128i*) (tp + tile - 16));
++                        const __m256i first = _mm256_broadcastsi128_si256(
++                            _mm_alignr_epi8(_mm_loadu_si128((const __m128i*) tp), last, 12));
++                        const __m256i v0 = off0 < 0 ? first : bcast16(tp + off0);
++                        const __m256i v1 = (SH == 2) ? v0 : (off1 < 0 ? first : bcast16(tp + off1));
++                        w_pair[dk][0] = decode8_int_i16(extract8(v0, bctl0, bshr0), v_mult, v_m0, v_m1);
++                        w_pair[dk][1] = decode8_int_i16(extract8(v1, bctl1, bshr1), v_mult, v_m0, v_m1);
++                    }
++                    accum_quarter<NT>(w_pair, qa, qb, kh, bsum);
++                }
++            }
++        }
++        for (int t = 0; t < NT; ++t) blk[t][g] = bsum[t];
++    }
++    for (int t = 0; t < NT; ++t) {
++        __m256 s0, s1;
++        reduce8_f32(blk[t], s0, s1);
++        const __m256 d = _mm256_set1_ps(a[t]->d[b] * kInvBlockScale);
++        facc[t][0] = _mm256_fmadd_ps(s0, d, facc[t][0]);
++        facc[t][1] = _mm256_fmadd_ps(s1, d, facc[t][1]);
++    }
++}
++
++template<int NT, int SH>
++STQ_FORCEINLINE void accum_band_block_split(const OddTables& tb, const StqPair& p, const uint8_t* blk_base, size_t tile,
++                                            size_t tile_stride, const __m256i (&qa0)[8][NT], const __m256i (&qa1)[8][NT],
++                                            const __m256i (&qb0)[8][NT], const __m256i (&qb1)[8][NT],
++                                            const Exl3Act* const* a, int b, __m256 (&facc)[NT][2]) {
++    const uint32_t m1_raw = p.rot == 19 ? ((p.mask1 >> 16) | (p.mask1 << 16)) : p.mask1;
++    const __m256i v_mult = _mm256_set1_epi32((int) p.mult);
++    const __m256i v_m0 = _mm256_set1_epi32((int) (p.mask0 & 0x0fff0fffu));
++    const __m256i v_m1 = _mm256_set1_epi32((int) (m1_raw & 0x0fff0fffu));
++    __m256 blk[NT][8];
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++    for (int g = 0; g < 8; ++g) {
++        const OddChunk& ch0 = tb.c[2 * g];
++        const OddChunk& ch1 = tb.c[2 * g + 1];
++        const __m256i bctl0 = _mm256_load_si256((const __m256i*) ch0.bctl);
++        const __m256i bshr0 = _mm256_load_si256((const __m256i*) ch0.bshr);
++        const __m256i bctl1 = _mm256_load_si256((const __m256i*) ch1.bctl);
++        const __m256i bshr1 = _mm256_load_si256((const __m256i*) ch1.bshr);
++        const int off0 = ch0.boff, off1 = ch1.boff;
++        const bool wrap = (g == 0 && (off0 < 0 || (SH == 1 && off1 < 0)));
++        for (int t = 0; t < NT; ++t) blk[t][g] = _mm256_setzero_ps();
++        if (!wrap) {
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++            for (int kh = 0; kh < 4; ++kh) {
++                if constexpr (NT == 1) {
++                    __m256i acc0 = _mm256_setzero_si256(), acc1 = _mm256_setzero_si256();
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++                    for (int k = 2 * kh; k < 2 * kh + 2; ++k) {
++                        const uint8_t* tp = blk_base + (size_t) k * tile_stride;
++                        const __m256i v0 = bcast16(tp + off0);
++                        const __m256i v1 = (SH == 2) ? v0 : bcast16(tp + off1);
++                        __m256i s0, s1;
++                        decode8_split_s01(extract8(v0, bctl0, bshr0), v_mult, v_m0, v_m1, s0, s1);
++                        acc0 = stq_dpwssd(acc0, s0, qa0[k][0]);
++                        acc1 = stq_dpwssd(acc1, s1, qa1[k][0]);
++                        decode8_split_s01(extract8(v1, bctl1, bshr1), v_mult, v_m0, v_m1, s0, s1);
++                        acc0 = stq_dpwssd(acc0, s0, qb0[k][0]);
++                        acc1 = stq_dpwssd(acc1, s1, qb1[k][0]);
++                    }
++                    blk[0][g] = _mm256_add_ps(blk[0][g], _mm256_cvtepi32_ps(_mm256_add_epi32(acc0, acc1)));
++                } else {
++                    __m256i acc[NT];
++                    for (int t = 0; t < NT; ++t) acc[t] = _mm256_setzero_si256();
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++                    for (int k = 2 * kh; k < 2 * kh + 2; ++k) {
++                        const uint8_t* tp = blk_base + (size_t) k * tile_stride;
++                        const __m256i v0 = bcast16(tp + off0);
++                        const __m256i v1 = (SH == 2) ? v0 : bcast16(tp + off1);
++                        __m256i s0, s1;
++                        decode8_split_s01(extract8(v0, bctl0, bshr0), v_mult, v_m0, v_m1, s0, s1);
++                        for (int t = 0; t < NT; ++t) {
++                            acc[t] = stq_dpwssd(acc[t], s0, qa0[k][t]);
++                            acc[t] = stq_dpwssd(acc[t], s1, qa1[k][t]);
++                        }
++                        decode8_split_s01(extract8(v1, bctl1, bshr1), v_mult, v_m0, v_m1, s0, s1);
++                        for (int t = 0; t < NT; ++t) {
++                            acc[t] = stq_dpwssd(acc[t], s0, qb0[k][t]);
++                            acc[t] = stq_dpwssd(acc[t], s1, qb1[k][t]);
++                        }
++                    }
++                    for (int t = 0; t < NT; ++t) blk[t][g] = _mm256_add_ps(blk[t][g], _mm256_cvtepi32_ps(acc[t]));
++                }
++            }
++        } else {
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++            for (int kh = 0; kh < 4; ++kh) {
++                __m256i acc[NT];
++                for (int t = 0; t < NT; ++t) acc[t] = _mm256_setzero_si256();
++#if defined(__GNUC__) && !defined(__clang__)
++#pragma GCC unroll 1
++#endif
++                for (int k = 2 * kh; k < 2 * kh + 2; ++k) {
++                    const uint8_t* tp = blk_base + (size_t) k * tile_stride;
++                    const __m128i last = _mm_loadu_si128((const __m128i*) (tp + tile - 16));
++                    const __m256i first = _mm256_broadcastsi128_si256(
++                        _mm_alignr_epi8(_mm_loadu_si128((const __m128i*) tp), last, 12));
++                    const __m256i v0 = off0 < 0 ? first : bcast16(tp + off0);
++                    const __m256i v1 = (SH == 2) ? v0 : (off1 < 0 ? first : bcast16(tp + off1));
++                    __m256i s0, s1;
++                    decode8_split_s01(extract8(v0, bctl0, bshr0), v_mult, v_m0, v_m1, s0, s1);
++                    for (int t = 0; t < NT; ++t) {
++                        acc[t] = stq_dpwssd(acc[t], s0, qa0[k][t]);
++                        acc[t] = stq_dpwssd(acc[t], s1, qa1[k][t]);
++                    }
++                    decode8_split_s01(extract8(v1, bctl1, bshr1), v_mult, v_m0, v_m1, s0, s1);
++                    for (int t = 0; t < NT; ++t) {
++                        acc[t] = stq_dpwssd(acc[t], s0, qb0[k][t]);
++                        acc[t] = stq_dpwssd(acc[t], s1, qb1[k][t]);
++                    }
++                }
++                for (int t = 0; t < NT; ++t) blk[t][g] = _mm256_add_ps(blk[t][g], _mm256_cvtepi32_ps(acc[t]));
++            }
++        }
++    }
++    for (int t = 0; t < NT; ++t) {
++        __m256 s0, s1;
++        reduce8_f32(blk[t], s0, s1);
++        const __m256 d = _mm256_set1_ps(a[t]->d[b] * kInvBlockScale);
++        facc[t][0] = _mm256_fmadd_ps(s0, d, facc[t][0]);
++        facc[t][1] = _mm256_fmadd_ps(s1, d, facc[t][1]);
++    }
++}
++
++template<int NT>
++STQ_FORCEINLINE void prep_block_q(const Exl3Act* const* a, int b, __m256i (&qa)[8][NT], __m256i (&qb)[8][NT]) {
++    for (int k = 0; k < 8; ++k) {
++        const int base_i = 16 * (8 * b + k);
++        for (int t = 0; t < NT; ++t) {
++            const __m256i q15 = _mm256_loadu_si256((const __m256i*) (a[t]->qi + base_i));
++            const __m128i lo = _mm256_castsi256_si128(q15);
++            const __m128i hi = _mm256_extracti128_si256(q15, 1);
++            qa[k][t] = _mm256_broadcastsi128_si256(_mm_unpacklo_epi64(lo, hi));
++            qb[k][t] = _mm256_broadcastsi128_si256(_mm_unpackhi_epi64(lo, hi));
++        }
++    }
++}
++
++template<int NT>
++STQ_FORCEINLINE void prep_block_q_split(const Exl3Act* const* a, int b, __m256i (&qa0)[8][NT], __m256i (&qa1)[8][NT],
++                                        __m256i (&qb0)[8][NT], __m256i (&qb1)[8][NT]) {
++    for (int k = 0; k < 8; ++k) {
++        const int base_i = 16 * (8 * b + k);
++        for (int t = 0; t < NT; ++t) {
++            const __m256i q15 = _mm256_loadu_si256((const __m256i*) (a[t]->qi + base_i));
++            const __m128i lo = _mm256_castsi256_si128(q15);
++            const __m128i hi = _mm256_extracti128_si256(q15, 1);
++            const __m256i qa = _mm256_broadcastsi128_si256(_mm_unpacklo_epi64(lo, hi));
++            const __m256i qb = _mm256_broadcastsi128_si256(_mm_unpackhi_epi64(lo, hi));
++            qa0[k][t] = _mm256_shufflelo_epi16(_mm256_shufflehi_epi16(qa, 0xA0), 0xA0);
++            qa1[k][t] = _mm256_shufflelo_epi16(_mm256_shufflehi_epi16(qa, 0xF5), 0xF5);
++            qb0[k][t] = _mm256_shufflelo_epi16(_mm256_shufflehi_epi16(qb, 0xA0), 0xA0);
++            qb1[k][t] = _mm256_shufflelo_epi16(_mm256_shufflehi_epi16(qb, 0xF5), 0xF5);
++        }
++    }
++}
++
++template<int NT, int SH>
++void stq_rows_nt(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, float* const* out, int r0, int r1) {
++    const OddTables& tb = odd_tables(n);
++    const StqPair& p = stq_pair_row(n);
++    const int it = n_in / 16;
++    const size_t tile = (size_t) 2 * n;
++    const size_t tile_stride = (size_t) 4 * n;   // pair-major: 2 tiles per (pair, kt)
++    const int band0 = r0 / 16, band1 = r1 / 16;
++    constexpr int kMaxGroupBands = 8;   // up to 4 pair-major band-pairs = 128 output rows per prep_block_q
++    for (int band = band0; band < band1;) {
++        const int rem = band1 - band;
++        const int n_bands = (band & 1) ? 1 : (rem >= kMaxGroupBands ? kMaxGroupBands : (rem >= 2 ? (rem & ~1) : 1));
++        __m256 facc[kMaxGroupBands][NT][2];
++        const uint8_t* band_base[kMaxGroupBands];
++        for (int j = 0; j < n_bands; ++j) {
++            const int bd = band + j;
++            band_base[j] = w + (size_t) ((bd / 2) * it) * tile_stride + (size_t) (bd % 2) * tile;
++            for (int t = 0; t < NT; ++t) facc[j][t][0] = facc[j][t][1] = _mm256_setzero_ps();
++        }
++        for (int b = 0; b < it / 8; ++b) {
++            const size_t blk_off = (size_t) (8 * b) * tile_stride;
++            if constexpr (NT <= 3) {
++                __m256i qa0[8][NT], qa1[8][NT], qb0[8][NT], qb1[8][NT];
++                prep_block_q_split<NT>(a, b, qa0, qa1, qb0, qb1);
++                for (int j = 0; j < n_bands; ++j)
++                    accum_band_block_split<NT, SH>(tb, p, band_base[j] + blk_off, tile, tile_stride, qa0, qa1, qb0, qb1,
++                                                   a, b, facc[j]);
++            } else {
++                __m256i qa[8][NT], qb[8][NT];
++                prep_block_q<NT>(a, b, qa, qb);
++                for (int j = 0; j < n_bands; ++j)
++                    accum_band_block<NT, SH>(tb, p, band_base[j] + blk_off, tile, tile_stride, qa, qb, a, b, facc[j]);
++            }
++        }
++        for (int j = 0; j < n_bands; ++j)
++            for (int t = 0; t < NT; ++t) {
++                _mm256_storeu_ps(out[t] + 16 * (band + j), facc[j][t][0]);
++                _mm256_storeu_ps(out[t] + 16 * (band + j) + 8, facc[j][t][1]);
++            }
++        band += n_bands;
++    }
++}
++
++template<int SH>
++void stq_rows_sh(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, int nt, float* const* out, int r0, int r1) {
++    switch (nt) {
++        case 1: stq_rows_nt<1, SH>(n, w, n_in, a, out, r0, r1); break;
++        case 2: stq_rows_nt<2, SH>(n, w, n_in, a, out, r0, r1); break;
++        case 3: stq_rows_nt<3, SH>(n, w, n_in, a, out, r0, r1); break;
++        case 4: stq_rows_nt<4, SH>(n, w, n_in, a, out, r0, r1); break;
++        case 5: stq_rows_nt<5, SH>(n, w, n_in, a, out, r0, r1); break;
++        case 6: stq_rows_nt<6, SH>(n, w, n_in, a, out, r0, r1); break;
++        case 7: stq_rows_nt<7, SH>(n, w, n_in, a, out, r0, r1); break;
++        default: stq_rows_nt<8, SH>(n, w, n_in, a, out, r0, r1); break;
++    }
++}
++
++}  // namespace
++
++#if defined(BASALT_STQ_VNNI) && BASALT_STQ_VNNI
++void stq_rows_avx2_vnni(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, int nt, float* const* out, int r0,
++                        int r1) {
++#else
++void stq_rows_avx2(int n, const uint8_t* w, int n_in, const Exl3Act* const* a, int nt, float* const* out, int r0,
++                   int r1) {
++#endif
++    const int sh = odd_tables(n).share;
++    if (sh == 2) stq_rows_sh<2>(n, w, n_in, a, nt, out, r0, r1);
++    else stq_rows_sh<1>(n, w, n_in, a, nt, out, r0, r1);
++}
++
++}  // namespace basalt::kernels::cpu::exl3_detail
+diff --git a/src/dsv41/vendor/stq_pair_cpu.cpp b/src/dsv41/vendor/stq_pair_cpu.cpp
+new file mode 100644
+index 000000000..4c37f1c35
+--- /dev/null
++++ b/src/dsv41/vendor/stq_pair_cpu.cpp
+@@ -0,0 +1,128 @@
++// STQ-Trellis PAIR1 scalar reference, activation prep and output finish, ported from Basalt
++// src/kernels/cpu/stq_pair_cpu.cpp and exl3_cpu.cpp (MIT, Copyright (c) 2026 Jesus Gulfo,
++// https://github.com/jesdga95/basalt commit f6cca213a1edadd10463e826989e29a6a515d859).  PAIR1_ROWS are Sushi's
++// (MIT, Copyright (c) 2026 Theinruj Toranavikrai, https://github.com/beamivalice/sushi src/exl3/expert_exl3.zig).
++#include "stq_pair.hpp"
++
++#include <cmath>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <immintrin.h>
++
++namespace basalt::kernels::cpu {
++namespace {
++
++constexpr StqPair kPairRows[21] = {
++    {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},
++    {0x7AA2BE15u, 3, 0x8ED78C13u, 0x8ECE8C03u},   {0x7B229E11u, 3, 0x8ED78C13u, 0x8ECE8C03u},
++    {0x3B22BE15u, 3, 0x8ED78C13u, 0x8ECE8C03u},   {0x46C63E17u, 19, 0x8F9A8E6Eu, 0x8E258FFEu},
++    {0x46C63E17u, 19, 0x8F9A8E6Eu, 0x8E258FFEu},  {0x46C63E17u, 19, 0x8E6E8F9Au, 0x8E258FFEu},
++    {0x46C63E17u, 19, 0x8F9A8E6Eu, 0x8E258FFEu},  {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},
++    {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},  {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},
++    {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},  {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},
++    {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},  {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},
++    {0x82439F67u, 19, 0x8E6E8F9Au, 0x8E258FAEu},  {0xE2C7FC0Du, 19, 0x8F408FB0u, 0x8F918F89u},
++    {0xE2C7FC0Du, 19, 0x8F408FA0u, 0x8F118FC9u},  {0xE2C7FC0Du, 19, 0x8F408FA0u, 0x8F118FC9u},
++    {0xE2C7FC0Du, 19, 0x8F408FA0u, 0x8F118FC9u},
++};
++
++inline float h2f(uint16_t h) { return _cvtsh_ss(h); }
++inline uint16_t f2h(float f) { return _cvtss_sh(f, _MM_FROUND_TO_NEAREST_INT); }
++inline uint32_t rotl32(uint32_t v, uint32_t r) { return (v << r) | (v >> (32 - r)); }
++
++inline uint16_t half_sum_scaled(uint32_t h) {
++    const uint16_t sum = f2h(h2f((uint16_t) (h & 0xffffu)) + h2f((uint16_t) (h >> 16)));
++    return f2h(h2f(sum) * 4096.0f);
++}
++// the CPU kernels' value: the two halves summed exactly (Basalt's pure-integer decode), no FP16 rounding of the sum
++inline float half_sum_exact(uint32_t h) { return (h2f((uint16_t) (h & 0xffffu)) + h2f((uint16_t) (h >> 16))) * 4096.0f; }
++
++inline uint32_t window16(const uint8_t* tile, int n, int e) {
++    const int nw = n / 2;
++    const int hi = (e - 1) / 32, lo = (hi + nw - 1) % nw;
++    uint32_t a, b;
++    std::memcpy(&a, tile + 4 * lo, 4);
++    std::memcpy(&b, tile + 4 * hi, 4);
++    const uint64_t v = ((uint64_t) a << 32) | b;
++    return (uint32_t) (v >> ((hi + 1) * 32 - e));
++}
++
++void decode_tile(const uint8_t* tile, int n, const StqPair& p, float w[256], bool exact) {
++    uint16_t cw[128];
++    stq_tile_codewords(tile, n, cw);
++    for (int j = 0; j < 128; ++j) {
++        const uint32_t product = (uint32_t) cw[j] * p.mult;
++        const uint32_t h0 = product & p.mask0, h1 = rotl32(product, p.rot) & p.mask1;
++        const int in = 2 * ((j / 4) % 4) + 8 * (j % 2), out = j / 16 + 8 * ((j % 4) / 2);
++        w[16 * in + out] = exact ? half_sum_exact(h0) : h2f(half_sum_scaled(h0));
++        w[16 * (in + 1) + out] = exact ? half_sum_exact(h1) : h2f(half_sum_scaled(h1));
++    }
++}
++
++inline const uint8_t* tile_at(const uint8_t* w, int n, int n_in, int kt, int nt) {
++    const int it = n_in / 16;
++    return w + (size_t) ((nt / 2) * it + kt) * 4 * n + (size_t) (nt % 2) * 2 * n;
++}
++
++void hadamard128(float* v, int n) {
++    const float s = 1.0f / std::sqrt(128.0f);
++    for (int b = 0; b < n; b += 128) {
++        float* x = v + b;
++        for (int h = 1; h < 128; h *= 2)
++            for (int i = 0; i < 128; i += 2 * h)
++                for (int j = i; j < i + h; ++j) {
++                    const float a = x[j], c = x[j + h];
++                    x[j] = a + c;
++                    x[j + h] = a - c;
++                }
++        for (int i = 0; i < 128; ++i) x[i] *= s;
++    }
++}
++
++}  // namespace
++
++const StqPair& stq_pair_row(int n) {
++    if (n < kStqPairMinN || n > kStqPairMaxN || n % 2) {
++        std::fprintf(stderr, "stq_pair_row: rate n %d is not an even PAIR1 rate\n", n);
++        std::abort();
++    }
++    return kPairRows[(n - kStqPairMinN) / 2];
++}
++
++void stq_tile_codewords(const uint8_t* tile, int n, uint16_t cw[128]) noexcept {
++    for (int j = 0; j < 128; ++j) cw[j] = (uint16_t) window16(tile, n, ((2 * j + 2) * n) >> 4);
++}
++
++void stq_dequant_inner(int n, const uint8_t* w, int n_in, int n_out, float* out, bool exact) {
++    const int it = n_in / 16, ot = n_out / 16;
++    float wv[256];
++    for (int nt = 0; nt < ot; ++nt)
++        for (int kt = 0; kt < it; ++kt) {
++            decode_tile(tile_at(w, n, n_in, kt, nt), n, stq_pair_row(n), wv, exact);
++            for (int i = 0; i < 16; ++i)
++                for (int o = 0; o < 16; ++o) out[(size_t) (16 * nt + o) * n_in + 16 * kt + i] = wv[16 * i + o];
++        }
++}
++
++void stq_prep(const float* x, const uint16_t* suh, int n, Exl3Act& a) {
++    alignas(64) float v[kExl3MaxN];
++    for (int i = 0; i < n; ++i) v[i] = x[i] * h2f(suh[i]);
++    hadamard128(v, n);
++    for (int b = 0; b < n / kExl3Had; ++b) {
++        const float* vb = v + b * kExl3Had;
++        float amax = 0.0f;
++        for (int i = 0; i < kExl3Had; ++i) amax = std::fmax(amax, std::fabs(vb[i]));
++        const bool live = amax >= kExl3MinAmax;
++        const float inv = live ? 16384.0f / amax : 0.0f;
++        a.d[b] = live ? amax / 16384.0f : 0.0f;
++        for (int i = 0; i < kExl3Had; ++i) a.qi[b * kExl3Had + i] = (int16_t) std::lrintf(vb[i] * inv);
++    }
++}
++
++void stq_finish(float* v, const uint16_t* svh, int r0, int r1) {
++    hadamard128(v + r0, r1 - r0);
++    for (int i = r0; i < r1; ++i) v[i] *= h2f(svh[i]);
++}
++
++}  // namespace basalt::kernels::cpu
+diff --git a/tests/dsv41/stq_gpu_bench.cu b/tests/dsv41/stq_gpu_bench.cu
+new file mode 100644
+index 000000000..b03feadcf
+--- /dev/null
++++ b/tests/dsv41/stq_gpu_bench.cu
+@@ -0,0 +1,260 @@
++// tests/dsv41/stq_gpu_bench.cu - STQ-Trellis PAIR1 single-token expert matvec on a Pascal GPU (sm_61, CUDA cores, no
++// tensor cores, no FP16 arithmetic): our own kernel, not Basalt's (Basalt's GPU kernels need sm_80+ MMA).  Decodes the
++// pair-major tiles (Basalt/Sushi PAIR1 format, MIT) and multiplies by an H-rotated F32 activation.  Two decodes:
++//   cvt: the two FP16 halves converted (F2F) and added in F32 - the halves' exact sum, as Basalt's CPU kernels;
++//   int: the same exact sum with integer ops only (Basalt's half_signed_from_raw) and one magic-number float conversion.
++// 6 experts x gate/up/down a launch set, as one layer of the engine's token path; the time of 40 layers.  --check
++// compares one matrix against a host double reference.
++//   stq_gpu_bench [--n 28] [--dev 0] [--check]
++#include <cuda_fp16.h>
++#include <cuda_runtime.h>
++
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <random>
++#include <string>
++#include <vector>
++
++#define CK(x) do { cudaError_t e_ = (x); if (e_ != cudaSuccess) { std::printf("CUDA error %s at %d\n", cudaGetErrorString(e_), __LINE__); std::exit(2); } } while (0)
++
++struct Row { uint32_t mult, rot, mask0, mask1; };
++static const Row kRows[21] = {   // Sushi's PAIR1_ROWS (src/exl3/expert_exl3.zig, MIT), n = 24, 26, .., 64
++    {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},   {0x58F41BF3u, 3, 0x8ED78C13u, 0x8EEE8C03u},
++    {0x7AA2BE15u, 3, 0x8ED78C13u, 0x8ECE8C03u},   {0x7B229E11u, 3, 0x8ED78C13u, 0x8ECE8C03u},
++    {0x3B22BE15u, 3, 0x8ED78C13u, 0x8ECE8C03u},   {0x46C63E17u, 19, 0x8F9A8E6Eu, 0x8E258FFEu},
++    {0x46C63E17u, 19, 0x8F9A8E6Eu, 0x8E258FFEu},  {0x46C63E17u, 19, 0x8E6E8F9Au, 0x8E258FFEu},
++    {0x46C63E17u, 19, 0x8F9A8E6Eu, 0x8E258FFEu},  {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},
++    {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},  {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},
++    {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},  {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},
++    {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},  {0xF75D60FFu, 19, 0x8E6E8F9Au, 0x8E258FFEu},
++    {0x82439F67u, 19, 0x8E6E8F9Au, 0x8E258FAEu},  {0xE2C7FC0Du, 19, 0x8F408FB0u, 0x8F918F89u},
++    {0xE2C7FC0Du, 19, 0x8F408FA0u, 0x8F118FC9u},  {0xE2C7FC0Du, 19, 0x8F408FA0u, 0x8F118FC9u},
++    {0xE2C7FC0Du, 19, 0x8F408FA0u, 0x8F118FC9u},
++};
++
++__device__ __forceinline__ float half_pair_sum_cvt(uint32_t h) {
++    const float2 f = __half22float2(*reinterpret_cast<const __half2*>(&h));
++    return f.x + f.y;
++}
++// exact |h| * 2^24 of a masked half (exponent bits 14..12 clear), signed; Basalt's half_signed_from_raw
++__device__ __forceinline__ int half_int(uint32_t raw16, uint32_t mabs) {
++    const int x = (int) (raw16 & mabs);
++    const int u = x + max(x - 2048, 0);
++    const int mag = u + max(u - 4096, 0);
++    return (raw16 & 0x8000u) ? -mag : mag;
++}
++
++// grid (OT/2, experts); 128 threads; a thread takes tile pairs kt = tid, tid + 128, ..: two tiles (outputs 32 p .. 32 p + 31)
++// of 16 inputs.  y[e][o] = sum_k inner[o][k] x[e][k] (times 4096 for the int path's scale, folded into `scale`).
++template <int N, bool INT>
++__global__ void __launch_bounds__(128) stq_mv(const uint8_t* __restrict__ w, size_t w_stride, int n_in,
++                                              const float* __restrict__ x, size_t x_stride, float* __restrict__ y,
++                                              size_t y_stride, Row r, float scale) {
++    constexpr int NW = N / 2;   // uint32 words a tile
++    const int e = blockIdx.y, p = blockIdx.x, it = n_in / 16;
++    const uint8_t* we = w + (size_t) e * w_stride + (size_t) p * it * 4 * N;
++    const float* xe = x + (size_t) e * x_stride;
++    float acc[32];
++#pragma unroll
++    for (int i = 0; i < 32; ++i) acc[i] = 0.0f;
++    const uint32_t rot = r.rot, m1 = r.mask1, m0 = r.mask0;
++    for (int kt = threadIdx.x; kt < it; kt += 128) {
++        float xv[16];
++        const float4* x4 = reinterpret_cast<const float4*>(xe + 16 * kt);
++#pragma unroll
++        for (int q = 0; q < 4; ++q) {
++            const float4 v = __ldg(x4 + q);
++            xv[4 * q] = v.x; xv[4 * q + 1] = v.y; xv[4 * q + 2] = v.z; xv[4 * q + 3] = v.w;
++        }
++        uint32_t wd[2 * NW];
++        const uint32_t* src = reinterpret_cast<const uint32_t*>(we + (size_t) kt * 4 * N);
++#pragma unroll
++        for (int i = 0; i < 2 * NW; ++i) wd[i] = __ldg(src + i);
++#pragma unroll
++        for (int t = 0; t < 2; ++t) {
++#pragma unroll
++            for (int j = 0; j < 128; ++j) {
++                constexpr int dummy = 0;
++                (void) dummy;
++                const int en = ((2 * j + 2) * N) >> 4;
++                const int hi = (en - 1) / 32, lo = (hi + NW - 1) % NW, sh = (hi + 1) * 32 - en;
++                const uint32_t cw = __funnelshift_r(wd[t * NW + hi], wd[t * NW + lo], sh) & 0xffffu;
++                const uint32_t prod = cw * r.mult;
++                const uint32_t rp = (prod << rot) | (prod >> (32 - rot));
++                float w0, w1;
++                if (INT) {
++                    const uint32_t a = prod & m0, b = rp & m1;
++                    w0 = (float) (half_int(a & 0xffffu, 0x0fffu) + half_int(a >> 16, 0x0fffu));
++                    w1 = (float) (half_int(b & 0xffffu, 0x0fffu) + half_int(b >> 16, 0x0fffu));
++                } else {
++                    w0 = half_pair_sum_cvt(prod & m0);
++                    w1 = half_pair_sum_cvt(rp & m1);
++                }
++                const int in = 2 * ((j / 4) % 4) + 8 * (j % 2), out = j / 16 + 8 * ((j % 4) / 2);
++                acc[16 * t + out] = fmaf(w0, xv[in], acc[16 * t + out]);
++                acc[16 * t + out] = fmaf(w1, xv[in + 1], acc[16 * t + out]);
++            }
++        }
++    }
++    __shared__ float red[128][33];
++#pragma unroll
++    for (int i = 0; i < 32; ++i) red[threadIdx.x][i] = acc[i];
++    __syncthreads();
++    if (threadIdx.x < 32) {
++        float s = 0.0f;
++        for (int i = 0; i < 128; ++i) s += red[i][threadIdx.x];
++        y[(size_t) e * y_stride + 32 * p + threadIdx.x] = s * scale;
++    }
++}
++
++// the output side: v = H(v) per 128 values (svh = 1 here), one block a 128-block
++__global__ void had128(float* v, size_t stride) {
++    __shared__ float s[128];
++    float* b = v + (size_t) blockIdx.y * stride + 128 * blockIdx.x;
++    s[threadIdx.x] = b[threadIdx.x];
++    __syncthreads();
++    for (int h = 1; h < 128; h *= 2) {
++        const int i = threadIdx.x;
++        float val = s[i], o = s[i ^ h];
++        __syncthreads();
++        s[i] = (i & h) ? o - val : val + o;
++        __syncthreads();
++    }
++    b[threadIdx.x] = s[threadIdx.x] * 0.08838834764831845f;
++}
++
++template <int N, bool INT>
++void launch(const uint8_t* w, size_t ws, int n_in, int n_out, const float* x, size_t xs, float* y, size_t ys, int ne,
++            cudaStream_t st) {
++    const Row& r = kRows[(N - 24) / 2];
++    Row rr = r;
++    if (INT && r.rot == 19) rr.mask1 = (r.mask1 >> 16) | (r.mask1 << 16), rr.rot = 3;   // Basalt's rot 19 -> 3 trick
++    stq_mv<N, INT><<<dim3(n_out / 32, ne), 128, 0, st>>>(w, ws, n_in, x, xs, y, ys, INT ? rr : r, INT ? 1.0f / 16777216.0f : 1.0f);
++    had128<<<dim3(n_out / 128, ne), 128, 0, st>>>(y, ys);
++}
++
++static uint16_t hbits(float f) { __half h = __float2half_rn(f); uint16_t b; std::memcpy(&b, &h, 2); return b; }
++static float hval(uint16_t b) { __half h; std::memcpy(&h, &b, 2); return __half2float(h); }
++
++template <int N>
++int run(int dev, bool check) {
++    CK(cudaSetDevice(dev));
++    cudaDeviceProp pr;
++    CK(cudaGetDeviceProperties(&pr, dev));
++    constexpr int E = 5120, FF = 2304, NE = 6, L = 40;
++    const size_t gb = (size_t) E * FF * N / 128, blob = 3 * gb;
++    // 40 layers x 6 experts of distinct memory, more than the L2 holds
++    const size_t total = blob * NE * L;
++    std::vector<uint8_t> h(total);
++    std::mt19937_64 rng(11);
++    for (size_t i = 0; i < total; i += 8) { const uint64_t v = rng(); std::memcpy(&h[i], &v, std::min<size_t>(8, total - i)); }
++    uint8_t* dw;
++    CK(cudaMalloc(&dw, total));
++    CK(cudaMemcpy(dw, h.data(), total, cudaMemcpyHostToDevice));
++    float *dx, *dh, *dy;
++    CK(cudaMalloc(&dx, sizeof(float) * E * NE));
++    CK(cudaMalloc(&dh, sizeof(float) * 2 * FF * NE));
++    CK(cudaMalloc(&dy, sizeof(float) * E * NE));
++    std::vector<float> hx((size_t) E * NE);
++    for (auto& v : hx) v = std::sin(0.1f * (float) (rng() % 1000));
++    CK(cudaMemcpy(dx, hx.data(), hx.size() * 4, cudaMemcpyHostToDevice));
++    cudaStream_t st;
++    CK(cudaStreamCreate(&st));
++    if (check) {
++        // gate of expert 0 of layer 0 vs a host double reference on the inner weights (exact halves), then H
++        for (int v = 0; v < 2; ++v) {
++            if (v == 0) launch<N, false>(dw, blob, E, FF, dx, E, dh, 2 * FF, 1, st);
++            else launch<N, true>(dw, blob, E, FF, dx, E, dh, 2 * FF, 1, st);
++            std::vector<float> got(FF);
++            CK(cudaMemcpy(got.data(), dh, FF * 4, cudaMemcpyDeviceToHost));
++            const Row& r = kRows[(N - 24) / 2];
++            std::vector<double> ref(FF, 0.0);
++            const int it = E / 16;
++            for (int nt = 0; nt < FF / 16; ++nt)
++                for (int kt = 0; kt < it; ++kt) {
++                    const uint8_t* tile = h.data() + (size_t) ((nt / 2) * it + kt) * 4 * N + (size_t) (nt % 2) * 2 * N;
++                    for (int j = 0; j < 128; ++j) {
++                        const int en = ((2 * j + 2) * N) >> 4, nw = N / 2, hi = (en - 1) / 32, lo = (hi + nw - 1) % nw;
++                        uint32_t a, b;
++                        std::memcpy(&a, tile + 4 * lo, 4);
++                        std::memcpy(&b, tile + 4 * hi, 4);
++                        const uint32_t cw = (uint32_t) ((((uint64_t) a << 32) | b) >> ((hi + 1) * 32 - en)) & 0xffffu;
++                        const uint32_t prod = cw * r.mult, rp = (prod << r.rot) | (prod >> (32 - r.rot));
++                        const uint32_t h0 = prod & r.mask0, h1 = rp & r.mask1;
++                        const double w0 = (double) hval(h0 & 0xffff) + hval(h0 >> 16), w1 = (double) hval(h1 & 0xffff) + hval(h1 >> 16);
++                        const int in = 2 * ((j / 4) % 4) + 8 * (j % 2), out = j / 16 + 8 * ((j % 4) / 2);
++                        ref[16 * nt + out] += w0 * hx[16 * kt + in] + w1 * hx[16 * kt + in + 1];
++                    }
++                }
++            for (int b = 0; b < FF; b += 128) {   // H on the reference
++                for (int hh = 1; hh < 128; hh *= 2)
++                    for (int i = 0; i < 128; i += 2 * hh)
++                        for (int k = i; k < i + hh; ++k) { const double p = ref[b + k], q = ref[b + k + hh]; ref[b + k] = p + q; ref[b + k + hh] = p - q; }
++                for (int i = 0; i < 128; ++i) ref[b + i] /= std::sqrt(128.0);
++            }
++            double num = 0, den = 0;
++            for (int i = 0; i < FF; ++i) { num += (got[i] - ref[i]) * (got[i] - ref[i]); den += ref[i] * ref[i]; }
++            std::printf("check n=%d %s decode: GPU vs host double reference rel RMS %.3e%s\n", N, v ? "int" : "cvt",
++                        std::sqrt(num / den), std::sqrt(num / den) < 1e-5 ? " OK" : " FAIL");
++        }
++        return 0;
++    }
++    auto token = [&](bool INT) {   // 40 layers: gate+up (one launch each), down
++        for (int l = 0; l < L; ++l) {
++            const uint8_t* base = dw + (size_t) l * NE * blob;
++            if (INT) {
++                launch<N, true>(base, blob, E, FF, dx, E, dh, 2 * FF, NE, st);
++                launch<N, true>(base + gb, blob, E, FF, dx, E, dh + FF, 2 * FF, NE, st);
++                launch<N, true>(base + 2 * gb, blob, FF, E, dh, 2 * FF, dy, E, NE, st);
++            } else {
++                launch<N, false>(base, blob, E, FF, dx, E, dh, 2 * FF, NE, st);
++                launch<N, false>(base + gb, blob, E, FF, dx, E, dh + FF, 2 * FF, NE, st);
++                launch<N, false>(base + 2 * gb, blob, FF, E, dh, 2 * FF, dy, E, NE, st);
++            }
++        }
++    };
++    cudaEvent_t e0, e1;
++    CK(cudaEventCreate(&e0));
++    CK(cudaEventCreate(&e1));
++    for (int v = 0; v < 2; ++v) {
++        for (int i = 0; i < 20; ++i) token(v == 1);   // warm-up, clocks up
++        float best = 1e30f;
++        for (int rep = 0; rep < 5; ++rep) {
++            CK(cudaEventRecord(e0, st));
++            for (int i = 0; i < 10; ++i) token(v == 1);
++            CK(cudaEventRecord(e1, st));
++            CK(cudaEventSynchronize(e1));
++            float ms;
++            CK(cudaEventElapsedTime(&ms, e0, e1));
++            best = std::min(best, ms / 10);
++        }
++        CK(cudaGetLastError());
++        const double per_exp = best * 1e3 / (NE * L);
++        std::printf("%s n=%d (%.3f bpw) %s decode: 6 experts x 40 layers %.2f ms/token, %.1f us an expert, %.1f GB/s of "
++                    "weights, %.3f Tweights/s\n", pr.name, N, N / 16.0, v ? "int" : "cvt", best, per_exp,
++                    blob / per_exp / 1e3, 3.0 * E * FF / per_exp / 1e6);
++    }
++    return 0;
++}
++
++int main(int argc, char** argv) {
++    int n = 28, dev = 0;
++    bool check = false;
++    for (int i = 1; i < argc; ++i) {
++        const std::string a = argv[i];
++        if (a == "--n" && i + 1 < argc) n = std::atoi(argv[++i]);
++        else if (a == "--dev" && i + 1 < argc) dev = std::atoi(argv[++i]);
++        else if (a == "--check") check = true;
++    }
++    switch (n) {
++        case 24: return run<24>(dev, check);
++        case 28: return run<28>(dev, check);
++        case 32: return run<32>(dev, check);
++        case 40: return run<40>(dev, check);
++        default: std::printf("n %d not built (24, 28, 32, 40)\n", n); return 1;
++    }
++}
+diff --git a/tests/dsv41/stq_lane_bench.cpp b/tests/dsv41/stq_lane_bench.cpp
+new file mode 100644
+index 000000000..e8aa714a8
+--- /dev/null
++++ b/tests/dsv41/stq_lane_bench.cpp
+@@ -0,0 +1,316 @@
++// tests/dsv41/stq_lane_bench.cpp - one DeepSeek-V4.1-Flash routed expert (5120 -> 2304 -> 5120) on the CPU lane, one
++// token, by format: the pack's i-quants (Strata's rows), Strata's EXL3 mul1 (vendor/exl3_cpu.cpp) and Basalt's STQ
++// PAIR1 AVX2 rows (vendor/stq_pair_avx2.cpp).  Random weights, more experts than the caches hold, the engine's pool
++// (a worker on every core but the caller's).  Prints ms an expert on one thread and on the pool, and GB/s of weights.
++// --check: PAIR1 AVX2 rows against the scalar dequantized reference on one matrix.
++//
++//   stq_lane_bench [--threads 7] [--experts 24] [--check]
++#include "../../src/dsv41/ds4_gguf_cpu.hpp"
++#include "../../src/dsv41/ds4_pool.hpp"
++#include "../../src/dsv41/vendor/stq_pair.hpp"
++#include "strata/dsv41/exl3_cpu.hpp"
++
++#include <algorithm>
++#include <chrono>
++#include <cmath>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <functional>
++#include <memory>
++#include <random>
++#include <string>
++#include <vector>
++
++namespace gg = strata::ds4::gguf;
++namespace kc = strata::dsv41k::cpu;
++namespace sp = basalt::kernels::cpu;
++using strata::ds4::Pool;
++
++namespace {
++
++constexpr int E = 5120, FF = 2304, RB = 64;
++constexpr float kLim = 10.0f;
++
++double now_ms() {
++    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count();
++}
++uint16_t f2h(float f) {
++    uint32_t u;
++    std::memcpy(&u, &f, 4);
++    const uint32_t s = (u >> 16) & 0x8000u;
++    const int e = (int) ((u >> 23) & 0xff) - 127 + 15;
++    const uint32_t m = (u >> 13) & 0x3ffu;
++    return (uint16_t) (s | (uint32_t) std::max(1, std::min(30, e)) << 10 | m);
++}
++float swiglu(float g, float u) {
++    g = std::min(g, kLim);
++    u = std::min(std::max(u, -kLim), kLim);
++    return g / (1.0f + std::exp(-g)) * u;
++}
++
++struct Bench {
++    std::string name;
++    size_t blob = 0;
++    int n_exp = 0;
++    std::vector<uint8_t> mem;
++    std::function<void(Pool&, int)> call;   // one token through expert e
++};
++
++std::vector<int> core_cpus() {
++    std::vector<int> first;
++    for (int c = 0; c < 1024; ++c) {
++        std::FILE* f = std::fopen(("/sys/devices/system/cpu/cpu" + std::to_string(c) + "/topology/thread_siblings_list").c_str(), "r");
++        if (f == nullptr) break;
++        int s0 = -1;
++        if (std::fscanf(f, "%d", &s0) != 1) s0 = c;
++        std::fclose(f);
++        if (s0 == c) first.push_back(c);
++    }
++    return first;
++}
++
++int iq_type(const std::string& s) {
++    if (s == "iq2_xxs") return 16;
++    if (s == "iq2_xs") return 17;
++    if (s == "iq1_m") return 29;
++    if (s == "iq1_s") return 19;
++    return -1;
++}
++
++// gate/up type tg, down td: the pack's per-layer mixes
++std::unique_ptr<Bench> make_iq(const std::string& name, int tg, int td, int n_exp) {
++    auto B = std::make_unique<Bench>();
++    B->name = name;
++    auto f = std::make_shared<gg::IqCpu>();
++    std::string err;
++    if (!gg::iq_cpu_fmt(tg, td, E, FF, *f, err)) {
++        std::printf("%s: not run (%s)\n", name.c_str(), err.c_str());
++        return nullptr;
++    }
++    const size_t g = (size_t) FF * f->gu_row, d = (size_t) E * f->d_row;
++    B->blob = 2 * g + d;
++    B->n_exp = n_exp;
++    B->mem.resize(B->blob * n_exp);
++    std::mt19937_64 rng(1234);
++    for (auto& v : B->mem) v = (uint8_t) (rng() & 0xff);
++    for (int e = 0; e < n_exp; ++e)
++        for (int r = 0; r < 3; ++r) {   // a sane F16 d at the start of every 256-value block
++            uint8_t* m = B->mem.data() + e * B->blob + (r == 0 ? 0 : r == 1 ? g : 2 * g);
++            const int rows = r < 2 ? FF : E, k = r < 2 ? E : FF;
++            const size_t rb = r < 2 ? f->gu_row : f->d_row, bb = rb / (size_t) (k / 256);
++            for (size_t b = 0; b + bb <= (size_t) rows * rb; b += bb) {
++                const uint16_t h = f2h(0.001f + 0.002f * (float) (rng() % 1000) / 1000.0f);
++                std::memcpy(m + b, &h, 2);
++            }
++        }
++    auto xq = std::make_shared<std::vector<uint8_t>>((size_t) E * 4), hq = std::make_shared<std::vector<uint8_t>>((size_t) E * 4);
++    auto h = std::make_shared<std::vector<float>>(FF), y = std::make_shared<std::vector<float>>(E), x = std::make_shared<std::vector<float>>(E);
++    for (int i = 0; i < E; ++i) (*x)[i] = 0.02f * std::sin(0.37f * (float) i);
++    Bench* b = B.get();
++    B->call = [=](Pool& pool, int e) {
++        const uint8_t* base = b->mem.data() + (size_t) e * b->blob;
++        gg::iq_cpu_quant(f->gu_act, x->data(), E, xq->data());
++        pool.run(FF / RB, [&](int j) {
++            const void* ap[1] = {xq->data()};
++            float* hp[1] = {h->data()};
++            gg::iq_cpu_gate_up(*f, base, base + g, ap, 1, hp, j * RB, (j + 1) * RB, kLim);
++        });
++        gg::iq_cpu_quant(f->d_act, h->data(), FF, hq->data());
++        pool.run(E / RB, [&](int j) {
++            const void* ap[1] = {hq->data()};
++            float* yp[1] = {y->data()};
++            gg::iq_cpu_down(*f, base + 2 * g, ap, 1, yp, j * RB, (j + 1) * RB);
++        });
++    };
++    return B;
++}
++
++std::vector<uint16_t> unit_scales(int n, std::mt19937_64& rng) {
++    std::vector<uint16_t> v(n);
++    for (auto& s : v) s = (rng() & 1) ? 0x3c00 : 0xbc00;   // +-1
++    return v;
++}
++
++// Strata's EXL3 mul1 experts at K bits (the engine's band kernels: 128 outputs a job)
++std::unique_ptr<Bench> make_exl3(int K, int n_exp) {
++    auto B = std::make_unique<Bench>();
++    B->name = "exl3_k" + std::to_string(K);
++    const size_t tg = (size_t) E / 16 * FF / 16 * 32 * K, td = tg;
++    B->blob = 2 * tg + td;
++    B->n_exp = n_exp;
++    B->mem.resize(B->blob * n_exp);
++    std::mt19937_64 rng(99);
++    for (size_t i = 0; i < B->mem.size(); i += 8) {
++        const uint64_t r = rng();
++        std::memcpy(B->mem.data() + i, &r, std::min<size_t>(8, B->mem.size() - i));
++    }
++    auto sg = std::make_shared<std::vector<uint16_t>>(unit_scales(E, rng)), vg = std::make_shared<std::vector<uint16_t>>(unit_scales(FF, rng));
++    auto x = std::make_shared<std::vector<float>>(E), xh = std::make_shared<std::vector<float>>(E), xh2 = std::make_shared<std::vector<float>>(E);
++    auto g = std::make_shared<std::vector<float>>(FF), u = std::make_shared<std::vector<float>>(FF), y = std::make_shared<std::vector<float>>(E);
++    for (int i = 0; i < E; ++i) (*x)[i] = 0.02f * std::sin(0.37f * (float) i);
++    Bench* b = B.get();
++    B->call = [=](Pool& pool, int e) {
++        const uint8_t* base = b->mem.data() + (size_t) e * b->blob;
++        kc::Exl3Part mg{(const uint32_t*) base, sg->data(), vg->data(), E, FF, K};
++        kc::Exl3Part mu{(const uint32_t*) (base + tg), sg->data(), vg->data(), E, FF, K};
++        kc::Exl3Part md{(const uint32_t*) (base + 2 * tg), vg->data(), sg->data(), FF, E, K};
++        const float sx = kc::exl3_cpu_prepare(mg, x->data(), xh->data());
++        pool.run(2 * FF / 128, [&](int j) {
++            if (j < FF / 128) kc::exl3_cpu_band(mg, xh->data(), sx, j * 128, g->data() + j * 128);
++            else kc::exl3_cpu_band(mu, xh->data(), sx, (j - FF / 128) * 128, u->data() + (j - FF / 128) * 128);
++        });
++        for (int i = 0; i < FF; ++i) (*g)[i] = swiglu((*g)[i], (*u)[i]);
++        const float sh = kc::exl3_cpu_prepare(md, g->data(), xh2->data());
++        pool.run(E / 128, [&](int j) { kc::exl3_cpu_band(md, xh2->data(), sh, j * 128, y->data() + j * 128); });
++    };
++    return B;
++}
++
++// Basalt's STQ PAIR1 rows at rate n (n/16 bits a weight), gate/up and down alike; 64 rows a job
++std::unique_ptr<Bench> make_stq(int n, int n_exp) {
++    auto B = std::make_unique<Bench>();
++    char nm[32];
++    std::snprintf(nm, sizeof nm, "stq_n%d(%.3fbpw)", n, n / 16.0);
++    B->name = nm;
++    const size_t tg = sp::stq_pair_matrix_bytes(n, E, FF), td = tg;
++    B->blob = 2 * tg + td;
++    B->n_exp = n_exp;
++    B->mem.resize(B->blob * n_exp);
++    std::mt19937_64 rng(7);
++    for (size_t i = 0; i < B->mem.size(); i += 8) {
++        const uint64_t r = rng();
++        std::memcpy(B->mem.data() + i, &r, std::min<size_t>(8, B->mem.size() - i));
++    }
++    auto sg = std::make_shared<std::vector<uint16_t>>(unit_scales(E, rng)), vg = std::make_shared<std::vector<uint16_t>>(unit_scales(FF, rng));
++    auto ag = std::make_shared<sp::Exl3Act>(), ad = std::make_shared<sp::Exl3Act>();
++    auto x = std::make_shared<std::vector<float>>(E), g = std::make_shared<std::vector<float>>(FF),
++         u = std::make_shared<std::vector<float>>(FF), y = std::make_shared<std::vector<float>>(E);
++    for (int i = 0; i < E; ++i) (*x)[i] = 0.02f * std::sin(0.37f * (float) i);
++    Bench* b = B.get();
++    B->call = [=](Pool& pool, int e) {
++        const uint8_t* base = b->mem.data() + (size_t) e * b->blob;
++        sp::stq_prep(x->data(), sg->data(), E, *ag);   // (gate and up share suh here; the format has one each)
++        const sp::Exl3Act* ap[1] = {ag.get()};
++        pool.run(2 * FF / RB, [&](int j) {
++            const bool up = j >= FF / RB;
++            const int r0 = (j % (FF / RB)) * RB;
++            float* op[1] = {up ? u->data() : g->data()};
++            sp::exl3_detail::stq_rows_avx2(n, base + (up ? tg : 0), E, ap, 1, op, r0, r0 + RB);
++        });
++        sp::stq_finish(g->data(), vg->data(), 0, FF);
++        sp::stq_finish(u->data(), vg->data(), 0, FF);
++        for (int i = 0; i < FF; ++i) (*g)[i] = swiglu((*g)[i], (*u)[i]);
++        sp::stq_prep(g->data(), vg->data(), FF, *ad);
++        const sp::Exl3Act* dp[1] = {ad.get()};
++        pool.run(E / RB, [&](int j) {
++            float* op[1] = {y->data()};
++            sp::exl3_detail::stq_rows_avx2(n, base + 2 * tg, FF, dp, 1, op, j * RB, (j + 1) * RB);
++        });
++        sp::stq_finish(y->data(), sg->data(), 0, E);
++    };
++    return B;
++}
++
++double time_expert(Bench& B, Pool& pool) {
++    int e = 0;
++    for (const double t0 = now_ms(); now_ms() - t0 < 100.0;) B.call(pool, (e++) % B.n_exp);
++    double best = 1e30;
++    for (int round = 0; round < 5; ++round) {
++        std::vector<double> t;
++        for (int k = 0; k < 8; ++k) {
++            const double t0 = now_ms();
++            B.call(pool, (e++) % B.n_exp);
++            t.push_back(now_ms() - t0);
++        }
++        std::sort(t.begin(), t.end());
++        best = std::min(best, t[t.size() / 2]);
++    }
++    return best;
++}
++
++int check_stq(int n) {
++    std::mt19937_64 rng(5);
++    const int K = E, N = FF;
++    std::vector<uint8_t> w(sp::stq_pair_matrix_bytes(n, K, N));
++    for (auto& v : w) v = (uint8_t) rng();
++    std::vector<uint16_t> one(K, 0x3c00);
++    std::vector<float> x(K), inner((size_t) N * K), out(N);
++    for (int i = 0; i < K; ++i) x[i] = std::sin(0.11f * i) + 0.01f * (float) (rng() % 100);
++    auto a = std::make_unique<sp::Exl3Act>();
++    sp::stq_prep(x.data(), one.data(), K, *a);
++    const sp::Exl3Act* ap[1] = {a.get()};
++    float* op[1] = {out.data()};
++    sp::exl3_detail::stq_rows_avx2(n, w.data(), K, ap, 1, op, 0, N);
++    sp::stq_dequant_inner(n, w.data(), K, N, inner.data(), true);
++    // reference: inner . H(x) in double from the same float H(x) the prep quantized (recomputed unquantized)
++    std::vector<float> xh(K);
++    for (int b = 0; b < K / 128; ++b)
++        for (int i = 0; i < 128; ++i) xh[b * 128 + i] = a->qi[b * 128 + i] * a->d[b];
++    double maxrel = 0, num = 0, den = 0;
++    for (int r = 0; r < N; ++r) {
++        double s = 0;
++        for (int k = 0; k < K; ++k) s += (double) inner[(size_t) r * K + k] * xh[k];
++        num += (s - out[r]) * (s - out[r]);
++        den += s * s;
++        maxrel = std::max(maxrel, std::fabs(s - out[r]) / (std::fabs(s) + 1e-3));
++    }
++    const double rel = std::sqrt(num / den);
++    // the same against the FP16-rounded halfSumScaled weights (what a GPU decode gives): at most half an FP16 step a weight
++    std::vector<float> inner16((size_t) N * K);
++    sp::stq_dequant_inner(n, w.data(), K, N, inner16.data(), false);
++    double n16 = 0;
++    for (int r = 0; r < N; ++r) {
++        double s = 0, s16 = 0;
++        for (int k = 0; k < K; ++k) {
++            s += (double) inner[(size_t) r * K + k] * xh[k];
++            s16 += (double) inner16[(size_t) r * K + k] * xh[k];
++        }
++        n16 += (s16 - out[r]) * (s16 - out[r]);
++    }
++    std::printf("check stq n=%d, %d x %d: AVX2 rows vs scalar reference (exact halves) rel RMS %.3e%s; vs FP16-rounded "
++                "weights %.3e\n", n, K, N, rel, rel < 1e-5 ? " OK" : " FAIL", std::sqrt(n16 / den));
++    return rel < 1e-5 ? 0 : 1;
++}
++
++}  // namespace
++
++int main(int argc, char** argv) {
++    int threads = 7, n_exp = 24;
++    bool check = false;
++    for (int i = 1; i < argc; ++i) {
++        const std::string a = argv[i];
++        if (a == "--threads" && i + 1 < argc) threads = std::atoi(argv[++i]);
++        else if (a == "--experts" && i + 1 < argc) n_exp = std::atoi(argv[++i]);
++        else if (a == "--check") check = true;
++    }
++    if (check) {
++        int bad = 0;
++        for (int n : {24, 28, 32, 40, 64}) bad += check_stq(n);
++        return bad;
++    }
++    const std::vector<int> cores = core_cpus();
++    std::vector<int> pin(cores.begin() + 1, cores.end());
++    Pool pool1(0, {}, 20000);
++    Pool pooln(threads - 1, pin, 20000);
++    cpu_set_t set;
++    CPU_ZERO(&set);
++    CPU_SET(cores[0], &set);
++    sched_setaffinity(0, sizeof set, &set);
++    std::printf("%d threads (%zu physical cores), %d experts a format\n", threads, cores.size(), n_exp);
++    std::vector<std::unique_ptr<Bench>> all;
++    all.push_back(make_iq("iq2_xxs/iq2_xxs", 16, 16, n_exp));
++    all.push_back(make_iq("iq1_m/iq1_m", 29, 29, n_exp));
++    all.push_back(make_iq("iq2_xs/iq2_xs", 17, 17, n_exp));
++    all.push_back(make_exl3(2, n_exp));
++    for (int n : {24, 28, 32, 40}) all.push_back(make_stq(n, n_exp));
++    std::printf("%-22s %9s %12s %12s %10s\n", "format", "MB/expert", "1 thread ms", "pool ms", "pool GB/s");
++    for (auto& B : all) {
++        if (!B) continue;
++        const double t1 = time_expert(*B, pool1), tn = time_expert(*B, pooln);
++        std::printf("%-22s %9.2f %12.3f %12.3f %10.2f\n", B->name.c_str(), B->blob / 1e6, t1, tn, B->blob / tn / 1e6);
++        B->mem.clear();
++        B->mem.shrink_to_fit();
++    }
++    return 0;
++}
+diff --git a/third_party/basalt-stq/NOTICE.md b/third_party/basalt-stq/NOTICE.md
+new file mode 100644
+index 000000000..bc912bef3
+--- /dev/null
++++ b/third_party/basalt-stq/NOTICE.md
+@@ -0,0 +1,71 @@
++# Basalt / Sushi STQ-Trellis (PAIR1) code in this branch
++
++- src/dsv41/vendor/stq_pair_avx2.cpp: Basalt src/kernels/cpu/stq_pair_avx2.cpp (https://github.com/jesdga95/basalt, commit f6cca213a1edadd10463e826989e29a6a515d859, MIT), includes and one log call changed.
++- src/dsv41/vendor/stq_pair_cpu.cpp, stq_pair.hpp: ported from Basalt src/kernels/cpu/stq_pair_cpu.cpp, exl3_cpu.cpp and include/basalt/kernels/cpu/exl3_cpu.hpp (same commit, MIT).
++- The PAIR1 codebook constants (PAIR1_ROWS), the pair-major tile order and the pair permutation are Sushi's (https://github.com/beamivalice/sushi, src/exl3/expert_exl3.zig, MIT; Basalt pins commit 1334bb2d5f65d4ee8344d8259c5d97b402fb4a01), as Basalt's THIRD_PARTY_LICENSES says.
++- The trellis format underneath (16x16 tail-biting tiles, Hadamard-128, suh/svh) is ExLlamaV3's (https://github.com/turboderp-org/exllamav3, MIT).
++- tests/dsv41/stq_gpu_bench.cu is ours (no Basalt GPU code: Basalt's PAIR1 GPU kernels use sm_80+ tensor-core MMA).
++
++## Basalt LICENSE
++
++```
++MIT License
++
++Copyright (c) 2026 Jesús Gulfo
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
++```
++
++## Sushi LICENSE
++
++```
++MIT License
++
++Copyright (c) 2026 Theinruj Toranavikrai
++Copyright (c) 2026 David Dalcu
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
++
++-------------------------------------------------------------------------------
++
++The MIT terms above cover sushi's own code, including the code it inherits from
++mlx-serve (https://github.com/ddalcu/mlx-serve). This distribution also includes
++third-party software under its own licenses, including the Apache License 2.0,
++the BSD 3-Clause License, and further MIT-licensed components. Those licenses
++continue to apply to those portions.
++
++See NOTICE for the list and the required attributions, and LICENSE-APACHE-2.0
++for the text of the Apache License, Version 2.0.
++```
+-- 
+2.56.1
+

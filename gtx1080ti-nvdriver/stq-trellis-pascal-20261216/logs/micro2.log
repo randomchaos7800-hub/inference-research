@@ -1,0 +1,18 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: home1 STQ-Trellis microbench (int-decode scale fix) 2026-12-16T11:09:16-08:00
+== 11:09:16 fix-check-n28
+check n=28 cvt decode: GPU vs host double reference rel RMS 2.567e-07 OK
+check n=28 int decode: GPU vs host double reference rel RMS 2.567e-07 OK
+   rc 0
+== 11:09:17 fix-check-n40
+check n=40 cvt decode: GPU vs host double reference rel RMS 2.421e-07 OK
+check n=40 int decode: GPU vs host double reference rel RMS 2.421e-07 OK
+   rc 0
+== 11:09:19 fix-stq-n28
+NVIDIA GeForce GTX 1080 Ti n=28 (1.750 bpw) cvt decode: 6 experts x 40 layers 43.94 ms/token, 183.1 us an expert, 42.3 GB/s of weights, 0.193 Tweights/s
+NVIDIA GeForce GTX 1080 Ti n=28 (1.750 bpw) int decode: 6 experts x 40 layers 128.81 ms/token, 536.7 us an expert, 14.4 GB/s of weights, 0.066 Tweights/s
+   rc 0
+== 11:09:32 done
+GPU_OWNER: free 2026-12-16T11:09:32-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+== 11:09:40 trap: GPU freed

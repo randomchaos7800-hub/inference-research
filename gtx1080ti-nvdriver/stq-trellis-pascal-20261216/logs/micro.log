@@ -1,0 +1,73 @@
+Stopping llama-qwen4.service...
+GPU_OWNER: home1 STQ-Trellis microbench 2026-12-16T11:07:03-08:00
+== 11:07:03 start
+ 11:07:03  up 15:03,  3 users,  load average: 0.86, 0.40, 0.20
+Failed to initialize NVML: GPU access blocked by the operating system
+== 11:07:03 CPU lane (quiet box, GPUs idle)
+check stq n=24, 5120 x 2304: AVX2 rows vs scalar reference (exact halves) rel RMS 1.336e-07 OK; vs FP16-rounded weights 2.397e-04
+check stq n=28, 5120 x 2304: AVX2 rows vs scalar reference (exact halves) rel RMS 1.376e-07 OK; vs FP16-rounded weights 2.437e-04
+check stq n=32, 5120 x 2304: AVX2 rows vs scalar reference (exact halves) rel RMS 1.346e-07 OK; vs FP16-rounded weights 2.437e-04
+check stq n=40, 5120 x 2304: AVX2 rows vs scalar reference (exact halves) rel RMS 1.363e-07 OK; vs FP16-rounded weights 1.925e-04
+check stq n=64, 5120 x 2304: AVX2 rows vs scalar reference (exact halves) rel RMS 1.342e-07 OK; vs FP16-rounded weights 4.740e-05
+7 threads (8 physical cores), 24 experts a format
+format                 MB/expert  1 thread ms      pool ms  pool GB/s
+iq2_xxs/iq2_xxs             9.12        2.880        0.498      18.33
+iq1_m/iq1_m                 7.74        3.490        0.598      12.94
+iq2_xs/iq2_xs              10.23        2.979        0.526      19.44
+exl3_k2                     8.85        3.798        0.667      13.26
+stq_n24(1.500bpw)           6.64        5.993        1.037       6.40
+stq_n28(1.750bpw)           7.74        6.020        1.042       7.43
+stq_n32(2.000bpw)           8.85        6.207        1.068       8.29
+stq_n40(2.500bpw)          11.06        6.091        1.059      10.45
+7 threads (8 physical cores), 24 experts a format
+format                 MB/expert  1 thread ms      pool ms  pool GB/s
+iq2_xxs/iq2_xxs             9.12        2.866        0.498      18.33
+iq1_m/iq1_m                 7.74        3.446        0.598      12.94
+iq2_xs/iq2_xs              10.23        2.980        0.525      19.47
+exl3_k2                     8.85        3.790        0.666      13.29
+stq_n24(1.500bpw)           6.64        5.989        1.038       6.40
+stq_n28(1.750bpw)           7.74        6.032        1.043       7.43
+stq_n32(2.000bpw)           8.85        6.189        1.066       8.30
+stq_n40(2.500bpw)          11.06        6.083        1.058      10.45
+== 11:07:14 gpu-check-n28
+check n=28 cvt decode: GPU vs host double reference rel RMS 2.567e-07 OK
+check n=28 int decode: GPU vs host double reference rel RMS 4.095e+03 FAIL
+   rc 0
+== 11:07:15 gpu-check-n40
+check n=40 cvt decode: GPU vs host double reference rel RMS 2.421e-07 OK
+check n=40 int decode: GPU vs host double reference rel RMS 4.095e+03 FAIL
+   rc 0
+== 11:07:17 gpu-stq-n24
+NVIDIA GeForce GTX 1080 Ti n=24 (1.500 bpw) cvt decode: 6 experts x 40 layers 40.04 ms/token, 166.8 us an expert, 39.8 GB/s of weights, 0.212 Tweights/s
+NVIDIA GeForce GTX 1080 Ti n=24 (1.500 bpw) int decode: 6 experts x 40 layers 113.88 ms/token, 474.5 us an expert, 14.0 GB/s of weights, 0.075 Tweights/s
+   rc 0
+== 11:07:29 gpu-stq-n28
+NVIDIA GeForce GTX 1080 Ti n=28 (1.750 bpw) cvt decode: 6 experts x 40 layers 43.94 ms/token, 183.1 us an expert, 42.3 GB/s of weights, 0.193 Tweights/s
+NVIDIA GeForce GTX 1080 Ti n=28 (1.750 bpw) int decode: 6 experts x 40 layers 128.76 ms/token, 536.5 us an expert, 14.4 GB/s of weights, 0.066 Tweights/s
+   rc 0
+== 11:07:42 gpu-stq-n32
+NVIDIA GeForce GTX 1080 Ti n=32 (2.000 bpw) cvt decode: 6 experts x 40 layers 47.30 ms/token, 197.1 us an expert, 44.9 GB/s of weights, 0.180 Tweights/s
+NVIDIA GeForce GTX 1080 Ti n=32 (2.000 bpw) int decode: 6 experts x 40 layers 137.74 ms/token, 573.9 us an expert, 15.4 GB/s of weights, 0.062 Tweights/s
+   rc 0
+== 11:07:56 gpu-stq-n40
+NVIDIA GeForce GTX 1080 Ti n=40 (2.500 bpw) cvt decode: 6 experts x 40 layers 61.29 ms/token, 255.4 us an expert, 43.3 GB/s of weights, 0.139 Tweights/s
+NVIDIA GeForce GTX 1080 Ti n=40 (2.500 bpw) int decode: 6 experts x 40 layers 163.74 ms/token, 682.2 us an expert, 16.2 GB/s of weights, 0.052 Tweights/s
+   rc 0
+== 11:08:13 gpu-iq
+bench IQ2_XXS 6 experts x 40 layers: gate/up 139 us, down 85 us, layer 224 us -> 245 GB/s, 0.95 Tw/s, 40 layers 8.9 ms/token
+bench IQ1_M   6 experts x 40 layers: gate/up 155 us, down 136 us, layer 291 us -> 160 GB/s, 0.73 Tw/s, 40 layers 11.6 ms/token
+bench IQ2_XS  6 experts x 40 layers: gate/up 183 us, down 95 us, layer 278 us -> 221 GB/s, 0.76 Tw/s, 40 layers 11.1 ms/token
+   rc 0
+== 11:08:13 gpu-stq-n28-r2
+NVIDIA GeForce GTX 1080 Ti n=28 (1.750 bpw) cvt decode: 6 experts x 40 layers 44.07 ms/token, 183.6 us an expert, 42.2 GB/s of weights, 0.193 Tweights/s
+NVIDIA GeForce GTX 1080 Ti n=28 (1.750 bpw) int decode: 6 experts x 40 layers 129.23 ms/token, 538.5 us an expert, 14.4 GB/s of weights, 0.066 Tweights/s
+   rc 0
+== 11:08:27 gpu-iq-r2
+bench IQ2_XXS 6 experts x 40 layers: gate/up 139 us, down 85 us, layer 224 us -> 245 GB/s, 0.95 Tw/s, 40 layers 8.9 ms/token
+bench IQ1_M   6 experts x 40 layers: gate/up 155 us, down 136 us, layer 291 us -> 159 GB/s, 0.73 Tw/s, 40 layers 11.6 ms/token
+bench IQ2_XS  6 experts x 40 layers: gate/up 183 us, down 95 us, layer 278 us -> 221 GB/s, 0.76 Tw/s, 40 layers 11.1 ms/token
+   rc 0
+== 11:08:27 done
+GPU_OWNER: free 2026-12-16T11:08:27-08:00
+READY: http://<lan-ip>:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+== 11:08:41 trap: GPU freed
