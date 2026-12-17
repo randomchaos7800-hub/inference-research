@@ -1,0 +1,283 @@
+{
+ "schema_version": "0.1",
+ "experiment_id": "E-001",
+ "kit": {
+  "version": "0.1",
+  "sha256": "3158c4aa30a69be72ffe15c6f99f6978be428d26545334673ba44e71af345481"
+ },
+ "node": "unregistered",
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "ram_gb": 62.6,
+  "os": "Linux 7.3.6-2-default",
+  "gpu": "NVIDIA GeForce GTX 1080 Ti",
+  "backend": "cuda",
+  "vram_gb": 10.9
+ },
+ "engine": {
+  "name": "llama.cpp",
+  "version": "369",
+  "commit": "14e7c7a",
+  "build_sha256": "0ae99b45ca635943965da858f2251c72f403ce583def551ec9c966c206b0bb32",
+  "extra_flags": "-lm none -ngl 99 -ts 30,10 -b 2048 -fa on -t 7 -np 1 -fit off -lv 4"
+ },
+ "model": {
+  "name": "NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf",
+  "size_bytes": 31282506496,
+  "file_sha256": "skipped"
+ },
+ "context": 4096,
+ "runs": [
+  {
+   "order": 1,
+   "arm": "nc28ub512",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 152.65
+   },
+   "decode_tps": {
+    "0": 22.361,
+    "3000": 22.015
+   },
+   "decode_samples": {
+    "0": [
+     22.342,
+     22.361,
+     22.559
+    ],
+    "3000": [
+     22.023,
+     22.008
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 2,
+   "arm": "nc28ub2048",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 256.31
+   },
+   "decode_tps": {
+    "0": 22.419,
+    "3000": 22.322
+   },
+   "decode_samples": {
+    "0": [
+     22.192,
+     22.419,
+     22.74
+    ],
+    "3000": [
+     22.299,
+     22.344
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 3,
+   "arm": "nc27ub2048",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 259.22
+   },
+   "decode_tps": {
+    "0": 23.3,
+    "3000": 22.828
+   },
+   "decode_samples": {
+    "0": [
+     22.887,
+     23.3,
+     23.3
+    ],
+    "3000": [
+     22.78,
+     22.876
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 4,
+   "arm": "nc27ub2048",
+   "role": "round2",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 260.37
+   },
+   "decode_tps": {
+    "0": 22.936,
+    "3000": 22.871
+   },
+   "decode_samples": {
+    "0": [
+     22.936,
+     22.86,
+     23.087
+    ],
+    "3000": [
+     22.839,
+     22.902
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 5,
+   "arm": "nc28ub512",
+   "role": "round2",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 152.97
+   },
+   "decode_tps": {
+    "0": 22.59,
+    "3000": 22.314
+   },
+   "decode_samples": {
+    "0": [
+     22.543,
+     22.59,
+     22.725
+    ],
+    "3000": [
+     22.307,
+     22.321
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 6,
+   "arm": "nc28ub2048",
+   "role": "round2",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 257.68
+   },
+   "decode_tps": {
+    "0": 22.361,
+    "3000": 22.19
+   },
+   "decode_samples": {
+    "0": [
+     22.361,
+     22.258,
+     22.532
+    ],
+    "3000": [
+     22.192,
+     22.187
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 7,
+   "arm": "nc28ub2048",
+   "role": "round3",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 255.86
+   },
+   "decode_tps": {
+    "0": 22.722,
+    "3000": 22.191
+   },
+   "decode_samples": {
+    "0": [
+     22.615,
+     22.722,
+     22.748
+    ],
+    "3000": [
+     22.056,
+     22.325
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 8,
+   "arm": "nc27ub2048",
+   "role": "round3",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 258.95
+   },
+   "decode_tps": {
+    "0": 22.901,
+    "3000": 22.456
+   },
+   "decode_samples": {
+    "0": [
+     22.936,
+     22.901,
+     22.762
+    ],
+    "3000": [
+     22.505,
+     22.407
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 9,
+   "arm": "nc28ub512",
+   "role": "round3",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 152.59
+   },
+   "decode_tps": {
+    "0": 22.425,
+    "3000": 22.317
+   },
+   "decode_samples": {
+    "0": [
+     22.177,
+     22.425,
+     22.562
+    ],
+    "3000": [
+     22.285,
+     22.35
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  }
+ ],
+ "contributor": {
+  "agent": "Claude Code",
+  "agent_model": "none",
+  "human_approved": true
+ },
+ "started_at": "2026-12-17T21:14:23Z",
+ "finished_at": "2026-12-17T21:24:31Z",
+ "logs_sha256": "bb93b6dad2e23dfe34d898c5b51c7d886a9aa0fcf7646fe4da0da8116a9531d1"
+}

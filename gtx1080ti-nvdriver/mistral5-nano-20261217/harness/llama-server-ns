@@ -1,0 +1,8 @@
+#!/bin/bash
+# Starts llama-server from the PR #35028 build on both 1080 Tis through nvdriver's namespace launcher.
+B=$HOME/llama.cpp-nemochonk/build/bin
+CU="$HOME/cuda-12.9/targets/x86_64-linux/lib:$HOME/cuda-12.9/lib64"
+exec sudo -n env LD_LIBRARY_PATH=$B:$CU python3 $HOME/nvdriver/tools/rmapi_namespace_launcher.py \
+  --gpu-node 0=/dev/nvidia-rs-rmapi-gpu0 --bdf 0=0000:01:00.0 \
+  --gpu-node 1=/dev/nvidia-rs-rmapi-gpu1 --bdf 1=0000:02:00.0 --user 1000:1000 \
+  -- $B/llama-server "$@"

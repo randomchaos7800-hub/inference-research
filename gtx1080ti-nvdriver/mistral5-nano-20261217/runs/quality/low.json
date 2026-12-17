@@ -1,0 +1,115 @@
+[
+ {
+  "name": "fact",
+  "prompt": "What is the capital of Australia? Answer in one word.",
+  "effort": "low",
+  "content": "Canberra",
+  "reasoning_content": "I should respond one word capital Australia Canberra. I will respond Canberra only.",
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 22,
+   "prompt_tokens": 27,
+   "total_tokens": 49,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 27,
+   "prompt_ms": 508.194,
+   "prompt_per_token_ms": 18.822,
+   "prompt_per_second": 53.129316756986505,
+   "predicted_n": 22,
+   "predicted_ms": 988.468,
+   "predicted_per_token_ms": 47.06990476190476,
+   "predicted_per_second": 21.244997308967008
+  },
+  "wall_s": 1.5
+ },
+ {
+  "name": "arith",
+  "prompt": "A train leaves at 14:35 and arrives at 17:10 the same day. How many minutes is the trip? Give the number.",
+  "effort": "low",
+  "content": "155",
+  "reasoning_content": "I need to respond with the number of minutes. 14:35 to 17:10 = 2h35 =155. I'll give just the number.",
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 38,
+   "prompt_tokens": 45,
+   "total_tokens": 83,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 45,
+   "prompt_ms": 1884.591,
+   "prompt_per_token_ms": 41.879799999999996,
+   "prompt_per_second": 23.87785997067799,
+   "predicted_n": 38,
+   "predicted_ms": 1649.356,
+   "predicted_per_token_ms": 44.57718918918919,
+   "predicted_per_second": 22.43299809137627
+  },
+  "wall_s": 3.5
+ },
+ {
+  "name": "translate",
+  "prompt": "Translate into French: \"The dog is sleeping under the kitchen table.\"",
+  "effort": "low",
+  "content": "Le chien dort sous la table de la cuisine.",
+  "reasoning_content": "I should respond with the translation. \"Le chien dort sous la table de la cuisine.\" Or \"Le chien est en train de dormir sous la table de la cuisine.\" Original sleeping, simple \"Le chien dort sous la table de la cuisine.\" Only translation. Ensure accents.",
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 68,
+   "prompt_tokens": 29,
+   "total_tokens": 97,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 29,
+   "prompt_ms": 526.426,
+   "prompt_per_token_ms": 18.152620689655173,
+   "prompt_per_second": 55.08846447553882,
+   "predicted_n": 68,
+   "predicted_ms": 2990.083,
+   "predicted_per_token_ms": 44.62810447761194,
+   "predicted_per_second": 22.407404744283017
+  },
+  "wall_s": 3.5
+ },
+ {
+  "name": "code",
+  "prompt": "Write a Python function is_balanced(s: str) -> bool that returns True when every bracket in s ((), [], {}) is correctly matched and nested, ignoring all other characters. Reply with one ```python code block and nothing else.",
+  "effort": "low",
+  "content": "```python\ndef is_balanced(s: str) -> bool:\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n\n    for char in s:\n        if char in '([{':\n            stack.append(char)\n        elif char in pairs:\n            if not stack or stack.pop() != pairs[char]:\n                return False\n\n    return not stack\n```",
+  "reasoning_content": "I will respond with one python code block nothing else. Should implement valid parentheses ignoring others. Simple stack mapping closing. Type annotation. No explanation. Ensure empty true, mismatches false. Could use dict. Code block.",
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 129,
+   "prompt_tokens": 62,
+   "total_tokens": 191,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 62,
+   "prompt_ms": 2408.431,
+   "prompt_per_token_ms": 38.84566129032258,
+   "prompt_per_second": 25.742900668526524,
+   "predicted_n": 129,
+   "predicted_ms": 5887.88,
+   "predicted_per_token_ms": 45.9990625,
+   "predicted_per_second": 21.73957349674246
+  },
+  "wall_s": 8.3,
+  "test_result": "TESTS PASS"
+ }
+]

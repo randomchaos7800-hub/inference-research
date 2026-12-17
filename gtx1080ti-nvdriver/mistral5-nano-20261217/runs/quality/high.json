@@ -1,0 +1,115 @@
+[
+ {
+  "name": "fact",
+  "prompt": "What is the capital of Australia? Answer in one word.",
+  "effort": "high",
+  "content": "Canberra",
+  "reasoning_content": "I need respond to user: \"What is the capital of Australia? Answer in one word.\" I'll answer one word: Canberra. Should consider any trick? Capital of Australia is Canberra. One word. Respond just Canberra. Ensure no extra punctuation perhaps. I have done. Now respond.",
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 66,
+   "prompt_tokens": 27,
+   "total_tokens": 93,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 27,
+   "prompt_ms": 495.78,
+   "prompt_per_token_ms": 18.362222222222222,
+   "prompt_per_second": 54.459639356166036,
+   "predicted_n": 66,
+   "predicted_ms": 2913.91,
+   "predicted_per_token_ms": 44.82938461538461,
+   "predicted_per_second": 22.30679739593879
+  },
+  "wall_s": 3.4
+ },
+ {
+  "name": "arith",
+  "prompt": "A train leaves at 14:35 and arrives at 17:10 the same day. How many minutes is the trip? Give the number.",
+  "effort": "high",
+  "content": "155",
+  "reasoning_content": "I need calculate duration 14:35 to 17:10 = 2h35 =155 minutes. I'll give number only likely 155. Check 14:35 to 17:35 3h=180 minus 25 =155. Or 14:35->15:00 25, 15->17 120, 17->17:10 10 =155. Respond number.",
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 89,
+   "prompt_tokens": 45,
+   "total_tokens": 134,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 45,
+   "prompt_ms": 1884.072,
+   "prompt_per_token_ms": 41.86826666666666,
+   "prompt_per_second": 23.884437537418954,
+   "predicted_n": 89,
+   "predicted_ms": 3935.575,
+   "predicted_per_token_ms": 44.72244318181818,
+   "predicted_per_second": 22.36013797221499
+  },
+  "wall_s": 5.8
+ },
+ {
+  "name": "translate",
+  "prompt": "Translate into French: \"The dog is sleeping under the kitchen table.\"",
+  "effort": "high",
+  "content": "Le chien dort sous la table de la cuisine.",
+  "reasoning_content": "I need respond translation French. Should be concise. Sentence \"The dog is sleeping under the kitchen table.\" = \"Le chien dort sous la table de la cuisine.\" Could also \"Le chien est en train de dormir sous la table de la cuisine.\" Best natural. I'll just output translation likely. Ensure no unnecessary. \"Le chien dort sous la table de la cuisine.\" This is accurate present simple vs present continuous; French dort can both. Or \"Le chien est en train de dormir sous la table de la cuisine.\" More literal is sleeping. User simple. Respond only.",
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 129,
+   "prompt_tokens": 29,
+   "total_tokens": 158,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 29,
+   "prompt_ms": 527.353,
+   "prompt_per_token_ms": 18.18458620689655,
+   "prompt_per_second": 54.99162799870296,
+   "predicted_n": 129,
+   "predicted_ms": 5646.017,
+   "predicted_per_token_ms": 44.1095078125,
+   "predicted_per_second": 22.670849202189792
+  },
+  "wall_s": 6.2
+ },
+ {
+  "name": "code",
+  "prompt": "Write a Python function is_balanced(s: str) -> bool that returns True when every bracket in s ((), [], {}) is correctly matched and nested, ignoring all other characters. Reply with one ```python code block and nothing else.",
+  "effort": "high",
+  "content": "```python\ndef is_balanced(s: str) -> bool:\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n\n    for char in s:\n        if char in '([{':\n            stack.append(char)\n        elif char in pairs:\n            if not stack or stack.pop() != pairs[char]:\n                return False\n\n    return not stack\n```",
+  "reasoning_content": "I need respond with one python code block and nothing else. Should have function is_balanced(s: str) -> bool returns True every bracket in s correctly matched/nested ignoring other chars. Should have concise robust. Use stack mapping closing to opening or opening to closing. Code:\n\n```python\ndef is_balanced(s: str) -> bool:\n    pairs = {')': '(', ']': '[', '}': '{'}\n    stack = []\n\n    for char in s:\n        if char in '([{':\n            stack.append(char)\n        elif char in pairs:\n            if not stack or stack.pop() != pairs[char]:\n                return False\n\n    return not stack\n```\n\nCheck subtle bug stack.pop evaluated only if stack nonempty due or short circuit yes. If mismatch pop removes but returning false. Good. Could use openings set. All other ignored. One code block only.",
+  "finish_reason": "stop",
+  "usage": {
+   "completion_tokens": 264,
+   "prompt_tokens": 62,
+   "total_tokens": 326,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 62,
+   "prompt_ms": 2415.442,
+   "prompt_per_token_ms": 38.95874193548387,
+   "prompt_per_second": 25.668179985278055,
+   "predicted_n": 264,
+   "predicted_ms": 11651.134,
+   "predicted_per_token_ms": 44.30088973384031,
+   "predicted_per_second": 22.572910070384562
+  },
+  "wall_s": 14.1,
+  "test_result": "TESTS PASS"
+ }
+]
