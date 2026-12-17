@@ -1,0 +1,20 @@
+== retry production reload 05:04:38
+[05:04:38] unload: bind-dev-nodes --unbind
+[05:04:38] unbind 0000:01:00.0 rc=0
+[05:04:38] unbind 0000:02:00.0 rc=0
+rmmod: ERROR: Module nvidia_rs is in use
+[05:04:38] rmmod rc=1
+tainted=12288
+Traceback (most recent call last):
+  File "/home/dino/test-1820/pllread.py", line 10, in <module>
+    m = mmap.mmap(fd, 0x1000000, mmap.MAP_SHARED, mmap.PROT_READ)
+OSError: [Errno 22] Invalid argument
+[05:04:38] load prod  rc=0
+loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+31. [source missing] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; missing) as /dev/nvidia1
+
+Problems (real mode refuses):
+  - GPU node 0 /dev/nvidia-rs-rmapi-gpu0 does not exist
+  - GPU node 1 /dev/nvidia-rs-rmapi-gpu1 does not exist
+rmapi_namespace_launcher: refusing to run: GPU node 0 /dev/nvidia-rs-rmapi-gpu0 does not exist; GPU node 1 /dev/nvidia-rs-rmapi-gpu1 does not exist
+01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 

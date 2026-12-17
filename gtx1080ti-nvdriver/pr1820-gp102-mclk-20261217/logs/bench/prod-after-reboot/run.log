@@ -1,0 +1,88 @@
+GPU_OWNER: claude nvdriver #1820: production comparison after reboot 2026-12-17T05:06:55-08:00
+MARK take2 2026-12-17 05:06:55
+prod loaded (cold boot): 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+[05:06:55] gate[prod-smoke]: tainted=12288 D-state=''
+[05:06:55] >> prod-smoke
+torch 2.6.0+cu126 devices 2
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=6.83e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.34e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 6.26 GB/s byte_exact=True PASS
+SMOKE PASS
+[05:07:13] << prod-smoke rc=0
+[05:07:23] hw prod-idle2#1 01 gpc=607 mem=405 mV=700 P=25W T=54C pwm=21 util=0 | 02 gpc=607 mem=405 mV=668 P=23W T=42C pwm=0 util=0 | 
+[05:07:25] hw prod-idle2#2 01 gpc=607 mem=405 mV=700 P=25W T=54C pwm=21 util=0 | 02 gpc=607 mem=405 mV=668 P=23W T=42C pwm=0 util=0 | 
+[05:07:27] hw prod-idle2#3 01 gpc=607 mem=405 mV=700 P=24W T=54C pwm=21 util=0 | 02 gpc=607 mem=405 mV=668 P=23W T=42C pwm=0 util=0 | 
+[05:07:30] gate[smi-prod-idle2]: tainted=12288 D-state=''
+[05:07:30] >> smi-prod-idle2
+        Sync Boost                                     : 0 us
+        SW Thermal Slowdown                            : N/A
+        HW Thermal Slowdown                            : 0 us
+        HW Power Braking                               : 0 us
+    Sparse Operation Mode                              : N/A
+    Clocks
+        Graphics                                       : 607 MHz
+        SM                                             : 607 MHz
+        Memory                                         : 405 MHz
+        Video                                          : 1162 MHz
+    Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Default Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Deferred Clocks
+        Memory                                         : N/A
+    Max Clocks
+        Graphics                                       : 1530 MHz
+        SM                                             : 1530 MHz
+        Memory                                         : 877 MHz
+        Video                                          : 1372 MHz
+    Max Customer Boost Clocks
+        Graphics                                       : 1530 MHz
+    SM Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Memory Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Clock Policy
+        Auto Boost                                     : N/A
+        Auto Boost Default                             : N/A
+[05:07:30] << smi-prod-idle2 rc=0
+[05:07:30] gate[smicsv-prod-idle2]: tainted=12288 D-state=''
+[05:07:30] >> smicsv-prod-idle2
+index, pci.bus_id, pstate, clocks.current.memory [MHz], clocks.current.graphics [MHz]
+0, 00000000:01:00.0, P0, 405 MHz, 607 MHz
+1, 00000000:02:00.0, P0, 405 MHz, 607 MHz
+[05:07:30] << smicsv-prod-idle2 rc=0
+== prod load both cards 25 s (thermal guard 84 C)
+[05:07:30] gate[prod-load]: tainted=12288 D-state=''
+[05:07:40] load t=10 01 gpc=1594 mem=5508 mV=850 P=251W T=64C pwm=42 util=99 | 02 gpc=1708 mem=5508 mV=831 P=245W T=56C pwm=12 util=99 | 
+[05:07:41] load t=12 01 gpc=1594 mem=5508 mV=850 P=252W T=64C pwm=44 util=99 | 02 gpc=1708 mem=5508 mV=831 P=246W T=56C pwm=17 util=99 | 
+[05:07:42] load t=14 01 gpc=1594 mem=5508 mV=850 P=253W T=65C pwm=46 util=99 | 02 gpc=1708 mem=5508 mV=831 P=238W T=57C pwm=22 util=99 | 
+[05:07:43] load t=16 01 gpc=1594 mem=5508 mV=850 P=253W T=65C pwm=48 util=99 | 02 gpc=1708 mem=5508 mV=831 P=247W T=57C pwm=23 util=99 | 
+[05:07:44] load t=18 01 gpc=1594 mem=5508 mV=850 P=252W T=66C pwm=50 util=99 | 02 gpc=1708 mem=5508 mV=831 P=245W T=58C pwm=23 util=99 | 
+load rc=0/0 trip=0
+card0 NVIDIA GeForce GTX 1080 Ti: 210 sgemm 8192^3 in 25.7s = 8.99 TFLOPS
+card1 NVIDIA GeForce GTX 1080 Ti: 220 sgemm 8192^3 in 25.8s = 9.37 TFLOPS
+index, pstate, clocks.current.memory [MHz], clocks.current.graphics [MHz]
+0, P0, 5508 MHz, 1594 MHz
+1, P0, 5508 MHz, 1708 MHz
+[05:08:05] hw prod-after-load#1 01 gpc=607 mem=405 mV=700 P=27W T=62C pwm=74 util=0 | 02 gpc=607 mem=405 mV=668 P=25W T=54C pwm=40 util=0 | 
+[05:08:07] hw prod-after-load#2 01 gpc=607 mem=405 mV=700 P=27W T=61C pwm=74 util=0 | 02 gpc=607 mem=405 mV=668 P=25W T=53C pwm=40 util=0 | 
+GPU_OWNER: free 2026-12-17T05:08:09-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+MARK end 2026-12-17 05:08:27
+== final module: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60 tainted=12288
+[05:08:37] health: {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+MARK health 2026-12-17 05:08:37
+GPU_OWNER: serving qwen4 on strata (card 1, port 8040) 2026-12-17T05:08:09-08:00
+Unit:      llama-qwen4.service (active)
+RUN COMPLETE

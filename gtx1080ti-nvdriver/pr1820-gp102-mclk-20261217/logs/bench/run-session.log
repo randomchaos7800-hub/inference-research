@@ -1,0 +1,576 @@
+base.ko: OK
+head.ko: OK
+pllread.py: OK
+  base: DROP gp10x_fan_pmu (unknown to module)
+  base: DROP gp10x_mclk_p0 (unknown to module)
+  base: DROP gp10x_boost3 (unknown to module)
+  base: DROP gp102_cold_post (unknown to module)
+  base OPTS: runtime_engines=1 pci_target=* driver_version=580.178.04
+  head: DROP gp10x_fan_pmu (unknown to module)
+  head: DROP gp10x_mclk_p0 (unknown to module)
+  head: DROP gp10x_boost3 (unknown to module)
+  head: DROP gp102_cold_post (unknown to module)
+  head OPTS: runtime_engines=1 pci_target=* driver_version=580.178.04
+Stopping llama-qwen4.service...
+GPU_OWNER: claude nvdriver #1820 GP102 mclk readback: base vs head, read-only 2026-12-17T04:59:12-08:00
+MARK take 2026-12-17 04:59:12
+== prod: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+[04:59:12] hw prod-busy#1 01 gpc=607 mem=405 mV=700 P=25W T=55C pwm=25 util=0 | 02 gpc=1987 mem=5508 mV=1050 P=132W T=65C pwm=60 util=0 | 
+[04:59:28] hw prod-idle#1 01 gpc=607 mem=405 mV=700 P=25W T=55C pwm=25 util=0 | 02 gpc=607 mem=405 mV=668 P=26W T=56C pwm=58 util=0 | 
+[04:59:30] hw prod-idle#2 01 gpc=607 mem=405 mV=700 P=25W T=55C pwm=25 util=0 | 02 gpc=607 mem=405 mV=668 P=26W T=55C pwm=57 util=0 | 
+[04:59:32] hw prod-idle#3 01 gpc=607 mem=405 mV=700 P=25W T=55C pwm=25 util=0 | 02 gpc=607 mem=405 mV=668 P=26W T=55C pwm=56 util=0 | 
+[04:59:34] gate[smi-prod-idle]: tainted=12288 D-state=''
+[04:59:34] >> smi-prod-idle
+        Sync Boost                                     : 0 us
+        SW Thermal Slowdown                            : N/A
+        HW Thermal Slowdown                            : 0 us
+        HW Power Braking                               : 0 us
+    Sparse Operation Mode                              : N/A
+    Clocks
+        Graphics                                       : 607 MHz
+        SM                                             : 607 MHz
+        Memory                                         : 405 MHz
+        Video                                          : 1162 MHz
+    Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Default Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Deferred Clocks
+        Memory                                         : N/A
+    Max Clocks
+        Graphics                                       : 1530 MHz
+        SM                                             : 1530 MHz
+        Memory                                         : 877 MHz
+        Video                                          : 1372 MHz
+    Max Customer Boost Clocks
+        Graphics                                       : 1530 MHz
+    SM Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Memory Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Clock Policy
+        Auto Boost                                     : N/A
+        Auto Boost Default                             : N/A
+[04:59:34] << smi-prod-idle rc=0
+[04:59:34] gate[smicsv-prod-idle]: tainted=12288 D-state=''
+[04:59:34] >> smicsv-prod-idle
+index, pci.bus_id, pstate, clocks.current.memory [MHz], clocks.current.graphics [MHz]
+0, 00000000:01:00.0, P0, 405 MHz, 607 MHz
+1, 00000000:02:00.0, P0, 405 MHz, 607 MHz
+[04:59:34] << smicsv-prod-idle rc=0
+[04:59:34] hw prod-idle-after-smi#1 01 gpc=607 mem=405 mV=700 P=25W T=55C pwm=25 util=0 | 02 gpc=607 mem=405 mV=668 P=25W T=54C pwm=55 util=0 | 
+[04:59:35] hw prod-idle-after-smi#2 01 gpc=607 mem=405 mV=700 P=25W T=55C pwm=25 util=0 | 02 gpc=607 mem=405 mV=668 P=25W T=54C pwm=55 util=0 | 
+MARK base1-start 2026-12-17 04:59:36
+[04:59:36] unload: bind-dev-nodes --unbind
+[04:59:41] unbind 0000:01:00.0 rc=0
+[04:59:46] unbind 0000:02:00.0 rc=0
+[04:59:46] rmmod rc=0
+[04:59:46] gate[post-unload-base1]: tainted=12288 D-state=''
+[04:59:46] gate[regs-base1-unbound]: tainted=12288 D-state=''
+base1-unbound 01 boot0=132000a1/132000a1 1373f4=00001111 137320=00000000 101000=00400080 132020=20030001 132024=00043b01 13202c=00000300 132030=10000006 132000=98010002 132004=00011401 1373f4=00001111 | 1373f0=00000001 132034=06671000 | pass2 same
+base1-unbound 02 boot0=132000a1/132000a1 1373f4=00001111 137320=00000000 101000=00400080 132020=20030001 132024=00043b01 13202c=00000300 132030=10000006 132000=98010002 132004=00011401 1373f4=00001111 | 1373f0=00000001 132034=06671000 | pass2 same
+[04:59:46] load /home/dino/test-1820/base.ko  rc=0
+loaded: fd62ecb397c90f1c286086a0100888d8ea4ac13a srcversion=72548A0D2BA3E1E74951F91
+0000:01:00.0
+0000:02:00.0
+[04:59:50] hw base1-pre-open#1 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[04:59:51] hw base1-pre-open#2 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[04:59:52] gate[base1-smoke]: tainted=12288 D-state=''
+[04:59:52] >> base1-smoke
+torch 2.6.0+cu126 devices 2
+Traceback (most recent call last):
+  File "/home/dino/candidate-20261214/smoke.py", line 6, in <module>
+    g=(a.to(d)@b.to(d)).cpu(); c=a@b
+       ~~~~^^^
+RuntimeError: CUDA error: CUDA-capable device(s) is/are busy or unavailable
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+[05:00:02] << base1-smoke rc=1
+[05:00:02] hw base1-after-smoke#1 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=51C pwm=NA util=0 | 
+[05:00:03] hw base1-after-smoke#2 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=51C pwm=NA util=0 | 
+[05:00:04] hw base1-after-smoke#3 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=51C pwm=NA util=0 | 
+[05:00:05] gate[smi-base1]: tainted=12288 D-state=''
+[05:00:05] >> smi-base1
+        Sync Boost                                     : 0 us
+        SW Thermal Slowdown                            : N/A
+        HW Thermal Slowdown                            : 0 us
+        HW Power Braking                               : 0 us
+    Sparse Operation Mode                              : N/A
+    Clocks
+        Graphics                                       : 360 MHz
+        SM                                             : 360 MHz
+        Memory                                         : 1251 MHz
+        Video                                          : 1162 MHz
+    Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Default Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Deferred Clocks
+        Memory                                         : N/A
+    Max Clocks
+        Graphics                                       : 1530 MHz
+        SM                                             : 1530 MHz
+        Memory                                         : 877 MHz
+        Video                                          : 1372 MHz
+    Max Customer Boost Clocks
+        Graphics                                       : 1530 MHz
+    SM Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Memory Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Clock Policy
+        Auto Boost                                     : N/A
+        Auto Boost Default                             : N/A
+[05:00:05] << smi-base1 rc=0
+[05:00:05] gate[smicsv-base1]: tainted=12288 D-state=''
+[05:00:05] >> smicsv-base1
+index, pci.bus_id, pstate, clocks.current.memory [MHz], clocks.current.graphics [MHz]
+0, 00000000:01:00.0, P8, 1251 MHz, 360 MHz
+1, 00000000:02:00.0, P8, 1251 MHz, 360 MHz
+[05:00:05] << smicsv-base1 rc=0
+[05:00:05] hw base1-idle#1 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=51C pwm=NA util=0 | 
+[05:00:06] hw base1-idle#2 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=50C pwm=NA util=0 | 
+[05:00:08] hw base1-idle#3 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=50C pwm=NA util=0 | 
+[05:00:09] hw base1-idle#4 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=50C pwm=NA util=0 | 
+[05:00:10] hw base1-idle#5 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=50C pwm=NA util=0 | 
+[05:00:11] hw base1-idle#6 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=50C pwm=NA util=0 | 
+[05:00:12] hw base1-idle#7 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=50C pwm=NA util=0 | 
+[05:00:13] hw base1-idle#8 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=50C pwm=NA util=0 | 
+[05:00:14] hw base1-idle#9 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=50C pwm=NA util=0 | 
+[05:00:15] hw base1-idle#10 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=50C pwm=NA util=0 | 
+[05:00:16] hw base1-idle#11 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=50C pwm=NA util=0 | 
+[05:00:18] hw base1-idle#12 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=49C pwm=NA util=0 | 
+[05:00:19] gate[base1-smoke2]: tainted=12288 D-state=''
+[05:00:19] >> base1-smoke2
+torch 2.6.0+cu126 devices 2
+Traceback (most recent call last):
+  File "/home/dino/candidate-20261214/smoke.py", line 6, in <module>
+    g=(a.to(d)@b.to(d)).cpu(); c=a@b
+       ~~~~^^^
+RuntimeError: CUDA error: CUDA-capable device(s) is/are busy or unavailable
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+[05:00:21] << base1-smoke2 rc=1
+[05:00:21] hw base1-after-smoke2#1 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=49C pwm=NA util=0 | 
+[05:00:23] hw base1-after-smoke2#2 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=49C pwm=NA util=0 | 
+[05:00:24] hw base1-after-smoke2#3 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=49C pwm=NA util=0 | 
+[05:00:25] base1 kernel log (problem lines):
+MARK base1-end 2026-12-17 05:00:25
+MARK head1-start 2026-12-17 05:00:25
+[05:00:25] unload: bind-dev-nodes --unbind
+[05:00:25] unbind 0000:01:00.0 rc=0
+[05:00:25] unbind 0000:02:00.0 rc=0
+[05:00:25] rmmod rc=0
+[05:00:25] gate[post-unload-head1]: tainted=12288 D-state=''
+[05:00:25] gate[regs-head1-unbound]: tainted=12288 D-state=''
+head1-unbound 01 boot0=132000a1/132000a1 1373f4=00001111 137320=00000000 101000=00400080 132020=20030001 132024=00043b01 13202c=00000300 132030=10000006 132000=98010002 132004=00011401 1373f4=00001111 | 1373f0=00000001 132034=06671000 | pass2 same
+head1-unbound 02 boot0=132000a1/132000a1 1373f4=00001111 137320=00000000 101000=00400080 132020=20030001 132024=00043b01 13202c=00000300 132030=10000006 132000=98010002 132004=00011401 1373f4=00001111 | 1373f0=00000001 132034=06671000 | pass2 same
+[05:00:25] load /home/dino/test-1820/head.ko  rc=0
+loaded: bf149276292a1b9102e2eb82e0d18c9826d6beaf srcversion=72548A0D2BA3E1E74951F91
+0000:01:00.0
+0000:02:00.0
+[05:00:29] hw head1-pre-open#1 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:00:30] hw head1-pre-open#2 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:00:31] gate[head1-smoke]: tainted=12288 D-state=''
+[05:00:31] >> head1-smoke
+torch 2.6.0+cu126 devices 2
+Traceback (most recent call last):
+  File "/home/dino/candidate-20261214/smoke.py", line 6, in <module>
+    g=(a.to(d)@b.to(d)).cpu(); c=a@b
+       ~~~~^^^
+RuntimeError: CUDA error: CUDA-capable device(s) is/are busy or unavailable
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+[05:00:41] << head1-smoke rc=1
+[05:00:41] hw head1-after-smoke#1 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=48C pwm=NA util=0 | 
+[05:00:42] hw head1-after-smoke#2 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=48C pwm=NA util=0 | 
+[05:00:43] hw head1-after-smoke#3 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=48C pwm=NA util=0 | 
+[05:00:44] gate[smi-head1]: tainted=12288 D-state=''
+[05:00:44] >> smi-head1
+        Sync Boost                                     : 0 us
+        SW Thermal Slowdown                            : N/A
+        HW Thermal Slowdown                            : 0 us
+        HW Power Braking                               : 0 us
+    Sparse Operation Mode                              : N/A
+    Clocks
+        Graphics                                       : 360 MHz
+        SM                                             : 360 MHz
+        Memory                                         : 405 MHz
+        Video                                          : 1162 MHz
+    Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Default Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Deferred Clocks
+        Memory                                         : N/A
+    Max Clocks
+        Graphics                                       : 1530 MHz
+        SM                                             : 1530 MHz
+        Memory                                         : 877 MHz
+        Video                                          : 1372 MHz
+    Max Customer Boost Clocks
+        Graphics                                       : 1530 MHz
+    SM Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Memory Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Clock Policy
+        Auto Boost                                     : N/A
+        Auto Boost Default                             : N/A
+[05:00:44] << smi-head1 rc=0
+[05:00:44] gate[smicsv-head1]: tainted=12288 D-state=''
+[05:00:44] >> smicsv-head1
+index, pci.bus_id, pstate, clocks.current.memory [MHz], clocks.current.graphics [MHz]
+0, 00000000:01:00.0, P8, 405 MHz, 360 MHz
+1, 00000000:02:00.0, P8, 405 MHz, 360 MHz
+[05:00:45] << smicsv-head1 rc=0
+[05:00:45] hw head1-idle#1 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:46] hw head1-idle#2 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:47] hw head1-idle#3 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:48] hw head1-idle#4 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:49] hw head1-idle#5 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:50] hw head1-idle#6 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:51] hw head1-idle#7 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:52] hw head1-idle#8 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:53] hw head1-idle#9 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:54] hw head1-idle#10 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:55] hw head1-idle#11 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:57] hw head1-idle#12 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=47C pwm=NA util=0 | 
+[05:00:58] gate[head1-smoke2]: tainted=12288 D-state=''
+[05:00:58] >> head1-smoke2
+torch 2.6.0+cu126 devices 2
+Traceback (most recent call last):
+  File "/home/dino/candidate-20261214/smoke.py", line 6, in <module>
+    g=(a.to(d)@b.to(d)).cpu(); c=a@b
+       ~~~~^^^
+RuntimeError: CUDA error: CUDA-capable device(s) is/are busy or unavailable
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+[05:01:01] << head1-smoke2 rc=1
+[05:01:01] hw head1-after-smoke2#1 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=46C pwm=NA util=0 | 
+[05:01:02] hw head1-after-smoke2#2 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=46C pwm=NA util=0 | 
+[05:01:03] hw head1-after-smoke2#3 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=46C pwm=NA util=0 | 
+[05:01:04] head1 kernel log (problem lines):
+MARK head1-end 2026-12-17 05:01:04
+MARK base2-start 2026-12-17 05:01:04
+[05:01:04] unload: bind-dev-nodes --unbind
+[05:01:04] unbind 0000:01:00.0 rc=0
+[05:01:04] unbind 0000:02:00.0 rc=0
+[05:01:04] rmmod rc=0
+[05:01:04] gate[post-unload-base2]: tainted=12288 D-state=''
+[05:01:04] gate[regs-base2-unbound]: tainted=12288 D-state=''
+base2-unbound 01 boot0=132000a1/132000a1 1373f4=00001111 137320=00000000 101000=00400080 132020=20030001 132024=00043b01 13202c=00000300 132030=10000006 132000=98010002 132004=00011401 1373f4=00001111 | 1373f0=00000001 132034=06671000 | pass2 same
+base2-unbound 02 boot0=132000a1/132000a1 1373f4=00001111 137320=00000000 101000=00400080 132020=20030001 132024=00043b01 13202c=00000300 132030=10000006 132000=98010002 132004=00011401 1373f4=00001111 | 1373f0=00000001 132034=06671000 | pass2 same
+[05:01:04] load /home/dino/test-1820/base.ko  rc=0
+loaded: fd62ecb397c90f1c286086a0100888d8ea4ac13a srcversion=72548A0D2BA3E1E74951F91
+0000:01:00.0
+0000:02:00.0
+[05:01:08] hw base2-pre-open#1 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:01:09] hw base2-pre-open#2 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:01:10] gate[base2-smoke]: tainted=12288 D-state=''
+[05:01:10] >> base2-smoke
+torch 2.6.0+cu126 devices 2
+Traceback (most recent call last):
+  File "/home/dino/candidate-20261214/smoke.py", line 6, in <module>
+    g=(a.to(d)@b.to(d)).cpu(); c=a@b
+       ~~~~^^^
+RuntimeError: CUDA error: CUDA-capable device(s) is/are busy or unavailable
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+[05:01:20] << base2-smoke rc=1
+[05:01:20] hw base2-after-smoke#1 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:21] hw base2-after-smoke#2 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:22] hw base2-after-smoke#3 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:23] gate[smi-base2]: tainted=12288 D-state=''
+[05:01:23] >> smi-base2
+        Sync Boost                                     : 0 us
+        SW Thermal Slowdown                            : N/A
+        HW Thermal Slowdown                            : 0 us
+        HW Power Braking                               : 0 us
+    Sparse Operation Mode                              : N/A
+    Clocks
+        Graphics                                       : 360 MHz
+        SM                                             : 360 MHz
+        Memory                                         : 1251 MHz
+        Video                                          : 1162 MHz
+    Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Default Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Deferred Clocks
+        Memory                                         : N/A
+    Max Clocks
+        Graphics                                       : 1530 MHz
+        SM                                             : 1530 MHz
+        Memory                                         : 877 MHz
+        Video                                          : 1372 MHz
+    Max Customer Boost Clocks
+        Graphics                                       : 1530 MHz
+    SM Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Memory Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Clock Policy
+        Auto Boost                                     : N/A
+        Auto Boost Default                             : N/A
+[05:01:23] << smi-base2 rc=0
+[05:01:23] gate[smicsv-base2]: tainted=12288 D-state=''
+[05:01:23] >> smicsv-base2
+index, pci.bus_id, pstate, clocks.current.memory [MHz], clocks.current.graphics [MHz]
+0, 00000000:01:00.0, P8, 1251 MHz, 360 MHz
+1, 00000000:02:00.0, P8, 1251 MHz, 360 MHz
+[05:01:23] << smicsv-base2 rc=0
+[05:01:23] hw base2-idle#1 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:25] hw base2-idle#2 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:26] hw base2-idle#3 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:27] hw base2-idle#4 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:28] hw base2-idle#5 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:29] hw base2-idle#6 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:30] hw base2-idle#7 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:31] hw base2-idle#8 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:32] hw base2-idle#9 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:33] hw base2-idle#10 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=45C pwm=NA util=0 | 
+[05:01:34] hw base2-idle#11 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=44C pwm=NA util=0 | 
+[05:01:36] hw base2-idle#12 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=44C pwm=NA util=0 | 
+[05:01:37] gate[base2-smoke2]: tainted=12288 D-state=''
+[05:01:37] >> base2-smoke2
+torch 2.6.0+cu126 devices 2
+Traceback (most recent call last):
+  File "/home/dino/candidate-20261214/smoke.py", line 6, in <module>
+    g=(a.to(d)@b.to(d)).cpu(); c=a@b
+       ~~~~^^^
+RuntimeError: CUDA error: CUDA-capable device(s) is/are busy or unavailable
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+[05:01:40] << base2-smoke2 rc=1
+[05:01:40] hw base2-after-smoke2#1 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=44C pwm=NA util=0 | 
+[05:01:41] hw base2-after-smoke2#2 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=44C pwm=NA util=0 | 
+[05:01:42] hw base2-after-smoke2#3 01 gpc=360 mem=1251 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=1251 mV=830 P=NAW T=44C pwm=NA util=0 | 
+[05:01:43] base2 kernel log (problem lines):
+MARK base2-end 2026-12-17 05:01:43
+MARK head2-start 2026-12-17 05:01:43
+[05:01:43] unload: bind-dev-nodes --unbind
+[05:01:43] unbind 0000:01:00.0 rc=0
+[05:01:43] unbind 0000:02:00.0 rc=0
+[05:01:43] rmmod rc=0
+[05:01:43] gate[post-unload-head2]: tainted=12288 D-state=''
+[05:01:43] gate[regs-head2-unbound]: tainted=12288 D-state=''
+head2-unbound 01 boot0=132000a1/132000a1 1373f4=00001111 137320=00000000 101000=00400080 132020=20030001 132024=00043b01 13202c=00000300 132030=10000006 132000=98010002 132004=00011401 1373f4=00001111 | 1373f0=00000001 132034=06671000 | pass2 same
+head2-unbound 02 boot0=132000a1/132000a1 1373f4=00001111 137320=00000000 101000=00400080 132020=20030001 132024=00043b01 13202c=00000300 132030=10000006 132000=98010002 132004=00011401 1373f4=00001111 | 1373f0=00000001 132034=06671000 | pass2 same
+[05:01:43] load /home/dino/test-1820/head.ko  rc=0
+loaded: bf149276292a1b9102e2eb82e0d18c9826d6beaf srcversion=72548A0D2BA3E1E74951F91
+0000:01:00.0
+0000:02:00.0
+[05:01:47] hw head2-pre-open#1 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:01:48] hw head2-pre-open#2 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:01:49] gate[head2-smoke]: tainted=12288 D-state=''
+[05:01:49] >> head2-smoke
+torch 2.6.0+cu126 devices 2
+Traceback (most recent call last):
+  File "/home/dino/candidate-20261214/smoke.py", line 6, in <module>
+    g=(a.to(d)@b.to(d)).cpu(); c=a@b
+       ~~~~^^^
+RuntimeError: CUDA error: CUDA-capable device(s) is/are busy or unavailable
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+[05:01:59] << head2-smoke rc=1
+[05:01:59] hw head2-after-smoke#1 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:00] hw head2-after-smoke#2 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:01] hw head2-after-smoke#3 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:02] gate[smi-head2]: tainted=12288 D-state=''
+[05:02:02] >> smi-head2
+        Sync Boost                                     : 0 us
+        SW Thermal Slowdown                            : N/A
+        HW Thermal Slowdown                            : 0 us
+        HW Power Braking                               : 0 us
+    Sparse Operation Mode                              : N/A
+    Clocks
+        Graphics                                       : 360 MHz
+        SM                                             : 360 MHz
+        Memory                                         : 405 MHz
+        Video                                          : 1162 MHz
+    Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Default Applications Clocks
+        Graphics                                       : 1290 MHz
+        Memory                                         : 877 MHz
+    Deferred Clocks
+        Memory                                         : N/A
+    Max Clocks
+        Graphics                                       : 1530 MHz
+        SM                                             : 1530 MHz
+        Memory                                         : 877 MHz
+        Video                                          : 1372 MHz
+    Max Customer Boost Clocks
+        Graphics                                       : 1530 MHz
+    SM Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Memory Clock Samples
+        Duration                                       : Unknown Error
+        Number of Samples                              : Unknown Error
+        Max                                            : Unknown Error
+        Min                                            : Unknown Error
+        Avg                                            : Unknown Error
+    Clock Policy
+        Auto Boost                                     : N/A
+        Auto Boost Default                             : N/A
+[05:02:02] << smi-head2 rc=0
+[05:02:02] gate[smicsv-head2]: tainted=12288 D-state=''
+[05:02:02] >> smicsv-head2
+index, pci.bus_id, pstate, clocks.current.memory [MHz], clocks.current.graphics [MHz]
+0, 00000000:01:00.0, P8, 405 MHz, 360 MHz
+1, 00000000:02:00.0, P8, 405 MHz, 360 MHz
+[05:02:02] << smicsv-head2 rc=0
+[05:02:02] hw head2-idle#1 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:03] hw head2-idle#2 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:05] hw head2-idle#3 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:06] hw head2-idle#4 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:07] hw head2-idle#5 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:08] hw head2-idle#6 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:09] hw head2-idle#7 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:10] hw head2-idle#8 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:11] hw head2-idle#9 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:12] hw head2-idle#10 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:13] hw head2-idle#11 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:15] hw head2-idle#12 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:16] gate[head2-smoke2]: tainted=12288 D-state=''
+[05:02:16] >> head2-smoke2
+torch 2.6.0+cu126 devices 2
+Traceback (most recent call last):
+  File "/home/dino/candidate-20261214/smoke.py", line 6, in <module>
+    g=(a.to(d)@b.to(d)).cpu(); c=a@b
+       ~~~~^^^
+RuntimeError: CUDA error: CUDA-capable device(s) is/are busy or unavailable
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+[05:02:18] << head2-smoke2 rc=1
+[05:02:18] hw head2-after-smoke2#1 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:20] hw head2-after-smoke2#2 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:21] hw head2-after-smoke2#3 01 gpc=360 mem=405 mV=830 P=NAW T=56C pwm=NA util=0 | 02 gpc=360 mem=405 mV=830 P=NAW T=43C pwm=NA util=0 | 
+[05:02:22] head2 kernel log (problem lines):
+MARK head2-end 2026-12-17 05:02:22
+== restore production
+MARK prod-restore 2026-12-17 05:02:22
+[05:02:22] unload: bind-dev-nodes --unbind
+[05:02:22] unbind 0000:01:00.0 rc=0
+[05:02:22] unbind 0000:02:00.0 rc=0
+[05:02:22] rmmod rc=0
+[05:02:22] gate[post-unload-last]: tainted=12288 D-state=''
+[05:02:22] gate[regs-unbound-last]: tainted=12288 D-state=''
+unbound-last 01 boot0=132000a1/132000a1 1373f4=00001111 137320=00000000 101000=00400080 132020=20030001 132024=00043b01 13202c=00000300 132030=10000006 132000=98010002 132004=00011401 1373f4=00001111 | 1373f0=00000001 132034=06671000 | pass2 same
+unbound-last 02 boot0=132000a1/132000a1 1373f4=00001111 137320=00000000 101000=00400080 132020=20030001 132024=00043b01 13202c=00000300 132030=10000006 132000=98010002 132004=00011401 1373f4=00001111 | 1373f0=00000001 132034=06671000 | pass2 same
+[05:02:22] load prod  rc=0
+loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+0000:01:00.0
+0000:02:00.0
+prod loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+[05:02:26] gate[prod-smoke]: tainted=12288 D-state=''
+[05:02:26] >> prod-smoke
+torch 2.6.0+cu126 devices 0
+expected 2 devices, saw 0
+SMOKE FAIL
+[05:03:22] << prod-smoke rc=0
+[05:03:32] hw prod-idle2#1 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:03:34] hw prod-idle2#2 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:03:36] hw prod-idle2#3 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:03:38] gate[smi-prod-idle2]: tainted=12288 D-state=''
+[05:03:38] >> smi-prod-idle2
+No devices were found
+[05:03:38] << smi-prod-idle2 rc=6
+[05:03:38] gate[smicsv-prod-idle2]: tainted=12288 D-state=''
+[05:03:38] >> smicsv-prod-idle2
+No devices were found
+[05:03:38] << smicsv-prod-idle2 rc=6
+== prod load both cards 25 s (thermal guard 84 C)
+[05:03:38] gate[prod-load]: tainted=12288 D-state=''
+[05:03:48] load t=10 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:03:50] load t=12 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:03:51] load t=14 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:03:52] load t=16 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:03:53] load t=18 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+load rc=1/1 trip=0
+
+No devices were found
+[05:04:02] hw prod-after-load#1 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+[05:04:04] hw prod-after-load#2 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+GPU_OWNER: free 2026-12-17T05:04:06-08:00
+ERROR: llama-qwen4.service exited before becoming healthy
+Hint: You are currently not seeing messages from other users and the system.
+      Users in the 'systemd-journal' group can see all messages. Pass -q to
+      turn off this notice.
+Dec 16 18:15:14 cha0tikbench llama-qwen4[206358]:        open http://10.0.0.20:8040/ in a browser to chat; close this window to stop the model
+Dec 16 18:15:14 cha0tikbench llama-qwen4[206358]:        from other devices: http://10.0.0.20:8040/   (API: http://10.0.0.20:8040/v1)
+Dec 16 18:25:51 cha0tikbench llama-qwen4[206358]: [strata] stopping (Ctrl+C again to end the engine at once) ...
+Dec 16 18:25:52 cha0tikbench llama-qwen4[206358]: [strata] stopped
+-- Boot d5ccf204bfc740dda052ba10b5efbc1c --
+Dec 16 18:39:34 cha0tikbench llama-qwen4[1865]: ready: http://10.0.0.20:8040/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, API key required)
+Dec 16 18:39:34 cha0tikbench llama-qwen4[1865]:        open http://10.0.0.20:8040/ in a browser to chat; close this window to stop the model
+Dec 16 18:39:34 cha0tikbench llama-qwen4[1865]:        from other devices: http://10.0.0.20:8040/   (API: http://10.0.0.20:8040/v1)
+Dec 16 20:19:43 cha0tikbench llama-qwen4[1865]: [strata] stopping (Ctrl+C again to end the engine at once) ...
+Dec 16 20:19:43 cha0tikbench llama-qwen4[1865]: [strata] stopped
+Dec 16 20:44:58 cha0tikbench llama-qwen4[20279]: [strata] conversation cache: 14336 MiB of this PC's 63 GiB of RAM (the engine alone stops at 8192 MiB); the engine still keeps its RAM floor free. `--conversation-cache-mib N` in the run config's args sets it, 0 turns it off
+Dec 16 20:45:13 cha0tikbench llama-qwen4[20279]: ready: http://10.0.0.20:8040/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, API key required)
+Dec 16 20:45:13 cha0tikbench llama-qwen4[20279]:        open http://10.0.0.20:8040/ in a browser to chat; close this window to stop the model
+Dec 16 20:45:13 cha0tikbench llama-qwen4[20279]:        from other devices: http://10.0.0.20:8040/   (API: http://10.0.0.20:8040/v1)
+Dec 17 04:30:25 cha0tikbench llama-qwen4[20279]: [strata] stopping (Ctrl+C again to end the engine at once) ...
+Dec 17 04:30:26 cha0tikbench llama-qwen4[20279]: [strata] stopped
+Dec 17 04:36:55 cha0tikbench llama-qwen4[82984]: ready: http://10.0.0.20:8040/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, API key required)
+Dec 17 04:36:55 cha0tikbench llama-qwen4[82984]:        open http://10.0.0.20:8040/ in a browser to chat; close this window to stop the model
+Dec 17 04:36:55 cha0tikbench llama-qwen4[82984]:        from other devices: http://10.0.0.20:8040/   (API: http://10.0.0.20:8040/v1)
+Dec 17 04:59:11 cha0tikbench llama-qwen4[82984]: [strata] stopping (Ctrl+C again to end the engine at once) ...
+Dec 17 04:59:12 cha0tikbench llama-qwen4[82984]: [strata] stopped
+MARK end 2026-12-17 05:04:08
+== final module: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60 tainted=12288
