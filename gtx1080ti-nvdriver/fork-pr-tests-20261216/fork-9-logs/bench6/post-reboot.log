@@ -1,0 +1,65 @@
+a5c6cd6e165ce29e54624f720a1d2cc021b53bb568c16bdbbd56a18da6e954d8  basediag.ko
+7.3.6-2-default SMP preempt mod_unload modversions 
+GPU_OWNER: claude fork PR #6 rerun: post-reboot check + one read-only base diagnostic cycle 2026-12-16T18:37:46-08:00
+== prod after reboot: 3cc7b59e2148b303a0916675ad0eb4ac8737725b
+torch 2.6.0+cu126 devices 2
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.59e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.44e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 6.26 GB/s byte_exact=True PASS
+SMOKE PASS
+[18:38:04] unload: bind-dev-nodes --unbind
+[18:38:09] unbind 0000:01:00.0 rc=0
+[18:38:13] unbind 0000:02:00.0 rc=0
+[18:38:13] rmmod rc=0
+[18:38:13] load /home/dino/test-fork6r/basediag.ko  rc=0
+loaded: c0230facee2167a8651485e58b9f757a8a2740a1 srcversion=4F3434E20576AE2DF7A5441
+0000:01:00.0
+0000:02:00.0
+torch 2.6.0+cu126 devices 2
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.99e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=9.18e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 1.58 GB/s byte_exact=True PASS
+SMOKE PASS
+[18:38:42] unload: bind-dev-nodes --unbind
+[18:38:47] unbind 0000:01:00.0 rc=0
+[18:38:52] unbind 0000:02:00.0 rc=0
+[18:38:52] rmmod rc=0
+unload rc=0
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470f10 00000000
+nvidia_rs 0000:01:00.0: bringup note 4c470f11 00000077
+nvidia_rs 0000:01:00.0: bringup note 4c470f12 00000010
+nvidia_rs 0000:01:00.0: bringup note 4c470f01 00000000
+nvidia_rs 0000:01:00.0: bringup note 4c470f02 00000000
+nvidia_rs 0000:01:00.0: bringup note 4c470032 00000000
+nvidia_rs 0000:01:00.0: bringup note 4c470034 0002b804
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470f10 00000000
+nvidia_rs 0000:02:00.0: bringup note 4c470f11 00000077
+nvidia_rs 0000:02:00.0: bringup note 4c470f12 00000010
+nvidia_rs 0000:02:00.0: bringup note 4c470f01 00000000
+nvidia_rs 0000:02:00.0: bringup note 4c470f02 00000000
+nvidia_rs 0000:02:00.0: bringup note 4c470032 00000000
+nvidia_rs 0000:02:00.0: bringup note 4c470034 0002b804
+nvidia_rs 0000:01:00.0: bringup note 4c470033 0000001d
+nvidia_rs 0000:02:00.0: bringup note 4c470033 0000001d
+tainted=12288 D=[]
+[18:38:53] load prod  rc=0
+loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+0000:01:00.0
+0000:02:00.0
+torch 2.6.0+cu126 devices 2
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.65e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.83e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 6.27 GB/s byte_exact=True PASS
+SMOKE PASS
+GPU_OWNER: free 2026-12-16T18:39:16-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+{"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+GPU_OWNER: serving qwen4 on strata (card 1, port 8040) 2026-12-16T18:39:16-08:00
+Unit:      llama-qwen4.service (active)
+[18:40:04] ensure production
+final: 3cc7b59e2148b303a0916675ad0eb4ac8737725b tainted=12288

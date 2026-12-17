@@ -1,0 +1,137 @@
+commit 6e1d261c9e6764143962d4a0f634739b278113c9
+Merge: 47923fed5 8dc7d2eff
+Author: review <r@l>
+Date:   Wed Dec 16 14:43:14 2026 -0800
+
+    review-only combined #6+#7+#5 (local conflict resolution, not for push)
+
+diff --cc src/nvidia/kernel/gp107_firmware.rs
+index ec9ebc3d6,51ad0f8d8..d873be7c8
+--- a/src/nvidia/kernel/gp107_firmware.rs
++++ b/src/nvidia/kernel/gp107_firmware.rs
+@@@ -2304,15 -2196,11 +2314,18 @@@ pub(crate) fn prepare_runtime_clock
+      };
+      drop(guard);
+      let protected = shadow.checked_add(u64::from(PMU_REGION_BYTES)).ok_or(-22)?;
+-     let board = match unsafe { pmu::BoardGroups::from_board_rom(pci, &fuses) } {
+ -    let board = unsafe { pmu::BoardGroups::from_board_rom(pci, &fuses, gp106)? };
+++    let board = match unsafe { pmu::BoardGroups::from_board_rom(pci, &fuses, gp106) } {
+ +        Ok(board) => board,
+ +        Err(error) => {
+ +            unsafe { nv_rs_bringup_note(pci, 0x4c47_01a9, error as u32) };
+ +            let mut guard = unsafe { lease.lock_register_io()? };
+-             pmu::BoardGroups::from_prom(&mut guard, &fuses)?
+++            pmu::BoardGroups::from_prom(&mut guard, &fuses, gp106)?
+ +        }
+ +    };
+-     let firmware = unsafe { prepare_image(ChipId::Gp107, pci, shadow, protected, debug, Some(registers))? };
++     if gp106 && !board.is_p106_090() {
++         return Err(-95);
++     }
++     let firmware = unsafe { prepare_image(chip, pci, shadow, protected, debug, Some(registers))? };
+      Ok((firmware, RuntimeClockBoard(board)))
+  }
+  
+diff --cc src/nvidia/kernel/gp107_pmu.rs
+index 18ca8355d,e460861d8..135c1821d
+--- a/src/nvidia/kernel/gp107_pmu.rs
++++ b/src/nvidia/kernel/gp107_pmu.rs
+@@@ -38,10 -38,11 +38,13 @@@ const LTC_FLUSH: u32 = 0x7_0010
+  // Controller IDs 3 and 4 (GPC), 2 (XBAR), and 0 (SYS).
+  const FLL_BASES: [u32; 4] = [0x1e0200, 0x1e0600, 0x136400, 0x136e00];
+  const FLL_READBACK: [(u32, u8); 4] = [(GPC2CLK, 3), (GPC2CLK, 4), (XBAR2CLK, 2), (SYS2CLK, 0)];
++ // P106-090 (GP106, 5 SM) has a single GPC: controller 4 is present, controller 3 is absent.
++ const GP106_FLL_BASES: [u32; 3] = [0x1e0600, 0x136400, 0x136e00];
++ const GP106_FLL_READBACK: [(u32, u8); 3] = [(GPC2CLK, 4), (XBAR2CLK, 2), (SYS2CLK, 0)];
+  const FLL_LOCK_ENABLED: u32 = 0x0001_0001;
+  const LIVE_ROLLBACK_RETRIES: u8 = 2;
+ +const PROM_BASE: u32 = 0x30_0000;
+ +const PROM_BYTES: usize = 0x40000;
+  
+  /// Snapshot the voltage command and the clock controllers before loading the
+  /// optional firmware policy. Keep the raw requests for comparison even when a
+@@@ -300,46 -322,43 +324,70 @@@ impl BoardGroups 
+      pub(super) unsafe fn from_board_rom(
+          pci: *mut c_void,
+          fuses: &gp107_clock_vin::Fuses,
++         gp106: bool,
+      ) -> Result<Self, i32> {
+-         let image = unsafe { Self::acquire_board_rom(pci)? };
+-         Self::from_image(image, fuses)
+-     }
+- 
+-     fn from_image(image: ImageBuffer, fuses: &gp107_clock_vin::Fuses) -> Result<Self, i32> {
+-         let mut voltage = ImageBuffer::allocate(gp107_voltage::GROUP_BYTES)?;
+-         gp107_voltage::serialize_groups(image.bytes(), voltage.bytes_mut()).map_err(errno)?;
+-         gp107_voltage::ThermalVid::from_groups(voltage.bytes()).map_err(errno)?;
+-         let clock = ClockBoard {
+-             groups: Self::make_clock_groups(image.bytes(), fuses)?,
+-             rom: image,
+-         };
+-         Ok(Self { voltage, clock })
++         unsafe {
++             let image = Self::acquire_board_rom(pci)?;
++             Self::from_image(image, fuses, gp106)
++         }
+      }
+  
+ +    /// Read the board VBIOS from the BAR0 PROM window and assemble its runtime
+ +    /// image when the ACPI `_ROM` method is unavailable or fails.
+ +    #[inline(never)]
+ +    pub(super) fn from_prom(
+ +        guard: &mut LockedGpuRegisters,
+ +        fuses: &gp107_clock_vin::Fuses,
+++        gp106: bool,
+ +    ) -> Result<Self, i32> {
+ +        let mut raw = ImageBuffer::allocate(PROM_BYTES)?;
+ +        for (index, chunk) in raw.bytes_mut().chunks_exact_mut(4).enumerate() {
+ +            let word = guard.read(PROM_BASE + (index as u32) * 4)?;
+ +            for (dst, src) in chunk.iter_mut().zip(word.to_le_bytes()) {
+ +                *dst = core::hint::black_box(src);
+ +            }
+ +        }
+ +        let mut assembled = ImageBuffer::allocate(PROM_BYTES)?;
+ +        let len =
+ +            gp107_voltage::assemble_prom_image(raw.bytes(), assembled.bytes_mut()).map_err(errno)?;
+ +        drop(raw);
+ +        let mut image = ImageBuffer::allocate(len)?;
+ +        for (dst, &src) in image.bytes_mut().iter_mut().zip(&assembled.bytes()[..len]) {
+ +            *dst = core::hint::black_box(src);
+ +        }
+ +        drop(assembled);
+-         Self::from_image(image, fuses)
+++        Self::from_image(image, fuses, gp106)
+++    }
+++
++     fn from_image(
++         image: ImageBuffer,
++         fuses: &gp107_clock_vin::Fuses,
++         gp106: bool,
++     ) -> Result<Self, i32> {
++         let mut voltage = ImageBuffer::allocate(gp107_voltage::GROUP_BYTES)?;
++         gp107_voltage::serialize_groups(image.bytes(), voltage.bytes_mut()).map_err(errno)?;
++         gp107_voltage::ThermalVid::from_groups(voltage.bytes()).map_err(errno)?;
++         let clock = ClockBoard {
++             groups: Self::make_clock_groups(image.bytes(), fuses, gp106)?,
++             rom: image,
++         };
++         let p106_090 = rom_pci_device_id(clock.rom.bytes()) == Some(0x1c09);
++         Ok(Self {
++             voltage,
++             clock,
++             gp106,
++             p106_090,
++         })
++     }
++ 
++     pub(super) fn is_gp106(&self) -> bool {
++         self.gp106
++     }
++ 
++     /// One board check, read from the VBIOS PCIR device id and passed down to
++     /// the boost-point selection instead of checking BAR0 `0x88000` separately.
++     pub(super) fn is_p106_090(&self) -> bool {
++         self.p106_090
+      }
+  
+      unsafe fn acquire_board_rom(pci: *mut c_void) -> Result<ImageBuffer, i32> {

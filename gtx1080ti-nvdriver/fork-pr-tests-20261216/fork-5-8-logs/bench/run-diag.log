@@ -1,0 +1,94 @@
+diag.ko: OK
+diag.ko: vermagic 7.3.6-2-default SMP preempt mod_unload modversions  buildid ba85251b7edea9389a6fd3bd8704132a7ff5d8e7
+[15:00:26] gate[start]: tainted=12288 D-state=''
+== prod before: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60  01=53C 02=62C 
+Stopping llama-qwen4.service...
+GPU_OWNER: claude fork PR #6 diagnostic: notes-only build, one cycle 2026-12-16T15:00:27-08:00
+== prod: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+[15:00:27] gate[prod-before-smoke]: tainted=12288 D-state=''
+[15:00:27] >> prod-before-smoke  01=53C 02=62C 
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.39e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=9.38e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 6.25 GB/s byte_exact=True PASS
+SMOKE PASS
+[15:00:29] << prod-before-smoke rc=0 peakT=62C  01=55C 02=62C 
+[15:00:29] unload: bind-dev-nodes --unbind
+[15:00:34] unbind 0000:01:00.0 rc=0
+[15:00:38] unbind 0000:02:00.0 rc=0
+[15:00:38] rmmod rc=0
+[15:00:38] gate[post-prod-unload]: tainted=12288 D-state=''
+
+======== [15:00:38] cycle diag1 (diag.ko)
+[15:00:38] gate[pre-load-diag1]: tainted=12288 D-state=''
+[15:00:38] load /home/dino/test-fork58/diag.ko  rc=0
+loaded: ba85251b7edea9389a6fd3bd8704132a7ff5d8e7 srcversion=4F3434E20576AE2DF7A5441
+0000:01:00.0
+0000:02:00.0
+cat: /sys/module/nvidia_rs/parameters/runtime_engines: Permission denied
+-- gp102_events=3 runtime_engines=
+[15:00:46] gate[diag1-smoke]: tainted=12288 D-state=''
+[15:00:46] >> diag1-smoke  01=0C 02=0C 
+SMOKE PASS
+[15:01:30] << diag1-smoke rc=0 peakT=0C  01=0C 02=0C 
+[15:01:32] gate[pre-unload-diag1]: tainted=12288 D-state=''
+[15:01:32] unload: bind-dev-nodes --unbind
+[15:01:32] unbind 0000:01:00.0 rc=0
+[15:01:32] unbind 0000:02:00.0 rc=0
+[15:01:32] rmmod rc=0
+-- teardown notes diag1:
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4701b7 00000000
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 005e5000
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 0057c140
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 003e3f70
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 0057c140
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+-- problems diag1:
+nvidia_rs 0000:01:00.0: runtime worker teardown reported error during remove (-110)
+nvidia_rs 0000:02:00.0: runtime worker teardown reported error during remove (-110)
+-- tainted=12288 unload_rc=0 unload_s=0.1
+[15:01:34] gate[post-unload-diag1]: tainted=12288 D-state=''
+
+== restore production
+[15:01:34] load prod  rc=0
+loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+0000:01:00.0
+0000:02:00.0
+prod loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+[15:01:42] gate[prod-after-smoke]: tainted=12288 D-state=''
+[15:01:42] >> prod-after-smoke  01=0C 02=0C 
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.07e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.95e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 6.27 GB/s byte_exact=True PASS
+SMOKE PASS
+[15:01:58] << prod-after-smoke rc=0 peakT=58C  01=58C 02=49C 
+== problems on prod-after:
+GPU_OWNER: free 2026-12-16T15:01:58-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+== final module: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60 tainted=12288
+{"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+GPU_OWNER: serving qwen4 on strata (card 1, port 8040) 2026-12-16T15:01:58-08:00
+Unit:      llama-qwen4.service (active)
+
+tag    module   load_rc  smoke  card0_err  card1_err  peer_GBps  peer_exact  unload_rc  unload_s  peakT  notes_card01                              notes_card02                                             problems
+diag1  diag.ko  0        PASS                                                0          0.1       0      31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1   6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1   2
+RUN COMPLETE

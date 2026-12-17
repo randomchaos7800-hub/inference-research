@@ -1,0 +1,28 @@
+diff --git a/src/nvidia/kernel/gp107_firmware.rs b/src/nvidia/kernel/gp107_firmware.rs
+index df79c4d12..23f46b18d 100644
+--- a/src/nvidia/kernel/gp107_firmware.rs
++++ b/src/nvidia/kernel/gp107_firmware.rs
+@@ -3276,9 +3276,20 @@ fn start_acr_transaction(
+     state.touched_sec2 = true;
+     masked_write(aperture.guard, PMC_ENABLE, sec2_mask, sec2_mask)?;
+     let _ = aperture.guard.read(PMC_ENABLE)?;
+-    reset_falcon(aperture.guard, SEC2)?;
+-    bind_falcon_instance(aperture.guard, instance)?;
+-    stage_falcon_bootloader(aperture.guard, SEC2, acr)?;
++    // REVIEW-ONLY DIAGNOSTIC (never push): read-only SEC2 state, then each step's status.
++    for (note, reg) in [(0x4c47_0f10u32, 0x3c0u32), (0x4c47_0f11, 0x3c4), (0x4c47_0f12, 0x100)] {
++        let v = read_pri_status(aperture.guard, SEC2 + reg).unwrap_or(0xdead_dead);
++        unsafe { nv_rs_bringup_note(pci, note, v) };
++    }
++    let r = reset_falcon(aperture.guard, SEC2);
++    unsafe { nv_rs_bringup_note(pci, 0x4c47_0f01, r.err().unwrap_or(0) as u32) };
++    r?;
++    let r = bind_falcon_instance(aperture.guard, instance);
++    unsafe { nv_rs_bringup_note(pci, 0x4c47_0f02, r.err().unwrap_or(0) as u32) };
++    r?;
++    let r = stage_falcon_bootloader(aperture.guard, SEC2, acr);
++    unsafe { nv_rs_bringup_note(pci, 0x4c47_0f03, r.err().unwrap_or(0) as u32) };
++    r?;
+     state.started = true;
+     run_falcon_bootloader(aperture.guard, SEC2, acr.boot_address, 0, false)?;
+ 

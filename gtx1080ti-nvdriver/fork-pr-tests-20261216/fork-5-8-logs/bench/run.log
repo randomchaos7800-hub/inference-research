@@ -1,0 +1,419 @@
+base.ko: OK
+pr6.ko: OK
+combo.ko: OK
+base.ko: vermagic 7.3.6-2-default SMP preempt mod_unload modversions  buildid 4201b11a732ec2cbb9c387ff090a0184929f30f9
+pr6.ko: vermagic 7.3.6-2-default SMP preempt mod_unload modversions  buildid 6aa4ca45baafa6ff81fe11a1aa4cae34dec6a834
+combo.ko: vermagic 7.3.6-2-default SMP preempt mod_unload modversions  buildid 5584dda645a81172d04f784a5e4d65e7dc8b05ea
+[14:51:22] gate[start]: tainted=12288 D-state=''
+== prod before: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60  01=55C 02=65C 
+Stopping llama-qwen4.service...
+GPU_OWNER: claude fork PRs #5-#8 review: #545 base vs #6 falcon unload A/B (load/smoke/unload cycles) 2026-12-16T14:51:22-08:00
+== prod: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+[14:51:22] gate[prod-before-smoke]: tainted=12288 D-state=''
+[14:51:22] >> prod-before-smoke  01=55C 02=65C 
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.92e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.18e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 6.27 GB/s byte_exact=True PASS
+SMOKE PASS
+[14:51:25] << prod-before-smoke rc=0 peakT=65C  01=59C 02=65C 
+[14:51:25] unload: bind-dev-nodes --unbind
+[14:51:30] unbind 0000:01:00.0 rc=0
+[14:51:35] unbind 0000:02:00.0 rc=0
+[14:51:35] rmmod rc=0
+[14:51:35] gate[post-prod-unload]: tainted=12288 D-state=''
+
+======== [14:51:35] cycle base1 (base.ko)
+[14:51:35] gate[pre-load-base1]: tainted=12288 D-state=''
+[14:51:35] load /home/dino/test-fork58/base.ko  rc=0
+loaded: 4201b11a732ec2cbb9c387ff090a0184929f30f9 srcversion=4F3434E20576AE2DF7A5441
+0000:01:00.0
+0000:02:00.0
+cat: /sys/module/nvidia_rs/parameters/runtime_engines: Permission denied
+-- gp102_events=3 runtime_engines=
+[14:51:43] gate[base1-smoke]: tainted=12288 D-state=''
+[14:51:43] >> base1-smoke  01=0C 02=0C 
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.71e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.72e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 1.58 GB/s byte_exact=True PASS
+SMOKE PASS
+[14:52:02] << base1-smoke rc=0 peakT=56C  01=56C 02=52C 
+[14:52:04] gate[pre-unload-base1]: tainted=12288 D-state=''
+[14:52:04] unload: bind-dev-nodes --unbind
+[14:52:10] unbind 0000:01:00.0 rc=0
+[14:52:15] unbind 0000:02:00.0 rc=0
+[14:52:15] rmmod rc=0
+-- teardown notes base1:
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4701b7 00000000
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 001890e0
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470032 00000000
+nvidia_rs 0000:01:00.0: bringup note 4c470034 0002b804
+nvidia_rs 0000:01:00.0: bringup note 4c4700b6 719a53ef
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 00058790
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470032 00000000
+nvidia_rs 0000:02:00.0: bringup note 4c470034 0002b804
+nvidia_rs 0000:02:00.0: bringup note 4c4700b6 719a53ef
+nvidia_rs 0000:01:00.0: bringup note 4c4700b5 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470033 0000001d
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b5 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470033 0000001d
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+-- problems base1:
+-- tainted=12288 unload_rc=0 unload_s=10.6
+[14:52:17] gate[post-unload-base1]: tainted=12288 D-state=''
+
+======== [14:52:17] cycle pr6a (pr6.ko)
+[14:52:17] gate[pre-load-pr6a]: tainted=12288 D-state=''
+[14:52:17] load /home/dino/test-fork58/pr6.ko  rc=0
+loaded: 6aa4ca45baafa6ff81fe11a1aa4cae34dec6a834 srcversion=4F3434E20576AE2DF7A5441
+0000:01:00.0
+0000:02:00.0
+cat: /sys/module/nvidia_rs/parameters/runtime_engines: Permission denied
+-- gp102_events=3 runtime_engines=
+[14:52:25] gate[pr6a-smoke]: tainted=12288 D-state=''
+[14:52:25] >> pr6a-smoke  01=0C 02=0C 
+SMOKE PASS
+[14:53:08] << pr6a-smoke rc=0 peakT=0C  01=0C 02=0C 
+[14:53:11] gate[pre-unload-pr6a]: tainted=12288 D-state=''
+[14:53:11] unload: bind-dev-nodes --unbind
+[14:53:11] unbind 0000:01:00.0 rc=0
+[14:53:11] unbind 0000:02:00.0 rc=0
+[14:53:11] rmmod rc=0
+-- teardown notes pr6a:
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 005e4380
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 001890e0
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 005e4380
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 001890f0
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+-- problems pr6a:
+nvidia_rs 0000:01:00.0: runtime worker teardown reported error during remove (-110)
+nvidia_rs 0000:02:00.0: runtime worker teardown reported error during remove (-110)
+-- tainted=12288 unload_rc=0 unload_s=0.1
+[14:53:13] gate[post-unload-pr6a]: tainted=12288 D-state=''
+
+======== [14:53:13] cycle base2 (base.ko)
+[14:53:13] gate[pre-load-base2]: tainted=12288 D-state=''
+[14:53:13] load /home/dino/test-fork58/base.ko  rc=0
+loaded: 4201b11a732ec2cbb9c387ff090a0184929f30f9 srcversion=4F3434E20576AE2DF7A5441
+0000:01:00.0
+0000:02:00.0
+cat: /sys/module/nvidia_rs/parameters/runtime_engines: Permission denied
+-- gp102_events=3 runtime_engines=
+[14:53:21] gate[base2-smoke]: tainted=12288 D-state=''
+[14:53:21] >> base2-smoke  01=0C 02=0C 
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=9.21e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.19e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 1.58 GB/s byte_exact=True PASS
+SMOKE PASS
+[14:53:40] << base2-smoke rc=0 peakT=56C  01=56C 02=43C 
+[14:53:42] gate[pre-unload-base2]: tainted=12288 D-state=''
+[14:53:42] unload: bind-dev-nodes --unbind
+[14:53:47] unbind 0000:01:00.0 rc=0
+[14:53:53] unbind 0000:02:00.0 rc=0
+[14:53:53] rmmod rc=0
+-- teardown notes base2:
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 004e4cc0
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470032 00000000
+nvidia_rs 0000:01:00.0: bringup note 4c470034 0002b804
+nvidia_rs 0000:01:00.0: bringup note 4c4700b6 719a53ef
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 001890f0
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470032 00000000
+nvidia_rs 0000:02:00.0: bringup note 4c470034 0002b804
+nvidia_rs 0000:02:00.0: bringup note 4c4700b6 719a53ef
+nvidia_rs 0000:01:00.0: bringup note 4c4700b5 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470033 0000001d
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b5 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470033 0000001d
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+-- problems base2:
+-- tainted=12288 unload_rc=0 unload_s=10.6
+[14:53:55] gate[post-unload-base2]: tainted=12288 D-state=''
+
+======== [14:53:55] cycle pr6b (pr6.ko)
+[14:53:55] gate[pre-load-pr6b]: tainted=12288 D-state=''
+[14:53:55] load /home/dino/test-fork58/pr6.ko  rc=0
+loaded: 6aa4ca45baafa6ff81fe11a1aa4cae34dec6a834 srcversion=4F3434E20576AE2DF7A5441
+0000:01:00.0
+0000:02:00.0
+cat: /sys/module/nvidia_rs/parameters/runtime_engines: Permission denied
+-- gp102_events=3 runtime_engines=
+[14:54:03] gate[pr6b-smoke]: tainted=12288 D-state=''
+[14:54:03] >> pr6b-smoke  01=0C 02=0C 
+SMOKE PASS
+[14:54:46] << pr6b-smoke rc=0 peakT=0C  01=0C 02=0C 
+[14:54:48] gate[pre-unload-pr6b]: tainted=12288 D-state=''
+[14:54:48] unload: bind-dev-nodes --unbind
+[14:54:48] unbind 0000:01:00.0 rc=0
+[14:54:48] unbind 0000:02:00.0 rc=0
+[14:54:48] rmmod rc=0
+-- teardown notes pr6b:
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 0057c140
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 001890f0
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 0057c140
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 001890f0
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+-- problems pr6b:
+nvidia_rs 0000:01:00.0: runtime worker teardown reported error during remove (-110)
+nvidia_rs 0000:02:00.0: runtime worker teardown reported error during remove (-110)
+-- tainted=12288 unload_rc=0 unload_s=0.1
+[14:54:50] gate[post-unload-pr6b]: tainted=12288 D-state=''
+
+======== [14:54:50] cycle pr6c (pr6.ko)
+[14:54:50] gate[pre-load-pr6c]: tainted=12288 D-state=''
+[14:54:50] load /home/dino/test-fork58/pr6.ko  rc=0
+loaded: 6aa4ca45baafa6ff81fe11a1aa4cae34dec6a834 srcversion=4F3434E20576AE2DF7A5441
+0000:01:00.0
+0000:02:00.0
+cat: /sys/module/nvidia_rs/parameters/runtime_engines: Permission denied
+-- gp102_events=3 runtime_engines=
+[14:54:58] gate[pr6c-smoke]: tainted=12288 D-state=''
+[14:54:58] >> pr6c-smoke  01=0C 02=0C 
+SMOKE PASS
+[14:55:42] << pr6c-smoke rc=0 peakT=0C  01=0C 02=0C 
+[14:55:44] gate[pre-unload-pr6c]: tainted=12288 D-state=''
+[14:55:44] unload: bind-dev-nodes --unbind
+[14:55:44] unbind 0000:01:00.0 rc=0
+[14:55:44] unbind 0000:02:00.0 rc=0
+[14:55:44] rmmod rc=0
+-- teardown notes pr6c:
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 0057c140
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 004e4cc0
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 001890f0
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 001890f0
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+-- problems pr6c:
+nvidia_rs 0000:01:00.0: runtime worker teardown reported error during remove (-110)
+nvidia_rs 0000:02:00.0: runtime worker teardown reported error during remove (-110)
+-- tainted=12288 unload_rc=0 unload_s=0.1
+[14:55:46] gate[post-unload-pr6c]: tainted=12288 D-state=''
+
+======== [14:55:46] cycle combo1 (combo.ko)
+[14:55:46] gate[pre-load-combo1]: tainted=12288 D-state=''
+[14:55:46] load /home/dino/test-fork58/combo.ko  rc=0
+loaded: 5584dda645a81172d04f784a5e4d65e7dc8b05ea srcversion=4F3434E20576AE2DF7A5441
+0000:01:00.0
+0000:02:00.0
+cat: /sys/module/nvidia_rs/parameters/runtime_engines: Permission denied
+-- gp102_events=3 runtime_engines=
+[14:55:54] gate[combo1-smoke]: tainted=12288 D-state=''
+[14:55:54] >> combo1-smoke  01=0C 02=0C 
+SMOKE PASS
+[14:56:37] << combo1-smoke rc=0 peakT=0C  01=0C 02=0C 
+[14:56:39] gate[pre-unload-combo1]: tainted=12288 D-state=''
+[14:56:39] unload: bind-dev-nodes --unbind
+[14:56:39] unbind 0000:01:00.0 rc=0
+[14:56:39] unbind 0000:02:00.0 rc=0
+[14:56:39] rmmod rc=0
+-- teardown notes combo1:
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 001890f0
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 0057c140
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 001890f0
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 00058790
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+-- problems combo1:
+nvidia_rs 0000:01:00.0: runtime worker teardown reported error during remove (-110)
+nvidia_rs 0000:02:00.0: runtime worker teardown reported error during remove (-110)
+-- tainted=12288 unload_rc=0 unload_s=0.1
+[14:56:41] gate[post-unload-combo1]: tainted=12288 D-state=''
+
+======== [14:56:41] cycle combo2 (combo.ko)
+[14:56:41] gate[pre-load-combo2]: tainted=12288 D-state=''
+[14:56:41] load /home/dino/test-fork58/combo.ko  rc=0
+loaded: 5584dda645a81172d04f784a5e4d65e7dc8b05ea srcversion=4F3434E20576AE2DF7A5441
+0000:01:00.0
+0000:02:00.0
+cat: /sys/module/nvidia_rs/parameters/runtime_engines: Permission denied
+-- gp102_events=3 runtime_engines=
+[14:56:49] gate[combo2-smoke]: tainted=12288 D-state=''
+[14:56:50] >> combo2-smoke  01=0C 02=0C 
+SMOKE PASS
+[14:57:33] << combo2-smoke rc=0 peakT=0C  01=0C 02=0C 
+[14:57:35] gate[pre-unload-combo2]: tainted=12288 D-state=''
+[14:57:35] unload: bind-dev-nodes --unbind
+[14:57:35] unbind 0000:01:00.0 rc=0
+[14:57:35] unbind 0000:02:00.0 rc=0
+[14:57:35] rmmod rc=0
+-- teardown notes combo2:
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 00058790
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 003e0e10
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 001890f0
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 0057c140
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+-- problems combo2:
+nvidia_rs 0000:01:00.0: runtime worker teardown reported error during remove (-110)
+nvidia_rs 0000:02:00.0: runtime worker teardown reported error during remove (-110)
+-- tainted=12288 unload_rc=0 unload_s=0.1
+[14:57:37] gate[post-unload-combo2]: tainted=12288 D-state=''
+
+======== [14:57:37] cycle base3 (base.ko)
+[14:57:37] gate[pre-load-base3]: tainted=12288 D-state=''
+[14:57:37] load /home/dino/test-fork58/base.ko  rc=0
+loaded: 4201b11a732ec2cbb9c387ff090a0184929f30f9 srcversion=4F3434E20576AE2DF7A5441
+0000:01:00.0
+0000:02:00.0
+cat: /sys/module/nvidia_rs/parameters/runtime_engines: Permission denied
+-- gp102_events=3 runtime_engines=
+[14:57:45] gate[base3-smoke]: tainted=12288 D-state=''
+[14:57:45] >> base3-smoke  01=0C 02=0C 
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.98e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.44e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 1.58 GB/s byte_exact=True PASS
+SMOKE PASS
+[14:58:04] << base3-smoke rc=0 peakT=55C  01=54C 02=36C 
+[14:58:06] gate[pre-unload-base3]: tainted=12288 D-state=''
+[14:58:06] unload: bind-dev-nodes --unbind
+[14:58:12] unbind 0000:01:00.0 rc=0
+[14:58:17] unbind 0000:02:00.0 rc=0
+[14:58:17] rmmod rc=0
+-- teardown notes base3:
+nvidia_rs 0000:01:00.0: bringup note 4c4700b7 001890f0
+nvidia_rs 0000:01:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470032 00000000
+nvidia_rs 0000:01:00.0: bringup note 4c470034 0002b804
+nvidia_rs 0000:01:00.0: bringup note 4c4700b6 719a53ef
+nvidia_rs 0000:02:00.0: bringup note 4c4700b7 005e5000
+nvidia_rs 0000:02:00.0: bringup note 4c470031 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470032 00000000
+nvidia_rs 0000:02:00.0: bringup note 4c470034 0002b804
+nvidia_rs 0000:02:00.0: bringup note 4c4700b6 719a53ef
+nvidia_rs 0000:01:00.0: bringup note 4c4700b5 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470033 0000001d
+nvidia_rs 0000:01:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:01:00.0: bringup note 4c470035 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b5 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470033 0000001d
+nvidia_rs 0000:02:00.0: bringup note 4c47006b 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c4700b9 00000001
+nvidia_rs 0000:02:00.0: bringup note 4c470035 00000001
+-- problems base3:
+-- tainted=12288 unload_rc=0 unload_s=10.6
+[14:58:19] gate[post-unload-base3]: tainted=12288 D-state=''
+
+== restore production
+[14:58:19] load prod  rc=0
+loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+0000:01:00.0
+0000:02:00.0
+prod loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+[14:58:27] gate[prod-after-smoke]: tainted=12288 D-state=''
+[14:58:27] >> prod-after-smoke  01=0C 02=0C 
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.59e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.03e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 6.27 GB/s byte_exact=True PASS
+SMOKE PASS
+[14:58:43] << prod-after-smoke rc=0 peakT=58C  01=58C 02=39C 
+== problems on prod-after:
+GPU_OWNER: free 2026-12-16T14:58:43-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+== final module: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60 tainted=12288
+{"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+GPU_OWNER: serving qwen4 on strata (card 1, port 8040) 2026-12-16T14:58:43-08:00
+Unit:      llama-qwen4.service (active)
+
+tag     module    load_rc  smoke  card0_err  card1_err  peer_GBps  peer_exact  unload_rc  unload_s  peakT  notes_card01                              notes_card02                                         problems
+base1   base.ko   0        PASS   7.71e-07   8.72e-07   1.58       True        0          10.6      56     31:1 32:0 b5:1 33:1d 6b:1 b9:1 35:1       6b:1 b9:1 35:1 31:1 32:0 b5:1 33:1d 6b:1 b9:1 35:1   0
+pr6a    pr6.ko    0        PASS                                                0          0.1       0      31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1   31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1              2
+base2   base.ko   0        PASS   9.21e-07   7.19e-07   1.58       True        0          10.6      56     31:1 32:0 b5:1 33:1d 6b:1 b9:1 35:1       31:1 32:0 b5:1 33:1d 6b:1 b9:1 35:1                  0
+pr6b    pr6.ko    0        PASS                                                0          0.1       0      31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1   31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1              2
+pr6c    pr6.ko    0        PASS                                                0          0.1       0      31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1   31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1              2
+combo1  combo.ko  0        PASS                                                0          0.1       0      31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1   31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1              2
+combo2  combo.ko  0        PASS                                                0          0.1       0      31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1   31:1 6b:1 b9:1 35:1 31:1 6b:1 b9:1 35:1              2
+base3   base.ko   0        PASS   8.98e-07   8.44e-07   1.58       True        0          10.6      55     31:1 32:0 b5:1 33:1d 6b:1 b9:1 35:1       31:1 32:0 b5:1 33:1d 6b:1 b9:1 35:1                  0
+RUN COMPLETE

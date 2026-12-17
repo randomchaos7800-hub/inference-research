@@ -1,0 +1,123 @@
+commit 389e184692ce23c3195ddd61ee07417024b71acc
+Merge: 5172c3dea 2ee9db622
+Author: review <review@local>
+Date:   Wed Dec 16 18:18:05 2026 -0800
+
+    LOCAL REVIEW ONLY: merge #5 2ee9db62 onto #6 ba70e37c + #7 78da49e4 (never push)
+
+diff --git a/src/nvidia/kernel/gp107_firmware.rs b/src/nvidia/kernel/gp107_firmware.rs
+remerge CONFLICT (content): Merge conflict in src/nvidia/kernel/gp107_firmware.rs
+index 4eba2671a..1c2a7cedd 100644
+--- a/src/nvidia/kernel/gp107_firmware.rs
++++ b/src/nvidia/kernel/gp107_firmware.rs
+@@ -2355,24 +2355,15 @@ pub(crate) fn prepare_runtime_clock(
+     };
+     drop(guard);
+     let protected = shadow.checked_add(u64::from(PMU_REGION_BYTES)).ok_or(-22)?;
+-<<<<<<< 5172c3dea (Merge commit '78da49e45' into HEAD)
+-    let board = match unsafe { pmu::BoardGroups::from_board_rom(pci, &fuses) } {
++    let board = match unsafe { pmu::BoardGroups::from_board_rom(pci, &fuses, gp106, p106_090) } {
+         Ok(board) => board,
+         Err(error) => {
+             unsafe { nv_rs_bringup_note(pci, 0x4c47_01a9, error as u32) };
+             let mut guard = unsafe { lease.lock_register_io()? };
+-            pmu::BoardGroups::from_prom(&mut guard, &fuses)?
++            pmu::BoardGroups::from_prom(&mut guard, &fuses, gp106, p106_090)?
+         }
+     };
+-    let firmware = unsafe { prepare_image(ChipId::Gp107, pci, shadow, protected, debug, Some(registers))? };
+-||||||| fd1cabd45
+-    let board = unsafe { pmu::BoardGroups::from_board_rom(pci, &fuses)? };
+-    let firmware = unsafe { prepare_image(ChipId::Gp107, pci, shadow, protected, debug, Some(registers))? };
+-=======
+-    let board =
+-        unsafe { pmu::BoardGroups::from_board_rom(pci, &fuses, gp106, p106_090)? };
+     let firmware = unsafe { prepare_image(chip, pci, shadow, protected, debug, Some(registers))? };
+->>>>>>> 2ee9db622 (gp106: add P106-090 signed-PMU clock path and static boost point)
+     Ok((firmware, RuntimeClockBoard(board)))
+ }
+ 
+diff --git a/src/nvidia/kernel/gp107_pmu.rs b/src/nvidia/kernel/gp107_pmu.rs
+remerge CONFLICT (content): Merge conflict in src/nvidia/kernel/gp107_pmu.rs
+index 32ab7ec95..1ae8debde 100644
+--- a/src/nvidia/kernel/gp107_pmu.rs
++++ b/src/nvidia/kernel/gp107_pmu.rs
+@@ -316,20 +316,8 @@ impl BoardGroups {
+         gp106: bool,
+         p106_090: bool,
+     ) -> Result<Self, i32> {
+-<<<<<<< 5172c3dea (Merge commit '78da49e45' into HEAD)
+         let image = unsafe { Self::acquire_board_rom(pci)? };
+-        Self::from_image(image, fuses)
+-    }
+-
+-    fn from_image(image: ImageBuffer, fuses: &gp107_clock_vin::Fuses) -> Result<Self, i32> {
+-        let mut voltage = ImageBuffer::allocate(gp107_voltage::GROUP_BYTES)?;
+-        gp107_voltage::serialize_groups(image.bytes(), voltage.bytes_mut()).map_err(errno)?;
+-        gp107_voltage::ThermalVid::from_groups(voltage.bytes()).map_err(errno)?;
+-        let clock = ClockBoard {
+-            groups: Self::make_clock_groups(image.bytes(), fuses)?,
+-            rom: image,
+-        };
+-        Ok(Self { voltage, clock })
++        Self::from_image(image, fuses, gp106, p106_090)
+     }
+ 
+     /// Read the board VBIOS from the BAR0 PROM window and assemble its runtime
+@@ -348,27 +336,13 @@ impl BoardGroups {
+     pub(super) fn from_prom(
+         guard: &mut LockedGpuRegisters,
+         fuses: &gp107_clock_vin::Fuses,
++        gp106: bool,
++        p106_090: bool,
+     ) -> Result<Self, i32> {
+         let mut raw = ImageBuffer::allocate(PROM_BYTES)?;
+         for (index, chunk) in raw.bytes_mut().chunks_exact_mut(4).enumerate() {
+             let word = guard.read(PROM_BASE + (index as u32) * 4)?;
+             le::idx::copy(chunk, &word.to_le_bytes());
+-||||||| fd1cabd45
+-        unsafe {
+-            let image = Self::acquire_board_rom(pci)?;
+-            let mut voltage = ImageBuffer::allocate(gp107_voltage::GROUP_BYTES)?;
+-            gp107_voltage::serialize_groups(image.bytes(), voltage.bytes_mut()).map_err(errno)?;
+-            gp107_voltage::ThermalVid::from_groups(voltage.bytes()).map_err(errno)?;
+-            let clock = ClockBoard {
+-                groups: Self::make_clock_groups(image.bytes(), fuses)?,
+-                rom: image,
+-            };
+-            Ok(Self { voltage, clock })
+-=======
+-        unsafe {
+-            let image = Self::acquire_board_rom(pci)?;
+-            Self::from_image(image, fuses, gp106, p106_090)
+->>>>>>> 2ee9db622 (gp106: add P106-090 signed-PMU clock path and static boost point)
+         }
+         let mut assembled = ImageBuffer::allocate(PROM_BYTES)?;
+         let len =
+@@ -377,7 +351,7 @@ impl BoardGroups {
+         let mut image = ImageBuffer::allocate(len)?;
+         le::idx::copy(image.bytes_mut(), &assembled.bytes()[..len]);
+         drop(assembled);
+-        Self::from_image(image, fuses)
++        Self::from_image(image, fuses, gp106, p106_090)
+     }
+ 
+     fn from_image(
+commit ede7dfeb0b3170e7aedd7cc8d9129dac39ce41eb
+Author: review <review@local>
+Date:   Wed Dec 16 18:23:53 2026 -0800
+
+    LOCAL REVIEW ONLY: drop duplicate use nv_rs_core::le from the #5/#7 auto-merge (never push)
+
+diff --git a/src/nvidia/kernel/gp107_pmu.rs b/src/nvidia/kernel/gp107_pmu.rs
+index 1ae8debde..96f5f55b0 100644
+--- a/src/nvidia/kernel/gp107_pmu.rs
++++ b/src/nvidia/kernel/gp107_pmu.rs
+@@ -10,7 +10,6 @@ use core::{
+ };
+ use nv_rs_abi::NvStatus;
+ use nv_rs_core::gpu::gp107_boost;
+-use nv_rs_core::le;
+ use nv_rs_core::gpu::gp107_clock_transition::{
+     FllClocks, LogicRail, OperatingPoint, VoltageAction, GPC2CLK, SYS2CLK, XBAR2CLK,
+ };
