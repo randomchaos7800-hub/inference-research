@@ -1,0 +1,332 @@
+warning: unused import: `nv_rs_core::inventory::CardInventory`
+  --> src/nvidia/kernel/rmapi_node.rs:20:5
+   |
+20 | use nv_rs_core::inventory::CardInventory;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `request_named` is never used
+   --> src/nvidia/kernel/firmware_pack.rs:106:19
+    |
+101 | impl FirmwareBytes {
+    | ------------------ associated function in this implementation
+...
+106 |     pub unsafe fn request_named(pci: *mut c_void, path_cstr: &[u8]) -> Result<Self, Error> {
+    |                   ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `access_bits_retry_cursor` is never read
+    --> src/nvidia/kernel/gsp_bringup.rs:2100:5
+     |
+2097 | struct GspSessionPool {
+     |        -------------- field in this struct
+...
+2100 |     access_bits_retry_cursor: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: methods `write_legacy_runlist_entry`, `runlist_status`, and `program_gp107_instance` are never used
+    --> src/nvidia/kernel/rmapi_engine.rs:1702:8
+     |
+1124 | impl LiveEngine {
+     | --------------- methods in this implementation
+...
+1702 |     fn write_legacy_runlist_entry(&self, base: u64, words: [u32; 2]) -> Result<(), NvStatus> {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+8004 |     fn runlist_status(&self, register: u64) -> u32 {
+     |        ^^^^^^^^^^^^^^
+...
+8071 |     fn program_gp107_instance(&self, inst: u64, program: impl Fn(&mut dyn FnMut(u64, u32))) -> bool {
+     |        ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `nv_rs_runtime_gr_reset_in_flight` is never used
+  --> src/nvidia/kernel/rmapi_engine.rs:88:8
+   |
+88 |     fn nv_rs_runtime_gr_reset_in_flight(pci: *mut c_void) -> bool;
+   |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `nv_rs_hwmon_update_sample` is never used
+   --> src/nvidia/kernel/rmapi_node.rs:251:8
+    |
+251 |     fn nv_rs_hwmon_update_sample(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `nv_rs_hwmon_mark_polled` is never used
+   --> src/nvidia/kernel/rmapi_node.rs:256:8
+    |
+256 |     fn nv_rs_hwmon_mark_polled(gpu_id: u32);
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: 7 warnings emitted
+
+
+running 263 tests
+test adapter_start::pm_verify_tests::bar1_diagnostic_requires_bar2_setup_and_confirmed_runtime_retirement ... ok
+test adapter_start::pm_verify_tests::boot0_alive_accepts_exact_match_and_rejects_lost_gpu ... ok
+test adapter_start::pm_verify_tests::stage_finishes_teardown_before_returning_runtime_startup_or_retirement_error ... ok
+test bar1_bringup::runtime_hold_tests::bar2_slot_cleanup_failure_reports_retirement_error_and_keeps_diagnostic_eligible ... ok
+test bar1_bringup::runtime_hold_tests::runtime_bar1_mmio_refuses_rejected_invalidate_acknowledgements ... ok
+test bar1_bringup::runtime_hold_tests::runtime_bar1_saves_only_a_valid_pramin_window ... ok
+test bar1_bringup::runtime_hold_tests::runtime_hold_init_checked_keeps_root_and_binding_on_bind_timeout_for_checked_teardown ... ok
+test fifo::tests::enabled_and_doorbell_failures_retain_running_context_and_exact_registers ... ok
+test fifo::tests::every_possibly_visible_failed_store_retains_owner_until_quiescence ... ok
+test fifo::tests::unpublished_rollback_releases_owner_without_hardware_access ... ok
+test fifo_methods::policy::tests::original_selected_ce_getter_popcount_size_and_runqueue_bindings_match ... ok
+test ga10x::tests::copy_server_reserved_pdes_timeout_is_ambiguous_via_page_directory_control ... ok
+test ga10x::tests::failed_dma_abandonment_keeps_ga10x_owner_for_retry ... ok
+test ga10x::tests::ga10x_end_propagates_quarantine_failure_and_reports_pm_quarantine ... ok
+test ga10x::tests::ga10x_end_propagates_unrestored_hbm_baseline_failure ... ok
+test ga10x::tests::ga10x_lost_suspend_freezes_boot_until_its_owner_reports_dma_state ... ok
+test ga10x::tests::ga10x_repeated_failed_stop_replacements_and_logical_replug_bounded ... ok
+test ga10x::tests::gr_header_probe_keeps_default_for_a_short_success_reply ... ok
+test ga10x::tests::hbm_restore_without_dsn_uses_bound_owner_until_remove ... ok
+test ga10x::tests::page_directory_controls_require_a_complete_status_header ... ok
+test ga10x::tests::page_directory_timeout_is_unconfirmed_in_transport_or_rm_status ... ok
+test ga10x_gsp::stale_prelaunch_cleanup_retains_programmed_flush_dma ... ok
+test ga10x_objects::tests::channel_alloc_rejects_retained_duplicate_handle_before_rm_alloc ... ok
+test ga10x_objects::tests::retained_default_va_gsp_handle_blocks_short_free_reply ... ok
+test ga10x_objects::tests::retained_default_va_gsp_handle_blocks_unconfirmed_reuse_and_reconciles_when_absent ... ok
+test gp107_firmware::tests::gp107_framebuffer_layout_preserves_required_range_and_encoder_alignment ... ok
+test gp107_firmware::tests::gp107_optional_encoder_out_of_framebuffer_keeps_graphics ... ok
+test gp107_firmware::tests::gr_fifo_readback_is_classified_not_trusted ... ok
+test gp107_firmware::tests::reset_already_held_with_reset_allowed_clear_is_a_noop ... ok
+test gp107_firmware::tests::reset_hold_wait_timeout_is_not_fatal ... ok
+test gp107_firmware::tests::reset_scrub_timeout_is_fatal_only_for_non_unload_paths ... ok
+test gp107_firmware::tests::reset_skips_halt_request_when_cpu_reports_halted ... ok
+test gp107_firmware::tests::reset_skips_hold_when_already_held_and_releases ... ok
+test gp107_firmware::tests::reset_with_reset_allowed_clear_does_not_write_reset_register ... ok
+test gp107_firmware::tests::reset_writes_plain_one_and_zero_not_read_modify_write ... ok
+test gp107_firmware::tests::unload_falcon_start_uses_cpuctl_and_keeps_other_bits ... ok
+test gpu::pm_tests::failed_system_resume_retries_on_system_resume_next_s3_cycle_or_runtime_resume ... ok
+test gpu::pm_tests::gv100_durable_recovery_enforces_identity_owner_gen_and_capacity ... ok
+test gpu::pm_tests::has_resume_failed_tracks_failed_resume_until_recovery ... ok
+test gpu::pm_tests::idle_gpu_suspend_resume_does_not_spuriously_boot_runtime ... ok
+test gpu::pm_tests::pm_failed_resume_preserves_retryable_restart_intent_across_worker_restart_rollback ... ok
+test gpu::pm_tests::repeated_active_s3_cycles_preserve_restart_runtime ... ok
+test gpu::pm_tests::rtd3_failed_runtime_resume_preserves_restart_intent_for_system_suspend_and_idle_retry ... ok
+test gpu::pm_tests::rtd3_runtime_resume_preserves_state_and_restart_intent_across_failed_recovery ... ok
+test gpu::pm_tests::rtd3_runtime_suspend_busy_eagain_and_resume ... ok
+test gpu::pm_tests::s3_standby_resume_and_nested_count ... ok
+test gpu::pm_tests::s4_hibernate_restore_and_rollback ... ok
+test gpu::pm_tests::system_suspend_overrides_rtd3_runtime_suspend ... ok
+test gsp_bringup::tests::access_bits_retry_budget_rotates_across_sessions_and_keeps_failed_owners ... ok
+test gsp_bringup::tests::awaiting_continuation_survives_eight_subsequent_timeouts ... ok
+test gsp_bringup::tests::diagnostic_boot_reports_quarantine_and_preserves_boot_error ... ok
+test gsp_bringup::tests::dma_quarantine_set_tracks_gpu_zero_and_fails_closed_on_overflow ... ok
+test gsp_bringup::tests::evicted_multipart_late_reply_and_continuations_are_discarded ... ok
+test gsp_bringup::tests::gpu_nice_first_control_timeout_is_partial_unknown_and_channel_fw_timeout_stops ... ok
+test gsp_bringup::tests::gsp_rpc_engine_end_to_end_and_continuation_roundtrip ... ok
+test gsp_bringup::tests::late_reply_evicted_from_stale_ring_is_skipped_by_older_sequence ... ok
+test gsp_bringup::tests::late_reply_from_timed_out_rpc_is_skipped_while_malformed_current_reply_fails ... ok
+test gsp_bringup::tests::legacy_object_table_capacity_and_for_each_subtree ... ok
+test gsp_bringup::tests::legacy_object_table_removes_descendant_tsg_and_subdevice_on_parent_free ... ok
+test gsp_bringup::tests::native_boot_rejects_a_completed_suspend_resume_cycle ... ok
+test gsp_bringup::tests::native_teardown_failure_records_permanent_quarantine_and_reports_error ... ok
+test gsp_bringup::tests::retired_native_dma_keeps_its_context_until_abandonment_succeeds ... ok
+test gsp_bringup::tests::rm_free_staged_distinguishes_unpublished_vs_published_timeout ... ok
+test gsp_bringup::tests::skipped_suspend_teardown_invalidates_native_session_and_quarantines_only_active_gpu ... ok
+test gsp_route::tests::cuda_limit_native_fallback_syncs_mirror_on_success_and_keeps_rollback_on_failure ... ok
+test gsp_route::tests::cuda_limit_reconcile_distinguishes_rejected_vs_ambiguous ... ok
+test gsp_route::tests::direct_scheduling_status_maps_staged_replies ... ok
+test gsp_route::tests::dispatch_scheduling_enodev_respects_publication ... ok
+test gsp_route::tests::failed_record_rollback_preserves_chan_and_blocks_duplicate_retry ... ok
+test gsp_route::tests::host_watchdog_controls_match_expected_commands ... ok
+test gsp_route::tests::info_v2_skips_host_fast_path_for_device_class ... ok
+test gsp_route::tests::interleave_staged_error_status_preserves_620_timeouts ... ok
+test gsp_route::tests::mapper_rejects_reused_operands_and_notifies_without_another_submit ... ok
+test gsp_route::tests::post_alloc_reserves_mirror_slot_before_channel_or_share_alloc ... ok
+test gsp_route::tests::require_copyback_rejects_short_zero_status_reply ... ok
+test gsp_route::tests::route_caches_key_isolate_and_purge_per_gpu ... ok
+test gsp_route::tests::staged_error_distinguishes_stopped_transport_from_post_publish_enodev ... ok
+test gv11b_platform::tests::ffi_dvfs_hwmon_sample_populates_clocks_and_limits ... ok
+test gv11b_platform::tests::ffi_validates_acr_falcon_pmu_netlist_and_bar2 ... ok
+test kernel_vec::tests::auto_vec_clear_drops_entries_and_keeps_capacity ... ok
+test kernel_vec::tests::failed_allocation_does_not_consume_the_success_allowance ... ok
+test kernel_vec::tests::reserve_grows_when_spare_capacity_is_smaller_than_additional ... ok
+test kernel_vec::tests::retain_compacts_in_place_without_reallocation ... ok
+test kernel_vec::tests::retain_unordered_drops_each_element_once ... ok
+test kernel_vec::tests::retain_unordered_removes_last ... ok
+test kernel_vec::tests::retain_unordered_removes_none_then_all ... ok
+test pci::boot_bus_master_tracks_an_enable_with_failed_readback ... ok
+test pmu_bringup::retirement_tests::ce_pce2lce_failure_records_runtime_startup_error ... ok
+test pmu_bringup::retirement_tests::runtime_retirement_failure_blocks_bar1_after_graphics_success ... ok
+test rm_device_controls::tests::original_classlist_registered_rows_suppression_adjacent_duplicates_and_overflow_match ... ok
+test rm_device_controls::tests::original_hostcaps_presence_chipset_properties_and_bit_policy_match ... ok
+test rm_device_controls::tests::original_uncached_registry_parser_allocations_cache_and_failures_match ... ok
+test rm_device_controls::tests::unavailable_registry_does_not_publish_cached_absence_and_can_retry ... ok
+test rmapi_engine::tests::abandoned_migration_retry_retires_after_one_invalidation ... ok
+test rmapi_engine::tests::abort_prepared_map_links_unreadable_quarantines_and_retry_verifies_empty_before_detach ... ok
+test rmapi_engine::tests::activate_and_activate_legacy_fail_when_runlist_buffer_alloc_fails ... ok
+test rmapi_engine::tests::alloc_vram_pt_preserves_headroom_and_reuses_reclaimed_4k_tables ... ok
+test rmapi_engine::tests::bus_flush_rejects_pri_errors ... ok
+test rmapi_engine::tests::checked_unmap_keeps_uncleared_ptes_after_confirmed_invalidations ... ok
+test rmapi_engine::tests::clamped_pascal_default_root_allocates_down_to_vram_floor ... ok
+test rmapi_engine::tests::clean_engine_retirement_keeps_bar1_pending_until_unbind_succeeds ... ok
+test rmapi_engine::tests::clear_pfifo_pbdma_intrs_skips_pri_error_fifo_status_words ... ok
+test rmapi_engine::tests::clear_pfifo_pbdma_intrs_skips_pri_error_words ... ok
+test rmapi_engine::tests::clear_pfifo_pbdma_intrs_treats_the_p40_pbdma_4_to_13_word_as_a_pri_error ... ok
+test rmapi_engine::tests::cleared_leaf_record_does_not_defer_reused_parent_table_retry_in_another_pdb ... ok
+test rmapi_engine::tests::completed_map_and_unmap_release_pte_restore_capacity_when_empty ... ok
+test rmapi_engine::tests::deactivate_fails_on_runlist_preempt_timeout_and_gr_idle_timeout_and_clears_on_ce_recovery ... ok
+test rmapi_engine::tests::deactivate_gpu_retry_succeeds_after_transient_verified_tsg_preempt_failure ... ok
+test rmapi_engine::tests::deactivate_quarantines_unconfirmed_sparse_restore_and_reclaims_empty_tables ... ok
+test rmapi_engine::tests::deactivate_rejects_failed_preempt_write_pri_error_readbacks_and_failed_gr_read ... ok
+test rmapi_engine::tests::deactivate_retires_migration_on_the_unmap_invalidation ... ok
+test rmapi_engine::tests::deactivate_skips_ce_reset_when_pmc_enable_is_unreadable ... ok
+test rmapi_engine::tests::deactivate_skips_pri_error_preempt_and_interrupt_words ... ok
+test rmapi_engine::tests::deactivate_with_undrainable_quarantine_latches_quiescence_and_blocks_window_reuse ... ok
+test rmapi_engine::tests::deferred_ancestor_reclaimed_after_child_resolves_and_preserved_if_populated ... ok
+test rmapi_engine::tests::deferred_bar1_rejects_pri_errors_when_snapshotting_and_restoring_the_flush_register ... ok
+test rmapi_engine::tests::deferred_bar1_retry_preserves_current_bus_master_when_retiring_retained_flush ... ok
+test rmapi_engine::tests::deferred_bar1_retry_restores_the_original_pramin_selector ... ok
+test rmapi_engine::tests::deferred_bar1_waits_for_bar2_disable_after_slots_are_retired ... ok
+test rmapi_engine::tests::deferred_bar1_waits_for_mmu_queue_and_ack ... ok
+test rmapi_engine::tests::deferred_parent_finalization_retries_failed_access_bits_free_only_for_owning_session ... ok
+test rmapi_engine::tests::detach_retry_invalidate_clears_teardown_debt_and_reclaims_promoted_sparse_leaf ... ok
+test rmapi_engine::tests::extend_bar1_identity_map_withholds_extent_and_tracks_range_on_write_failure ... ok
+test rmapi_engine::tests::failed_first_scatter_extent_sparse_rollback_tracks_sparse_across_abort_read_error ... ok
+test rmapi_engine::tests::failed_map_rollback_invalidation_persists_into_deactivate_and_keeps_restore_failure_distinct ... ok
+test rmapi_engine::tests::failed_sparse_unmap_flush_reclaims_at_deactivate_unless_live_pte_remains ... ok
+test rmapi_engine::tests::failing_walk_unmap_recovery_flush_clears_earlier_invalidation_debt ... ok
+test rmapi_engine::tests::first_open_does_not_restore_bar1_on_replacement_at_same_slot ... ok
+test rmapi_engine::tests::first_open_finishes_deferred_bar1_through_pramin_after_engine_retirement ... ok
+test rmapi_engine::tests::first_open_keeps_reused_pt_generation_until_detach_invalidation ... ok
+test rmapi_engine::tests::first_open_retries_failed_restore_in_existing_leaf_before_unpinning ... ok
+test rmapi_engine::tests::first_open_retries_retained_runlist_and_invalidation_before_unbind_and_lifetime_retirement ... ok
+test rmapi_engine::tests::first_quiesced_stop_retries_uncleared_ptes_after_mmio_recovers ... ok
+test rmapi_engine::tests::gp107_confirmed_pci_retirement_releases_engine_slot ... ok
+test rmapi_engine::tests::gp107_first_open_notifies_uvm_only_after_confirmed_retirement ... ok
+test rmapi_engine::tests::gp107_late_pci_fence_completes_only_the_removed_uvm_channel ... ok
+test rmapi_engine::tests::gp107_pramin_verifies_zero_and_rejects_failed_transactions ... ok
+test rmapi_engine::tests::gp107_teardown_runlist_requires_checked_presubmit_flush ... ok
+test rmapi_engine::tests::gp107_transient_unbind_failure_retries_confirmed_retirement ... ok
+test rmapi_engine::tests::gv100_activate_dynamic_bar1_fails_closed_when_aperture_query_fails ... ok
+test rmapi_engine::tests::gv100_bar1_flush_requires_both_low_bits_clear ... ok
+test rmapi_engine::tests::gv100_bar1_restore_failure_retains_range_and_blocks_slot_reuse ... ok
+test rmapi_engine::tests::gv100_bar1_walkers_reject_half_all_ones_pramin_reads ... ok
+test rmapi_engine::tests::gv100_deactivate_with_valid_hub_fault_still_resets_ce_and_clears_fault ... ok
+test rmapi_engine::tests::gv100_dynamic_bar1_cross_slot_reactivation_ignores_stale_nvkms_cookie ... ok
+test rmapi_engine::tests::gv100_dynamic_bar1_failed_install_and_unmap_retain_vram_until_retired ... ok
+test rmapi_engine::tests::gv100_dynamic_bar1_k4_tail_repeats_mapped_pages_like_stock ... ok
+test rmapi_engine::tests::gv100_dynamic_bar1_live_cookie_blocks_teardown_until_released_and_retried ... ok
+test rmapi_engine::tests::half_failed_parent_slot_and_all_ones_child_scan_preserve_quarantine_records ... ok
+test rmapi_engine::tests::invalid_v2_ranges_preserve_tables_and_journals ... ok
+test rmapi_engine::tests::later_pdb_full_invalidation_resolves_earlier_parent_cleared_detach_and_ancestors ... ok
+test rmapi_engine::tests::legacy_runtime_open_proceeds_after_teardown_invalidation ... ok
+test rmapi_engine::tests::live_engine_unmap_default_vram_checked_and_sysmem_flags_contracts ... ok
+test rmapi_engine::tests::map_preflight_keeps_rollback_journal_reserved_after_detach_confirmation ... ok
+test rmapi_engine::tests::mark_retained_created_links_o1_leaf_index_retains_ancestors_and_retires_sibling_across_2m ... ok
+test rmapi_engine::tests::maxwell_default_page_dir_allocates_v1_root_while_v2_ops_reject ... ok
+test rmapi_engine::tests::maxwell_uvm_unmap_retries_failed_pte_clear_across_pde_boundary ... ok
+test rmapi_engine::tests::migrated_page_directory_never_reclaims_a_reused_leaf ... ok
+test rmapi_engine::tests::owned_sysmem_reclaim_queues_delayed_retry_on_active_engine_unmap_failure ... ok
+test rmapi_engine::tests::pascal_bar1_recovery_retires_lifetime_after_confirmed_restore ... ok
+test rmapi_engine::tests::pascal_flush_tlb_checked_rejects_pri_error_ack_word ... ok
+test rmapi_engine::tests::pascal_flush_tlb_checked_requires_mmu_ctrl_bit15_set ... ok
+test rmapi_engine::tests::pascal_legacy_ack_only_applies_to_diagnostic_flush ... ok
+test rmapi_engine::tests::pci_removal_retires_retained_backings_after_dma_drain ... ok
+test rmapi_engine::tests::pci_remove_drops_deferred_bar1_only_after_matching_generation_and_dma_drain ... ok
+test rmapi_engine::tests::pending_unmap_invalidation_enforced_during_deactivate ... ok
+test rmapi_engine::tests::pending_unmap_invalidation_pins_framebuffer_backing_on_its_gpu ... ok
+test rmapi_engine::tests::pool_gv100_activate_refuses_quarantined_gpu ... ok
+test rmapi_engine::tests::post_unmap_retry_retains_populated_failed_rollback_leaf_and_ancestor_until_unmapped ... ok
+test rmapi_engine::tests::preempt_wait_honors_manual_timeout_budget_and_default ... ok
+test rmapi_engine::tests::preflight_failure_detaches_only_new_links_and_reclaims_or_quarantines ... ok
+test rmapi_engine::tests::quarantine_capacity_prereserved_before_link_publish_and_unmap_reclaim ... ok
+test rmapi_engine::tests::quiesced_detach_invalidation_retires_restored_roots ... ok
+test rmapi_engine::tests::quiesced_teardown_preserves_unrestored_destination_slot ... ok
+test rmapi_engine::tests::quiesced_teardown_retries_invalidation_for_copy_source_detaches ... ok
+test rmapi_engine::tests::quiesced_teardown_retries_migration_destination_restore ... ok
+test rmapi_engine::tests::rc_clear_engine_faults_skips_pri_error_hub_status_in_both_steps ... ok
+test rmapi_engine::tests::rollback_map_failure_restore_sparse_retains_populated_branch_and_retires_untouched ... ok
+test rmapi_engine::tests::runlist_wait_loop_clears_or_times_out ... ok
+test rmapi_engine::tests::scatter_abort_confirmed_invalidation_clears_pending_unmap_invalidation_debt ... ok
+test rmapi_engine::tests::scatter_abort_transfers_sparse_confirmation_to_quarantine_and_blocks_live_ptes ... ok
+test rmapi_engine::tests::scatter_prefix_unmap_retires_failed_restore_outside_prefix_on_reclaimed_leaf ... ok
+test rmapi_engine::tests::scatter_prepare_abort_reclaims_unused_tables_and_preserves_existing_and_sparse ... ok
+test rmapi_engine::tests::scheduler_restore_failure_retains_runlists_and_dma_retirement ... ok
+test rmapi_engine::tests::signed_pascal_runtime_rejects_encoder_except_gp107 ... ok
+test rmapi_engine::tests::sparse_adoption_tracks_index_64_plus_in_place_without_allocation ... ok
+test rmapi_engine::tests::sparse_unmap_adopted_leaf_reclaims_on_deactivate_and_allows_reactivation ... ok
+test rmapi_engine::tests::sparse_unmap_resolves_restored_parent_link_after_failed_reclaim ... ok
+test rmapi_engine::tests::sparse_unmap_skips_prewalk_retry_and_writes_sparse_pte_into_quarantined_leaf ... ok
+test rmapi_engine::tests::successful_map_clears_earlier_unmap_invalidation_debt_and_failed_map_preserves_status ... ok
+test rmapi_engine::tests::sysmem_unmap_retry_retires_failed_clear_after_root_change ... ok
+test rmapi_engine::tests::unconfirmed_child_publication_recycles_after_confirmed_tlb_invalidation ... ok
+test rmapi_engine::tests::unconfirmed_rollback_queues_created_links_for_recovery_after_unmap_and_retry ... ok
+test rmapi_engine::tests::unmap_confirmed_reclaim_retires_quarantine_record_and_prevents_double_free ... ok
+test rmapi_engine::tests::unmap_failed_reclaim_detach_quarantines_and_recovers_on_retry ... ok
+test rmapi_engine::tests::unquiesced_teardown_keeps_sparse_tables_linked_and_detaches_empty_tables ... ok
+test rmapi_engine::tests::uses_mmu_v2_and_unconfirmed_map_tracking_match_arch ... ok
+test rmapi_engine::tests::uvm_bind_ce_channel_oom_on_tracking_restores_cursor_without_ccsr_write ... ok
+test rmapi_engine::tests::uvm_bind_channel_resources_ffi_rejects_system_root_before_context_binding ... ok
+test rmapi_engine::tests::uvm_bind_channel_resources_propagates_global_ctx_map_failure_and_rolls_back ... ok
+test rmapi_engine::tests::uvm_bridge_exit_handoff_retires_active_channel_before_freeing_pages ... ok
+test rmapi_engine::tests::uvm_channel_allocate_ffi_rejects_hardware_binding_to_system_root ... ok
+test rmapi_engine::tests::uvm_channel_allocate_ffi_rejects_hardware_binding_without_roots ... ok
+test rmapi_engine::tests::uvm_channel_ffi_keeps_channel_registered_until_parent_retry_succeeds ... ok
+test rmapi_engine::tests::uvm_channel_ffi_rejects_unavailable_map_and_failed_runlist_submission ... ok
+test rmapi_engine::tests::uvm_channel_ffi_retires_gpfifo_mapping_before_releasing_channel ... ok
+test rmapi_engine::tests::uvm_channel_ffi_returns_setup_error_and_retains_pages_until_rollback_is_confirmed ... ok
+test rmapi_engine::tests::uvm_channel_retirement_batches_resume_after_stalled_channels ... ok
+test rmapi_engine::tests::uvm_duplicated_rm_space_pins_system_root_until_rm_revoke ... ok
+test rmapi_engine::tests::uvm_native_va_space_rejects_operations_after_engine_restart ... ok
+test rmapi_engine::tests::uvm_page_directory_aperture_changes_preserve_vidmem_entry_and_roll_back_to_sysmem ... ok
+test rmapi_engine::tests::uvm_page_directory_ffi_keeps_dma_backing_when_teardown_wins_before_reclaim ... ok
+test rmapi_engine::tests::uvm_page_directory_ffi_recovers_unset_and_preserves_rm_branch ... ok
+test rmapi_engine::tests::uvm_page_directory_rejects_invalid_channel_instances_before_writing ... ok
+test rmapi_engine::tests::uvm_reclaim_finishes_teardown_when_the_last_channel_retires ... ok
+test rmapi_engine::tests::uvm_root_reclaim_retries_checked_invalidation_on_active_engine ... ok
+test rmapi_engine::tests::uvm_runlist_submission_requires_checked_writes_and_completion ... ok
+test rmapi_engine::tests::uvm_runlist_update_keeps_rm_channel_in_submitted_buffer ... ok
+test rmapi_engine::tests::uvm_session_destroy_retry_observes_completion_until_bridge_exit ... ok
+test rmapi_engine::tests::uvm_session_destroy_retry_retires_channel_with_full_completion_table ... ok
+test rmapi_engine::tests::uvm_session_destroy_returns_busy_retry_when_deferred_beyond_batch_limit ... ok
+test rmapi_engine::tests::uvm_set_page_directory_checked_migration_retains_recovery_on_failure ... ok
+test rmapi_engine::tests::uvm_set_page_directory_migrates_more_than_32_channels ... ok
+test rmapi_engine::tests::uvm_sysmem_ffi_holds_the_va_until_a_failed_map_retires ... ok
+test rmapi_engine::tests::uvm_unmap_pte_error_records_invalidation_debt_and_pins_lifetime_until_flushed ... ok
+test rmapi_engine::tests::uvm_unmap_range_records_all_uncleared_ptes_across_failure_until_cleared ... ok
+test rmapi_engine::tests::uvm_v2_maps_and_unmaps_only_inside_the_installed_pde0_window ... ok
+test rmapi_engine::tests::v2_engine_pte_writes_match_core_for_4k_64k_and_2m_ranges ... ok
+test rmapi_engine::tests::verified_deactivate_acks_sched_error_before_runlist_waits ... ok
+test rmapi_engine::tests::verified_deactivate_fails_closed_on_tsg_preempt_and_channel_disable_despite_recovery ... ok
+test rmapi_engine::tests::verified_deactivate_fails_closed_when_sched_error_ack_does_not_release_runlists ... ok
+test rmapi_engine::tests::verified_deactivate_ignores_pri_error_word_in_hub_fault_status ... ok
+test rmapi_engine::tests::verified_detach_invalidation_on_another_pdb_retires_only_cleared_ptes ... ok
+test rmapi_engine::tests::walk_and_unmap_reject_nonzero_pde0_low_half_and_non_absent_pdes ... ok
+test rmapi_node::recovery_tests::deactivate_runtime_combines_gsp_teardown_and_engine_retirement ... ok
+test rmapi_node::recovery_tests::runtime_recovery_blocks_only_the_gpu_with_retained_state ... ok
+test rmapi_node::rmapi_close_invalidates_fast_nonstall_snapshot_before_gsp_route_teardown ... ok
+test rmapi_node::rmapi_shutdown_invalidates_fast_nonstall_snapshot_without_republishing ... ok
+test rmapi_node::rmapi_shutdown_refuses_to_drop_the_node_with_unresolved_engine_retirement ... ok
+test software_manager::boundary_tests::private_identity_counters_exhaust_without_wrap_reuse_or_namespace_overlap ... ok
+test uvm_interface_ffi::gsp_root_recovery_tests::backing_recovery_requeues_failed_passes_until_invalidation_confirms ... ok
+test uvm_interface_ffi::gsp_root_recovery_tests::gsp_root_reclaim_retries_unconfirmed_revoke_restore_and_invalidation ... ok
+test uvm_interface_ffi::gsp_root_recovery_tests::gsp_set_timeout_revokes_candidate_and_restores_previous_before_invalidation ... ok
+test uvm_interface_ffi::gsp_root_recovery_tests::gsp_set_timeout_revokes_candidate_when_no_previous_root ... ok
+test uvm_interface_ffi::gsp_root_recovery_tests::published_set_with_no_reply_requires_recovery ... ok
+test uvm_interface_ffi::gsp_root_recovery_tests::worker_gsp_root_recovery_resumes_and_wraps_after_two_attempts ... ok
+test uvm_interface_ffi::pma_bulk_free_preserves_split_capacity_under_memory_pressure ... ok
+test uvm_interface_ffi::retained_channel_bind_takes_node_lock_once ... ok
+test uvm_node::tests::close_retries_pending_unset_and_keeps_backing_until_retirement_and_invalidation ... ok
+test uvm_node::tests::closing_file_retires_pending_tree_only_after_checked_invalidation ... ok
+test uvm_node::tests::closing_pools_remain_allocated_until_their_last_tree_retires ... ok
+test uvm_node::tests::confirmed_invalidation_retires_tree_during_va_space_removal ... ok
+test uvm_node::tests::detached_invalidation_retries_resume_after_a_bounded_pass ... ok
+test uvm_node::tests::detached_quarantine_stays_blocked_after_tlb_flush_and_unconfirmed_unset_holds_tree ... ok
+test uvm_node::tests::external_map_rollback_tracks_failed_flush_and_recovers_on_next_flush ... ok
+test uvm_node::tests::failed_invalidation_keeps_page_tables_without_semaphore_pools ... ok
+test uvm_node::tests::failed_semaphore_invalidation_keeps_backing_and_retry_only_invalidates ... ok
+test uvm_node::tests::failed_unset_retires_only_its_own_root_before_reuse ... ok
+test uvm_node::tests::partial_map_peer_bar1_failure_uses_checked_rollback ... ok
+test uvm_node::tests::pending_ga10x_unset_requires_confirmation_without_a_local_directory ... ok
+test uvm_node::tests::pending_split_invalidate_is_isolated_per_pde0_slot_and_clears_on_root_invalidate ... ok
+test uvm_node::tests::successful_unset_holds_a_tree_while_an_rm_channel_uses_its_root ... ok
+test uvm_node::tests::unregistered_va_space_retries_invalidation_when_freeing_a_pool ... ok
+
+test result: ok. 263 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.56s
+
+rc=0

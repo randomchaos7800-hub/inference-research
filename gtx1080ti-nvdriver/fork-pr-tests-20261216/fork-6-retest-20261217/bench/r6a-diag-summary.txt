@@ -1,0 +1,16 @@
+card 01:
+  LOAD SEC2 before reset: 3c0=0 3c4=67 cpuctl=10
+  reset SEC2  unload=0 entry 3c0=0 3c4=67 cpuctl=10 | halt_sent=0 3c4_after_preamble=67 | held_3c0=- 3c4_held=- | path=skip@hold(RA clear) | end 3c4=67 cpuctl=10 rc=0
+  step reset rc=0
+  step bind rc=0
+  step stage rc=0
+  reset SEC2  unload=0 entry 3c0=0 3c4=67 cpuctl=60 | halt_sent=1 3c4_after_preamble=67 | held_3c0=- 3c4_held=- | path=skip@hold(RA clear) | end 3c4=67 cpuctl=60 rc=0
+  AFTER TEARDOWN: SEC2 3c0=0 3c4=67 cpuctl=10
+card 02:
+  LOAD SEC2 before reset: 3c0=0 3c4=67 cpuctl=10
+  reset SEC2  unload=0 entry 3c0=0 3c4=67 cpuctl=10 | halt_sent=0 3c4_after_preamble=67 | held_3c0=- 3c4_held=- | path=skip@hold(RA clear) | end 3c4=67 cpuctl=10 rc=0
+  step reset rc=0
+  step bind rc=0
+  step stage rc=0
+  reset SEC2  unload=0 entry 3c0=0 3c4=67 cpuctl=60 | halt_sent=1 3c4_after_preamble=67 | held_3c0=- 3c4_held=- | path=skip@hold(RA clear) | end 3c4=67 cpuctl=60 rc=0
+  AFTER TEARDOWN: SEC2 3c0=0 3c4=67 cpuctl=10

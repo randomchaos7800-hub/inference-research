@@ -1,0 +1,159 @@
+diff --git a/src/nvidia/kernel/gp107_firmware.rs b/src/nvidia/kernel/gp107_firmware.rs
+index 72a1eb515..8959db3b4 100644
+--- a/src/nvidia/kernel/gp107_firmware.rs
++++ b/src/nvidia/kernel/gp107_firmware.rs
+@@ -809,6 +809,13 @@ fn falcon_mask_interrupts(guard: &mut LockedGpuRegisters, base: u32) -> Result<(
+ trait FalconResetRegs {
+     fn read_reg(&mut self, offset: u32) -> Result<u32, i32>;
+     fn write_reg(&mut self, offset: u32, value: u32) -> Result<(), i32>;
++    // REVIEW-ONLY DIAGNOSTIC (never push)
++    fn diag(&mut self, _code: u32, _value: u32) {}
++}
++
++// REVIEW-ONLY DIAGNOSTIC (never push): note group per Falcon (SEC2 0x4c470f2x, PMU 0x4c470f3x, other 0x4c470f5x).
++fn diag_group(base: u32) -> u32 {
++    if base == SEC2 { 0x4c47_0f20 } else if base == PMU { 0x4c47_0f30 } else { 0x4c47_0f50 }
+ }
+ 
+ struct PriRegs<'a>(&'a mut LockedGpuRegisters);
+@@ -821,6 +828,10 @@ impl FalconResetRegs for PriRegs<'_> {
+     fn write_reg(&mut self, offset: u32, value: u32) -> Result<(), i32> {
+         self.0.write(offset, value)
+     }
++
++    fn diag(&mut self, code: u32, value: u32) {
++        unsafe { nv_rs_bringup_note(self.0.pci_token(), code, value) };
++    }
+ }
+ 
+ struct RawRegs<'a>(&'a mut LockedGpuRegisters);
+@@ -833,6 +844,10 @@ impl FalconResetRegs for RawRegs<'_> {
+     fn write_reg(&mut self, offset: u32, value: u32) -> Result<(), i32> {
+         self.0.write(offset, value)
+     }
++
++    fn diag(&mut self, code: u32, value: u32) {
++        unsafe { nv_rs_bringup_note(self.0.pci_token(), code, value) };
++    }
+ }
+ 
+ /// Falcon reset hold/release from stock `_nv052192rm` (hold),
+@@ -865,6 +880,30 @@ impl FalconResetRegs for RawRegs<'_> {
+ /// base. The hold wait is never fatal: stock returns its status from
+ /// `_nv052192rm` and the launcher discards it.
+ fn reset_falcon_with<R: FalconResetRegs>(regs: &mut R, base: u32, unload: bool) -> Result<(), i32> {
++    let g = diag_group(base);
++    let r = reset_falcon_with_inner(regs, base, unload, g);
++    let end3c4 = regs.read_reg(base + 0x3c4).unwrap_or(0xdead_dead);
++    let end10c = regs.read_reg(base + 0x10c).unwrap_or(0xdead_dead);
++    let end100 = regs.read_reg(base + 0x100).unwrap_or(0xdead_dead);
++    regs.diag(g + 9, end10c);
++    regs.diag(g + 0xa, end3c4);
++    regs.diag(g + 0xc, end100);
++    regs.diag(g + 0xb, r.err().unwrap_or(0) as u32);
++    r
++}
++
++fn reset_falcon_with_inner<R: FalconResetRegs>(
++    regs: &mut R,
++    base: u32,
++    unload: bool,
++    g: u32,
++) -> Result<(), i32> {
++    // REVIEW-ONLY DIAGNOSTIC: entry state, read-only.
++    for (k, reg) in [(0u32, 0x3c0u32), (1, 0x3c4), (2, 0x100), (3, 0x10c)] {
++        let v = regs.read_reg(base + reg).unwrap_or(0xdead_dead);
++        regs.diag(g + k, v);
++    }
++    regs.diag(g + 0xd, u32::from(unload));
+     // `_nv052223rm`: bit 0 set — the Falcon is already held.
+     let already_held = regs.read_reg(base + 0x3c0)? & 1 != 0;
+     if !already_held {
+@@ -876,7 +915,9 @@ fn reset_falcon_with<R: FalconResetRegs>(regs: &mut R, base: u32, unload: bool)
+         // command, and writing `ICD_COMMAND` 2 at +0xa4 while already halted
+         // is what cleared RESET_ALLOWED (+0x3c4 bit 4) on the reviewer's GP102
+         // SEC2 cards (healthy CPUCTL 0x10).
+-        if regs.read_reg(base + 0x100)? & 0x10 == 0 {
++        let halt = regs.read_reg(base + 0x100)? & 0x10 == 0;
++        regs.diag(g + 4, u32::from(halt));
++        if halt {
+             regs.write_reg(base + 0xa4, 2)?;
+             for _ in 0..2000 {
+                 if regs.read_reg(base + 0xa4)? & 0x200 != 0 {
+@@ -887,7 +928,10 @@ fn reset_falcon_with<R: FalconResetRegs>(regs: &mut R, base: u32, unload: bool)
+         }
+         // `_nv052194rm`: RESET_ALLOWED (Falcon+0x3c4 bit 4) clear returns
+         // RESET_NOT_ALLOWED (0x1b) without writing the reset register.
+-        if regs.read_reg(base + 0x3c4)? >> 4 & 1 == 0 {
++        let ra = regs.read_reg(base + 0x3c4)?;
++        regs.diag(g + 5, ra);
++        if ra >> 4 & 1 == 0 {
++            regs.diag(g + 8, 1);
+             return Ok(());
+         }
+         // Plain `u32::from(!release)` = 1, then ten readbacks (`_nv052252rm`).
+@@ -905,13 +949,19 @@ fn reset_falcon_with<R: FalconResetRegs>(regs: &mut R, base: u32, unload: bool)
+             unsafe { nv_rs_os_busy_us(10) };
+         }
+         unsafe { nv_rs_os_busy_us(10) };
++        let held = regs.read_reg(base + 0x3c0).unwrap_or(0xdead_dead);
++        regs.diag(g + 6, held);
++        let held3c4 = regs.read_reg(base + 0x3c4).unwrap_or(0xdead_dead);
++        regs.diag(g + 7, held3c4);
+     }
+     // Release: `_nv052194rm` re-checks RESET_ALLOWED and returns 0x1b without
+     // writing when it is clear; `_nv028785rm` waits for the scrub in DMACTL
+     // bits 2:1.
+     if regs.read_reg(base + 0x3c4)? >> 4 & 1 == 0 {
++        regs.diag(g + 8, 2);
+         return Ok(());
+     }
++    regs.diag(g + 8, 0);
+     regs.write_reg(base + 0x3c0, 0)?;
+     for _ in 0..10 {
+         let _ = regs.read_reg(base + 0x3c0)?;
+@@ -3232,6 +3282,20 @@ impl ActiveAcrCycle {
+                 return Err(-5);
+             }
+         }
++        // REVIEW-ONLY DIAGNOSTIC (never push): read-only state after the teardown, PMC restored.
++        for (note, reg) in [
++            (0x4c47_0f40u32, SEC2 + 0x3c0),
++            (0x4c47_0f41, SEC2 + 0x3c4),
++            (0x4c47_0f42, SEC2 + 0x100),
++            (0x4c47_0f43, SEC2 + 0x10c),
++            (0x4c47_0f44, PMU + 0x3c0),
++            (0x4c47_0f45, PMU + 0x3c4),
++            (0x4c47_0f46, PMU + 0x100),
++            (0x4c47_0f47, PMC_ENABLE),
++        ] {
++            let v = read_pri_status(aperture.guard, reg).unwrap_or(0xdead_dead);
++            unsafe { nv_rs_bringup_note(aperture.guard.pci_token(), note, v) };
++        }
+         if let Some(session) = self.pmu.as_mut() {
+             session
+                 .get()
+@@ -3362,9 +3426,20 @@ fn start_acr_transaction(
+     state.touched_sec2 = true;
+     masked_write(aperture.guard, PMC_ENABLE, sec2_mask, sec2_mask)?;
+     let _ = aperture.guard.read(PMC_ENABLE)?;
+-    reset_falcon(aperture.guard, SEC2)?;
+-    bind_falcon_instance(aperture.guard, instance)?;
+-    stage_falcon_bootloader(aperture.guard, SEC2, acr)?;
++    // REVIEW-ONLY DIAGNOSTIC (never push): read-only SEC2 state, then each step's status.
++    for (note, reg) in [(0x4c47_0f10u32, 0x3c0u32), (0x4c47_0f11, 0x3c4), (0x4c47_0f12, 0x100), (0x4c47_0f13, 0x10c)] {
++        let v = read_pri_status(aperture.guard, SEC2 + reg).unwrap_or(0xdead_dead);
++        unsafe { nv_rs_bringup_note(pci, note, v) };
++    }
++    let r = reset_falcon(aperture.guard, SEC2);
++    unsafe { nv_rs_bringup_note(pci, 0x4c47_0f01, r.err().unwrap_or(0) as u32) };
++    r?;
++    let r = bind_falcon_instance(aperture.guard, instance);
++    unsafe { nv_rs_bringup_note(pci, 0x4c47_0f02, r.err().unwrap_or(0) as u32) };
++    r?;
++    let r = stage_falcon_bootloader(aperture.guard, SEC2, acr);
++    unsafe { nv_rs_bringup_note(pci, 0x4c47_0f03, r.err().unwrap_or(0) as u32) };
++    r?;
+     state.started = true;
+     run_falcon_bootloader(aperture.guard, SEC2, acr.boot_address, 0, false)?;
+ 
