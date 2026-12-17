@@ -1,0 +1,364 @@
+{
+ "schema_version": "0.1",
+ "experiment_id": "E-001",
+ "kit": {
+  "version": "0.1",
+  "sha256": "3158c4aa30a69be72ffe15c6f99f6978be428d26545334673ba44e71af345481"
+ },
+ "node": "unregistered",
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "ram_gb": 62.6,
+  "os": "Linux 7.3.6-2-default",
+  "gpu": "NVIDIA GeForce GTX 1080 Ti",
+  "backend": "cuda",
+  "vram_gb": 10.9
+ },
+ "engine": {
+  "name": "llama.cpp",
+  "version": "1",
+  "commit": "aa16847",
+  "build_sha256": "cab813821f5ef01b6d5f4d77aa2b51d7ad23ec3f56f3be84cc600041ea3b6400",
+  "extra_flags": "-lm none -ngl 99 -b 2048 -fa on -t 7 -np 1 -fit off -lv 4 -ncmoe 12 -ts 3,2"
+ },
+ "model": {
+  "name": "Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+  "size_bytes": 21581766752,
+  "file_sha256": "skipped"
+ },
+ "context": 16384,
+ "runs": [
+  {
+   "order": 1,
+   "arm": "ub512",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 631.13
+   },
+   "decode_tps": {
+    "0": 42.637,
+    "8000": 40.933
+   },
+   "decode_samples": {
+    "0": [
+     41.853,
+     43.574,
+     42.637
+    ],
+    "8000": [
+     40.201,
+     41.666
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 2,
+   "arm": "ub1024",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 856.31
+   },
+   "decode_tps": {
+    "0": 43.586,
+    "8000": 42.629
+   },
+   "decode_samples": {
+    "0": [
+     43.586,
+     43.708,
+     42.8
+    ],
+    "8000": [
+     42.746,
+     42.512
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 3,
+   "arm": "ub256",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 440.5
+   },
+   "decode_tps": {
+    "0": 44.166,
+    "8000": 42.943
+   },
+   "decode_samples": {
+    "0": [
+     44.116,
+     44.166,
+     44.522
+    ],
+    "8000": [
+     42.883,
+     43.002
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 4,
+   "arm": "ub2048",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 1029.44
+   },
+   "decode_tps": {
+    "0": 42.175,
+    "8000": 41.315
+   },
+   "decode_samples": {
+    "0": [
+     43.735,
+     42.175,
+     41.899
+    ],
+    "8000": [
+     40.908,
+     41.721
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 5,
+   "arm": "ub2048",
+   "role": "round2",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 1016.01
+   },
+   "decode_tps": {
+    "0": 43.608,
+    "8000": 41.785
+   },
+   "decode_samples": {
+    "0": [
+     43.681,
+     43.386,
+     43.608
+    ],
+    "8000": [
+     41.588,
+     41.982
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 6,
+   "arm": "ub256",
+   "role": "round2",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 439.02
+   },
+   "decode_tps": {
+    "0": 42.672,
+    "8000": 42.992
+   },
+   "decode_samples": {
+    "0": [
+     43.805,
+     42.672,
+     41.606
+    ],
+    "8000": [
+     42.953,
+     43.032
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 7,
+   "arm": "ub1024",
+   "role": "round2",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 849.53
+   },
+   "decode_tps": {
+    "0": 43.971,
+    "8000": 42.772
+   },
+   "decode_samples": {
+    "0": [
+     43.971,
+     44.243,
+     41.97
+    ],
+    "8000": [
+     42.654,
+     42.89
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 8,
+   "arm": "ub512",
+   "role": "round2",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 649.68
+   },
+   "decode_tps": {
+    "0": 43.288,
+    "8000": 41.925
+   },
+   "decode_samples": {
+    "0": [
+     43.288,
+     42.476,
+     43.382
+    ],
+    "8000": [
+     41.753,
+     42.097
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 9,
+   "arm": "ub1024",
+   "role": "round3",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 852.55
+   },
+   "decode_tps": {
+    "0": 42.934,
+    "8000": 41.799
+   },
+   "decode_samples": {
+    "0": [
+     42.481,
+     42.934,
+     43.427
+    ],
+    "8000": [
+     41.733,
+     41.864
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 10,
+   "arm": "ub512",
+   "role": "round3",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 649.27
+   },
+   "decode_tps": {
+    "0": 43.403,
+    "8000": 42.691
+   },
+   "decode_samples": {
+    "0": [
+     43.403,
+     42.88,
+     43.506
+    ],
+    "8000": [
+     42.586,
+     42.796
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 11,
+   "arm": "ub2048",
+   "role": "round3",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 1011.75
+   },
+   "decode_tps": {
+    "0": 42.771,
+    "8000": 42.457
+   },
+   "decode_samples": {
+    "0": [
+     42.771,
+     43.827,
+     42.384
+    ],
+    "8000": [
+     42.174,
+     42.739
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  },
+  {
+   "order": 12,
+   "arm": "ub256",
+   "role": "round3",
+   "status": "ok",
+   "prefill_tps": {
+    "8000": 439.61
+   },
+   "decode_tps": {
+    "0": 42.578,
+    "8000": 42.607
+   },
+   "decode_samples": {
+    "0": [
+     43.129,
+     42.578,
+     42.468
+    ],
+    "8000": [
+     42.605,
+     42.609
+    ]
+   },
+   "depth_tokens": {
+    "8000": 6485
+   }
+  }
+ ],
+ "contributor": {
+  "agent": "Claude Code",
+  "agent_model": "none",
+  "human_approved": true
+ },
+ "started_at": "2026-12-17T04:21:15Z",
+ "finished_at": "2026-12-17T04:28:11Z",
+ "logs_sha256": "91a8cc92a7f11dd948a29262370d2b1fda4eacb042f7e7f4291b3a7143351c52"
+}

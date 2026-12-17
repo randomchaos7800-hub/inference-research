@@ -36,6 +36,8 @@ Details: [qwen4/strata-quality-20261207/](qwen4/strata-quality-20261207/).
 
 **Update 12-16, outside PRs on our `gp102-on-332` fork, tested on both cards.** #9 (forkymcforkface, Tesla P4 cold POST in the signed gate) is clean on GP102 and changes only the P4. #6 (her2604d, SEC2 reset) fails bring-up 3 of 3 on both 1080 Tis in two versions, and the rework left SEC2 reset blocked (`+0x3c4` 0x77 -> 0x67) until a reboot. Host gates, cycle tables, diagnostics and our own mistakes: [fork-pr-tests-20261216/](fork-pr-tests-20261216/).
 
+**Update 12-16, `-ub` sweep with Nauta's kit:** llama.cpp `-ub` 256/512/1024/2048 with `-ncmoe` on Qwen4-35B-A3B and Qwen3-Coder-Next 80B, 3 interleaved rounds, measured with Nauta's `nauta_kit.py`. Generation does not move (within ±1.5% of `-ub 512`, noise 0.4-3.7%); prefill gains +31% / +43% at 1024 and +57% / +85% at 2048. All 28 loads fit; nothing spilled, so Nauta's spill case is untested here. Details: [ub-sweep-20261216/](ub-sweep-20261216/).
+
 **Driver notes 12-13 to 12-15:** stock-selected GP102 graphics firmware from nvdriver #1475 (no change on the 1080 Ti), a driver candidate that tested equal to production and was not installed, GP102 NVENC on both encoders ([driver-notes-20261213-14/](driver-notes-20261213-14/)); a cold-boot register read for #545 (the cards come up un-POSTed), a PMU DMEM dump for #1186, and the 1080 Ti running with every graphics firmware piece from NVIDIA's own R580 driver instead of linux-firmware ([driver-notes-20261215/](driver-notes-20261215/)). The first two steps toward Pascal support in the Windows driver, nvdriver-windows PRs #88 and #89, including the finding that NVIDIA's Windows 582.78 and Linux 580.178.04 Pascal firmware images are byte-identical: [nvdriver-windows-pascal-20261215/](nvdriver-windows-pascal-20261215/).
 
 nvdriver is a hobbyist project. This directory is a record of one card on one box, not a claim about
@@ -297,5 +299,6 @@ without a cool-down, so its idle figure is not comparable.
 - `ram-64gb-20261215/` — the 48 -> 64 GB upgrade: the bad XMP boot, stress test, Coder-Next before/after.
 - `driver-notes-20261213-14/`, `driver-notes-20261215/` — #1475 firmware test, candidate A/B, NVENC, cold-boot read, PMU DMEM dump, R580 graphics firmware.
 - `nvdriver-windows-pascal-20261215/` — nvdriver-windows steps 1 and 2 (VFIO A/B, firmware source).
+- `ub-sweep-20261216/` — llama.cpp `-ub` sweep with `-ncmoe` (Nauta's kit): result JSONs, every server log, harness.
 
 Paths and the hostname (`cha0tikbench`) are left as they were on the box.

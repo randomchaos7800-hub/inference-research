@@ -1,0 +1,148 @@
+{
+ "schema_version": "0.1",
+ "experiment_id": "E-001",
+ "kit": {
+  "version": "0.1",
+  "sha256": "3158c4aa30a69be72ffe15c6f99f6978be428d26545334673ba44e71af345481"
+ },
+ "node": "unregistered",
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "ram_gb": 62.6,
+  "os": "Linux 7.3.6-2-default",
+  "gpu": "NVIDIA GeForce GTX 1080 Ti",
+  "backend": "cuda",
+  "vram_gb": 10.9
+ },
+ "engine": {
+  "name": "llama.cpp",
+  "version": "1",
+  "commit": "aa16847",
+  "build_sha256": "cab813821f5ef01b6d5f4d77aa2b51d7ad23ec3f56f3be84cc600041ea3b6400",
+  "extra_flags": "-lm none -ngl 99 -b 2048 -fa on -t 7 -np 1 -fit off -lv 4 -ncmoe 31 -ts 39,9"
+ },
+ "model": {
+  "name": "Qwen_Qwen3-Coder-Next-Q4_K_M.gguf",
+  "size_bytes": 48727680704,
+  "file_sha256": "skipped"
+ },
+ "context": 4096,
+ "runs": [
+  {
+   "order": 1,
+   "arm": "ub512",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 215.7
+   },
+   "decode_tps": {
+    "0": 28.936,
+    "3000": 29.303
+   },
+   "decode_samples": {
+    "0": [
+     29.479,
+     28.936,
+     27.226
+    ],
+    "3000": [
+     29.285,
+     29.322
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2440
+   }
+  },
+  {
+   "order": 2,
+   "arm": "ub1024",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 306.4
+   },
+   "decode_tps": {
+    "0": 29.606,
+    "3000": 29.294
+   },
+   "decode_samples": {
+    "0": [
+     28.972,
+     29.608,
+     29.606
+    ],
+    "3000": [
+     29.261,
+     29.327
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2440
+   }
+  },
+  {
+   "order": 3,
+   "arm": "ub256",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 134.54
+   },
+   "decode_tps": {
+    "0": 29.845,
+    "3000": 29.481
+   },
+   "decode_samples": {
+    "0": [
+     29.94,
+     29.845,
+     29.795
+    ],
+    "3000": [
+     29.427,
+     29.535
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2440
+   }
+  },
+  {
+   "order": 4,
+   "arm": "ub2048",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 397.47
+   },
+   "decode_tps": {
+    "0": 29.757,
+    "3000": 29.321
+   },
+   "decode_samples": {
+    "0": [
+     29.905,
+     29.66,
+     29.757
+    ],
+    "3000": [
+     29.216,
+     29.426
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2440
+   }
+  }
+ ],
+ "contributor": {
+  "agent": "Claude Code",
+  "agent_model": "none",
+  "human_approved": true
+ },
+ "started_at": "2026-12-17T04:40:40Z",
+ "finished_at": "2026-12-17T04:44:36Z",
+ "logs_sha256": "7dd10b446d523068554b1b74e2454bd187d66043a47235be9985067b3fb36dcf"
+}
