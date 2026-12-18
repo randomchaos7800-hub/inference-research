@@ -148,6 +148,10 @@ That is four easy prompts. They show that the port, the quant and the template p
 - **Build:** the first configure failed because CUDA 12.9 refuses the default gcc 15, and the first link failed because the CUDA libraries weren't on the rpath-link path. Both were fixed with the same settings the production build uses (gcc-14, `-Wl,-rpath-link`).
 - Nothing else failed. No Xid or driver errors in `dmesg`, and no card wedged.
 
+## Context length (added 12-17 evening)
+
+Mistral's native limit is **1,048,576 tokens** (`max_position_embeddings`; no RoPE, no YaRN). The model has 8 MQA attention layers with sparse attention, plus 32 linear-attention layers, so its f16 KV cache is only 10 KiB per token (10 GiB at 1M). **All 1M tokens allocate on these two cards** (f16 KV, all experts in RAM, `-ub 512`, 19.1 tok/s empty-context decode). Real fills with a needle went to 256K: the needle was found at 8K, 32K, 128K and 256K. At 256K the fill took 38 minutes (113.8 tok/s average) and decode after it was 13.3 tok/s. A full 1M fill projects to about 7.3 hours, so it was not run. The ladder, fills, OOMs and projection are in [../mistral5-nano-context-20261217/](../mistral5-nano-context-20261217/).
+
 ## Bench window
 
 `bench-gpu take` at 13:09:48 and `bench-gpu free --resume` at 13:26:36 (Pacific). Strata's Qwen4 service was down about 17 minutes. It came back with `/health` ok and `loaded: true`. The download (40 MB/s peak, about 29 minutes, through the bench) and the build happened before the window, while Qwen4 kept serving. Disk use went from 70% to 75%.
