@@ -190,6 +190,10 @@ Every GPU session used `bench-gpu take`, released with `bench-gpu free --resume`
 - **Scope:** Pascal `sm_61` FP32-SIMT prefill support only (dropped the `/completion` + `/tokenize` HTTP shim per Strata's one-problem-per-PR rule; Tekken v15 Unicode parity, `dense_gib` guard, and KV+GDP prefix caching had already landed upstream). Every behavioral change is gated on `sm < 70` (or explicit `-DCMAKE_CUDA_ARCHITECTURES=61`); default `sm_75..120a` fatbin built cleanly (`0` errors, `0` spills, `0` warnings in `engine/src/nemochonk/*`; not run on `sm_70+` hardware).
 - **Re-validation on 2x EVGA GTX 1080 Ti (`sm_61`, CUDA 12.9.86, `g++-14`):** `0` warnings in `engine/src/nemochonk/*`, `0` register spills across 345 device functions, `check_no_ggml` / `check_no_mmq` / `check_isa_guard` CLEAN, `29/29` `nc_unit_test` suites PASS (including new BF16, FP8-BF16, and F16 `M=8` prefill parity checks), `4/4` greedy prompts bit-identical to `llama.cpp` PR #35028 (`raw_france` 32/32, `chat_australia` 20/20, `chat_time_math` 64/64, `dsa_2500_needle` 43/43), and 4K `--serve` rerun at **43.10 tok/s** median empty-ctx decode (`37.11`/`43.10`/`43.39`), **218.44 tok/s** 2,441-token prefill, and **46.93–48.45 tok/s** depth-3000 decode (Qwen4 downtime across 3 verification windows: 163 s; healthy after every window).
 
+## Demo video
+
+A 22.6 s screen recording of the model streaming an answer on the two cards, with the server's measured **41.6 tok/s** decode: [video/](video/) (mp4, scripts, stills, sha256; run on the v2 build, Qwen4 downtime 6 min 20 s).
+
 ## Credits
 
 - Mistral AI and NVIDIA for the model and open weights.
