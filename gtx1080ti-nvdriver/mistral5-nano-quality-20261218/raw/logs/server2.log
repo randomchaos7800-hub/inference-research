@@ -1,0 +1,131 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-i0tffsrf
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-i0tffsrf/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-i0tffsrf/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-i0tffsrf/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-i0tffsrf/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-i0tffsrf/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-i0tffsrf/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-i0tffsrf/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-i0tffsrf/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-i0tffsrf/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-i0tffsrf/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-i0tffsrf/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-i0tffsrf/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-i0tffsrf/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-i0tffsrf/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-i0tffsrf/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-i0tffsrf/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-i0tffsrf/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-i0tffsrf/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-i0tffsrf/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-i0tffsrf/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-i0tffsrf/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-i0tffsrf/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-i0tffsrf/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-i0tffsrf/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-i0tffsrf/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-i0tffsrf/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-i0tffsrf/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-i0tffsrf/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-i0tffsrf/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-i0tffsrf/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-i0tffsrf/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-i0tffsrf/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-i0tffsrf/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-i0tffsrf/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-i0tffsrf/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-i0tffsrf/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-i0tffsrf/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-i0tffsrf/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-i0tffsrf/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-i0tffsrf/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-i0tffsrf/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [planned] mkdir: create directory /tmp/rmapi-ns-i0tffsrf/sys-module
+45. [planned] mkdir: create directory /tmp/rmapi-ns-i0tffsrf/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-i0tffsrf/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 280 symlinks /tmp/rmapi-ns-i0tffsrf/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-i0tffsrf/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-i0tffsrf/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-i0tffsrf/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-i0tffsrf/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-i0tffsrf/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-i0tffsrf/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-i0tffsrf/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-i0tffsrf/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-i0tffsrf/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64
+59. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+60. [planned] exec: execvp ~/engines/strata-nano/build-sm61/strata-nemochonk -m ~/llama/models/nemochonk-nano/MXFP4_MOE/NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf -c 131072 --gpus 2 --split 20 -ub 512 --cpu-threads 7 --vram-reserve-gb 0.5 --promote 3 --host 127.0.0.1 --port 8097
+[nc] Tekken v15 tokenizer loaded (262144 vocab) in 0.08s
+[nc] Loading Mistral 5 NemoChonk [native GGUF] (40 blocks: 32 GDP, 8 DSA, 28 MoE, 4 Dense, H=3072) on 2 GPU(s)...
+[nc] Loaded in 21.50s | CPU=7 thr (mxfp4=avx2-fma, sk=avx2) | FP8=0 KQ_lin=401 KQ_exp=0 SK=0 | P2P=1 | overlap=1 | promote=3 | MTP=0
+[nc]   GPU 0 (NVIDIA GeForce GTX 1080 Ti, sm_61 FP32-SIMT, blocks 0..19): dense=2.50 GiB, kv+scratch=0.25 GiB, experts=7.23 GiB (166/512 slots/MoE = 32.4%)
+[nc]   GPU 1 (NVIDIA GeForce GTX 1080 Ti, sm_61 FP32-SIMT, blocks 20..39): dense=3.30 GiB, kv+scratch=0.25 GiB, experts=6.45 GiB (148/512 slots/MoE = 28.9%)
+[nc]   Total VRAM experts: 4396/14336 (30.7%, peer=0) | Host RAM experts: 44.62 GiB
+[nc-http] OpenAI-compatible HTTP+SSE server listening on http://127.0.0.1:8097/v1
+[nc-http] model=NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf gpus=2 peer=-1 mtp=0 (depth=3) max_ctx=131072 vram_experts=4396/14336
+[nc-http] Strata Web UI: add OpenAI-compatible connection with base URL http://127.0.0.1:8097/v1
+[nc-http] #1 JSON pp=177 (99.3 tok/s) tg=3608 (37.81 tok/s) hit=88.6% mtp=0.0% finish=stop
+[nc-http] #2 JSON pp=157 (132.3 tok/s) tg=664 (36.27 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #3 JSON pp=114 (126.9 tok/s) tg=995 (35.82 tok/s) hit=85.8% mtp=0.0% finish=stop
+[nc-http] #4 JSON pp=121 (118.7 tok/s) tg=503 (35.21 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #5 JSON pp=116 (125.0 tok/s) tg=460 (35.56 tok/s) hit=85.8% mtp=0.0% finish=stop
+[nc-http] #6 JSON pp=106 (120.7 tok/s) tg=456 (34.06 tok/s) hit=83.6% mtp=0.0% finish=stop
+[nc-http] #7 JSON pp=72 (101.8 tok/s) tg=773 (37.15 tok/s) hit=87.7% mtp=0.0% finish=stop
+[nc-http] #8 JSON pp=70 (109.1 tok/s) tg=525 (35.76 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #9 JSON pp=72 (114.4 tok/s) tg=481 (37.98 tok/s) hit=89.3% mtp=0.0% finish=stop
+[nc-http] #10 JSON pp=111 (120.6 tok/s) tg=354 (34.60 tok/s) hit=84.9% mtp=0.0% finish=stop
+[nc-http] #11 JSON pp=79 (113.7 tok/s) tg=1198 (39.28 tok/s) hit=90.7% mtp=0.0% finish=stop
+[nc-http] #12 JSON pp=71 (109.1 tok/s) tg=286 (35.22 tok/s) hit=85.6% mtp=0.0% finish=stop
+[nc-http] #13 JSON pp=167 (122.2 tok/s) tg=774 (37.05 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #14 JSON pp=147 (133.8 tok/s) tg=198 (36.48 tok/s) hit=88.3% mtp=0.0% finish=stop
+[nc-http] #15 JSON pp=104 (124.9 tok/s) tg=285 (36.66 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #16 JSON pp=111 (122.1 tok/s) tg=390 (34.64 tok/s) hit=84.6% mtp=0.0% finish=stop
+[nc-http] #17 JSON pp=106 (121.4 tok/s) tg=201 (36.91 tok/s) hit=88.6% mtp=0.0% finish=stop
+[nc-http] #18 JSON pp=96 (122.4 tok/s) tg=221 (34.75 tok/s) hit=85.2% mtp=0.0% finish=stop
+[nc-http] #19 JSON pp=62 (96.8 tok/s) tg=669 (37.23 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #20 JSON pp=60 (109.1 tok/s) tg=379 (35.18 tok/s) hit=85.7% mtp=0.0% finish=stop
+[nc-http] #21 JSON pp=62 (115.0 tok/s) tg=318 (37.92 tok/s) hit=89.6% mtp=0.0% finish=stop
+[nc-http] #22 JSON pp=101 (120.7 tok/s) tg=337 (35.19 tok/s) hit=85.4% mtp=0.0% finish=stop
+[nc-http] #23 JSON pp=69 (113.6 tok/s) tg=828 (38.49 tok/s) hit=89.5% mtp=0.0% finish=stop
+[nc-http] #24 JSON pp=61 (113.8 tok/s) tg=298 (36.98 tok/s) hit=88.7% mtp=0.0% finish=stop

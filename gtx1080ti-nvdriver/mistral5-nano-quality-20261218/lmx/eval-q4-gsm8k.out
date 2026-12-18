@@ -1,0 +1,49 @@
+[localmaxxing] hf_id_search_unavailable
+  next: lmx model search qwen4-35b-a3b
+  query: qwen4-35b-a3b
+[localmaxxing] eval_hf_id_preserved
+  declared: Qwen/Qwen4-35B-A3B
+  effective: Qwen/Qwen4-35B-A3B
+  policy: explicit_repository_preserved
+  servedModel: qwen4-35b-a3b
+[localmaxxing] eval_shard_start
+  dataset: gsm8k
+  shard: 10
+  questions: 101
+  model: qwen4-35b-a3b
+  baseUrl: http://127.0.0.1:18099
+  concurrency: 1
+  scoring: exact_match
+[localmaxxing] eval_shard_progress
+  done: 25
+  total: 101
+[localmaxxing] eval_shard_progress
+  done: 50
+  total: 101
+[localmaxxing] eval_shard_progress
+  done: 75
+  total: 101
+[localmaxxing] eval_shard_progress
+  done: 100
+  total: 101
+[localmaxxing] eval_shard_progress
+  done: 101
+  total: 101
+[localmaxxing] eval_shard_results_written
+  containsLabels: true
+  path: eval-q4-gsm8k.json
+[localmaxxing] eval_shard_dry_run
+  declaredModel: Qwen/Qwen4-35B-A3B
+  effectiveModel: Qwen/Qwen4-35B-A3B
+  modelResolution: map[declaredBaseModel:Qwen/Qwen4-35B-A3B effectiveHfId:Qwen/Qwen4-35B-A3B hfId:Qwen/Qwen4-35B-A3B identityPolicy:explicit_repository_preserved loadedFilename:trunk40.gguf searchCommand:lmx model search qwen4-35b-a3b searchError:Could not reach https://www.localmaxxing.com/api/models/search?q=qwen4-35b-a3b&limit=5: Get "https://www.localmaxxing.com/api/models/search?q=qwen4-35b-a3b&limit=5": context deadline exceeded (Client.Timeout exceeded while awaiting headers) searchQuery:qwen4-35b-a3b searchQuerySource:served_model servedModel:qwen4-35b-a3b servedModelSource:v1_models status:alias]
+  dataset: gsm8k
+  shardIndex: 10
+  questions: 101
+  correct: 97
+  scored: 101
+  errors: 0
+  accuracyPct: 96.04
+  avgLatencyMs: 4585
+  scoring: exact_match
+Dry run only — nothing submitted.
+Publish with: lmx eval shard gsm8k --base-url http://127.0.0.1:18099 --model <hfId> --hardware hardware.json --submit

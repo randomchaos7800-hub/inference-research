@@ -1,0 +1,604 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-jyy_1me4
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-jyy_1me4/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-jyy_1me4/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-jyy_1me4/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-jyy_1me4/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-jyy_1me4/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-jyy_1me4/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-jyy_1me4/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-jyy_1me4/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-jyy_1me4/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-jyy_1me4/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-jyy_1me4/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-jyy_1me4/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-jyy_1me4/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-jyy_1me4/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-jyy_1me4/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-jyy_1me4/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-jyy_1me4/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-jyy_1me4/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-jyy_1me4/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-jyy_1me4/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-jyy_1me4/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-jyy_1me4/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-jyy_1me4/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-jyy_1me4/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-jyy_1me4/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-jyy_1me4/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-jyy_1me4/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-jyy_1me4/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-jyy_1me4/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-jyy_1me4/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-jyy_1me4/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-jyy_1me4/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-jyy_1me4/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-jyy_1me4/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-jyy_1me4/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-jyy_1me4/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-jyy_1me4/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-jyy_1me4/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-jyy_1me4/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-jyy_1me4/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-jyy_1me4/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [planned] mkdir: create directory /tmp/rmapi-ns-jyy_1me4/sys-module
+45. [planned] mkdir: create directory /tmp/rmapi-ns-jyy_1me4/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-jyy_1me4/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 280 symlinks /tmp/rmapi-ns-jyy_1me4/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-jyy_1me4/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-jyy_1me4/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-jyy_1me4/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-jyy_1me4/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-jyy_1me4/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-jyy_1me4/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-jyy_1me4/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-jyy_1me4/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-jyy_1me4/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64
+59. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+60. [planned] exec: execvp ~/engines/strata-nano/build-sm61/strata-nemochonk -m ~/llama/models/nemochonk-nano/MXFP4_MOE/NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf -c 131072 --gpus 2 --split 20 -ub 512 --cpu-threads 7 --vram-reserve-gb 0.5 --promote 3 --host 127.0.0.1 --port 8097
+[nc] Tekken v15 tokenizer loaded (262144 vocab) in 0.08s
+[nc] Loading Mistral 5 NemoChonk [native GGUF] (40 blocks: 32 GDP, 8 DSA, 28 MoE, 4 Dense, H=3072) on 2 GPU(s)...
+[nc] Loaded in 21.58s | CPU=7 thr (mxfp4=avx2-fma, sk=avx2) | FP8=0 KQ_lin=401 KQ_exp=0 SK=0 | P2P=1 | overlap=1 | promote=3 | MTP=0
+[nc]   GPU 0 (NVIDIA GeForce GTX 1080 Ti, sm_61 FP32-SIMT, blocks 0..19): dense=2.50 GiB, kv+scratch=0.25 GiB, experts=7.23 GiB (166/512 slots/MoE = 32.4%)
+[nc]   GPU 1 (NVIDIA GeForce GTX 1080 Ti, sm_61 FP32-SIMT, blocks 20..39): dense=3.30 GiB, kv+scratch=0.25 GiB, experts=6.45 GiB (148/512 slots/MoE = 28.9%)
+[nc]   Total VRAM experts: 4396/14336 (30.7%, peer=0) | Host RAM experts: 44.62 GiB
+[nc-http] OpenAI-compatible HTTP+SSE server listening on http://127.0.0.1:8097/v1
+[nc-http] model=NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf gpus=2 peer=-1 mtp=0 (depth=3) max_ctx=131072 vram_experts=4396/14336
+[nc-http] Strata Web UI: add OpenAI-compatible connection with base URL http://127.0.0.1:8097/v1
+[nc-http] #1 JSON pp=25 (65.4 tok/s) tg=38 (27.85 tok/s) hit=62.1% mtp=0.0% finish=stop
+[nc-http] #2 SSE pp=17 (77.5 tok/s) tg=59 (34.81 tok/s) hit=81.2% mtp=0.0% finish=stop
+[nc-http] #3 JSON pp=100 (112.7 tok/s) tg=451 (36.02 tok/s) hit=84.9% mtp=0.0% finish=stop
+[nc-http] #4 JSON pp=89 (124.1 tok/s) tg=887 (35.60 tok/s) hit=85.3% mtp=0.0% finish=stop
+[nc-http] #5 JSON pp=108 (121.4 tok/s) tg=333 (35.83 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #6 JSON pp=80 (119.8 tok/s) tg=555 (36.15 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #7 JSON pp=149 (127.4 tok/s) tg=1105 (35.93 tok/s) hit=85.9% mtp=0.0% finish=stop
+[nc-http] #8 JSON pp=106 (122.5 tok/s) tg=523 (36.06 tok/s) hit=86.4% mtp=0.0% finish=stop
+[nc-http] #9 JSON pp=131 (134.9 tok/s) tg=498 (36.07 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #10 JSON pp=92 (95.6 tok/s) tg=877 (36.82 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #11 JSON pp=58 (97.7 tok/s) tg=444 (37.44 tok/s) hit=88.9% mtp=0.0% finish=stop
+[nc-http] #12 JSON pp=61 (117.3 tok/s) tg=250 (34.60 tok/s) hit=84.7% mtp=0.0% finish=stop
+[nc-http] #13 JSON pp=70 (120.3 tok/s) tg=234 (36.62 tok/s) hit=88.0% mtp=0.0% finish=stop
+[nc-http] #14 JSON pp=62 (112.6 tok/s) tg=179 (34.15 tok/s) hit=84.7% mtp=0.0% finish=stop
+[nc-http] #15 JSON pp=91 (111.9 tok/s) tg=162 (34.59 tok/s) hit=85.2% mtp=0.0% finish=stop
+[nc-http] #16 JSON pp=60 (116.0 tok/s) tg=222 (36.13 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #17 JSON pp=2008 (126.0 tok/s) tg=208 (32.83 tok/s) hit=82.0% mtp=0.0% finish=stop
+[nc-http] #18 JSON pp=3737 (185.1 tok/s) tg=291 (33.48 tok/s) hit=83.3% mtp=0.0% finish=stop
+[nc-http] #19 JSON pp=3362 (181.1 tok/s) tg=287 (33.98 tok/s) hit=83.9% mtp=0.0% finish=stop
+[nc-http] #20 JSON pp=6820 (194.7 tok/s) tg=287 (34.56 tok/s) hit=84.8% mtp=0.0% finish=stop
+[nc-http] #21 JSON pp=6541 (197.0 tok/s) tg=312 (32.66 tok/s) hit=82.2% mtp=0.0% finish=stop
+[nc-http] #22 JSON pp=13085 (208.0 tok/s) tg=247 (33.84 tok/s) hit=85.1% mtp=0.0% finish=stop
+[nc-http] #23 JSON pp=1105 (171.2 tok/s) tg=114 (33.12 tok/s) hit=84.5% mtp=0.0% finish=stop
+[nc-http] #24 JSON pp=1105 (196.4 tok/s) tg=177 (36.49 tok/s) hit=88.8% mtp=0.0% finish=stop
+[nc-http] #25 JSON pp=1469 (201.0 tok/s) tg=770 (35.56 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #26 JSON pp=3171 (207.9 tok/s) tg=1535 (34.47 tok/s) hit=86.0% mtp=0.0% finish=stop
+[nc-http] #27 JSON pp=90 (103.2 tok/s) tg=107 (31.23 tok/s) hit=78.2% mtp=0.0% finish=stop
+[nc-http] #28 JSON pp=79 (121.3 tok/s) tg=334 (34.91 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #29 JSON pp=98 (124.8 tok/s) tg=148 (34.10 tok/s) hit=85.9% mtp=0.0% finish=stop
+[nc-http] #30 JSON pp=70 (113.5 tok/s) tg=276 (36.76 tok/s) hit=89.3% mtp=0.0% finish=stop
+[nc-http] #31 JSON pp=139 (125.6 tok/s) tg=297 (35.44 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #32 JSON pp=96 (126.3 tok/s) tg=104 (35.09 tok/s) hit=89.1% mtp=0.0% finish=stop
+[nc-http] #33 JSON pp=121 (142.6 tok/s) tg=298 (35.11 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #34 JSON pp=82 (93.1 tok/s) tg=1122 (37.27 tok/s) hit=88.8% mtp=0.0% finish=stop
+[nc-http] #35 JSON pp=48 (100.4 tok/s) tg=501 (39.60 tok/s) hit=92.5% mtp=0.0% finish=stop
+[nc-http] #36 JSON pp=51 (106.4 tok/s) tg=383 (36.68 tok/s) hit=88.7% mtp=0.0% finish=stop
+[nc-http] #37 JSON pp=60 (118.3 tok/s) tg=250 (35.75 tok/s) hit=88.0% mtp=0.0% finish=stop
+[nc-http] #38 JSON pp=52 (108.6 tok/s) tg=142 (33.55 tok/s) hit=84.7% mtp=0.0% finish=stop
+[nc-http] #39 JSON pp=81 (111.4 tok/s) tg=176 (34.11 tok/s) hit=85.1% mtp=0.0% finish=stop
+[nc-http] #40 JSON pp=50 (105.1 tok/s) tg=421 (38.21 tok/s) hit=91.0% mtp=0.0% finish=stop
+[nc-http] #41 JSON pp=1998 (125.9 tok/s) tg=161 (30.63 tok/s) hit=76.7% mtp=0.0% finish=stop
+[nc-http] #42 JSON pp=3727 (187.7 tok/s) tg=82 (30.53 tok/s) hit=80.6% mtp=0.0% finish=stop
+[nc-http] #43 JSON pp=3352 (195.6 tok/s) tg=92 (32.78 tok/s) hit=82.0% mtp=0.0% finish=stop
+[nc-http] #44 JSON pp=6810 (204.2 tok/s) tg=94 (32.65 tok/s) hit=82.0% mtp=0.0% finish=stop
+[nc-http] #45 JSON pp=6531 (203.6 tok/s) tg=108 (32.46 tok/s) hit=81.8% mtp=0.0% finish=stop
+[nc-http] #46 JSON pp=13075 (208.0 tok/s) tg=82 (32.19 tok/s) hit=81.9% mtp=0.0% finish=stop
+[nc-http] #47 JSON pp=1105 (173.1 tok/s) tg=75 (31.49 tok/s) hit=82.2% mtp=0.0% finish=stop
+[nc-http] #48 JSON pp=1367 (203.1 tok/s) tg=208 (33.89 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #49 JSON pp=1145 (180.7 tok/s) tg=99 (32.19 tok/s) hit=82.5% mtp=0.0% finish=stop
+[nc-http] #50 JSON pp=1431 (203.3 tok/s) tg=311 (34.31 tok/s) hit=85.6% mtp=0.0% finish=stop
+[nc-http] #51 JSON pp=1785 (196.9 tok/s) tg=274 (34.10 tok/s) hit=85.3% mtp=0.0% finish=stop
+[nc-http] #52 JSON pp=1130 (187.2 tok/s) tg=122 (32.56 tok/s) hit=83.4% mtp=0.0% finish=stop
+[nc-http] #53 JSON pp=1439 (203.5 tok/s) tg=449 (35.78 tok/s) hit=88.1% mtp=0.0% finish=stop
+[nc-http] #54 JSON pp=1113 (185.3 tok/s) tg=148 (33.04 tok/s) hit=83.7% mtp=0.0% finish=stop
+[nc-http] #55 JSON pp=1448 (204.4 tok/s) tg=175 (34.09 tok/s) hit=86.4% mtp=0.0% finish=stop
+[nc-http] #56 JSON pp=1130 (188.8 tok/s) tg=1203 (34.73 tok/s) hit=85.9% mtp=0.0% finish=stop
+[nc-http] #57 JSON pp=2884 (191.7 tok/s) tg=888 (33.71 tok/s) hit=84.9% mtp=0.0% finish=stop
+[nc-http] #58 JSON pp=1126 (181.5 tok/s) tg=217 (34.48 tok/s) hit=85.7% mtp=0.0% finish=stop
+[nc-http] #59 JSON pp=1530 (209.1 tok/s) tg=283 (35.33 tok/s) hit=87.4% mtp=0.0% finish=stop
+[nc-http] #60 JSON pp=1125 (192.2 tok/s) tg=336 (35.13 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #61 JSON pp=1648 (199.8 tok/s) tg=729 (34.44 tok/s) hit=85.9% mtp=0.0% finish=stop
+[nc-http] #62 JSON pp=1123 (184.3 tok/s) tg=168 (32.98 tok/s) hit=84.7% mtp=0.0% finish=stop
+[nc-http] #63 JSON pp=1478 (201.6 tok/s) tg=708 (34.65 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #64 JSON pp=1123 (188.9 tok/s) tg=92 (32.00 tok/s) hit=81.9% mtp=0.0% finish=stop
+[nc-http] #65 JSON pp=1402 (210.1 tok/s) tg=454 (34.13 tok/s) hit=85.3% mtp=0.0% finish=stop
+[nc-http] #66 JSON pp=1105 (188.0 tok/s) tg=174 (33.45 tok/s) hit=84.4% mtp=0.0% finish=stop
+[nc-http] #67 JSON pp=1466 (201.8 tok/s) tg=486 (36.41 tok/s) hit=88.7% mtp=0.0% finish=stop
+[nc-http] #68 JSON pp=1145 (182.9 tok/s) tg=123 (31.90 tok/s) hit=82.0% mtp=0.0% finish=stop
+[nc-http] #69 JSON pp=1455 (205.9 tok/s) tg=242 (35.16 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #70 JSON pp=1740 (197.8 tok/s) tg=393 (34.13 tok/s) hit=85.4% mtp=0.0% finish=stop
+[nc-http] #71 JSON pp=1130 (188.5 tok/s) tg=111 (32.64 tok/s) hit=83.8% mtp=0.0% finish=stop
+[nc-http] #72 JSON pp=1428 (207.0 tok/s) tg=664 (35.68 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #73 JSON pp=1113 (191.1 tok/s) tg=94 (32.43 tok/s) hit=84.0% mtp=0.0% finish=stop
+[nc-http] #74 JSON pp=1394 (208.6 tok/s) tg=55 (32.60 tok/s) hit=85.3% mtp=0.0% finish=stop
+[nc-http] #75 JSON pp=1105 (203.5 tok/s) tg=139 (34.71 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #76 JSON pp=1431 (195.4 tok/s) tg=407 (35.44 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #77 JSON pp=2704 (202.5 tok/s) tg=1507 (34.13 tok/s) hit=85.3% mtp=0.0% finish=stop
+[nc-http] #78 JSON pp=1145 (189.6 tok/s) tg=110 (32.25 tok/s) hit=82.8% mtp=0.0% finish=stop
+[nc-http] #79 JSON pp=1442 (202.9 tok/s) tg=308 (34.59 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #80 JSON pp=2236 (198.4 tok/s) tg=583 (34.56 tok/s) hit=86.4% mtp=0.0% finish=stop
+[nc-http] #81 JSON pp=3314 (207.0 tok/s) tg=954 (34.92 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #82 JSON pp=4633 (205.3 tok/s) tg=1457 (34.89 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #83 JSON pp=6264 (215.0 tok/s) tg=106 (33.57 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #84 JSON pp=6665 (211.2 tok/s) tg=1159 (35.09 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #85 JSON pp=7869 (212.5 tok/s) tg=1836 (35.60 tok/s) hit=87.8% mtp=0.0% finish=stop
+[nc-http] #86 JSON pp=10222 (219.1 tok/s) tg=1203 (35.26 tok/s) hit=87.6% mtp=0.0% finish=stop
+[nc-http] #87 JSON pp=11805 (219.2 tok/s) tg=2399 (35.39 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #88 JSON pp=1130 (191.0 tok/s) tg=120 (33.00 tok/s) hit=85.1% mtp=0.0% finish=stop
+[nc-http] #89 JSON pp=1437 (201.3 tok/s) tg=695 (35.14 tok/s) hit=86.8% mtp=0.0% finish=stop
+[nc-http] #90 JSON pp=2333 (203.5 tok/s) tg=1183 (35.35 tok/s) hit=87.3% mtp=0.0% finish=stop
+[nc-http] #91 JSON pp=3738 (217.4 tok/s) tg=556 (36.05 tok/s) hit=88.8% mtp=0.0% finish=stop
+[nc-http] #92 JSON pp=4434 (213.8 tok/s) tg=1540 (35.12 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #93 JSON pp=6079 (213.6 tok/s) tg=2460 (35.16 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #94 JSON pp=1113 (194.9 tok/s) tg=166 (33.80 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #95 JSON pp=1466 (205.2 tok/s) tg=140 (33.20 tok/s) hit=85.9% mtp=0.0% finish=stop
+[nc-http] #96 JSON pp=2113 (202.9 tok/s) tg=416 (34.06 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #97 JSON pp=2709 (203.9 tok/s) tg=156 (32.70 tok/s) hit=85.1% mtp=0.0% finish=stop
+[nc-http] #98 JSON pp=2985 (206.9 tok/s) tg=357 (33.65 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #99 JSON pp=3427 (205.9 tok/s) tg=335 (32.79 tok/s) hit=84.6% mtp=0.0% finish=stop
+[nc-http] #100 JSON pp=4253 (209.3 tok/s) tg=240 (33.55 tok/s) hit=85.2% mtp=0.0% finish=stop
+[nc-http] #101 JSON pp=4764 (211.2 tok/s) tg=135 (32.86 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #102 JSON pp=1130 (188.0 tok/s) tg=308 (33.34 tok/s) hit=84.9% mtp=0.0% finish=stop
+[nc-http] #103 JSON pp=1625 (202.0 tok/s) tg=627 (34.52 tok/s) hit=85.8% mtp=0.0% finish=stop
+[nc-http] #104 JSON pp=1126 (184.4 tok/s) tg=139 (33.59 tok/s) hit=86.1% mtp=0.0% finish=stop
+[nc-http] #105 JSON pp=1452 (203.1 tok/s) tg=205 (34.56 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #106 JSON pp=1899 (206.8 tok/s) tg=824 (36.32 tok/s) hit=89.1% mtp=0.0% finish=stop
+[nc-http] #107 JSON pp=1125 (193.1 tok/s) tg=239 (34.62 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #108 JSON pp=1551 (200.8 tok/s) tg=423 (35.13 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #109 JSON pp=2357 (185.6 tok/s) tg=513 (32.77 tok/s) hit=83.7% mtp=0.0% finish=stop
+[nc-http] #110 JSON pp=1123 (169.4 tok/s) tg=225 (34.74 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #111 JSON pp=1535 (204.4 tok/s) tg=592 (34.88 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #112 JSON pp=2885 (209.1 tok/s) tg=437 (33.67 tok/s) hit=85.7% mtp=0.0% finish=stop
+[nc-http] #113 JSON pp=48010 (238.7 tok/s) tg=483 (33.36 tok/s) hit=84.4% mtp=0.0% finish=stop
+[nc-http] #114 JSON pp=48782 (231.9 tok/s) tg=2738 (33.50 tok/s) hit=84.7% mtp=0.0% finish=stop
+[nc-http] #115 JSON pp=1123 (190.6 tok/s) tg=150 (32.83 tok/s) hit=84.1% mtp=0.0% finish=stop
+[nc-http] #116 JSON pp=1460 (199.7 tok/s) tg=338 (33.72 tok/s) hit=84.9% mtp=0.0% finish=stop
+[nc-http] #117 JSON pp=2114 (201.3 tok/s) tg=1505 (34.03 tok/s) hit=85.7% mtp=0.0% finish=stop
+[nc-http] #118 JSON pp=4527 (211.1 tok/s) tg=1204 (33.32 tok/s) hit=84.1% mtp=0.0% finish=stop
+[nc-http] #119 JSON pp=1105 (191.3 tok/s) tg=189 (34.18 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #120 JSON pp=1481 (197.2 tok/s) tg=517 (35.45 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #121 JSON pp=2785 (207.3 tok/s) tg=1199 (33.95 tok/s) hit=85.2% mtp=0.0% finish=stop
+[nc-http] #122 JSON pp=1145 (188.1 tok/s) tg=162 (33.87 tok/s) hit=86.4% mtp=0.0% finish=stop
+[nc-http] #123 JSON pp=1492 (204.9 tok/s) tg=330 (35.12 tok/s) hit=87.3% mtp=0.0% finish=stop
+[nc-http] #124 JSON pp=2289 (200.2 tok/s) tg=772 (34.81 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #125 JSON pp=3509 (202.8 tok/s) tg=942 (34.78 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #126 JSON pp=4812 (206.9 tok/s) tg=1103 (34.33 tok/s) hit=86.1% mtp=0.0% finish=stop
+[nc-http] #127 JSON pp=6017 (217.8 tok/s) tg=559 (34.02 tok/s) hit=85.8% mtp=0.0% finish=stop
+[nc-http] #128 JSON pp=7048 (213.6 tok/s) tg=919 (34.36 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #129 JSON pp=8142 (217.7 tok/s) tg=956 (34.75 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #130 JSON pp=9122 (221.3 tok/s) tg=488 (34.41 tok/s) hit=86.4% mtp=0.0% finish=stop
+[nc-http] #131 JSON pp=9974 (220.7 tok/s) tg=438 (33.57 tok/s) hit=85.9% mtp=0.0% finish=stop
+[nc-http] #132 JSON pp=10585 (221.3 tok/s) tg=1752 (33.88 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #133 JSON pp=12382 (221.5 tok/s) tg=1839 (35.46 tok/s) hit=88.0% mtp=0.0% finish=stop
+[nc-http] #134 JSON pp=14395 (224.7 tok/s) tg=1239 (34.51 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #135 JSON pp=15915 (221.9 tok/s) tg=1632 (34.20 tok/s) hit=86.8% mtp=0.0% finish=stop
+[nc-http] #136 JSON pp=17720 (226.1 tok/s) tg=1594 (34.69 tok/s) hit=87.8% mtp=0.0% finish=stop
+[nc-http] #137 JSON pp=19349 (226.8 tok/s) tg=1818 (35.41 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #138 JSON pp=21418 (225.3 tok/s) tg=1739 (34.63 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #139 JSON pp=1130 (196.7 tok/s) tg=111 (32.87 tok/s) hit=85.4% mtp=0.0% finish=stop
+[nc-http] #140 JSON pp=1428 (203.4 tok/s) tg=706 (34.76 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #141 JSON pp=2263 (211.7 tok/s) tg=605 (34.33 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #142 JSON pp=2924 (215.2 tok/s) tg=322 (33.93 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #143 JSON pp=3468 (214.7 tok/s) tg=508 (35.09 tok/s) hit=88.2% mtp=0.0% finish=stop
+[nc-http] #144 JSON pp=4047 (214.5 tok/s) tg=1095 (34.35 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #145 JSON pp=5223 (222.2 tok/s) tg=854 (35.29 tok/s) hit=88.1% mtp=0.0% finish=stop
+[nc-http] #146 JSON pp=1113 (192.5 tok/s) tg=173 (33.54 tok/s) hit=86.0% mtp=0.0% finish=stop
+[nc-http] #147 JSON pp=1473 (207.5 tok/s) tg=265 (33.33 tok/s) hit=85.0% mtp=0.0% finish=stop
+[nc-http] #148 JSON pp=2243 (209.5 tok/s) tg=567 (34.52 tok/s) hit=87.8% mtp=0.0% finish=stop
+[nc-http] #149 JSON pp=3000 (205.2 tok/s) tg=487 (33.86 tok/s) hit=87.8% mtp=0.0% finish=stop
+[nc-http] #150 JSON pp=3593 (205.9 tok/s) tg=2035 (34.66 tok/s) hit=87.4% mtp=0.0% finish=stop
+[nc-http] #151 JSON pp=5933 (216.2 tok/s) tg=248 (34.25 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #152 JSON pp=6397 (213.9 tok/s) tg=128 (32.50 tok/s) hit=84.3% mtp=0.0% finish=stop
+[nc-http] #153 JSON pp=6640 (216.4 tok/s) tg=146 (33.59 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #154 JSON pp=1130 (187.9 tok/s) tg=167 (32.62 tok/s) hit=84.3% mtp=0.0% finish=stop
+[nc-http] #155 JSON pp=1484 (204.1 tok/s) tg=422 (33.46 tok/s) hit=84.9% mtp=0.0% finish=stop
+[nc-http] #156 JSON pp=2094 (197.4 tok/s) tg=625 (32.45 tok/s) hit=83.8% mtp=0.0% finish=stop
+[nc-http] #157 JSON pp=2754 (203.1 tok/s) tg=580 (33.42 tok/s) hit=85.3% mtp=0.0% finish=stop
+[nc-http] #158 JSON pp=1126 (170.5 tok/s) tg=118 (32.42 tok/s) hit=84.5% mtp=0.0% finish=stop
+[nc-http] #159 JSON pp=1431 (203.0 tok/s) tg=267 (34.39 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #160 JSON pp=1922 (205.4 tok/s) tg=726 (35.41 tok/s) hit=88.7% mtp=0.0% finish=stop
+[nc-http] #161 JSON pp=1125 (195.7 tok/s) tg=167 (33.32 tok/s) hit=86.1% mtp=0.0% finish=stop
+[nc-http] #162 JSON pp=1479 (201.7 tok/s) tg=411 (33.89 tok/s) hit=85.8% mtp=0.0% finish=stop
+[nc-http] #163 JSON pp=1916 (183.8 tok/s) tg=258 (32.76 tok/s) hit=85.4% mtp=0.0% finish=stop
+[nc-http] #164 JSON pp=2623 (201.2 tok/s) tg=549 (33.02 tok/s) hit=84.7% mtp=0.0% finish=stop
+[nc-http] #165 JSON pp=3285 (196.4 tok/s) tg=426 (31.75 tok/s) hit=82.5% mtp=0.0% finish=stop
+[nc-http] #166 JSON pp=1123 (165.1 tok/s) tg=104 (32.34 tok/s) hit=83.6% mtp=0.0% finish=stop
+[nc-http] #167 JSON pp=1414 (202.8 tok/s) tg=260 (33.65 tok/s) hit=85.9% mtp=0.0% finish=stop
+[nc-http] #168 JSON pp=1770 (195.9 tok/s) tg=276 (33.85 tok/s) hit=85.7% mtp=0.0% finish=stop
+[nc-http] #169 JSON pp=46499 (238.8 tok/s) tg=514 (32.89 tok/s) hit=84.4% mtp=0.0% finish=stop
+[nc-http] #170 JSON pp=47218 (234.8 tok/s) tg=1140 (34.07 tok/s) hit=85.8% mtp=0.0% finish=stop
+[nc-http] #171 JSON pp=1123 (183.9 tok/s) tg=98 (32.41 tok/s) hit=83.0% mtp=0.0% finish=stop
+[nc-http] #172 JSON pp=1408 (204.6 tok/s) tg=398 (34.36 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #173 JSON pp=2218 (196.4 tok/s) tg=309 (31.88 tok/s) hit=82.0% mtp=0.0% finish=stop
+[nc-http] #174 JSON pp=2675 (205.1 tok/s) tg=503 (33.29 tok/s) hit=84.3% mtp=0.0% finish=stop
+[nc-http] #175 SSE pp=106065 (220.7 tok/s) tg=359 (34.96 tok/s) hit=85.9% mtp=0.0% finish=stop
+[nc-http] #176 SSE pp=116741 (214.9 tok/s) tg=102 (31.50 tok/s) hit=82.7% mtp=0.0% finish=stop
+[nc-http] #177 /completion cache=0 pp=130560 (207.4 tok/s) tg=101/101 (29.97 tok/s) hit=77.1%
+[nc-http] #178 SSE pp=285 (133.8 tok/s) tg=384 (33.65 tok/s) hit=84.0% mtp=0.0% finish=length
+[nc-http] #179 SSE pp=282 (151.1 tok/s) tg=384 (34.25 tok/s) hit=85.2% mtp=0.0% finish=length
+[nc-http] #180 SSE pp=286 (152.2 tok/s) tg=384 (34.05 tok/s) hit=84.6% mtp=0.0% finish=length
+[nc-http] #181 SSE pp=285 (149.1 tok/s) tg=384 (34.40 tok/s) hit=85.1% mtp=0.0% finish=length
+[nc-http] #182 SSE pp=286 (148.1 tok/s) tg=384 (34.68 tok/s) hit=85.1% mtp=0.0% finish=length
+[nc-http] #183 SSE pp=286 (152.8 tok/s) tg=384 (34.82 tok/s) hit=85.2% mtp=0.0% finish=length
+[nc-http] #184 SSE pp=287 (149.8 tok/s) tg=384 (34.57 tok/s) hit=85.0% mtp=0.0% finish=length
+[nc-http] #185 SSE pp=285 (152.4 tok/s) tg=384 (34.67 tok/s) hit=84.8% mtp=0.0% finish=length
+[nc-http] #186 SSE pp=283 (147.5 tok/s) tg=384 (34.73 tok/s) hit=85.3% mtp=0.0% finish=length
+[nc-http] #187 SSE pp=287 (151.8 tok/s) tg=384 (34.60 tok/s) hit=85.0% mtp=0.0% finish=length
+[nc-http] #188 SSE pp=223 (102.6 tok/s) tg=384 (33.67 tok/s) hit=82.8% mtp=0.0% finish=length
+[nc-http] #189 SSE pp=223 (146.9 tok/s) tg=384 (36.47 tok/s) hit=86.8% mtp=0.0% finish=length
+[nc-http] #190 SSE pp=220 (146.8 tok/s) tg=384 (34.36 tok/s) hit=84.2% mtp=0.0% finish=length
+[nc-http] #191 SSE pp=225 (158.2 tok/s) tg=384 (35.47 tok/s) hit=85.7% mtp=0.0% finish=length
+[nc-http] #192 SSE pp=221 (146.1 tok/s) tg=384 (35.82 tok/s) hit=85.9% mtp=0.0% finish=length
+[nc-http] #193 JSON pp=100 (92.3 tok/s) tg=279 (35.49 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #194 JSON pp=140 (137.2 tok/s) tg=212 (36.88 tok/s) hit=88.3% mtp=0.0% finish=stop
+[nc-http] #195 JSON pp=111 (133.1 tok/s) tg=137 (34.72 tok/s) hit=85.4% mtp=0.0% finish=stop
+[nc-http] #196 JSON pp=114 (136.5 tok/s) tg=276 (35.81 tok/s) hit=86.8% mtp=0.0% finish=stop
+[nc-http] #197 JSON pp=100 (127.8 tok/s) tg=239 (36.10 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #198 JSON pp=140 (141.3 tok/s) tg=212 (37.22 tok/s) hit=88.3% mtp=0.0% finish=stop
+[nc-http] #199 JSON pp=111 (135.1 tok/s) tg=137 (33.96 tok/s) hit=85.2% mtp=0.0% finish=stop
+[nc-http] #200 JSON pp=114 (138.1 tok/s) tg=276 (35.45 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #201 JSON pp=101 (121.9 tok/s) tg=127 (35.08 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #202 JSON pp=99 (143.4 tok/s) tg=125 (36.20 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #203 JSON pp=135 (151.6 tok/s) tg=199 (35.08 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #204 JSON pp=83 (121.5 tok/s) tg=77 (35.02 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #205 JSON pp=81 (143.2 tok/s) tg=136 (34.32 tok/s) hit=85.3% mtp=0.0% finish=stop
+[nc-http] #206 JSON pp=93 (139.0 tok/s) tg=147 (34.36 tok/s) hit=86.1% mtp=0.0% finish=stop
+[nc-http] #207 JSON pp=134 (144.0 tok/s) tg=222 (35.73 tok/s) hit=88.0% mtp=0.0% finish=stop
+[nc-http] #208 JSON pp=134 (137.3 tok/s) tg=158 (34.41 tok/s) hit=86.0% mtp=0.0% finish=stop
+[nc-http] #209 JSON pp=93 (130.6 tok/s) tg=137 (34.31 tok/s) hit=85.6% mtp=0.0% finish=stop
+[nc-http] #210 JSON pp=110 (147.2 tok/s) tg=214 (35.28 tok/s) hit=87.3% mtp=0.0% finish=stop
+[nc-http] #211 JSON pp=98 (121.7 tok/s) tg=276 (35.50 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #212 JSON pp=73 (115.9 tok/s) tg=140 (33.98 tok/s) hit=85.4% mtp=0.0% finish=stop
+[nc-http] #213 JSON pp=94 (139.9 tok/s) tg=179 (36.18 tok/s) hit=89.0% mtp=0.0% finish=stop
+[nc-http] #214 JSON pp=105 (140.9 tok/s) tg=168 (35.60 tok/s) hit=87.4% mtp=0.0% finish=stop
+[nc-http] #215 JSON pp=100 (136.6 tok/s) tg=267 (34.77 tok/s) hit=86.0% mtp=0.0% finish=stop
+[nc-http] #216 JSON pp=97 (130.4 tok/s) tg=176 (35.28 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #217 JSON pp=91 (128.4 tok/s) tg=263 (35.25 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #218 JSON pp=91 (123.5 tok/s) tg=101 (34.33 tok/s) hit=85.6% mtp=0.0% finish=stop
+[nc-http] #219 JSON pp=132 (150.2 tok/s) tg=298 (36.03 tok/s) hit=87.4% mtp=0.0% finish=stop
+[nc-http] #220 JSON pp=76 (114.0 tok/s) tg=77 (34.27 tok/s) hit=85.4% mtp=0.0% finish=stop
+[nc-http] #221 JSON pp=92 (146.6 tok/s) tg=167 (35.03 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #222 JSON pp=129 (145.8 tok/s) tg=194 (35.83 tok/s) hit=88.1% mtp=0.0% finish=stop
+[nc-http] #223 JSON pp=83 (122.9 tok/s) tg=165 (35.21 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #224 JSON pp=122 (147.0 tok/s) tg=363 (36.16 tok/s) hit=88.2% mtp=0.0% finish=stop
+[nc-http] #225 JSON pp=78 (117.0 tok/s) tg=102 (34.74 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #226 JSON pp=80 (134.5 tok/s) tg=118 (35.30 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #227 JSON pp=104 (136.7 tok/s) tg=148 (35.08 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #228 JSON pp=87 (130.8 tok/s) tg=124 (34.85 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #229 JSON pp=93 (141.5 tok/s) tg=107 (34.67 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #230 JSON pp=101 (139.2 tok/s) tg=280 (35.40 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #231 JSON pp=133 (141.8 tok/s) tg=251 (36.17 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #232 JSON pp=104 (125.8 tok/s) tg=122 (35.57 tok/s) hit=88.0% mtp=0.0% finish=stop
+[nc-http] #233 JSON pp=85 (137.9 tok/s) tg=179 (34.99 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #234 JSON pp=87 (129.7 tok/s) tg=136 (35.29 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #235 JSON pp=81 (133.9 tok/s) tg=189 (34.82 tok/s) hit=86.4% mtp=0.0% finish=stop
+[nc-http] #236 JSON pp=85 (129.1 tok/s) tg=129 (36.22 tok/s) hit=88.1% mtp=0.0% finish=stop
+[nc-http] #237 JSON pp=153 (155.4 tok/s) tg=211 (36.10 tok/s) hit=88.1% mtp=0.0% finish=stop
+[nc-http] #238 JSON pp=159 (159.6 tok/s) tg=260 (36.89 tok/s) hit=89.3% mtp=0.0% finish=stop
+[nc-http] #239 JSON pp=121 (136.2 tok/s) tg=196 (35.41 tok/s) hit=87.3% mtp=0.0% finish=stop
+[nc-http] #240 JSON pp=150 (134.5 tok/s) tg=156 (35.33 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #241 JSON pp=161 (148.6 tok/s) tg=202 (34.53 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #242 JSON pp=94 (127.2 tok/s) tg=141 (34.34 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #243 JSON pp=100 (131.2 tok/s) tg=157 (34.08 tok/s) hit=85.1% mtp=0.0% finish=stop
+[nc-http] #244 JSON pp=120 (132.7 tok/s) tg=231 (35.01 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #245 JSON pp=131 (140.3 tok/s) tg=256 (36.55 tok/s) hit=87.8% mtp=0.0% finish=stop
+[nc-http] #246 JSON pp=147 (152.6 tok/s) tg=529 (37.21 tok/s) hit=88.3% mtp=0.0% finish=stop
+[nc-http] #247 JSON pp=125 (141.3 tok/s) tg=220 (36.56 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #248 JSON pp=107 (140.9 tok/s) tg=155 (35.73 tok/s) hit=87.8% mtp=0.0% finish=stop
+[nc-http] #249 JSON pp=113 (136.1 tok/s) tg=127 (34.09 tok/s) hit=85.0% mtp=0.0% finish=stop
+[nc-http] #250 JSON pp=104 (140.4 tok/s) tg=148 (35.10 tok/s) hit=86.8% mtp=0.0% finish=stop
+[nc-http] #251 JSON pp=95 (140.4 tok/s) tg=116 (35.35 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #252 JSON pp=75 (129.1 tok/s) tg=201 (35.34 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #253 JSON pp=165 (135.5 tok/s) tg=244 (34.41 tok/s) hit=85.9% mtp=0.0% finish=stop
+[nc-http] #254 JSON pp=105 (129.6 tok/s) tg=175 (35.27 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #255 JSON pp=135 (136.4 tok/s) tg=210 (35.12 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #256 JSON pp=162 (148.2 tok/s) tg=231 (35.20 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #257 JSON pp=135 (132.6 tok/s) tg=199 (35.34 tok/s) hit=87.3% mtp=0.0% finish=stop
+[nc-http] #258 JSON pp=114 (130.7 tok/s) tg=199 (35.39 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #259 JSON pp=143 (146.6 tok/s) tg=357 (36.00 tok/s) hit=87.7% mtp=0.0% finish=stop
+[nc-http] #260 JSON pp=118 (134.7 tok/s) tg=180 (34.98 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #261 JSON pp=103 (135.3 tok/s) tg=167 (35.25 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #262 JSON pp=101 (139.6 tok/s) tg=179 (36.11 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #263 JSON pp=148 (145.1 tok/s) tg=178 (35.13 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #264 JSON pp=91 (122.5 tok/s) tg=168 (33.32 tok/s) hit=83.4% mtp=0.0% finish=stop
+[nc-http] #265 JSON pp=131 (131.5 tok/s) tg=157 (35.01 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #266 JSON pp=148 (154.1 tok/s) tg=221 (35.06 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #267 JSON pp=92 (121.8 tok/s) tg=121 (34.26 tok/s) hit=85.0% mtp=0.0% finish=stop
+[nc-http] #268 JSON pp=105 (128.6 tok/s) tg=219 (32.60 tok/s) hit=84.4% mtp=0.0% finish=stop
+[nc-http] #269 JSON pp=108 (131.4 tok/s) tg=163 (34.83 tok/s) hit=86.8% mtp=0.0% finish=stop
+[nc-http] #270 JSON pp=123 (150.5 tok/s) tg=210 (35.97 tok/s) hit=88.1% mtp=0.0% finish=stop
+[nc-http] #271 JSON pp=91 (129.0 tok/s) tg=235 (35.86 tok/s) hit=87.6% mtp=0.0% finish=stop
+[nc-http] #272 JSON pp=109 (138.1 tok/s) tg=200 (34.79 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #273 JSON pp=103 (133.0 tok/s) tg=145 (35.29 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #274 JSON pp=119 (140.8 tok/s) tg=129 (35.68 tok/s) hit=87.4% mtp=0.0% finish=stop
+[nc-http] #275 JSON pp=109 (133.9 tok/s) tg=137 (35.01 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #276 JSON pp=106 (135.6 tok/s) tg=176 (33.18 tok/s) hit=83.5% mtp=0.0% finish=stop
+[nc-http] #277 JSON pp=103 (122.2 tok/s) tg=110 (33.35 tok/s) hit=83.8% mtp=0.0% finish=stop
+[nc-http] #278 JSON pp=86 (129.6 tok/s) tg=116 (35.72 tok/s) hit=87.7% mtp=0.0% finish=stop
+[nc-http] #279 JSON pp=102 (139.6 tok/s) tg=130 (34.81 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #280 JSON pp=101 (135.9 tok/s) tg=131 (35.79 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #281 JSON pp=89 (134.1 tok/s) tg=129 (35.26 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #282 JSON pp=101 (137.2 tok/s) tg=132 (35.13 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #283 JSON pp=73 (125.4 tok/s) tg=155 (35.13 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #284 JSON pp=71 (118.4 tok/s) tg=109 (35.07 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #285 JSON pp=87 (146.4 tok/s) tg=157 (35.94 tok/s) hit=87.8% mtp=0.0% finish=stop
+[nc-http] #286 JSON pp=100 (137.5 tok/s) tg=147 (35.65 tok/s) hit=87.3% mtp=0.0% finish=stop
+[nc-http] #287 JSON pp=79 (133.1 tok/s) tg=168 (35.81 tok/s) hit=87.8% mtp=0.0% finish=stop
+[nc-http] #288 JSON pp=87 (130.1 tok/s) tg=101 (34.33 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #289 JSON pp=119 (144.9 tok/s) tg=165 (34.98 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #290 JSON pp=206 (156.4 tok/s) tg=162 (35.97 tok/s) hit=88.6% mtp=0.0% finish=stop
+[nc-http] #291 JSON pp=85 (124.6 tok/s) tg=120 (34.81 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #292 JSON pp=70 (123.4 tok/s) tg=128 (36.20 tok/s) hit=88.1% mtp=0.0% finish=stop
+[nc-http] #293 JSON pp=98 (139.6 tok/s) tg=199 (36.01 tok/s) hit=88.1% mtp=0.0% finish=stop
+[nc-http] #294 JSON pp=91 (126.0 tok/s) tg=187 (34.60 tok/s) hit=86.1% mtp=0.0% finish=stop
+[nc-http] #295 JSON pp=106 (137.5 tok/s) tg=293 (35.42 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #296 JSON pp=105 (133.1 tok/s) tg=320 (36.17 tok/s) hit=88.2% mtp=0.0% finish=stop
+[nc-http] #297 JSON pp=76 (120.7 tok/s) tg=124 (34.55 tok/s) hit=86.0% mtp=0.0% finish=stop
+[nc-http] #298 JSON pp=77 (108.5 tok/s) tg=26 (27.78 tok/s) hit=71.1% mtp=0.0% finish=stop
+[nc-http] #299 JSON pp=95 (115.1 tok/s) tg=36 (29.72 tok/s) hit=77.7% mtp=0.0% finish=stop
+[nc-http] #300 JSON pp=109 (146.0 tok/s) tg=20 (32.78 tok/s) hit=87.2% mtp=0.0% finish=stop
+[nc-http] #301 JSON pp=131 (168.6 tok/s) tg=38 (33.53 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #302 JSON pp=69 (144.7 tok/s) tg=38 (33.40 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #303 JSON pp=76 (139.8 tok/s) tg=13 (34.89 tok/s) hit=93.8% mtp=0.0% finish=stop
+[nc-http] #304 JSON pp=108 (151.7 tok/s) tg=19 (34.61 tok/s) hit=89.8% mtp=0.0% finish=stop
+[nc-http] #305 JSON pp=80 (156.1 tok/s) tg=25 (34.09 tok/s) hit=88.9% mtp=0.0% finish=stop
+[nc-http] #306 JSON pp=61 (156.8 tok/s) tg=47 (35.15 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #307 JSON pp=122 (158.7 tok/s) tg=35 (32.41 tok/s) hit=84.7% mtp=0.0% finish=stop
+[nc-http] #308 JSON pp=80 (140.5 tok/s) tg=24 (31.52 tok/s) hit=82.7% mtp=0.0% finish=stop
+[nc-http] #309 JSON pp=95 (149.3 tok/s) tg=22 (35.39 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #310 JSON pp=134 (139.9 tok/s) tg=29 (32.74 tok/s) hit=84.3% mtp=0.0% finish=stop
+[nc-http] #311 JSON pp=106 (167.9 tok/s) tg=24 (35.71 tok/s) hit=90.4% mtp=0.0% finish=stop
+[nc-http] #312 JSON pp=94 (159.9 tok/s) tg=13 (35.52 tok/s) hit=95.0% mtp=0.0% finish=stop
+[nc-http] #313 JSON pp=91 (152.5 tok/s) tg=23 (34.22 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #314 JSON pp=107 (158.7 tok/s) tg=65 (33.42 tok/s) hit=85.3% mtp=0.0% finish=stop
+[nc-http] #315 JSON pp=64 (129.9 tok/s) tg=30 (32.35 tok/s) hit=83.3% mtp=0.0% finish=stop
+[nc-http] #316 JSON pp=107 (147.1 tok/s) tg=39 (34.30 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #317 JSON pp=94 (162.9 tok/s) tg=13 (38.81 tok/s) hit=93.9% mtp=0.0% finish=stop
+[nc-http] #318 JSON pp=78 (151.2 tok/s) tg=41 (34.49 tok/s) hit=87.6% mtp=0.0% finish=stop
+[nc-http] #319 JSON pp=92 (162.6 tok/s) tg=25 (35.76 tok/s) hit=87.8% mtp=0.0% finish=stop
+[nc-http] #320 JSON pp=59 (144.0 tok/s) tg=23 (34.59 tok/s) hit=85.2% mtp=0.0% finish=stop
+[nc-http] #321 JSON pp=133 (147.2 tok/s) tg=13 (40.38 tok/s) hit=95.1% mtp=0.0% finish=stop
+[nc-http] #322 JSON pp=109 (143.5 tok/s) tg=21 (32.05 tok/s) hit=82.0% mtp=0.0% finish=stop
+[nc-http] #323 JSON pp=78 (145.3 tok/s) tg=36 (33.18 tok/s) hit=84.5% mtp=0.0% finish=stop
+[nc-http] #324 JSON pp=72 (136.3 tok/s) tg=29 (34.10 tok/s) hit=84.4% mtp=0.0% finish=stop
+[nc-http] #325 JSON pp=89 (157.5 tok/s) tg=18 (36.25 tok/s) hit=90.3% mtp=0.0% finish=stop
+[nc-http] #326 JSON pp=96 (162.2 tok/s) tg=13 (40.28 tok/s) hit=95.0% mtp=0.0% finish=stop
+[nc-http] #327 JSON pp=87 (167.3 tok/s) tg=87 (34.45 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #328 JSON pp=73 (127.4 tok/s) tg=30 (30.94 tok/s) hit=79.3% mtp=0.0% finish=stop
+[nc-http] #329 JSON pp=121 (160.7 tok/s) tg=15 (37.78 tok/s) hit=92.1% mtp=0.0% finish=stop
+[nc-http] #330 JSON pp=86 (130.8 tok/s) tg=15 (37.23 tok/s) hit=91.6% mtp=0.0% finish=stop
+[nc-http] #331 JSON pp=128 (152.5 tok/s) tg=23 (36.67 tok/s) hit=89.5% mtp=0.0% finish=stop
+[nc-http] #332 JSON pp=71 (148.4 tok/s) tg=26 (36.02 tok/s) hit=89.0% mtp=0.0% finish=stop
+[nc-http] #333 JSON pp=69 (145.7 tok/s) tg=17 (38.32 tok/s) hit=91.3% mtp=0.0% finish=stop
+[nc-http] #334 JSON pp=66 (142.7 tok/s) tg=21 (35.61 tok/s) hit=90.6% mtp=0.0% finish=stop
+[nc-http] #335 JSON pp=77 (150.6 tok/s) tg=29 (32.98 tok/s) hit=84.6% mtp=0.0% finish=stop
+[nc-http] #336 JSON pp=126 (161.0 tok/s) tg=23 (33.84 tok/s) hit=84.5% mtp=0.0% finish=stop
+[nc-http] #337 JSON pp=73 (143.2 tok/s) tg=22 (35.55 tok/s) hit=88.1% mtp=0.0% finish=stop
+[nc-http] #338 JSON pp=100 (158.3 tok/s) tg=62 (32.56 tok/s) hit=83.6% mtp=0.0% finish=stop
+[nc-http] #339 JSON pp=83 (151.5 tok/s) tg=13 (36.81 tok/s) hit=92.9% mtp=0.0% finish=stop
+[nc-http] #340 JSON pp=65 (131.8 tok/s) tg=19 (36.67 tok/s) hit=89.7% mtp=0.0% finish=stop
+[nc-http] #341 JSON pp=106 (160.7 tok/s) tg=13 (42.00 tok/s) hit=96.8% mtp=0.0% finish=stop
+[nc-http] #342 JSON pp=63 (150.6 tok/s) tg=63 (34.19 tok/s) hit=85.9% mtp=0.0% finish=stop
+[nc-http] #343 JSON pp=155 (132.3 tok/s) tg=59 (30.57 tok/s) hit=78.6% mtp=0.0% finish=stop
+[nc-http] #344 JSON pp=78 (126.2 tok/s) tg=13 (33.77 tok/s) hit=93.2% mtp=0.0% finish=stop
+[nc-http] #345 JSON pp=106 (139.0 tok/s) tg=29 (33.62 tok/s) hit=86.1% mtp=0.0% finish=stop
+[nc-http] #346 JSON pp=56 (142.6 tok/s) tg=22 (37.00 tok/s) hit=89.9% mtp=0.0% finish=stop
+[nc-http] #347 JSON pp=84 (147.7 tok/s) tg=25 (34.18 tok/s) hit=84.9% mtp=0.0% finish=stop
+[nc-http] #348 JSON pp=72 (146.4 tok/s) tg=18 (36.81 tok/s) hit=90.6% mtp=0.0% finish=stop
+[nc-http] #349 JSON pp=100 (144.4 tok/s) tg=253 (34.54 tok/s) hit=85.6% mtp=0.0% finish=stop
+[nc-http] #350 JSON pp=82 (125.9 tok/s) tg=13 (33.59 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #351 JSON pp=61 (132.7 tok/s) tg=45 (34.22 tok/s) hit=87.5% mtp=0.0% finish=stop
+[nc-http] #352 JSON pp=104 (163.0 tok/s) tg=29 (34.48 tok/s) hit=88.6% mtp=0.0% finish=stop
+[nc-http] #353 JSON pp=78 (151.3 tok/s) tg=18 (34.67 tok/s) hit=92.2% mtp=0.0% finish=stop
+[nc-http] #354 JSON pp=69 (142.4 tok/s) tg=21 (34.87 tok/s) hit=90.4% mtp=0.0% finish=stop
+[nc-http] #355 JSON pp=103 (157.3 tok/s) tg=25 (35.16 tok/s) hit=90.2% mtp=0.0% finish=stop
+[nc-http] #356 JSON pp=115 (158.8 tok/s) tg=66 (33.27 tok/s) hit=85.2% mtp=0.0% finish=stop
+[nc-http] #357 JSON pp=97 (138.5 tok/s) tg=13 (38.19 tok/s) hit=93.0% mtp=0.0% finish=stop
+[nc-http] #358 JSON pp=61 (148.7 tok/s) tg=25 (34.39 tok/s) hit=88.6% mtp=0.0% finish=stop
+[nc-http] #359 JSON pp=105 (150.1 tok/s) tg=32 (33.59 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #360 JSON pp=123 (170.3 tok/s) tg=13 (39.28 tok/s) hit=94.4% mtp=0.0% finish=stop
+[nc-http] #361 JSON pp=86 (149.9 tok/s) tg=13 (40.41 tok/s) hit=95.7% mtp=0.0% finish=stop
+[nc-http] #362 JSON pp=98 (146.8 tok/s) tg=27 (33.56 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #363 JSON pp=123 (149.7 tok/s) tg=19 (33.21 tok/s) hit=88.5% mtp=0.0% finish=stop
+[nc-http] #364 JSON pp=107 (161.8 tok/s) tg=28 (33.95 tok/s) hit=86.1% mtp=0.0% finish=stop
+[nc-http] #365 JSON pp=106 (144.7 tok/s) tg=26 (31.58 tok/s) hit=76.6% mtp=0.0% finish=stop
+[nc-http] #366 JSON pp=135 (149.9 tok/s) tg=17 (33.21 tok/s) hit=89.2% mtp=0.0% finish=stop
+[nc-http] #367 JSON pp=70 (146.4 tok/s) tg=13 (39.26 tok/s) hit=95.2% mtp=0.0% finish=stop
+[nc-http] #368 JSON pp=70 (138.9 tok/s) tg=32 (31.48 tok/s) hit=80.7% mtp=0.0% finish=stop
+[nc-http] #369 JSON pp=54 (154.1 tok/s) tg=17 (37.29 tok/s) hit=91.3% mtp=0.0% finish=stop
+[nc-http] #370 JSON pp=79 (149.7 tok/s) tg=22 (37.28 tok/s) hit=88.5% mtp=0.0% finish=stop
+[nc-http] #371 JSON pp=63 (166.6 tok/s) tg=94 (34.24 tok/s) hit=85.1% mtp=0.0% finish=stop
+[nc-http] #372 JSON pp=74 (133.8 tok/s) tg=13 (36.05 tok/s) hit=90.8% mtp=0.0% finish=stop
+[nc-http] #373 JSON pp=59 (148.8 tok/s) tg=46 (35.13 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #374 JSON pp=83 (142.6 tok/s) tg=214 (37.03 tok/s) hit=89.7% mtp=0.0% finish=stop
+[nc-http] #375 JSON pp=52 (117.2 tok/s) tg=19 (31.67 tok/s) hit=85.3% mtp=0.0% finish=stop
+[nc-http] #376 JSON pp=70 (129.7 tok/s) tg=18 (32.82 tok/s) hit=88.0% mtp=0.0% finish=stop
+[nc-http] #377 JSON pp=141 (165.3 tok/s) tg=13 (39.24 tok/s) hit=95.2% mtp=0.0% finish=stop
+[nc-http] #378 JSON pp=50 (145.2 tok/s) tg=16 (35.79 tok/s) hit=93.2% mtp=0.0% finish=stop
+[nc-http] #379 JSON pp=97 (155.7 tok/s) tg=46 (35.00 tok/s) hit=87.7% mtp=0.0% finish=stop
+[nc-http] #380 JSON pp=85 (150.0 tok/s) tg=25 (36.43 tok/s) hit=89.9% mtp=0.0% finish=stop
+[nc-http] #381 JSON pp=61 (144.6 tok/s) tg=56 (34.59 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #382 JSON pp=96 (156.5 tok/s) tg=18 (37.09 tok/s) hit=90.5% mtp=0.0% finish=stop
+[nc-http] #383 JSON pp=103 (159.7 tok/s) tg=13 (40.65 tok/s) hit=96.0% mtp=0.0% finish=stop
+[nc-http] #384 JSON pp=104 (167.0 tok/s) tg=29 (36.04 tok/s) hit=89.2% mtp=0.0% finish=stop
+[nc-http] #385 JSON pp=81 (157.1 tok/s) tg=34 (36.72 tok/s) hit=89.0% mtp=0.0% finish=stop
+[nc-http] #386 JSON pp=67 (146.4 tok/s) tg=33 (36.11 tok/s) hit=90.3% mtp=0.0% finish=stop
+[nc-http] #387 JSON pp=54 (151.8 tok/s) tg=15 (39.18 tok/s) hit=93.5% mtp=0.0% finish=stop
+[nc-http] #388 JSON pp=108 (160.1 tok/s) tg=13 (40.60 tok/s) hit=96.0% mtp=0.0% finish=stop
+[nc-http] #389 JSON pp=62 (162.3 tok/s) tg=57 (32.80 tok/s) hit=83.3% mtp=0.0% finish=stop
+[nc-http] #390 JSON pp=106 (151.3 tok/s) tg=311 (37.41 tok/s) hit=89.5% mtp=0.0% finish=stop
+[nc-http] #391 JSON pp=72 (111.0 tok/s) tg=28 (31.16 tok/s) hit=78.5% mtp=0.0% finish=stop
+[nc-http] #392 JSON pp=63 (118.9 tok/s) tg=15 (35.63 tok/s) hit=89.7% mtp=0.0% finish=stop
+[nc-http] #393 JSON pp=106 (145.1 tok/s) tg=13 (38.16 tok/s) hit=94.5% mtp=0.0% finish=stop
+[nc-http] #394 JSON pp=74 (137.2 tok/s) tg=20 (37.26 tok/s) hit=89.6% mtp=0.0% finish=stop
+[nc-http] #395 JSON pp=130 (157.8 tok/s) tg=31 (33.53 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #396 JSON pp=101 (158.0 tok/s) tg=21 (34.83 tok/s) hit=90.0% mtp=0.0% finish=stop
+[nc-http] #397 JSON pp=90 (148.2 tok/s) tg=78 (34.14 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #398 JSON pp=74 (140.2 tok/s) tg=39 (34.86 tok/s) hit=88.3% mtp=0.0% finish=stop
+[nc-http] #399 JSON pp=113 (163.3 tok/s) tg=25 (33.55 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #400 JSON pp=71 (142.3 tok/s) tg=45 (33.50 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #401 JSON pp=117 (154.3 tok/s) tg=21 (33.62 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #402 JSON pp=139 (163.9 tok/s) tg=35 (34.56 tok/s) hit=86.7% mtp=0.0% finish=stop
+[nc-http] #403 JSON pp=111 (150.0 tok/s) tg=15 (39.17 tok/s) hit=93.3% mtp=0.0% finish=stop
+[nc-http] #404 JSON pp=115 (167.6 tok/s) tg=13 (39.14 tok/s) hit=94.6% mtp=0.0% finish=stop
+[nc-http] #405 JSON pp=130 (166.8 tok/s) tg=22 (36.31 tok/s) hit=88.9% mtp=0.0% finish=stop
+[nc-http] #406 JSON pp=108 (159.8 tok/s) tg=37 (34.19 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #407 JSON pp=73 (154.9 tok/s) tg=13 (35.16 tok/s) hit=94.7% mtp=0.0% finish=stop
+[nc-http] #408 JSON pp=64 (141.7 tok/s) tg=54 (34.22 tok/s) hit=85.2% mtp=0.0% finish=stop
+[nc-http] #409 JSON pp=67 (141.9 tok/s) tg=19 (37.20 tok/s) hit=90.4% mtp=0.0% finish=stop
+[nc-http] #410 JSON pp=64 (146.0 tok/s) tg=18 (39.01 tok/s) hit=91.4% mtp=0.0% finish=stop
+[nc-http] #411 JSON pp=90 (155.1 tok/s) tg=26 (34.99 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #412 JSON pp=88 (156.3 tok/s) tg=13 (39.30 tok/s) hit=95.2% mtp=0.0% finish=stop
+[nc-http] #413 JSON pp=68 (148.1 tok/s) tg=13 (36.28 tok/s) hit=96.2% mtp=0.0% finish=stop
+[nc-http] #414 JSON pp=68 (148.6 tok/s) tg=19 (34.85 tok/s) hit=91.0% mtp=0.0% finish=stop
+[nc-http] #415 JSON pp=60 (163.2 tok/s) tg=22 (36.19 tok/s) hit=88.8% mtp=0.0% finish=stop
+[nc-http] #416 JSON pp=67 (146.7 tok/s) tg=64 (34.49 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #417 JSON pp=107 (161.6 tok/s) tg=88 (34.31 tok/s) hit=86.4% mtp=0.0% finish=stop
+[nc-http] #418 JSON pp=105 (152.7 tok/s) tg=32 (33.88 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #419 JSON pp=88 (144.7 tok/s) tg=20 (32.77 tok/s) hit=87.7% mtp=0.0% finish=stop
+[nc-http] #420 JSON pp=96 (155.8 tok/s) tg=24 (34.77 tok/s) hit=88.8% mtp=0.0% finish=stop
+[nc-http] #421 JSON pp=115 (162.0 tok/s) tg=72 (33.24 tok/s) hit=83.6% mtp=0.0% finish=stop
+[nc-http] #422 JSON pp=89 (141.1 tok/s) tg=39 (33.46 tok/s) hit=85.5% mtp=0.0% finish=stop
+[nc-http] #423 JSON pp=82 (146.8 tok/s) tg=13 (37.93 tok/s) hit=93.7% mtp=0.0% finish=stop
+[nc-http] #424 JSON pp=95 (160.9 tok/s) tg=13 (35.33 tok/s) hit=95.8% mtp=0.0% finish=stop
+[nc-http] #425 JSON pp=111 (159.9 tok/s) tg=20 (35.14 tok/s) hit=91.1% mtp=0.0% finish=stop
+[nc-http] #426 JSON pp=82 (154.5 tok/s) tg=13 (41.53 tok/s) hit=96.8% mtp=0.0% finish=stop
+[nc-http] #427 JSON pp=68 (148.3 tok/s) tg=18 (39.64 tok/s) hit=93.6% mtp=0.0% finish=stop
+[nc-http] #428 JSON pp=82 (152.0 tok/s) tg=24 (36.00 tok/s) hit=87.7% mtp=0.0% finish=stop
+[nc-http] #429 JSON pp=66 (141.0 tok/s) tg=24 (35.45 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #430 JSON pp=88 (154.4 tok/s) tg=52 (34.37 tok/s) hit=85.2% mtp=0.0% finish=stop
+[nc-http] #431 JSON pp=129 (157.4 tok/s) tg=35 (33.57 tok/s) hit=86.3% mtp=0.0% finish=stop
+[nc-http] #432 JSON pp=111 (130.1 tok/s) tg=38 (32.32 tok/s) hit=81.8% mtp=0.0% finish=stop
+[nc-http] #433 JSON pp=88 (149.4 tok/s) tg=13 (39.79 tok/s) hit=94.8% mtp=0.0% finish=stop
+[nc-http] #434 JSON pp=115 (158.0 tok/s) tg=34 (33.94 tok/s) hit=86.6% mtp=0.0% finish=stop
+[nc-http] #435 JSON pp=83 (133.0 tok/s) tg=27 (31.33 tok/s) hit=80.3% mtp=0.0% finish=stop
+[nc-http] #436 JSON pp=54 (145.5 tok/s) tg=21 (33.58 tok/s) hit=88.9% mtp=0.0% finish=stop
+[nc-http] #437 JSON pp=61 (151.0 tok/s) tg=22 (33.76 tok/s) hit=87.3% mtp=0.0% finish=stop
+[nc-http] #438 JSON pp=54 (160.2 tok/s) tg=17 (39.28 tok/s) hit=92.7% mtp=0.0% finish=stop
+[nc-http] #439 JSON pp=105 (166.5 tok/s) tg=23 (35.80 tok/s) hit=90.5% mtp=0.0% finish=stop
+[nc-http] #440 JSON pp=119 (140.9 tok/s) tg=30 (30.79 tok/s) hit=78.4% mtp=0.0% finish=stop
+[nc-http] #441 JSON pp=84 (145.8 tok/s) tg=168 (34.43 tok/s) hit=86.5% mtp=0.0% finish=stop
+[nc-http] #442 JSON pp=110 (121.0 tok/s) tg=13 (32.84 tok/s) hit=86.9% mtp=0.0% finish=stop
+[nc-http] #443 JSON pp=70 (119.7 tok/s) tg=21 (35.23 tok/s) hit=88.6% mtp=0.0% finish=stop
+[nc-http] #444 JSON pp=106 (162.7 tok/s) tg=37 (33.23 tok/s) hit=84.5% mtp=0.0% finish=stop
+[nc-http] #445 JSON pp=82 (144.1 tok/s) tg=254 (37.26 tok/s) hit=89.7% mtp=0.0% finish=stop
+[nc-http] #446 JSON pp=84 (123.6 tok/s) tg=21 (30.68 tok/s) hit=83.0% mtp=0.0% finish=stop
+[nc-http] #447 JSON pp=122 (165.5 tok/s) tg=33 (34.15 tok/s) hit=88.1% mtp=0.0% finish=stop
+[nc-http] #448 JSON pp=73 (137.5 tok/s) tg=29 (36.50 tok/s) hit=88.3% mtp=0.0% finish=stop
+[nc-http] #449 JSON pp=100 (156.8 tok/s) tg=28 (35.08 tok/s) hit=87.9% mtp=0.0% finish=stop
+[nc-http] #450 JSON pp=84 (155.5 tok/s) tg=19 (37.01 tok/s) hit=91.3% mtp=0.0% finish=stop
+[nc-http] #451 JSON pp=159 (167.7 tok/s) tg=13 (38.15 tok/s) hit=95.2% mtp=0.0% finish=stop
+[nc-http] #452 JSON pp=103 (161.8 tok/s) tg=25 (34.37 tok/s) hit=88.9% mtp=0.0% finish=stop
+[nc-http] #453 JSON pp=112 (172.1 tok/s) tg=21 (33.93 tok/s) hit=88.3% mtp=0.0% finish=stop
+[nc-http] #454 JSON pp=68 (142.8 tok/s) tg=24 (34.32 tok/s) hit=89.1% mtp=0.0% finish=stop
+[nc-http] #455 JSON pp=130 (161.8 tok/s) tg=13 (35.15 tok/s) hit=95.7% mtp=0.0% finish=stop
+[nc-http] #456 JSON pp=91 (157.3 tok/s) tg=32 (33.83 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #457 JSON pp=90 (158.6 tok/s) tg=95 (32.40 tok/s) hit=81.5% mtp=0.0% finish=stop
+[nc-http] #458 JSON pp=73 (122.6 tok/s) tg=24 (33.33 tok/s) hit=83.3% mtp=0.0% finish=stop
+[nc-http] #459 JSON pp=57 (134.0 tok/s) tg=19 (36.39 tok/s) hit=89.2% mtp=0.0% finish=stop
+[nc-http] #460 JSON pp=78 (141.3 tok/s) tg=13 (40.87 tok/s) hit=95.3% mtp=0.0% finish=stop
+[nc-http] #461 JSON pp=106 (158.6 tok/s) tg=19 (36.83 tok/s) hit=90.8% mtp=0.0% finish=stop
+[nc-http] #462 JSON pp=50 (141.5 tok/s) tg=15 (35.73 tok/s) hit=94.0% mtp=0.0% finish=stop
+[nc-http] #463 JSON pp=59 (160.9 tok/s) tg=22 (38.32 tok/s) hit=91.6% mtp=0.0% finish=stop
+[nc-http] #464 JSON pp=84 (152.4 tok/s) tg=58 (33.77 tok/s) hit=84.8% mtp=0.0% finish=stop
+[nc-http] #465 JSON pp=81 (150.9 tok/s) tg=19 (35.90 tok/s) hit=90.4% mtp=0.0% finish=stop
+[nc-http] #466 JSON pp=70 (140.5 tok/s) tg=32 (33.69 tok/s) hit=86.1% mtp=0.0% finish=stop
+[nc-http] #467 JSON pp=97 (155.7 tok/s) tg=33 (33.27 tok/s) hit=85.2% mtp=0.0% finish=stop
+[nc-http] #468 JSON pp=150 (145.1 tok/s) tg=49 (32.56 tok/s) hit=83.1% mtp=0.0% finish=stop
+[nc-http] #469 JSON pp=79 (135.6 tok/s) tg=22 (34.74 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #470 JSON pp=62 (147.9 tok/s) tg=75 (33.46 tok/s) hit=84.8% mtp=0.0% finish=stop
+[nc-http] #471 JSON pp=101 (130.7 tok/s) tg=29 (33.18 tok/s) hit=85.6% mtp=0.0% finish=stop
+[nc-http] #472 JSON pp=76 (136.8 tok/s) tg=23 (36.35 tok/s) hit=88.8% mtp=0.0% finish=stop
+[nc-http] #473 JSON pp=91 (158.1 tok/s) tg=21 (37.72 tok/s) hit=90.8% mtp=0.0% finish=stop
+[nc-http] #474 JSON pp=90 (162.9 tok/s) tg=33 (37.07 tok/s) hit=88.5% mtp=0.0% finish=stop
+[nc-http] #475 JSON pp=69 (141.9 tok/s) tg=13 (39.61 tok/s) hit=95.8% mtp=0.0% finish=stop
+[nc-http] #476 JSON pp=93 (164.7 tok/s) tg=13 (41.62 tok/s) hit=97.0% mtp=0.0% finish=stop
+[nc-http] #477 JSON pp=85 (161.6 tok/s) tg=18 (33.68 tok/s) hit=89.3% mtp=0.0% finish=stop
+[nc-http] #478 JSON pp=89 (161.3 tok/s) tg=41 (33.48 tok/s) hit=87.0% mtp=0.0% finish=stop
+[nc-http] #479 JSON pp=96 (159.1 tok/s) tg=35 (34.51 tok/s) hit=87.7% mtp=0.0% finish=stop
+[nc-http] #480 JSON pp=69 (143.2 tok/s) tg=27 (36.17 tok/s) hit=90.5% mtp=0.0% finish=stop
+[nc-http] #481 JSON pp=92 (165.2 tok/s) tg=23 (34.68 tok/s) hit=89.9% mtp=0.0% finish=stop
+[nc-http] #482 JSON pp=114 (155.8 tok/s) tg=26 (31.97 tok/s) hit=86.2% mtp=0.0% finish=stop
+[nc-http] #483 JSON pp=69 (148.0 tok/s) tg=64 (33.35 tok/s) hit=85.1% mtp=0.0% finish=stop
+[nc-http] #484 JSON pp=98 (159.7 tok/s) tg=18 (35.57 tok/s) hit=88.2% mtp=0.0% finish=stop
+[nc-http] #485 JSON pp=87 (157.5 tok/s) tg=20 (37.87 tok/s) hit=92.0% mtp=0.0% finish=stop
+[nc-http] #486 JSON pp=107 (160.1 tok/s) tg=29 (35.97 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #487 JSON pp=93 (164.5 tok/s) tg=51 (34.54 tok/s) hit=87.4% mtp=0.0% finish=stop
+[nc-http] #488 JSON pp=86 (147.5 tok/s) tg=20 (37.96 tok/s) hit=91.4% mtp=0.0% finish=stop
+[nc-http] #489 JSON pp=89 (154.4 tok/s) tg=206 (35.49 tok/s) hit=87.1% mtp=0.0% finish=stop
+[nc-http] #490 JSON pp=99 (132.0 tok/s) tg=56 (31.85 tok/s) hit=84.2% mtp=0.0% finish=stop
+[nc-http] #491 JSON pp=82 (134.2 tok/s) tg=13 (37.02 tok/s) hit=92.7% mtp=0.0% finish=stop
+[nc-http] #492 JSON pp=76 (142.0 tok/s) tg=27 (35.70 tok/s) hit=90.0% mtp=0.0% finish=stop
+[nc-http] #493 JSON pp=77 (150.3 tok/s) tg=21 (35.76 tok/s) hit=91.4% mtp=0.0% finish=stop
+[nc-http] #494 JSON pp=66 (142.8 tok/s) tg=26 (34.26 tok/s) hit=89.3% mtp=0.0% finish=stop
+[nc-http] #495 JSON pp=75 (155.4 tok/s) tg=13 (35.12 tok/s) hit=96.1% mtp=0.0% finish=stop
+[nc-http] #496 JSON pp=88 (155.7 tok/s) tg=19 (36.10 tok/s) hit=90.6% mtp=0.0% finish=stop
+[nc-http] #497 JSON pp=110 (168.5 tok/s) tg=40 (33.53 tok/s) hit=85.2% mtp=0.0% finish=stop

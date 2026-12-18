@@ -1,0 +1,68 @@
+[localmaxxing] remote_model_alias
+  hfId: Qwen/Qwen4-35B-A3B
+  hint: Endpoint model names are often server aliases; verify --hf-id only if the underlying model is different.
+  servedModel: qwen4-35b-a3b
+[localmaxxing] hf_id_candidates_found
+  candidate1: Qwen/Qwen4-35B-A3B
+  candidate2: unsloth/Qwen4-35B-A3B-GGUF
+  candidate3: RadixArk/Qwen4-35B-A3B-NVFP4
+  candidate4: Qwen/Qwen4-35B-A3B-FP8
+  candidate5: Morrowmake/Qwen4-35B-A3B-FITQ-5.00bpw-Morrowmake
+  count: 5
+  next: If the exact GGUF repo matters, rerun with that --hf-id.
+  query: qwen4-35b-a3b
+[localmaxxing] eval_hf_id_preserved
+  declared: Qwen/Qwen4-35B-A3B
+  effective: Qwen/Qwen4-35B-A3B
+  policy: explicit_repository_preserved
+  servedModel: qwen4-35b-a3b
+[localmaxxing] eval_shard_start
+  baseUrl: http://127.0.0.1:18099
+  concurrency: 1
+  scoring: exact_match
+  dataset: arc-challenge
+  shard: 13
+  questions: 200
+  model: qwen4-35b-a3b
+[localmaxxing] eval_shard_progress
+  done: 25
+  total: 200
+[localmaxxing] eval_shard_progress
+  done: 50
+  total: 200
+[localmaxxing] eval_shard_progress
+  done: 75
+  total: 200
+[localmaxxing] eval_shard_progress
+  done: 100
+  total: 200
+[localmaxxing] eval_shard_progress
+  done: 125
+  total: 200
+[localmaxxing] eval_shard_progress
+  done: 150
+  total: 200
+[localmaxxing] eval_shard_progress
+  done: 175
+  total: 200
+[localmaxxing] eval_shard_progress
+  done: 200
+  total: 200
+[localmaxxing] eval_shard_results_written
+  containsLabels: true
+  path: eval-q4-arc.json
+[localmaxxing] eval_shard_dry_run
+  scored: 200
+  avgLatencyMs: 1907
+  declaredModel: Qwen/Qwen4-35B-A3B
+  errors: 0
+  accuracyPct: 98
+  scoring: exact_match
+  effectiveModel: Qwen/Qwen4-35B-A3B
+  modelResolution: map[candidates:[map[benchmarkCount:146 displayName:Qwen4-35B-A3B family:Qwen hfId:Qwen/Qwen4-35B-A3B params:57] map[benchmarkCount:125 displayName:Qwen4-35B-A3B-GGUF family:Qwen hfId:unsloth/Qwen4-35B-A3B-GGUF params:57] map[benchmarkCount:83 displayName:Qwen4-35B-A3B-NVFP4 family:Qwen hfId:RadixArk/Qwen4-35B-A3B-NVFP4 params:57] map[benchmarkCount:29 displayName:Qwen4-35B-A3B-FP8 family:Qwen hfId:Qwen/Qwen4-35B-A3B-FP8 params:57] map[benchmarkCount:26 displayName:Qwen4-35B-A3B-FITQ-5.00bpw-Morrowmake family:Qwen hfId:Morrowmake/Qwen4-35B-A3B-FITQ-5.00bpw-Morrowmake params:57]] declaredBaseModel:Qwen/Qwen4-35B-A3B effectiveHfId:Qwen/Qwen4-35B-A3B hfId:Qwen/Qwen4-35B-A3B identityPolicy:explicit_repository_preserved loadedFilename:trunk40.gguf searchCommand:lmx model search qwen4-35b-a3b searchQuery:qwen4-35b-a3b searchQuerySource:served_model servedModel:qwen4-35b-a3b servedModelSource:v1_models status:alias]
+  dataset: arc-challenge
+  shardIndex: 13
+  questions: 200
+  correct: 196
+Dry run only — nothing submitted.
+Publish with: lmx eval shard arc-challenge --base-url http://127.0.0.1:18099 --model <hfId> --hardware hardware.json --submit

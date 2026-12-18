@@ -1,0 +1,221 @@
+{
+ "batchSize": 1,
+ "benchmarkMode": "remote",
+ "contextLength": 131072,
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18099",
+  "canonicalPromptId": "code-v1",
+  "concurrency": 1,
+  "iterations": 3,
+  "maxTokens": 384,
+  "mode": "remote",
+  "mtpEnabled": true,
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "qwen4-35b-a3b",
+  "servedModelSource": "explicit",
+  "specAcceptanceRate": 0.7742,
+  "specAcceptedTokens": 168,
+  "specDecoding": true,
+  "specDraftTokens": 217,
+  "specMethod": "MTP",
+  "specNumTokens": 1,
+  "stream": true,
+  "timeoutSeconds": 600,
+  "warmup": 2,
+  "numParallel": 1,
+  "temperature": 0,
+  "contextLength": 131072,
+  "commandSnippet": "cd ~/engines/strata/terminal && python -m serve.server --engine strata --config cfg-serve-qwen4.json --host 127.0.0.1 --port 8099 --offline  # production Strata v0.2.28: Qwen4-35B-A3B UD-IQ4_NL, card 1, --max-context 131072 --kv int8 --spec 2 --expert-cache auto --prefill 4096 --mtp mtp-rt",
+  "kvCacheDtype": "int8",
+  "mtpDraftLayers": 1
+ },
+ "engineName": "strata",
+ "engineRepository": "https://github.com/Niko1221/Strata",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "draft_n": 213,
+   "draft_n_accepted": 172,
+   "predicted_ms": 5594.8,
+   "predicted_n": 384,
+   "predicted_per_second": 68.6,
+   "predicted_per_token_ms": 14.57,
+   "prompt_ms": 928,
+   "prompt_n": 252,
+   "prompt_per_second": 271.6,
+   "prompt_per_token_ms": 3.683
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   },
+   "prompt_tokens": 252,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 636
+  }
+ },
+ "engineVersion": "0.2.28",
+ "hardware": {
+  "hwClass": "DISCRETE_GPU",
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "gpuCount": 1,
+  "vramGb": 11,
+  "cpu": "Intel Core i7-9700K",
+  "ramGb": 64,
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)"
+ },
+ "hardwareSource": "file",
+ "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+ "metricSource": "remote_endpoint",
+ "modelResolution": {
+  "candidates": [
+   {
+    "benchmarkCount": 146,
+    "displayName": "Qwen4-35B-A3B",
+    "family": "Qwen",
+    "hfId": "Qwen/Qwen4-35B-A3B",
+    "params": 57
+   },
+   {
+    "benchmarkCount": 125,
+    "displayName": "Qwen4-35B-A3B-GGUF",
+    "family": "Qwen",
+    "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+    "params": 57
+   },
+   {
+    "benchmarkCount": 83,
+    "displayName": "Qwen4-35B-A3B-NVFP4",
+    "family": "Qwen",
+    "hfId": "RadixArk/Qwen4-35B-A3B-NVFP4",
+    "params": 57
+   },
+   {
+    "benchmarkCount": 29,
+    "displayName": "Qwen4-35B-A3B-FP8",
+    "family": "Qwen",
+    "hfId": "Qwen/Qwen4-35B-A3B-FP8",
+    "params": 57
+   },
+   {
+    "benchmarkCount": 26,
+    "displayName": "Qwen4-35B-A3B-FITQ-5.00bpw-Morrowmake",
+    "family": "Qwen",
+    "hfId": "Morrowmake/Qwen4-35B-A3B-FITQ-5.00bpw-Morrowmake",
+    "params": 57
+   }
+  ],
+  "declaredBaseModel": "unsloth/Qwen4-35B-A3B-GGUF",
+  "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+  "loadedFilename": "trunk40.gguf",
+  "searchCommand": "lmx model search qwen4-35b-a3b",
+  "searchQuery": "qwen4-35b-a3b",
+  "searchQuerySource": "served_model",
+  "servedModel": "qwen4-35b-a3b",
+  "servedModelSource": "explicit",
+  "status": "alias"
+ },
+ "modelRevision": "main",
+ "outputSample": "The user wants a CLI tool. Let me write clean, complete code using only stdlib.\n\nKey design decisions:\n- Read stdin line by line, parse JSON, validate fields.\n- Percentiles: I'll collect latency samples per service. Memory concern \u2014 could be large. But for a \"small tool\", collecting is fine; I could mention reservoir sampling or t-digest as an alternative. Actually let me be honest: I'll collect all latencies per service (simple, exact) and note the tradeoff. Or implement a bounded approach? The requirement says p50 and p95. Exact is simplest and correct. I'll collect and note memory tradeoff in explanation.\n\nPercentile method: nearest-rank on sorted samples? Or linear interpolation (like numpy's default)? I'll use linear interpolation between closest ranks (the \"R-7\" / numpy default method) since it's the most widely expected and matches numpy/pandas defaults, making results comparable. Explain that.\n\nEdge cases for tests:\n1. Empty input / no records for a service / all records malformed.\n2. Single sample per service (p50 == p95 == that value), and ties/duplicate values.\n3. `--since` boundary: record exactly at the timestamp is kept (inclusive), and timezone-aware vs naive timestamps comparison, malformed `--since` value.\n4. Records with latency_ms = 0, negative, null, string, bool (bool is subclass of int in Python \u2014 careful!).\n5. Unknown level values, missing fields, extra fields, non-dict JSON (e.g. `[1,2,3]` or `\"string\"`), blank lines, trailing whitespace, BOM.\n\nLet me write the code carefully.\n\nTimestamp parsing: `datetime.fromisoformat` \u2014 in Python 3.11+ it",
+ "outputSha256": "f3cdb748f06143aada7f5d8daa8577df8096a0a1eae7fb4b58119acb02b0f9e7",
+ "outputTokens": 384,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: 1a9a2630915d6945fa4d0c1c4fa5fb7b]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 252,
+ "provenance": {
+  "benchmarkMode": "remote",
+  "cli": "localmaxxing-go",
+  "createdAt": "2026-12-18T11:19:09Z",
+  "metricSource": "remote_endpoint",
+  "timingSource": "client_observed_http",
+  "ttftSource": "stream_first_token"
+ },
+ "quantization": "UD-IQ4_NL",
+ "quantizationResolution": {
+  "cli": "UD-IQ4_NL",
+  "modelPath": "~/engines/strata-data/iqnl/trunk40.gguf",
+  "status": "matched",
+  "trusted": "UD-IQ4_NL",
+  "trustedSource": "cli"
+ },
+ "sampleStats": {
+  "tokSOut": {
+   "count": 3,
+   "max": 68.8,
+   "mean": 67.93,
+   "min": 66.5,
+   "p50": 68.5,
+   "stddev": 1.25
+  },
+  "tokSTotal": {
+   "count": 3,
+   "max": 97.4,
+   "mean": 95.77,
+   "min": 94.8,
+   "p50": 95.1,
+   "stddev": 1.42
+  },
+  "ttftMs": {
+   "count": 3,
+   "max": 1058.37,
+   "mean": 988.87,
+   "min": 947.91,
+   "p50": 960.33,
+   "stddev": 60.51
+  }
+ },
+ "samples": [
+  {
+   "iteration": 1,
+   "outputTokens": 384,
+   "promptTokens": 252,
+   "request": 1,
+   "tokSOut": 66.5,
+   "tokSPrefill": 265.8,
+   "ttftMs": 947.91
+  },
+  {
+   "iteration": 2,
+   "outputTokens": 384,
+   "promptTokens": 249,
+   "request": 1,
+   "tokSOut": 68.5,
+   "tokSPrefill": 235.3,
+   "ttftMs": 1058.37
+  },
+  {
+   "iteration": 3,
+   "outputTokens": 384,
+   "promptTokens": 252,
+   "request": 1,
+   "tokSOut": 68.8,
+   "tokSPrefill": 262.4,
+   "ttftMs": 960.33
+  }
+ ],
+ "timingSource": "client_observed_http",
+ "tokSOut": 68.5,
+ "tokSOutSource": "inter_token",
+ "tokSPrefill": 271.6,
+ "tokSPrefillSource": "engine_timings",
+ "tokSTotal": 95.1,
+ "tokenSources": {
+  "output": "endpoint_usage",
+  "prompt": "endpoint_usage"
+ },
+ "ttftMs": 960.33,
+ "ttftSource": "stream_first_token",
+ "engineCommit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
+ "backend": "cuda",
+ "peakVramGb": 10.46,
+ "gpuPowerWatts": [
+  231.4
+ ],
+ "notes": "specNumTokens = observed mean drafted tokens per verify step (217/216 = 1.00, rounded); the engine's draft depth is adaptive, configured maximum 2. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 68.6 tok/s."
+}

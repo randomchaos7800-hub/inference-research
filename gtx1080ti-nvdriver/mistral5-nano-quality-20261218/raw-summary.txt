@@ -1,0 +1,16 @@
+## 20-task A/B
+ab20_m5_nothink.jsonl {'code': 7, 'math': 7, 'needle': 6} total 20 / 20 | median tg 34.5 | gen tokens total 5178 | fails: none
+ab20_m5_think.jsonl {'code': 7, 'math': 7, 'needle': 5} total 19 / 20 | median tg 35.7 | gen tokens total 8352 | fails: needle_5_6000 (found 1/2)
+ab20_q4_nothink.jsonl {'code': 7, 'math': 6, 'needle': 6} total 19 / 20 | median tg 71.2 | gen tokens total 6957 | fails: math_digitsum (no ANSWER line)
+ab20_q4_think.jsonl {'code': 7, 'math': 7, 'needle': 6} total 20 / 20 | median tg 71.2 | gen tokens total 19648 | fails: none
+
+## replay mechanical
+replay_m5.jsonl runs 18 tool_calls 80 denied 0 malformed 2 max_steps 0 errors 0 completion_tokens 68372 wall_min 76.8
+replay_q4.jsonl runs 18 tool_calls 185 denied 0 malformed 0 max_steps 0 errors 0 completion_tokens 48923 wall_min 16.1
+replay_q4t.jsonl runs 18 tool_calls 235 denied 0 malformed 4 max_steps 4 errors 6 completion_tokens 189987 wall_min 51.3
+
+## long context
+m5_lc1_pride prompt_tokens 106065 score 10/11 needles 3 facts 7 ttft_s 480.7 wall_s 490.9 prefill tok/s 220.7 decode tok/s 35.0 finish stop wrong: ['Q3']
+m5_lc2_holmes prompt_tokens 116741 score 11/11 needles 3 facts 8 ttft_s 543.3 wall_s 546.5 prefill tok/s 214.9 decode tok/s 31.5 finish stop wrong: []
+q4_lc1_pride prompt_tokens 105645 score 8/11 needles 0 facts 8 ttft_s 134.0 wall_s 144.0 prefill tok/s 789.4 decode tok/s 65.8 finish stop wrong: ['N1', 'N2', 'N3']
+q4_lc2_holmes prompt_tokens 114816 score 11/11 needles 3 facts 8 ttft_s 143.1 wall_s 149.0 prefill tok/s 803.3 decode tok/s 65.2 finish stop wrong: []

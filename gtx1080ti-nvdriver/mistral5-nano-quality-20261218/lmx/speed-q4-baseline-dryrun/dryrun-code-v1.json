@@ -1,0 +1,93 @@
+{
+ "valid": true,
+ "parsed": {
+  "hfId": "unsloth/Qwen4-35B-A3B-GGUF",
+  "modelRevision": "main",
+  "hardware": {
+   "hwClass": "DISCRETE_GPU",
+   "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+   "gpuCount": 1,
+   "vramGb": 11,
+   "cpu": "Intel Core i7-9700K",
+   "ramGb": 64,
+   "os": "openSUSE Tumbleweed (Linux 7.3.6)"
+  },
+  "engineName": "strata",
+  "engineVersion": "0.2.28",
+  "engineRepository": "https://github.com/Niko1221/Strata",
+  "engineCommit": "e654c31512de7dce66cd767c210ffb28d8e26fb9",
+  "quantization": "UD-IQ4_NL",
+  "backend": "cuda",
+  "promptTokens": 252,
+  "outputTokens": 384,
+  "contextLength": 131072,
+  "batchSize": 1,
+  "prefillTokens": 0,
+  "ttftMs": 960.33,
+  "tokSOut": 68.5,
+  "tokSPrefill": 271.6,
+  "tokSTotal": 95.1,
+  "peakVramGb": 10.46,
+  "gpuPowerWatts": [
+   231.4
+  ],
+  "engineFlags": {
+   "kvCacheDtype": "int8",
+   "numParallel": 1,
+   "concurrency": 1,
+   "specDecoding": true,
+   "specMethod": "MTP",
+   "specNumTokens": 1,
+   "mtpEnabled": true,
+   "mtpDraftLayers": 1,
+   "specDraftTokens": 217,
+   "specAcceptedTokens": 168,
+   "specAcceptanceRate": 0.7742,
+   "temperature": 0,
+   "commandSnippet": "cd ~/engines/strata/terminal && python -m serve.server --engine strata --config cfg-serve-qwen4.json --host 127.0.0.1 --port 8099 --offline  # production Strata v0.2.28: Qwen4-35B-A3B UD-IQ4_NL, card 1, --max-context 131072 --kv int8 --spec 2 --expert-cache auto --prefill 4096 --mtp mtp-rt"
+  },
+  "notes": "specNumTokens = observed mean drafted tokens per verify step (217/216 = 1.00, rounded); the engine's draft depth is adaptive, configured maximum 2. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 68.6 tok/s.",
+  "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+  "promptSample": "[LocalMaxxing cache-bust nonce: 1a9a2630915d6945fa4d0c1c4fa5fb7b]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+  "outputSha256": "f3cdb748f06143aada7f5d8daa8577df8096a0a1eae7fb4b58119acb02b0f9e7",
+  "outputSample": "The user wants a CLI tool. Let me write clean, complete code using only stdlib.\n\nKey design decisions:\n- Read stdin line by line, parse JSON, validate fields.\n- Percentiles: I'll collect latency samples per service. Memory concern \u2014 could be large. But for a \"small tool\", collecting is fine; I could mention reservoir sampling or t-digest as an alternative. Actually let me be honest: I'll collect all latencies per service (simple, exact) and note the tradeoff. Or implement a bounded approach? The requirement says p50 and p95. Exact is simplest and correct. I'll collect and note memory tradeoff in explanation.\n\nPercentile method: nearest-rank on sorted samples? Or linear interpolation (like numpy's default)? I'll use linear interpolation between closest ranks (the \"R-7\" / numpy default method) since it's the most widely expected and matches numpy/pandas defaults, making results comparable. Explain that.\n\nEdge cases for tests:\n1. Empty input / no records for a service / all records malformed.\n2. Single sample per service (p50 == p95 == that value), and ties/duplicate values.\n3. `--since` boundary: record exactly at the timestamp is kept (inclusive), and timezone-aware vs naive timestamps comparison, malformed `--since` value.\n4. Records with latency_ms = 0, negative, null, string, bool (bool is subclass of int in Python \u2014 careful!).\n5. Unknown level values, missing fields, extra fields, non-dict JSON (e.g. `[1,2,3]` or `\"string\"`), blank lines, trailing whitespace, BOM.\n\nLet me write the code carefully.\n\nTimestamp parsing: `datetime.fromisoformat` \u2014 in Python 3.11+ it",
+  "engineTimingsRaw": {
+   "timings": {
+    "cache_n": 0,
+    "draft_n": 213,
+    "draft_n_accepted": 172,
+    "predicted_ms": 5594.8,
+    "predicted_n": 384,
+    "predicted_per_second": 68.6,
+    "predicted_per_token_ms": 14.57,
+    "prompt_ms": 928,
+    "prompt_n": 252,
+    "prompt_per_second": 271.6,
+    "prompt_per_token_ms": 3.683
+   },
+   "usage": {
+    "completion_tokens": 384,
+    "completion_tokens_details": {
+     "reasoning_tokens": 384
+    },
+    "prompt_tokens": 252,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "total_tokens": 636
+   }
+  }
+ },
+ "modelFile": {
+  "status": "not_checked",
+  "file": null
+ },
+ "verification": {
+  "verified": true,
+  "issues": [],
+  "canonicalPrompt": {
+   "id": "code-v1",
+   "title": "Code generation"
+  }
+ }
+}

@@ -1,0 +1,178 @@
+{
+ "batchSize": 1,
+ "benchmarkMode": "remote",
+ "engineFlags": {
+  "baseUrl": "http://127.0.0.1:18097",
+  "canonicalPromptId": "code-v1",
+  "concurrency": 1,
+  "iterations": 3,
+  "maxTokens": 384,
+  "mode": "remote",
+  "prefixCacheBust": "leading_nonce_per_request",
+  "promptFile": "",
+  "promptSource": "canonical:code-v1",
+  "servedModel": "NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf",
+  "servedModelSource": "explicit",
+  "stream": true,
+  "timeoutSeconds": 600,
+  "warmup": 2,
+  "numParallel": 1,
+  "temperature": 0,
+  "contextLength": 131072,
+  "commandSnippet": "strata-nemochonk -m ~/llama/models/nemochonk-nano/MXFP4_MOE/NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf -c 131072 -ub 512 --gpus 2 --split 20 --cpu-threads 7 --vram-reserve-gb 0.5 --promote 3 --host 127.0.0.1 --port 8097  # Strata PR #10138 (5533f9c67) + local Pascal sm_61 patch edc559d12, default reasoning effort low, temp 0",
+  "splitMode": "layer"
+ },
+ "engineName": "strata",
+ "engineRepository": "https://github.com/Niko1221/Strata",
+ "engineTimingsRaw": {
+  "timings": {
+   "cache_n": 0,
+   "mtp_accept_pct": 0,
+   "predicted_ms": 10693.3,
+   "predicted_n": 383,
+   "predicted_per_second": 35.8168,
+   "prompt_ms": 1512.98,
+   "prompt_n": 221,
+   "prompt_per_second": 146.07,
+   "vram_hit_pct": 85.9465
+  },
+  "usage": {
+   "completion_tokens": 384,
+   "prompt_tokens": 221,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   },
+   "total_tokens": 605
+  }
+ },
+ "hardware": {
+  "hwClass": "DISCRETE_GPU",
+  "gpuName": "NVIDIA GeForce GTX 1080 Ti",
+  "gpuCount": 2,
+  "vramGb": 22,
+  "cpu": "Intel Core i7-9700K",
+  "ramGb": 64,
+  "os": "openSUSE Tumbleweed (Linux 7.3.6)"
+ },
+ "hardwareSource": "file",
+ "hfId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+ "metricSource": "remote_endpoint",
+ "modelResolution": {
+  "candidates": [],
+  "declaredBaseModel": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+  "hfId": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+  "loadedFilename": "NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf",
+  "searchCommand": "lmx model search NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE",
+  "searchQuery": "NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE",
+  "searchQuerySource": "loaded_filename",
+  "servedModel": "NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf",
+  "servedModelSource": "explicit",
+  "status": "alias"
+ },
+ "modelRevision": "main",
+ "outputSample": "I'll implement a small CLI Python logtally. Should think requirements ambiguities. I'll provide code then 2-3 sentences percentile explanation and why, then list three edge cases tests. Make sure it is robust. Should decide output format. Standard library. Reads NDJSON stdin. Each record ts ISO string, level one of, service string, optional latency number. Malformed lines counted reported end never crash. --since ISO timestamp drops earlier records. Per service count by level and p50 p95 latency ignore missing. Should validate records. ISO parsing including Z. Numeric bool issue. NaN/infinity? JSON parser accepts NaN by default; should reject nonfinite latency. ts parse. service string perhaps nonempty? requirement string, empty allowed. level exact. Record object. Malformed lines includes blank? Newline-delimited JSON log records; blank lines malformed likely count. Could skip blank? Better count blank as malformed. --since invalid should argparse error not crash? Use parser.error. Timestamp comparisons aware vs naive issue. ISO-8601 can be naive or aware. Should normalize. I can define parse_timestamp: replace trailing Z/z? ISO Z uppercase. datetime.fromisoformat supports Z in modern Python. To support older, if ends Z replace +00:00. If dt.tzinfo None, assume UTC; else astimezone UTC. This makes comparisons. Since invalid parser.error. Records invalid ts malformed. Latency numeric int/float excluding bool and finite. Optional null? \"optional latency_ms (number)\" if present null malformed? Could treat missing only ignored, null malformed. Good.\n\nPercentile method: nearest-rank? p50/p95 computed using linear interpolation? I'll explain. Common nearest-rank: sort values, rank ceil(p/100*n), 1-indexed. p50 for n=2 gives lower value, p95 max. Could use",
+ "outputSha256": "b1d8d4d534dd517399ba47390842c2eae2b3c412f7ea1363d211dc86031e8952",
+ "outputTokens": 384,
+ "prefillTokens": 0,
+ "promptSample": "[LocalMaxxing cache-bust nonce: d25de156f89682a89011ff7fb6b0609e]\nImplement a small command-line tool in Python called `logtally`.\n\nRequirements:\n- It reads newline-delimited JSON log records from stdin. Each record has `ts` (ISO-8601 string), `level` (one of DEBUG, INFO, WARN, ERROR), `service` (string), and optional `latency_ms` (number).\n- It prints, per service, the count of records by level and the p50 and p95 of `latency_ms` (ignore records without latency).\n- Malformed lines must be counted and reported at the end, never crash the program.\n- Support a `--since <ISO timestamp>` flag that drops earlier records.\n- Use only the standard library.\n\nAfter the code, explain in two or three sentences how you computed percentiles and why you chose that method, then list three edge cases a unit test suite should cover.",
+ "promptSha256": "a737db738bd4e37881d1737f8dc51cae0295eff9ece6551d39826ce8ed43a690",
+ "promptTokens": 221,
+ "provenance": {
+  "benchmarkMode": "remote",
+  "cli": "localmaxxing-go",
+  "createdAt": "2026-12-18T09:04:07Z",
+  "metricSource": "remote_endpoint",
+  "timingSource": "client_observed_http",
+  "ttftSource": "stream_first_token"
+ },
+ "quantization": "MXFP4_MOE",
+ "quantizationResolution": {
+  "cli": "MXFP4_MOE",
+  "filename": "MXFP4",
+  "mismatches": [
+   {
+    "left": "MXFP4_MOE",
+    "leftSource": "cli",
+    "right": "MXFP4",
+    "rightSource": "filename"
+   }
+  ],
+  "modelPath": "NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf",
+  "status": "mismatch",
+  "trusted": "MXFP4",
+  "trustedSource": "filename"
+ },
+ "sampleStats": {
+  "tokSOut": {
+   "count": 3,
+   "max": 35.9,
+   "mean": 35.33,
+   "min": 34.5,
+   "p50": 35.6,
+   "stddev": 0.74
+  },
+  "tokSTotal": {
+   "count": 3,
+   "max": 49.8,
+   "mean": 49.07,
+   "min": 47.8,
+   "p50": 49.6,
+   "stddev": 1.1
+  },
+  "ttftMs": {
+   "count": 3,
+   "max": 1553.62,
+   "mean": 1518.61,
+   "min": 1462.13,
+   "p50": 1540.08,
+   "stddev": 49.38
+  }
+ },
+ "samples": [
+  {
+   "iteration": 1,
+   "outputTokens": 384,
+   "promptTokens": 220,
+   "request": 1,
+   "tokSOut": 34.5,
+   "tokSPrefill": 142.8,
+   "ttftMs": 1540.08
+  },
+  {
+   "iteration": 2,
+   "outputTokens": 384,
+   "promptTokens": 225,
+   "request": 1,
+   "tokSOut": 35.6,
+   "tokSPrefill": 153.9,
+   "ttftMs": 1462.13
+  },
+  {
+   "iteration": 3,
+   "outputTokens": 384,
+   "promptTokens": 221,
+   "request": 1,
+   "tokSOut": 35.9,
+   "tokSPrefill": 142.2,
+   "ttftMs": 1553.62
+  }
+ ],
+ "timingSource": "client_observed_http",
+ "tokSOut": 35.6,
+ "tokSOutSource": "inter_token",
+ "tokSPrefill": 146.1,
+ "tokSPrefillSource": "engine_timings",
+ "tokSTotal": 49.6,
+ "tokenSources": {
+  "output": "endpoint_usage",
+  "prompt": "endpoint_usage"
+ },
+ "ttftMs": 1540.08,
+ "ttftSource": "stream_first_token",
+ "engineVersion": "0.2.33+nemochonk-sm61",
+ "engineCommit": "edc559d127e4155020b546b2784584686b9733f7",
+ "backend": "cuda",
+ "contextLength": 131072,
+ "peakVramGb": 20.8,
+ "notes": "Mistral 5 Nano (NemoChonk Nano 95B-A7B Preview) MXFP4_MOE GGUF on Strata (Niko1221/Strata PR 10138 head 5533f9c67 plus our Pascal sm_61 port edc559d12, not upstream), 2x GTX 1080 Ti, 128K context, default reasoning effort low, experts streamed from host RAM (about 31 percent in VRAM). No speculative decoding. Full method and logs: inference-research gtx1080ti-nvdriver/mistral5-nano-quality-20261218. Canonical prompt code-v1, batch 1, temp 0, 2 warm-up + 3 timed requests (median), unique cache-bust nonce per request, measured with lmx speed-test run, wrapped by lmx-submit.py. Engine-reported decode (last request): 35.8168 tok/s."
+}
