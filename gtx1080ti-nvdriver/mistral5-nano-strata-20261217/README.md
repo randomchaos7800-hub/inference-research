@@ -163,7 +163,7 @@ Why Strata pulls ahead by **+20% on prefill** and **+77% on decode** at 32K: Str
   - `--peer-device` sweeps and a full `STRATA_NC_PREFILL_FP16=1` Nauta sweep were not run (a Window 3 spot-check showed FP32-SIMT and FP16-SIMT within 0.5% on prefill: 258.6 vs 260.0 tok/s, while FP32 eliminates FP16 overflow risk).
   - `nc_tekken.hpp` still uses ASCII character helpers inherited from PR #10138 (non-ASCII Unicode punctuation/letter edge cases are untested; all 9 English/code/special-token test strings matched `llama.cpp` 9/9 exact).
   - Unmodified `nauta_kit.py` records `"engine": {"name": "llama.cpp", "version": "unknown"}` and prints `"Some loads failed"` at the end because its summary expects its built-in 4-arm layout; all 9 loads are `"status": "ok"` in [runs/strata4k/result.json](runs/strata4k/result.json).
-  - No upstream Strata PR was opened.
+  - Updated 2026-12-18: focused Pascal `sm_61`-only upstream PR opened at [RubenTorney/Strata#35](https://github.com/RubenTorney/Strata/pull/35) (see [Upstream PR](#upstream-pr) below).
 
 ## Bench downtime (Qwen4 service)
 
@@ -183,6 +183,12 @@ Every GPU session used `bench-gpu take`, released with `bench-gpu free --resume`
 - [patch/strata-nemochonk-sm61.diff](patch/strata-nemochonk-sm61.diff): exact `git diff 5533f9c67..edc559d12` against Strata PR #10138 (10 files, +658 / -55 lines).
 - [harness/](harness/): `strata-server-ns` (nvdriver namespace launcher), `rounds-strata.py` (3x3 arm override for unmodified `nauta_kit.py`), `run_window4_parity.sh`, `run_window5_bench.sh`, `capture_llama_ref.py`, `capture_tf_llama.py`, `verify_final_parity.py`, `check_dsa33.py`.
 - [runs/](runs/): `strata-commit.txt`, `build-sm61.sha256`, `downtime.log`, `unit_test_final_fp32.log`, `unit_test_final_fp16.log`, `parity/` (llama.cpp and Strata JSON receipts for greedy, teacher-forced, and DSA index 33), `strata4k/` (`result.json`, `run-all.log`, and all 9 server logs in `result_logs/`), `fill32k/` (`strata-32k.jsonl`, `fill.log`, `strata-32k.server.log`, `free-before-fill.txt`, `free-after-fill.txt`).
+
+## Upstream PR
+
+- **PR:** [RubenTorney/Strata#35](https://github.com/RubenTorney/Strata/pull/35) (`randomchaos7800-hub:nemochonk-sm61-v2`, commit `906f39c1b` rebased onto `RubenTorney/Strata:feat/nemochonk-nano-95b` at `baf8bbfc0`, 6 files, +305 / -33 lines), linked on [Niko1221/Strata#10138](https://github.com/Niko1221/Strata/pull/10138#issuecomment-7841746721).
+- **Scope:** Pascal `sm_61` FP32-SIMT prefill support only (dropped the `/completion` + `/tokenize` HTTP shim per Strata's one-problem-per-PR rule; Tekken v15 Unicode parity, `dense_gib` guard, and KV+GDP prefix caching had already landed upstream). Every behavioral change is gated on `sm < 70` (or explicit `-DCMAKE_CUDA_ARCHITECTURES=61`); default `sm_75..120a` fatbin built cleanly (`0` errors, `0` spills, `0` warnings in `engine/src/nemochonk/*`; not run on `sm_70+` hardware).
+- **Re-validation on 2x EVGA GTX 1080 Ti (`sm_61`, CUDA 12.9.86, `g++-14`):** `0` warnings in `engine/src/nemochonk/*`, `0` register spills across 345 device functions, `check_no_ggml` / `check_no_mmq` / `check_isa_guard` CLEAN, `29/29` `nc_unit_test` suites PASS (including new BF16, FP8-BF16, and F16 `M=8` prefill parity checks), `4/4` greedy prompts bit-identical to `llama.cpp` PR #35028 (`raw_france` 32/32, `chat_australia` 20/20, `chat_time_math` 64/64, `dsa_2500_needle` 43/43), and 4K `--serve` rerun at **43.10 tok/s** median empty-ctx decode (`37.11`/`43.10`/`43.39`), **218.44 tok/s** 2,441-token prefill, and **46.93–48.45 tok/s** depth-3000 decode (Qwen4 downtime across 3 verification windows: 163 s; healthy after every window).
 
 ## Credits
 
