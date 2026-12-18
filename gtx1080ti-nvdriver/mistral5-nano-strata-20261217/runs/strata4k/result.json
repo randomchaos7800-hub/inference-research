@@ -1,0 +1,283 @@
+{
+ "schema_version": "0.1",
+ "experiment_id": "E-001",
+ "kit": {
+  "version": "0.1",
+  "sha256": "3158c4aa30a69be72ffe15c6f99f6978be428d26545334673ba44e71af345481"
+ },
+ "node": "unregistered",
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz",
+  "ram_gb": 62.6,
+  "os": "Linux 7.3.6-2-default",
+  "gpu": "NVIDIA GeForce GTX 1080 Ti",
+  "backend": "cuda",
+  "vram_gb": 10.9
+ },
+ "engine": {
+  "name": "llama.cpp",
+  "version": "unknown",
+  "commit": "unknown",
+  "build_sha256": "f8eea6525f1c3b81b87c72fbcd6f5f955ce1c0b29330809170029d59f27b7cf7",
+  "extra_flags": "--gpus 2 --split 20 --cpu-threads 7 --vram-reserve-gb 0.5 --promote 3"
+ },
+ "model": {
+  "name": "NemoChonk-Nano-95B-A7B-Preview-MXFP4_MOE-00001-of-00002.gguf",
+  "size_bytes": 31282506496,
+  "file_sha256": "skipped"
+ },
+ "context": 4096,
+ "runs": [
+  {
+   "order": 1,
+   "arm": "ub256",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 227.33
+   },
+   "decode_tps": {
+    "0": 40.959,
+    "3000": 46.422
+   },
+   "decode_samples": {
+    "0": [
+     36.515,
+     40.959,
+     41.194
+    ],
+    "3000": [
+     44.469,
+     48.375
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 2,
+   "arm": "ub512",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 224.03
+   },
+   "decode_tps": {
+    "0": 41.74,
+    "3000": 47.121
+   },
+   "decode_samples": {
+    "0": [
+     36.704,
+     42.238,
+     41.74
+    ],
+    "3000": [
+     44.812,
+     49.43
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 3,
+   "arm": "ub1024",
+   "role": "round1",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 209.02
+   },
+   "decode_tps": {
+    "0": 41.883,
+    "3000": 45.834
+   },
+   "decode_samples": {
+    "0": [
+     36.945,
+     41.883,
+     41.954
+    ],
+    "3000": [
+     43.647,
+     48.022
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 4,
+   "arm": "ub1024",
+   "role": "round2",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 208.52
+   },
+   "decode_tps": {
+    "0": 42.157,
+    "3000": 47.409
+   },
+   "decode_samples": {
+    "0": [
+     36.95,
+     42.157,
+     42.226
+    ],
+    "3000": [
+     43.553,
+     51.264
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 5,
+   "arm": "ub256",
+   "role": "round2",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 222.85
+   },
+   "decode_tps": {
+    "0": 41.582,
+    "3000": 47.017
+   },
+   "decode_samples": {
+    "0": [
+     37.053,
+     41.61,
+     41.582
+    ],
+    "3000": [
+     45.361,
+     48.673
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 6,
+   "arm": "ub512",
+   "role": "round2",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 226.33
+   },
+   "decode_tps": {
+    "0": 41.444,
+    "3000": 47.695
+   },
+   "decode_samples": {
+    "0": [
+     37.122,
+     41.633,
+     41.444
+    ],
+    "3000": [
+     45.343,
+     50.048
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 7,
+   "arm": "ub512",
+   "role": "round3",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 226.25
+   },
+   "decode_tps": {
+    "0": 41.387,
+    "3000": 45.94
+   },
+   "decode_samples": {
+    "0": [
+     36.917,
+     41.703,
+     41.387
+    ],
+    "3000": [
+     43.228,
+     48.653
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 8,
+   "arm": "ub1024",
+   "role": "round3",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 211.15
+   },
+   "decode_tps": {
+    "0": 41.554,
+    "3000": 47.182
+   },
+   "decode_samples": {
+    "0": [
+     37.236,
+     42.455,
+     41.554
+    ],
+    "3000": [
+     44.431,
+     49.932
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  },
+  {
+   "order": 9,
+   "arm": "ub256",
+   "role": "round3",
+   "status": "ok",
+   "prefill_tps": {
+    "3000": 227.34
+   },
+   "decode_tps": {
+    "0": 41.498,
+    "3000": 47.24
+   },
+   "decode_samples": {
+    "0": [
+     37.345,
+     42.699,
+     41.498
+    ],
+    "3000": [
+     43.981,
+     50.498
+    ]
+   },
+   "depth_tokens": {
+    "3000": 2441
+   }
+  }
+ ],
+ "contributor": {
+  "agent": "none",
+  "agent_model": "none",
+  "human_approved": true
+ },
+ "started_at": "2026-12-18T03:32:18Z",
+ "finished_at": "2026-12-18T03:40:09Z",
+ "logs_sha256": "fb28bcf298d5cf96fc9f959ed96238ed371d6bff7451d6889d64286ca9f87c32"
+}

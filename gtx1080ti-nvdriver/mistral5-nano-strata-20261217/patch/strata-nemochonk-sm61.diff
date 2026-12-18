@@ -1,0 +1,1110 @@
+diff --git a/engine/src/nemochonk/CMakeLists.txt b/engine/src/nemochonk/CMakeLists.txt
+index 3976fb9f3..eff86cacf 100644
+--- a/engine/src/nemochonk/CMakeLists.txt
++++ b/engine/src/nemochonk/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ # engine/src/nemochonk/CMakeLists.txt - Native Strata engine for Mistral 5 NemoChonk (Nano-95B & Flash-422B).
+ # Zero llama.cpp / zero GGML dependencies. Reuses Strata native sk_codecs.cpp + safetensors_lite.hpp + dp4a.hpp.
+-# Supports CUDA 11.8 / 12.x / 13.x across Turing (sm_75), Ampere (sm_80/86), Ada (sm_89), Hopper (sm_90), Blackwell (sm_100/120).
++# Supports CUDA 11.8 / 12.x / 13.x across Pascal (sm_61), Turing (sm_75), Ampere (sm_80/86), Ada (sm_89), Hopper (sm_90), Blackwell (sm_100/120).
+ cmake_minimum_required(VERSION 3.24)
+ 
+ # Standalone vs parent Strata engine/CMakeLists.txt detection
+@@ -112,8 +112,12 @@ if(_nc_is_x86)
+ endif()
+ 
+ option(NEMOCHONK_PTXAS_VERBOSE "Pass --ptxas-options=-v to nvcc to inspect register usage and spills" OFF)
++set(_nc_cuda_extra_flags "")
++if(CMAKE_CUDA_ARCHITECTURES MATCHES "(^|;)(60|61|70)([-;]|$)")
++  list(APPEND _nc_cuda_extra_flags -Wno-deprecated-gpu-targets)
++endif()
+ target_compile_options(nemochonk_core PRIVATE
+-  $<$<COMPILE_LANGUAGE:CUDA>:-O3 --use_fast_math --expt-relaxed-constexpr>
++  $<$<COMPILE_LANGUAGE:CUDA>:-O3 --use_fast_math --expt-relaxed-constexpr ${_nc_cuda_extra_flags}>
+   $<$<AND:$<COMPILE_LANGUAGE:CUDA>,$<BOOL:${NEMOCHONK_PTXAS_VERBOSE}>>:--ptxas-options=-v>
+   $<$<AND:$<COMPILE_LANGUAGE:CXX>,$<NOT:$<CXX_COMPILER_ID:MSVC>>>:-O3>
+ )
+diff --git a/engine/src/nemochonk/nc_engine.cu b/engine/src/nemochonk/nc_engine.cu
+index f88258d6c..ca26ac16d 100644
+--- a/engine/src/nemochonk/nc_engine.cu
++++ b/engine/src/nemochonk/nc_engine.cu
+@@ -500,6 +500,17 @@ struct NcEngine::Impl {
+     std::vector<BlockWeights> blocks;
+     std::vector<GdpState> gdp_states;
+     std::vector<DsaCache> dsa_caches;
++
++    struct GdpSnapLayer {
++        std::vector<uint16_t> q_conv, k_conv, v_conv;
++        std::vector<float> ssm;
++    };
++    bool prompt_snap_valid = false;
++    int prompt_snap_pos = 0;
++    int prompt_snap_next_id = 0;
++    std::vector<int> prompt_snap_ids;
++    std::vector<float> prompt_snap_logits;
++    std::vector<GdpSnapLayer> prompt_snap_gdp;
+     MtpWeights mtp;
+ 
+     std::unique_ptr<uint8_t[]> tok_emb_raw;
+@@ -2362,6 +2373,10 @@ void NcEngine::unload() {
+     impl_->st.close();
+     impl_->gguf.close();
+     impl_->is_gguf = false;
++    impl_->prompt_snap_valid = false;
++    impl_->prompt_snap_ids.clear();
++    impl_->prompt_snap_logits.clear();
++    impl_->prompt_snap_gdp.clear();
+     cur_pos_ = 0;
+ }
+ 
+@@ -2842,7 +2857,7 @@ bool NcEngine::load(const NcEngineOpts& opts, std::string& err) {
+ 
+         size_t fb1 = 0;
+         cudaMemGetInfo(&fb1, &tb);
+-        placement_.dense_gib[(size_t)(n_gpus - 1)] += (double)(fb0 - fb1) / (1024.0 * 1024.0 * 1024.0);
++        placement_.dense_gib[(size_t)(n_gpus - 1)] += (double)(fb0 > fb1 ? (fb0 - fb1) : 0) / (1024.0 * 1024.0 * 1024.0);
+     }
+ 
+     // Allocate reusable FP8/K-quant prefill dequant scratch (sm_80+) OR Turing sm_75 FP16 TC scratch + promo ring
+@@ -2851,7 +2866,10 @@ bool NcEngine::load(const NcEngineOpts& opts, std::string& err) {
+         NC_CUDA_CHECK(cudaSetDevice(g.dev_id));
+         size_t need = 0;
+         size_t max_q = std::max(g.max_fp8_elems, g.max_deq_elems);
+-        if (!g.has_bf16_tc) {
++        const bool fp32_pf = nc_use_fp32_prefill(g.dev_id);
++        if (fp32_pf) {
++            need = (std::max(g.max_linear_elems, max_q) + (size_t)Tmax * g.max_linear_io) * 2u;
++        } else if (!g.has_bf16_tc) {
+             need = std::max(g.max_linear_elems, max_q) + (size_t)Tmax * g.max_linear_io;
+         } else if (max_q > 0) {
+             need = max_q;
+@@ -3025,8 +3043,10 @@ bool NcEngine::load(const NcEngineOpts& opts, std::string& err) {
+                      (int)impl_->p2p_ok, (int)opts.shortcut_overlap, opts.promote_thresh, (int)impl_->mtp.loaded);
+         for (int gi = 0; gi < n_gpus; ++gi) {
+             const auto& g = impl_->gpus[(size_t)gi];
++            const char* pf_tag = nc_use_fp32_prefill(g.dev_id) ? "FP32-SIMT"
++                               : (g.has_bf16_tc ? "BF16-TC" : (nc_device_has_fp16_tc(g.dev_id) ? "FP16-TC" : "FP16-SIMT"));
+             std::fprintf(stderr, "[nc]   GPU %d (%s, sm_%d %s, blocks %d..%d): dense=%.2f GiB, kv+scratch=%.2f GiB, experts=%.2f GiB (%d/%d slots/MoE = %.1f%%)\n",
+-                         opts.gpu_ids[(size_t)gi], g.dev_name.c_str(), g.sm_version, g.has_bf16_tc ? "BF16-TC" : "FP16-TC",
++                         opts.gpu_ids[(size_t)gi], g.dev_name.c_str(), g.sm_version, pf_tag,
+                          placement_.block_start[(size_t)gi], placement_.block_end[(size_t)gi] - 1,
+                          placement_.dense_gib[(size_t)gi], placement_.kv_state_gib[(size_t)gi],
+                          placement_.expert_vram_gib[(size_t)gi],
+@@ -3049,6 +3069,7 @@ bool NcEngine::load(const NcEngineOpts& opts, std::string& err) {
+ }
+ 
+ void NcEngine::reset_state() {
++    clear_prompt_snapshot();
+     cur_pos_ = 0;
+     for (int b = 0; b < (int)impl_->blocks.size(); ++b) {
+         const auto& bw = impl_->blocks[(size_t)b];
+@@ -3069,6 +3090,76 @@ void NcEngine::reset_state() {
+     }
+ }
+ 
++void NcEngine::clear_prompt_snapshot() {
++    impl_->prompt_snap_valid = false;
++    impl_->prompt_snap_ids.clear();
++    impl_->prompt_snap_logits.clear();
++}
++
++bool NcEngine::save_prompt_snapshot(const std::vector<int>& prompt_ids, int first_next_id,
++                                    const std::vector<float>* first_logits, std::string& err) {
++    impl_->prompt_snap_valid = false;
++    const size_t q_sz = (size_t)cfg_.gdp_q_dim() * 3;
++    const size_t k_sz = (size_t)cfg_.gdp_k_dim() * 3;
++    const size_t v_sz = (size_t)cfg_.gdp_v_dim() * 3;
++    const size_t s_sz = (size_t)cfg_.gdp_n_v_heads * cfg_.gdp_v_head_dim * cfg_.gdp_qk_head_dim;
++    impl_->prompt_snap_gdp.resize((size_t)cfg_.num_gdp_layers);
++    for (int b = 0; b < (int)impl_->blocks.size(); ++b) {
++        const auto& bw = impl_->blocks[(size_t)b];
++        if (bw.spec.mixer != MixerKind::GDP) continue;
++        auto& g = impl_->gpus[(size_t)bw.gpu_slot];
++        NC_CUDA_CHECK(cudaSetDevice(g.dev_id));
++        const auto& gs = impl_->gdp_states[(size_t)bw.spec.gdp_idx];
++        auto& dst = impl_->prompt_snap_gdp[(size_t)bw.spec.gdp_idx];
++        dst.q_conv.resize(q_sz); dst.k_conv.resize(k_sz); dst.v_conv.resize(v_sz); dst.ssm.resize(s_sz);
++        NC_CUDA_CHECK(cudaMemcpyAsync(dst.q_conv.data(), gs.q_conv, q_sz * 2, cudaMemcpyDeviceToHost, g.stream));
++        NC_CUDA_CHECK(cudaMemcpyAsync(dst.k_conv.data(), gs.k_conv, k_sz * 2, cudaMemcpyDeviceToHost, g.stream));
++        NC_CUDA_CHECK(cudaMemcpyAsync(dst.v_conv.data(), gs.v_conv, v_sz * 2, cudaMemcpyDeviceToHost, g.stream));
++        NC_CUDA_CHECK(cudaMemcpyAsync(dst.ssm.data(), gs.ssm, s_sz * sizeof(float), cudaMemcpyDeviceToHost, g.stream));
++    }
++    for (auto& g : impl_->gpus) {
++        NC_CUDA_CHECK(cudaSetDevice(g.dev_id));
++        NC_CUDA_CHECK(cudaStreamSynchronize(g.stream));
++    }
++    impl_->prompt_snap_ids = prompt_ids;
++    impl_->prompt_snap_pos = cur_pos_;
++    impl_->prompt_snap_next_id = first_next_id;
++    if (first_logits) impl_->prompt_snap_logits = *first_logits;
++    else impl_->prompt_snap_logits.clear();
++    impl_->prompt_snap_valid = true;
++    return true;
++}
++
++bool NcEngine::restore_prompt_snapshot(const std::vector<int>& prompt_ids, int& out_first_next_id,
++                                       std::vector<float>* out_first_logits, std::string& err) {
++    if (!impl_->prompt_snap_valid || impl_->prompt_snap_ids != prompt_ids) return false;
++    if (out_first_logits != nullptr && impl_->prompt_snap_logits.empty()) return false;
++    const size_t q_sz = (size_t)cfg_.gdp_q_dim() * 3;
++    const size_t k_sz = (size_t)cfg_.gdp_k_dim() * 3;
++    const size_t v_sz = (size_t)cfg_.gdp_v_dim() * 3;
++    const size_t s_sz = (size_t)cfg_.gdp_n_v_heads * cfg_.gdp_v_head_dim * cfg_.gdp_qk_head_dim;
++    for (int b = 0; b < (int)impl_->blocks.size(); ++b) {
++        const auto& bw = impl_->blocks[(size_t)b];
++        if (bw.spec.mixer != MixerKind::GDP) continue;
++        auto& g = impl_->gpus[(size_t)bw.gpu_slot];
++        NC_CUDA_CHECK(cudaSetDevice(g.dev_id));
++        auto& gs = impl_->gdp_states[(size_t)bw.spec.gdp_idx];
++        const auto& src = impl_->prompt_snap_gdp[(size_t)bw.spec.gdp_idx];
++        NC_CUDA_CHECK(cudaMemcpyAsync(gs.q_conv, src.q_conv.data(), q_sz * 2, cudaMemcpyHostToDevice, g.stream));
++        NC_CUDA_CHECK(cudaMemcpyAsync(gs.k_conv, src.k_conv.data(), k_sz * 2, cudaMemcpyHostToDevice, g.stream));
++        NC_CUDA_CHECK(cudaMemcpyAsync(gs.v_conv, src.v_conv.data(), v_sz * 2, cudaMemcpyHostToDevice, g.stream));
++        NC_CUDA_CHECK(cudaMemcpyAsync(gs.ssm, src.ssm.data(), s_sz * sizeof(float), cudaMemcpyHostToDevice, g.stream));
++    }
++    for (auto& g : impl_->gpus) {
++        NC_CUDA_CHECK(cudaSetDevice(g.dev_id));
++        NC_CUDA_CHECK(cudaStreamSynchronize(g.stream));
++    }
++    cur_pos_ = impl_->prompt_snap_pos;
++    out_first_next_id = impl_->prompt_snap_next_id;
++    if (out_first_logits) *out_first_logits = impl_->prompt_snap_logits;
++    return true;
++}
++
+ bool NcEngine::forward_tokens(const int* token_ids, int T,
+                               bool need_full_logits,
+                               std::vector<float>* out_last_logits,
+diff --git a/engine/src/nemochonk/nc_engine.hpp b/engine/src/nemochonk/nc_engine.hpp
+index 940755101..be80768b7 100644
+--- a/engine/src/nemochonk/nc_engine.hpp
++++ b/engine/src/nemochonk/nc_engine.hpp
+@@ -87,6 +87,13 @@ public:
+     // Reset sequence state (KV caches, indexer K caches, GDP conv+ssm states, pos=0)
+     void reset_state();
+ 
++    // Host-RAM GDP state snapshot for bit-exact cache_prompt reuse (0 VRAM overhead)
++    bool save_prompt_snapshot(const std::vector<int>& prompt_ids, int first_next_id,
++                              const std::vector<float>* first_logits, std::string& err);
++    bool restore_prompt_snapshot(const std::vector<int>& prompt_ids, int& out_first_next_id,
++                                 std::vector<float>* out_first_logits, std::string& err);
++    void clear_prompt_snapshot();
++
+     // Process a batch of tokens (prefill chunk or single decode token).
+     // Returns host pointer to FP32 logits for the LAST token in the batch (size vocab_size) if need_logits=true,
+     // or runs fast GPU argmax and returns greedy token ID in out_greedy_id.
+diff --git a/engine/src/nemochonk/nc_http_server.hpp b/engine/src/nemochonk/nc_http_server.hpp
+index d0dcfe756..1975b9cab 100644
+--- a/engine/src/nemochonk/nc_http_server.hpp
++++ b/engine/src/nemochonk/nc_http_server.hpp
+@@ -586,6 +586,267 @@ inline int run_openai_http_server(NcEngine& eng,
+             continue;
+         }
+ 
++        if (req.method == "POST" && req.path == "/tokenize") {
++            JVal jreq;
++            JParser parser{req.body, 0};
++            if (!parser.parse_value(jreq) || jreq.type != JVal::Obj) {
++                send_json_response(cli, 400, "Bad Request", "{\"error\":{\"message\":\"Invalid JSON body\"}}");
++                nc_close_sock(cli);
++                continue;
++            }
++            std::string content = jreq.get("content") ? jreq.get("content")->as_str() : "";
++            bool parse_special = jreq.get("parse_special") ? jreq.get("parse_special")->as_bool(false) : false;
++            bool add_special = jreq.get("add_special") ? jreq.get("add_special")->as_bool(false) : false;
++            std::vector<int> ids;
++            if (add_special) ids.push_back(TekkenTokenizer::ID_BOS);
++            auto enc = tok.encode_with_special(content, parse_special);
++            ids.insert(ids.end(), enc.begin(), enc.end());
++            std::ostringstream oss;
++            oss << "{\"tokens\":[";
++            for (size_t i = 0; i < ids.size(); ++i) {
++                if (i) oss << ',';
++                oss << ids[i];
++            }
++            oss << "]}";
++            send_json_response(cli, 200, "OK", oss.str());
++            nc_close_sock(cli);
++            continue;
++        }
++
++        if (req.method == "POST" && req.path == "/detokenize") {
++            JVal jreq;
++            JParser parser{req.body, 0};
++            if (!parser.parse_value(jreq) || jreq.type != JVal::Obj) {
++                send_json_response(cli, 400, "Bad Request", "{\"error\":{\"message\":\"Invalid JSON body\"}}");
++                nc_close_sock(cli);
++                continue;
++            }
++            std::vector<int> ids;
++            if (const auto* jt = jreq.get("tokens"); jt && jt->type == JVal::Arr) {
++                ids.reserve(jt->arr.size());
++                bool bad_tok = false;
++                for (const auto& v : jt->arr) {
++                    if (v.type != JVal::Num || !std::isfinite(v.n) || std::floor(v.n) != v.n ||
++                        v.n < 0.0 || v.n >= (double)eng.config().vocab_size) {
++                        bad_tok = true;
++                        break;
++                    }
++                    ids.push_back((int)v.n);
++                }
++                if (bad_tok) {
++                    send_json_response(cli, 400, "Bad Request", "{\"error\":{\"message\":\"tokens array must contain valid integer token IDs\"}}");
++                    nc_close_sock(cli);
++                    continue;
++                }
++            }
++            std::string out = tok.decode(ids, false);
++            send_json_response(cli, 200, "OK", "{\"content\":\"" + json_escape(out) + "\"}");
++            nc_close_sock(cli);
++            continue;
++        }
++
++        if (req.method == "POST" && (req.path == "/completion" || req.path == "/completions")) {
++            JVal jreq;
++            JParser parser{req.body, 0};
++            if (!parser.parse_value(jreq) || jreq.type != JVal::Obj) {
++                send_json_response(cli, 400, "Bad Request", "{\"error\":{\"message\":\"Invalid JSON body\"}}");
++                nc_close_sock(cli);
++                continue;
++            }
++            std::vector<int> prompt_ids;
++            const JVal* jprompt = jreq.get("prompt");
++            if (!jprompt) {
++                send_json_response(cli, 400, "Bad Request", "{\"error\":{\"message\":\"Missing prompt\"}}");
++                nc_close_sock(cli);
++                continue;
++            }
++            if (jprompt->type == JVal::Str) {
++                prompt_ids.push_back(TekkenTokenizer::ID_BOS);
++                auto enc = tok.encode_plain(jprompt->s);
++                prompt_ids.insert(prompt_ids.end(), enc.begin(), enc.end());
++            } else if (jprompt->type == JVal::Arr) {
++                prompt_ids.reserve(jprompt->arr.size());
++                bool bad_tok = false;
++                for (const auto& v : jprompt->arr) {
++                    if (v.type != JVal::Num || !std::isfinite(v.n) || std::floor(v.n) != v.n ||
++                        v.n < 0.0 || v.n >= (double)eng.config().vocab_size) {
++                        bad_tok = true;
++                        break;
++                    }
++                    prompt_ids.push_back((int)v.n);
++                }
++                if (bad_tok) {
++                    send_json_response(cli, 400, "Bad Request", "{\"error\":{\"message\":\"prompt array must contain valid integer token IDs\"}}");
++                    nc_close_sock(cli);
++                    continue;
++                }
++            } else {
++                send_json_response(cli, 400, "Bad Request", "{\"error\":{\"message\":\"prompt must be string or int array\"}}");
++                nc_close_sock(cli);
++                continue;
++            }
++            if (prompt_ids.empty() || (int)prompt_ids.size() >= opts.max_ctx) {
++                send_json_response(cli, 400, "Bad Request", "{\"error\":{\"message\":\"Invalid prompt length vs max_ctx\"}}");
++                nc_close_sock(cli);
++                continue;
++            }
++
++            int n_predict = 128;
++            if (const auto* np = jreq.get("n_predict")) n_predict = np->as_int(n_predict);
++            else if (const auto* mt = jreq.get("max_tokens")) n_predict = mt->as_int(n_predict);
++            if (n_predict < 0) n_predict = 128;
++            int room = opts.max_ctx - (int)prompt_ids.size();
++            if (n_predict > room) n_predict = room;
++
++            float temp = jreq.get("temperature") ? (float)jreq.get("temperature")->as_num(0.0) : 0.0f;
++            float top_p = jreq.get("top_p") ? (float)jreq.get("top_p")->as_num(scfg.default_top_p) : scfg.default_top_p;
++            float min_p = jreq.get("min_p") ? (float)jreq.get("min_p")->as_num(scfg.default_min_p) : scfg.default_min_p;
++            int top_k = jreq.get("top_k") ? jreq.get("top_k")->as_int(scfg.default_top_k) : scfg.default_top_k;
++            uint64_t seed = jreq.get("seed") ? (uint64_t)std::llround(jreq.get("seed")->as_num((double)scfg.default_seed)) : scfg.default_seed;
++            bool ignore_eos = jreq.get("ignore_eos") ? jreq.get("ignore_eos")->as_bool(false) : false;
++            bool cache_prompt = jreq.get("cache_prompt") ? jreq.get("cache_prompt")->as_bool(false) : false;
++            bool return_tokens = jreq.get("return_tokens") ? jreq.get("return_tokens")->as_bool(false) : false;
++            int n_probs = jreq.get("n_probs") ? jreq.get("n_probs")->as_int(0) : 0;
++
++            ++req_counter;
++            std::vector<float> logits;
++            int next_id = 0;
++            std::string err;
++            bool need_first_logits = (temp > 0.0f) || (n_probs > 0);
++            int cache_n = 0;
++            int pp_n = (int)prompt_ids.size();
++            double pp_ms = 0.0;
++            bool cache_hit = false;
++
++            if (cache_prompt) {
++                cache_hit = eng.restore_prompt_snapshot(prompt_ids, next_id,
++                                                        need_first_logits ? &logits : nullptr, err);
++                if (cache_hit) {
++                    cache_n = (int)prompt_ids.size();
++                    pp_n = 0;
++                }
++            }
++
++            if (!cache_hit) {
++                eng.reset_state();
++                eng.reset_stats();
++                auto t_pp0 = std::chrono::steady_clock::now();
++                if (!eng.forward_tokens(prompt_ids.data(), (int)prompt_ids.size(), need_first_logits,
++                                        need_first_logits ? &logits : nullptr, &next_id, err)) {
++                    send_json_response(cli, 500, "Internal Server Error",
++                                       "{\"error\":{\"message\":\"" + json_escape(err) + "\"}}");
++                    nc_close_sock(cli);
++                    continue;
++                }
++                auto t_pp1 = std::chrono::steady_clock::now();
++                pp_ms = std::chrono::duration<double, std::milli>(t_pp1 - t_pp0).count();
++                {
++                    std::string snap_err;
++                    if (!eng.save_prompt_snapshot(prompt_ids, next_id, need_first_logits ? &logits : nullptr, snap_err)) {
++                        std::fprintf(stderr, "[nc-http] warning: save_prompt_snapshot failed: %s\n", snap_err.c_str());
++                    }
++                }
++            }
++
++            std::vector<std::pair<int, double>> top_probs;
++            if (n_probs > 0 && !logits.empty()) {
++                int V = (int)logits.size();
++                int k = std::min(n_probs, V);
++                float max_l = logits[0];
++                for (int i = 1; i < V; ++i) if (logits[(size_t)i] > max_l) max_l = logits[(size_t)i];
++                double sum_e = 0.0;
++                for (int i = 0; i < V; ++i) sum_e += std::exp((double)(logits[(size_t)i] - max_l));
++                std::vector<std::pair<float, int>> cands;
++                cands.reserve((size_t)V);
++                for (int i = 0; i < V; ++i) cands.push_back({logits[(size_t)i], i});
++                std::partial_sort(cands.begin(), cands.begin() + k, cands.end(),
++                                  [](const auto& a, const auto& b) { return a.first > b.first; });
++                for (int i = 0; i < k; ++i) {
++                    double pr = std::exp((double)(cands[(size_t)i].first - max_l)) / sum_e;
++                    top_probs.push_back({cands[(size_t)i].second, pr});
++                }
++            }
++
++            std::mt19937_64 rng(seed);
++            if (temp > 0.0f) next_id = sample_fn(logits, temp, top_p, min_p, top_k, rng);
++
++            eng.reset_stats();
++            std::vector<int> gen_ids;
++            gen_ids.reserve((size_t)n_predict);
++            int decode_steps = 0;
++            bool decode_failed = false;
++            auto t_tg0 = std::chrono::steady_clock::now();
++            while ((int)gen_ids.size() < n_predict) {
++                if (!ignore_eos && next_id == TekkenTokenizer::ID_EOS) break;
++                gen_ids.push_back(next_id);
++                if ((int)gen_ids.size() >= n_predict) break;
++                if (!eng.forward_tokens(&next_id, 1, temp > 0.0f,
++                                        temp > 0.0f ? &logits : nullptr, &next_id, err)) {
++                    std::fprintf(stderr, "[nc-http] /completion decode error: %s\n", err.c_str());
++                    decode_failed = true;
++                    break;
++                }
++                ++decode_steps;
++                if (temp > 0.0f) next_id = sample_fn(logits, temp, top_p, min_p, top_k, rng);
++            }
++            if (decode_failed) {
++                send_json_response(cli, 500, "Internal Server Error",
++                                   "{\"error\":{\"message\":\"" + json_escape(err) + "\"}}");
++                nc_close_sock(cli);
++                continue;
++            }
++            auto t_tg1 = std::chrono::steady_clock::now();
++            double tg_ms = std::chrono::duration<double, std::milli>(t_tg1 - t_tg0).count();
++
++            double pp_tps = (pp_n > 0 && pp_ms > 0.0) ? ((double)pp_n / (pp_ms / 1000.0)) : 0.0;
++            double tg_tps = (decode_steps > 0 && tg_ms > 0.0) ? ((double)decode_steps / (tg_ms / 1000.0)) : 0.0;
++            const auto& st = eng.stats();
++            double hit_pct = st.total_expert_lookups > 0
++                ? (100.0 * (double)(st.vram_expert_hits + st.peer_expert_hits) / (double)st.total_expert_lookups) : 0.0;
++            std::string content = tok.decode(gen_ids, false);
++
++            std::ostringstream body;
++            body << "{\"content\":\"" << json_escape(content) << "\""
++                 << ",\"stop\":true"
++                 << ",\"tokens_predicted\":" << gen_ids.size()
++                 << ",\"tokens_evaluated\":" << prompt_ids.size();
++            if (return_tokens) {
++                body << ",\"tokens\":[";
++                for (size_t i = 0; i < gen_ids.size(); ++i) {
++                    if (i) body << ',';
++                    body << gen_ids[i];
++                }
++                body << "]";
++            }
++            if (!top_probs.empty()) {
++                body << ",\"completion_probabilities\":[{\"id\":" << top_probs[0].first
++                     << ",\"probs\":[";
++                for (size_t i = 0; i < top_probs.size(); ++i) {
++                    if (i) body << ',';
++                    body << "{\"id\":" << top_probs[i].first
++                         << ",\"tok_str\":\"" << json_escape(tok.decode_token(top_probs[i].first, true)) << "\""
++                         << ",\"prob\":" << top_probs[i].second << "}";
++                }
++                body << "]}]";
++            }
++            body << ",\"timings\":{\"cache_n\":" << cache_n
++                 << ",\"prompt_n\":" << pp_n
++                 << ",\"prompt_ms\":" << pp_ms
++                 << ",\"prompt_per_second\":" << pp_tps
++                 << ",\"predicted_n\":" << gen_ids.size()
++                 << ",\"predicted_ms\":" << tg_ms
++                 << ",\"predicted_per_second\":" << tg_tps
++                 << ",\"vram_hit_pct\":" << hit_pct << "}}";
++            send_json_response(cli, 200, "OK", body.str());
++            std::fprintf(stderr,
++                "[nc-http] #%llu /completion cache=%d pp=%d (%.1f tok/s) tg=%d/%zu (%.2f tok/s) hit=%.1f%%\n",
++                (unsigned long long)req_counter, cache_n, pp_n, pp_tps,
++                decode_steps, gen_ids.size(), tg_tps, hit_pct);
++            std::fflush(stderr);
++            nc_close_sock(cli);
++            continue;
++        }
++
+         if (req.method != "POST" || (req.path != "/v1/chat/completions" && req.path != "/chat/completions")) {
+             send_json_response(cli, 404, "Not Found", "{\"error\":{\"message\":\"Not found\",\"type\":\"not_found\"}}");
+             nc_close_sock(cli);
+diff --git a/engine/src/nemochonk/nc_kernels.cu b/engine/src/nemochonk/nc_kernels.cu
+index eeeb30df1..8cdf2dda6 100644
+--- a/engine/src/nemochonk/nc_kernels.cu
++++ b/engine/src/nemochonk/nc_kernels.cu
+@@ -4,6 +4,7 @@
+ 
+ #include <cmath>
+ #include <cstdio>
++#include <cstdlib>
+ #include <cstring>
+ #include <float.h>
+ 
+@@ -30,10 +31,29 @@ bool nc_device_has_bf16_tc(int dev_id) {
+     return nc_device_sm_version(dev_id) >= 80;
+ }
+ 
+-static int current_device_sm() {
+-    int dev = 0;
+-    cudaGetDevice(&dev);
+-    return nc_device_sm_version(dev);
++bool nc_device_has_fp16_tc(int dev_id) {
++    return nc_device_sm_version(dev_id) >= 70;
++}
++
++bool nc_use_fp32_prefill(int dev_id) {
++    static int env_mode = -2;
++    if (env_mode == -2) {
++        const char* f32 = std::getenv("STRATA_NC_PREFILL_FP32");
++        const char* f16 = std::getenv("STRATA_NC_PREFILL_FP16");
++        if (f32 && std::atoi(f32) != 0) env_mode = 1;
++        else if (f16 && std::atoi(f16) != 0) env_mode = 0;
++        else env_mode = -1;
++    }
++    if (env_mode >= 0) return env_mode == 1;
++    return nc_device_sm_version(dev_id) < 70;
++}
++
++static inline void nc_check_cublas(cublasStatus_t st, const char* where) {
++    if (st != CUBLAS_STATUS_SUCCESS) {
++        std::fprintf(stderr, "[nc] FATAL cuBLAS error %d in %s\n", (int)st, where);
++        std::fflush(stderr);
++        std::abort();
++    }
+ }
+ 
+ // ---- Cross-SM (sm_75..sm_120) bit-exact BF16 device helpers ----
+@@ -744,7 +764,7 @@ void nc_split_2_bf16(const __nv_bfloat16* fused,
+     k_split_2_bf16<<<(int)((total + 255) / 256), 256, 0, stream>>>(fused, o0, d0, o1, d1, T);
+ }
+ 
+-// ---- Turing sm_75 BF16 <-> FP16 conversion helpers for FP16 Tensor Core cuBLAS fallback ----
++// ---- Turing sm_75 (FP16-TC) and Pascal sm_61 (FP32-SIMT) conversion helpers ----
+ __global__ void k_bf16_to_f16(const __nv_bfloat16* __restrict__ in, __half* __restrict__ out, int64_t n) {
+     int64_t i = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
+     if (i < n) out[i] = __float2half(nc_bf16_to_f32_dev(in[i]));
+@@ -755,6 +775,16 @@ __global__ void k_f16_to_bf16(const __half* __restrict__ in, __nv_bfloat16* __re
+     if (i < n) out[i] = nc_f32_to_bf16_dev(__half2float(in[i]));
+ }
+ 
++__global__ void k_bf16_to_f32_cvt(const __nv_bfloat16* __restrict__ in, float* __restrict__ out, int64_t n) {
++    int64_t i = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
++    if (i < n) out[i] = nc_bf16_to_f32_dev(in[i]);
++}
++
++__global__ void k_f32_to_bf16_cvt(const float* __restrict__ in, __nv_bfloat16* __restrict__ out, int64_t n) {
++    int64_t i = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
++    if (i < n) out[i] = nc_f32_to_bf16_dev(in[i]);
++}
++
+ // ============================================================================
+ // 3. Vectorized BF16 GEMV (M=1 fast path + M<=4) + Multi-SM cuBLAS TC GEMM
+ // ============================================================================
+@@ -854,8 +884,10 @@ void nc_bf16_linear(cublasHandle_t handle,
+     }
+     cublasSetStream(handle, stream);
+     const float alpha = 1.0f, beta = 0.0f;
+-    if (current_device_sm() >= 80) {
+-        cublasGemmEx(handle,
++    int dev = 0;
++    cudaGetDevice(&dev);
++    if (nc_device_has_bf16_tc(dev) && !nc_use_fp32_prefill(dev)) {
++        nc_check_cublas(cublasGemmEx(handle,
+                      CUBLAS_OP_T, CUBLAS_OP_N,
+                      N, M, K,
+                      &alpha,
+@@ -863,16 +895,33 @@ void nc_bf16_linear(cublasHandle_t handle,
+                      A, CUDA_R_16BF, K,
+                      &beta,
+                      C, CUDA_R_16BF, N,
+-                     CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP), "nc_bf16_linear bf16");
++    } else if (sm75_scratch != nullptr && nc_use_fp32_prefill(dev)) {
++        float* w_f32 = reinterpret_cast<float*>(sm75_scratch);
++        float* a_f32 = w_f32 + (int64_t)N * K;
++        float* c_f32 = a_f32 + (int64_t)M * K;
++        int64_t nw = (int64_t)N * K, na = (int64_t)M * K, nc = (int64_t)M * N;
++        k_bf16_to_f32_cvt<<<(int)((nw + 255) / 256), 256, 0, stream>>>(W, w_f32, nw);
++        k_bf16_to_f32_cvt<<<(int)((na + 255) / 256), 256, 0, stream>>>(A, a_f32, na);
++        nc_check_cublas(cublasGemmEx(handle,
++                     CUBLAS_OP_T, CUBLAS_OP_N,
++                     N, M, K,
++                     &alpha,
++                     w_f32, CUDA_R_32F, K,
++                     a_f32, CUDA_R_32F, K,
++                     &beta,
++                     c_f32, CUDA_R_32F, N,
++                     CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT), "nc_bf16_linear f32");
++        k_f32_to_bf16_cvt<<<(int)((nc + 255) / 256), 256, 0, stream>>>(c_f32, C, nc);
+     } else if (sm75_scratch != nullptr) {
+-        // Turing sm_75: FP16 Tensor Cores with FP32 accumulation (avoids CUBLAS_STATUS_ARCH_MISMATCH on BF16)
+         __half* w_f16 = reinterpret_cast<__half*>(sm75_scratch);
+         __half* a_f16 = w_f16 + (int64_t)N * K;
+         __half* c_f16 = a_f16 + (int64_t)M * K;
+         int64_t nw = (int64_t)N * K, na = (int64_t)M * K, nc = (int64_t)M * N;
+         k_bf16_to_f16<<<(int)((nw + 255) / 256), 256, 0, stream>>>(W, w_f16, nw);
+         k_bf16_to_f16<<<(int)((na + 255) / 256), 256, 0, stream>>>(A, a_f16, na);
+-        cublasGemmEx(handle,
++        const cublasGemmAlgo_t algo = nc_device_has_fp16_tc(dev) ? CUBLAS_GEMM_DEFAULT_TENSOR_OP : CUBLAS_GEMM_DEFAULT;
++        nc_check_cublas(cublasGemmEx(handle,
+                      CUBLAS_OP_T, CUBLAS_OP_N,
+                      N, M, K,
+                      &alpha,
+@@ -880,7 +929,7 @@ void nc_bf16_linear(cublasHandle_t handle,
+                      a_f16, CUDA_R_16F, K,
+                      &beta,
+                      c_f16, CUDA_R_16F, N,
+-                     CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     CUBLAS_COMPUTE_32F, algo), "nc_bf16_linear f16");
+         k_f16_to_bf16<<<(int)((nc + 255) / 256), 256, 0, stream>>>(c_f16, C, nc);
+     } else {
+         // Safe fallback if no sm_75 scratch supplied
+@@ -906,8 +955,10 @@ void nc_bf16_linear_f32(cublasHandle_t handle,
+     }
+     cublasSetStream(handle, stream);
+     const float alpha = 1.0f, beta = 0.0f;
+-    if (current_device_sm() >= 80) {
+-        cublasGemmEx(handle,
++    int dev = 0;
++    cudaGetDevice(&dev);
++    if (nc_device_has_bf16_tc(dev) && !nc_use_fp32_prefill(dev)) {
++        nc_check_cublas(cublasGemmEx(handle,
+                      CUBLAS_OP_T, CUBLAS_OP_N,
+                      N, M, K,
+                      &alpha,
+@@ -915,14 +966,30 @@ void nc_bf16_linear_f32(cublasHandle_t handle,
+                      A, CUDA_R_16BF, K,
+                      &beta,
+                      C, CUDA_R_32F, N,
+-                     CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP), "nc_bf16_linear_f32 bf16");
++    } else if (sm75_scratch != nullptr && nc_use_fp32_prefill(dev)) {
++        float* w_f32 = reinterpret_cast<float*>(sm75_scratch);
++        float* a_f32 = w_f32 + (int64_t)N * K;
++        int64_t nw = (int64_t)N * K, na = (int64_t)M * K;
++        k_bf16_to_f32_cvt<<<(int)((nw + 255) / 256), 256, 0, stream>>>(W, w_f32, nw);
++        k_bf16_to_f32_cvt<<<(int)((na + 255) / 256), 256, 0, stream>>>(A, a_f32, na);
++        nc_check_cublas(cublasGemmEx(handle,
++                     CUBLAS_OP_T, CUBLAS_OP_N,
++                     N, M, K,
++                     &alpha,
++                     w_f32, CUDA_R_32F, K,
++                     a_f32, CUDA_R_32F, K,
++                     &beta,
++                     C, CUDA_R_32F, N,
++                     CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT), "nc_bf16_linear_f32 f32");
+     } else if (sm75_scratch != nullptr) {
+         __half* w_f16 = reinterpret_cast<__half*>(sm75_scratch);
+         __half* a_f16 = w_f16 + (int64_t)N * K;
+         int64_t nw = (int64_t)N * K, na = (int64_t)M * K;
+         k_bf16_to_f16<<<(int)((nw + 255) / 256), 256, 0, stream>>>(W, w_f16, nw);
+         k_bf16_to_f16<<<(int)((na + 255) / 256), 256, 0, stream>>>(A, a_f16, na);
+-        cublasGemmEx(handle,
++        const cublasGemmAlgo_t algo = nc_device_has_fp16_tc(dev) ? CUBLAS_GEMM_DEFAULT_TENSOR_OP : CUBLAS_GEMM_DEFAULT;
++        nc_check_cublas(cublasGemmEx(handle,
+                      CUBLAS_OP_T, CUBLAS_OP_N,
+                      N, M, K,
+                      &alpha,
+@@ -930,7 +997,7 @@ void nc_bf16_linear_f32(cublasHandle_t handle,
+                      a_f16, CUDA_R_16F, K,
+                      &beta,
+                      C, CUDA_R_32F, N,
+-                     CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     CUBLAS_COMPUTE_32F, algo), "nc_bf16_linear_f32 f16");
+     } else {
+         for (int m = 0; m < M; m += 4) {
+             int mc = (M - m < 4) ? (M - m) : 4;
+@@ -1092,6 +1159,17 @@ __global__ void k_fp8_block32_dequant_f16(const uint8_t* __restrict__ W_fp8,
+     W_f16[idx] = __float2half(v);
+ }
+ 
++__global__ void k_fp8_block32_dequant_f32(const uint8_t* __restrict__ W_fp8,
++                                          const uint8_t* __restrict__ W_e8m0,
++                                          float* __restrict__ W_f32,
++                                          int N, int K) {
++    int64_t idx = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
++    int64_t total = (int64_t)N * K;
++    if (idx >= total) return;
++    int64_t blk = idx >> 5;
++    W_f32[idx] = d_fp8_e4m3_to_f32(W_fp8[idx]) * d_e8m0_to_f32(W_e8m0[blk]);
++}
++
+ void nc_linear(cublasHandle_t handle,
+                const __nv_bfloat16* A, const NcLinearWeight& W,
+                __nv_bfloat16* C, int M,
+@@ -1114,9 +1192,24 @@ void nc_linear(cublasHandle_t handle,
+         return;
+     }
+     int64_t total = (int64_t)W.N * W.K;
+-    if (current_device_sm() >= 80) {
++    int dev = 0;
++    cudaGetDevice(&dev);
++    if (nc_device_has_bf16_tc(dev) && !nc_use_fp32_prefill(dev)) {
+         k_fp8_block32_dequant_bf16<<<(int)((total + 255) / 256), 256, 0, stream>>>(W.fp8, W.e8m0, scratch, W.N, W.K);
+         nc_bf16_linear(handle, A, scratch, C, M, W.N, W.K, stream, nullptr);
++    } else if (nc_use_fp32_prefill(dev)) {
++        float* w_f32 = reinterpret_cast<float*>(scratch);
++        float* a_f32 = w_f32 + total;
++        float* c_f32 = a_f32 + (int64_t)M * W.K;
++        k_fp8_block32_dequant_f32<<<(int)((total + 255) / 256), 256, 0, stream>>>(W.fp8, W.e8m0, w_f32, W.N, W.K);
++        int64_t na = (int64_t)M * W.K, nc = (int64_t)M * W.N;
++        k_bf16_to_f32_cvt<<<(int)((na + 255) / 256), 256, 0, stream>>>(A, a_f32, na);
++        cublasSetStream(handle, stream);
++        const float alpha = 1.0f, beta = 0.0f;
++        nc_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, W.N, M, W.K, &alpha,
++                     w_f32, CUDA_R_32F, W.K, a_f32, CUDA_R_32F, W.K, &beta,
++                     c_f32, CUDA_R_32F, W.N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT), "nc_linear fp8 f32");
++        k_f32_to_bf16_cvt<<<(int)((nc + 255) / 256), 256, 0, stream>>>(c_f32, C, nc);
+     } else {
+         __half* w_f16 = reinterpret_cast<__half*>(scratch);
+         __half* a_f16 = w_f16 + total;
+@@ -1126,9 +1219,10 @@ void nc_linear(cublasHandle_t handle,
+         k_bf16_to_f16<<<(int)((na + 255) / 256), 256, 0, stream>>>(A, a_f16, na);
+         cublasSetStream(handle, stream);
+         const float alpha = 1.0f, beta = 0.0f;
+-        cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, W.N, M, W.K, &alpha,
++        const cublasGemmAlgo_t algo = nc_device_has_fp16_tc(dev) ? CUBLAS_GEMM_DEFAULT_TENSOR_OP : CUBLAS_GEMM_DEFAULT;
++        nc_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, W.N, M, W.K, &alpha,
+                      w_f16, CUDA_R_16F, W.K, a_f16, CUDA_R_16F, W.K, &beta,
+-                     c_f16, CUDA_R_16F, W.N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     c_f16, CUDA_R_16F, W.N, CUBLAS_COMPUTE_32F, algo), "nc_linear fp8 f16");
+         k_f16_to_bf16<<<(int)((nc + 255) / 256), 256, 0, stream>>>(c_f16, C, nc);
+     }
+ }
+@@ -1155,9 +1249,22 @@ void nc_linear_f32(cublasHandle_t handle,
+         return;
+     }
+     int64_t total = (int64_t)W.N * W.K;
+-    if (current_device_sm() >= 80) {
++    int dev = 0;
++    cudaGetDevice(&dev);
++    if (nc_device_has_bf16_tc(dev) && !nc_use_fp32_prefill(dev)) {
+         k_fp8_block32_dequant_bf16<<<(int)((total + 255) / 256), 256, 0, stream>>>(W.fp8, W.e8m0, scratch, W.N, W.K);
+         nc_bf16_linear_f32(handle, A, scratch, C, M, W.N, W.K, stream, nullptr);
++    } else if (nc_use_fp32_prefill(dev)) {
++        float* w_f32 = reinterpret_cast<float*>(scratch);
++        float* a_f32 = w_f32 + total;
++        k_fp8_block32_dequant_f32<<<(int)((total + 255) / 256), 256, 0, stream>>>(W.fp8, W.e8m0, w_f32, W.N, W.K);
++        int64_t na = (int64_t)M * W.K;
++        k_bf16_to_f32_cvt<<<(int)((na + 255) / 256), 256, 0, stream>>>(A, a_f32, na);
++        cublasSetStream(handle, stream);
++        const float alpha = 1.0f, beta = 0.0f;
++        nc_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, W.N, M, W.K, &alpha,
++                     w_f32, CUDA_R_32F, W.K, a_f32, CUDA_R_32F, W.K, &beta,
++                     C, CUDA_R_32F, W.N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT), "nc_linear_f32 fp8 f32");
+     } else {
+         __half* w_f16 = reinterpret_cast<__half*>(scratch);
+         __half* a_f16 = w_f16 + total;
+@@ -1166,9 +1273,10 @@ void nc_linear_f32(cublasHandle_t handle,
+         k_bf16_to_f16<<<(int)((na + 255) / 256), 256, 0, stream>>>(A, a_f16, na);
+         cublasSetStream(handle, stream);
+         const float alpha = 1.0f, beta = 0.0f;
+-        cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, W.N, M, W.K, &alpha,
++        const cublasGemmAlgo_t algo = nc_device_has_fp16_tc(dev) ? CUBLAS_GEMM_DEFAULT_TENSOR_OP : CUBLAS_GEMM_DEFAULT;
++        nc_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, W.N, M, W.K, &alpha,
+                      w_f16, CUDA_R_16F, W.K, a_f16, CUDA_R_16F, W.K, &beta,
+-                     C, CUDA_R_32F, W.N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     C, CUDA_R_32F, W.N, CUBLAS_COMPUTE_32F, algo), "nc_linear_f32 fp8 f16");
+     }
+ }
+ 
+diff --git a/engine/src/nemochonk/nc_kernels.cuh b/engine/src/nemochonk/nc_kernels.cuh
+index a56ac020e..42a00f36d 100644
+--- a/engine/src/nemochonk/nc_kernels.cuh
++++ b/engine/src/nemochonk/nc_kernels.cuh
+@@ -11,8 +11,10 @@
+ 
+ namespace strata::nemochonk {
+ 
+-// Runtime SM capability query (cached per device): true on sm_80+ (Ampere/Ada/Hopper/Blackwell), false on sm_75 (Turing)
++// Runtime SM capability query (cached per device): BF16-TC on sm_80+, FP16-TC on sm_70+, FP32-SIMT on sm_61 Pascal
+ bool nc_device_has_bf16_tc(int dev_id);
++bool nc_device_has_fp16_tc(int dev_id);
++bool nc_use_fp32_prefill(int dev_id);
+ int  nc_device_sm_version(int dev_id);
+ 
+ // Decode Q8_1 activation image geometry (16-byte aligned: int8 q[K], float d[K/32], float s[K/32])
+@@ -143,6 +145,9 @@ void nc_dequant_to_bf16(NcQuantType qt, const uint8_t* src, __nv_bfloat16* dst,
+ void nc_dequant_to_f16(NcQuantType qt, const uint8_t* src, __half* dst,
+                        int64_t total_elems, cudaStream_t stream);
+ 
++void nc_dequant_to_f32(NcQuantType qt, const uint8_t* src, float* dst,
++                       int64_t total_elems, cudaStream_t stream);
++
+ void nc_kquant_linear(cublasHandle_t handle,
+                       const __nv_bfloat16* A, const uint8_t* A_act_img,
+                       const NcLinearWeight& W, __nv_bfloat16* C, int M,
+diff --git a/engine/src/nemochonk/nc_kquant_kernels.cu b/engine/src/nemochonk/nc_kquant_kernels.cu
+index 8afde8db3..e950b7a55 100644
+--- a/engine/src/nemochonk/nc_kquant_kernels.cu
++++ b/engine/src/nemochonk/nc_kquant_kernels.cu
+@@ -591,9 +591,18 @@ k_f32_gemv_vec(const __nv_bfloat16* __restrict__ A,
+ template <typename DstT>
+ __device__ __forceinline__ DstT cvt_f32_dst(float v) {
+     if constexpr (std::is_same<DstT, __nv_bfloat16>::value) return kq_f32_to_bf16(v);
++    else if constexpr (std::is_same<DstT, float>::value) return v;
+     else return __float2half(v);
+ }
+ 
++static inline void kq_check_cublas(cublasStatus_t st, const char* where) {
++    if (st != CUBLAS_STATUS_SUCCESS) {
++        std::fprintf(stderr, "[nc-kq] FATAL cuBLAS error %d in %s\n", (int)st, where);
++        std::fflush(stderr);
++        std::abort();
++    }
++}
++
+ template <typename DstT>
+ __global__ void __launch_bounds__(128, 8)
+ k_dequant_q4k(const uint8_t* __restrict__ src, DstT* __restrict__ dst, int64_t nsb) {
+@@ -741,6 +750,11 @@ __global__ void k_kq_f16_to_bf16(const __half* __restrict__ in, __nv_bfloat16* _
+     if (i < n) out[i] = kq_f32_to_bf16(__half2float(in[i]));
+ }
+ 
++__global__ void k_kq_f16_to_f32(const __half* __restrict__ in, float* __restrict__ out, int64_t n) {
++    int64_t i = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
++    if (i < n) out[i] = __half2float(in[i]);
++}
++
+ // ============================================================================
+ // 5. Roofline GPU MoE K-Quant Batched (Decode) & Grouped (Prefill) Kernels
+ // ============================================================================
+@@ -1046,6 +1060,11 @@ void nc_dequant_to_f16(NcQuantType qt, const uint8_t* src, __half* dst,
+     launch_dequant_t<__half>(qt, src, dst, total_elems, stream);
+ }
+ 
++void nc_dequant_to_f32(NcQuantType qt, const uint8_t* src, float* dst,
++                       int64_t total_elems, cudaStream_t stream) {
++    launch_dequant_t<float>(qt, src, dst, total_elems, stream);
++}
++
+ void nc_kquant_linear(cublasHandle_t handle,
+                       const __nv_bfloat16* A, const uint8_t* A_act_img,
+                       const NcLinearWeight& W, __nv_bfloat16* C, int M,
+@@ -1058,14 +1077,28 @@ void nc_kquant_linear(cublasHandle_t handle,
+                 A, reinterpret_cast<const __half*>(W.raw), C, M, N, K);
+             return;
+         }
++        int dev = 0; cudaGetDevice(&dev);
++        float alpha = 1.0f, beta = 0.0f;
++        cublasSetStream(handle, stream);
++        if (nc_use_fp32_prefill(dev)) {
++            float* w_f32 = reinterpret_cast<float*>(deq_scratch);
++            float* a_f32 = w_f32 + (int64_t)N * K;
++            float* c_f32 = a_f32 + (int64_t)M * K;
++            k_kq_f16_to_f32<<<((int64_t)N * K + 255) / 256, 256, 0, stream>>>(reinterpret_cast<const __half*>(W.raw), w_f32, (int64_t)N * K);
++            k_kq_bf16_to_f32<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f32, (int64_t)M * K);
++            kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++                         w_f32, CUDA_R_32F, K, a_f32, CUDA_R_32F, K, &beta,
++                         c_f32, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT), "nc_kquant_linear f16_to_f32");
++            k_kq_f32_to_bf16<<<((int64_t)M * N + 255) / 256, 256, 0, stream>>>(c_f32, C, (int64_t)M * N);
++            return;
++        }
+         __half* a_f16 = reinterpret_cast<__half*>(deq_scratch);
+         __half* c_f16 = a_f16 + (int64_t)M * K;
+         k_kq_bf16_to_f16<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f16, (int64_t)M * K);
+-        float alpha = 1.0f, beta = 0.0f;
+-        cublasSetStream(handle, stream);
+-        cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++        const cublasGemmAlgo_t algo = nc_device_has_fp16_tc(dev) ? CUBLAS_GEMM_DEFAULT_TENSOR_OP : CUBLAS_GEMM_DEFAULT;
++        kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
+                      W.raw, CUDA_R_16F, K, a_f16, CUDA_R_16F, K, &beta,
+-                     c_f16, CUDA_R_16F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     c_f16, CUDA_R_16F, N, CUBLAS_COMPUTE_32F, algo), "nc_kquant_linear f16");
+         k_kq_f16_to_bf16<<<((int64_t)M * N + 255) / 256, 256, 0, stream>>>(c_f16, C, (int64_t)M * N);
+         return;
+     }
+@@ -1080,9 +1113,9 @@ void nc_kquant_linear(cublasHandle_t handle,
+         k_kq_bf16_to_f32<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f32, (int64_t)M * K);
+         float alpha = 1.0f, beta = 0.0f;
+         cublasSetStream(handle, stream);
+-        cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++        kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
+                      W.raw, CUDA_R_32F, K, a_f32, CUDA_R_32F, K, &beta,
+-                     c_f32, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT);
++                     c_f32, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT), "nc_kquant_linear f32_w");
+         k_kq_f32_to_bf16<<<((int64_t)M * N + 255) / 256, 256, 0, stream>>>(c_f32, C, (int64_t)M * N);
+         return;
+     }
+@@ -1108,20 +1141,31 @@ void nc_kquant_linear(cublasHandle_t handle,
+     cudaGetDevice(&dev);
+     float alpha = 1.0f, beta = 0.0f;
+     cublasSetStream(handle, stream);
+-    if (nc_device_has_bf16_tc(dev)) {
++    if (nc_device_has_bf16_tc(dev) && !nc_use_fp32_prefill(dev)) {
+         nc_dequant_to_bf16(W.qtype, W.raw, deq_scratch, (int64_t)N * K, stream);
+-        cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++        kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
+                      deq_scratch, CUDA_R_16BF, K, A, CUDA_R_16BF, K, &beta,
+-                     C, CUDA_R_16BF, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     C, CUDA_R_16BF, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP), "nc_kquant_linear bf16");
++    } else if (nc_use_fp32_prefill(dev)) {
++        float* w_f32 = reinterpret_cast<float*>(deq_scratch);
++        float* a_f32 = w_f32 + (int64_t)N * K;
++        float* c_f32 = a_f32 + (int64_t)M * K;
++        nc_dequant_to_f32(W.qtype, W.raw, w_f32, (int64_t)N * K, stream);
++        k_kq_bf16_to_f32<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f32, (int64_t)M * K);
++        kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++                     w_f32, CUDA_R_32F, K, a_f32, CUDA_R_32F, K, &beta,
++                     c_f32, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT), "nc_kquant_linear f32");
++        k_kq_f32_to_bf16<<<((int64_t)M * N + 255) / 256, 256, 0, stream>>>(c_f32, C, (int64_t)M * N);
+     } else {
+         __half* w_f16 = reinterpret_cast<__half*>(deq_scratch);
+         __half* a_f16 = w_f16 + (int64_t)N * K;
+         __half* c_f16 = a_f16 + (int64_t)M * K;
+         nc_dequant_to_f16(W.qtype, W.raw, w_f16, (int64_t)N * K, stream);
+         k_kq_bf16_to_f16<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f16, (int64_t)M * K);
+-        cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++        const cublasGemmAlgo_t algo = nc_device_has_fp16_tc(dev) ? CUBLAS_GEMM_DEFAULT_TENSOR_OP : CUBLAS_GEMM_DEFAULT;
++        kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
+                      w_f16, CUDA_R_16F, K, a_f16, CUDA_R_16F, K, &beta,
+-                     c_f16, CUDA_R_16F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     c_f16, CUDA_R_16F, N, CUBLAS_COMPUTE_32F, algo), "nc_kquant_linear f16");
+         k_kq_f16_to_bf16<<<((int64_t)M * N + 255) / 256, 256, 0, stream>>>(c_f16, C, (int64_t)M * N);
+     }
+ }
+@@ -1138,13 +1182,25 @@ void nc_kquant_linear_f32(cublasHandle_t handle,
+                 A, reinterpret_cast<const __half*>(W.raw), C, M, N, K);
+             return;
+         }
+-        __half* a_f16 = reinterpret_cast<__half*>(deq_scratch);
+-        k_kq_bf16_to_f16<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f16, (int64_t)M * K);
++        int dev = 0; cudaGetDevice(&dev);
+         float alpha = 1.0f, beta = 0.0f;
+         cublasSetStream(handle, stream);
+-        cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++        if (nc_use_fp32_prefill(dev)) {
++            float* w_f32 = reinterpret_cast<float*>(deq_scratch);
++            float* a_f32 = w_f32 + (int64_t)N * K;
++            k_kq_f16_to_f32<<<((int64_t)N * K + 255) / 256, 256, 0, stream>>>(reinterpret_cast<const __half*>(W.raw), w_f32, (int64_t)N * K);
++            k_kq_bf16_to_f32<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f32, (int64_t)M * K);
++            kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++                         w_f32, CUDA_R_32F, K, a_f32, CUDA_R_32F, K, &beta,
++                         C, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT), "nc_kquant_linear_f32 f16_to_f32");
++            return;
++        }
++        __half* a_f16 = reinterpret_cast<__half*>(deq_scratch);
++        k_kq_bf16_to_f16<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f16, (int64_t)M * K);
++        const cublasGemmAlgo_t algo = nc_device_has_fp16_tc(dev) ? CUBLAS_GEMM_DEFAULT_TENSOR_OP : CUBLAS_GEMM_DEFAULT;
++        kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
+                      W.raw, CUDA_R_16F, K, a_f16, CUDA_R_16F, K, &beta,
+-                     C, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     C, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, algo), "nc_kquant_linear_f32 f16");
+         return;
+     }
+     if (W.qtype == NcQuantType::F32) {
+@@ -1157,9 +1213,9 @@ void nc_kquant_linear_f32(cublasHandle_t handle,
+         k_kq_bf16_to_f32<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f32, (int64_t)M * K);
+         float alpha = 1.0f, beta = 0.0f;
+         cublasSetStream(handle, stream);
+-        cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++        kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
+                      W.raw, CUDA_R_32F, K, a_f32, CUDA_R_32F, K, &beta,
+-                     C, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT);
++                     C, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT), "nc_kquant_linear_f32 f32_w");
+         return;
+     }
+ 
+@@ -1184,19 +1240,28 @@ void nc_kquant_linear_f32(cublasHandle_t handle,
+     cudaGetDevice(&dev);
+     float alpha = 1.0f, beta = 0.0f;
+     cublasSetStream(handle, stream);
+-    if (nc_device_has_bf16_tc(dev)) {
++    if (nc_device_has_bf16_tc(dev) && !nc_use_fp32_prefill(dev)) {
+         nc_dequant_to_bf16(W.qtype, W.raw, deq_scratch, (int64_t)N * K, stream);
+-        cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++        kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
+                      deq_scratch, CUDA_R_16BF, K, A, CUDA_R_16BF, K, &beta,
+-                     C, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     C, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP), "nc_kquant_linear_f32 bf16");
++    } else if (nc_use_fp32_prefill(dev)) {
++        float* w_f32 = reinterpret_cast<float*>(deq_scratch);
++        float* a_f32 = w_f32 + (int64_t)N * K;
++        nc_dequant_to_f32(W.qtype, W.raw, w_f32, (int64_t)N * K, stream);
++        k_kq_bf16_to_f32<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f32, (int64_t)M * K);
++        kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++                     w_f32, CUDA_R_32F, K, a_f32, CUDA_R_32F, K, &beta,
++                     C, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT), "nc_kquant_linear_f32 f32");
+     } else {
+         __half* w_f16 = reinterpret_cast<__half*>(deq_scratch);
+         __half* a_f16 = w_f16 + (int64_t)N * K;
+         nc_dequant_to_f16(W.qtype, W.raw, w_f16, (int64_t)N * K, stream);
+         k_kq_bf16_to_f16<<<((int64_t)M * K + 255) / 256, 256, 0, stream>>>(A, a_f16, (int64_t)M * K);
+-        cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
++        const cublasGemmAlgo_t algo = nc_device_has_fp16_tc(dev) ? CUBLAS_GEMM_DEFAULT_TENSOR_OP : CUBLAS_GEMM_DEFAULT;
++        kq_check_cublas(cublasGemmEx(handle, CUBLAS_OP_T, CUBLAS_OP_N, N, M, K, &alpha,
+                      w_f16, CUDA_R_16F, K, a_f16, CUDA_R_16F, K, &beta,
+-                     C, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT_TENSOR_OP);
++                     C, CUDA_R_32F, N, CUBLAS_COMPUTE_32F, algo), "nc_kquant_linear_f32 f16");
+     }
+ }
+ 
+diff --git a/engine/src/nemochonk/nc_main.cpp b/engine/src/nemochonk/nc_main.cpp
+index 0820e02d3..1b2bd7d60 100644
+--- a/engine/src/nemochonk/nc_main.cpp
++++ b/engine/src/nemochonk/nc_main.cpp
+@@ -320,13 +320,26 @@ int main(int argc, char** argv) {
+         };
+         if (a == "--help" || a == "-h") { print_usage(); return 0; }
+         else if (a == "--version") { std::printf("strata-nemochonk %s\n", NEMOCHONK_VERSION); return 0; }
++        else if (a == "--list-devices") {
++            int cnt = 0;
++            if (cudaGetDeviceCount(&cnt) == cudaSuccess) {
++                for (int d = 0; d < cnt; ++d) {
++                    cudaDeviceProp prop{};
++                    if (cudaGetDeviceProperties(&prop, d) == cudaSuccess) {
++                        std::printf("CUDA%d: %s (%llu MiB)\n", d, prop.name,
++                                    (unsigned long long)(prop.totalGlobalMem >> 20));
++                    }
++                }
++            }
++            return 0;
++        }
+         else if (a == "--info") do_info = true;
+         else if (a == "--bench") do_bench = true;
+         else if (a == "--serve") do_serve = true;
+         else if (a == "--port") http_port = std::atoi(nx().c_str());
+         else if (a == "--host") http_cfg.host = nx();
+         else if (a == "--served-model-name") http_cfg.served_model_name = nx();
+-        else if (a == "--model") opts.model_dir = nx();
++        else if (a == "--model" || a == "-m") opts.model_dir = nx();
+         else if (a == "--chat") chat_msg = nx();
+         else if (a == "--system") system_msg = nx();
+         else if (a == "--reasoning") reasoning_effort = nx();
+@@ -338,8 +351,8 @@ int main(int argc, char** argv) {
+         else if (a == "--peer-device") opts.peer_device = std::atoi(nx().c_str());
+         else if (a == "--peer-direct") opts.peer_direct_signal = std::atoi(nx().c_str());
+         else if (a == "--split") opts.split_block = std::atoi(nx().c_str());
+-        else if (a == "--ctx") opts.max_ctx = std::atoi(nx().c_str());
+-        else if (a == "--chunk") opts.max_chunk = std::atoi(nx().c_str());
++        else if (a == "--ctx" || a == "-c") opts.max_ctx = std::atoi(nx().c_str());
++        else if (a == "--chunk" || a == "-ub") opts.max_chunk = std::atoi(nx().c_str());
+         else if (a == "--vram-experts-gb") opts.vram_experts_cap_gib = std::atof(nx().c_str());
+         else if (a == "--vram-reserve-gb") opts.vram_reserve_gib = std::atof(nx().c_str());
+         else if (a == "--promote") opts.promote_thresh = std::atoi(nx().c_str());
+diff --git a/engine/src/nemochonk/nc_tekken.hpp b/engine/src/nemochonk/nc_tekken.hpp
+index 644e80040..fd534c4e2 100644
+--- a/engine/src/nemochonk/nc_tekken.hpp
++++ b/engine/src/nemochonk/nc_tekken.hpp
+@@ -362,6 +362,18 @@ struct TekkenTokenizer {
+                     bpe_encode_piece(text.substr(start, i - start), out);
+                     continue;
+                 }
++                // Tekken regex: " ?[^\s\p{L}\p{N}]+[\r\n/]*" attaches a single leading ASCII space to punctuation
++                if (cls == 4 && text[i] == ' ' && ncls == 5) {
++                    i += clen;
++                    while (i < n) {
++                        size_t tlen = 0;
++                        if (next_utf8_class(text, i, tlen) != 5) break;
++                        i += tlen;
++                    }
++                    while (i < n && (text[i] == '\r' || text[i] == '\n')) ++i;
++                    bpe_encode_piece(text.substr(start, i - start), out);
++                    continue;
++                }
+             }
+             if (cls == 1) {
+                 while (i < n) {
+@@ -403,6 +415,43 @@ struct TekkenTokenizer {
+         return out;
+     }
+ 
++    std::vector<int> encode_with_special(const std::string& text, bool parse_special) const {
++        if (!parse_special || special_to_id.empty()) return encode_plain(text);
++        std::vector<int> out;
++        size_t i = 0, plain_start = 0;
++        const size_t n = text.size();
++        while (i < n) {
++            int best_id = -1;
++            size_t best_len = 0;
++            if (text[i] == '[' || text[i] == '<') {
++                for (const auto& kv : special_to_id) {
++                    const std::string& sp = kv.first;
++                    if (!sp.empty() && sp.size() > best_len && i + sp.size() <= n &&
++                        text.compare(i, sp.size(), sp) == 0) {
++                        best_len = sp.size();
++                        best_id = kv.second;
++                    }
++                }
++            }
++            if (best_id >= 0) {
++                if (i > plain_start) {
++                    auto pids = encode_plain(text.substr(plain_start, i - plain_start));
++                    out.insert(out.end(), pids.begin(), pids.end());
++                }
++                out.push_back(best_id);
++                i += best_len;
++                plain_start = i;
++            } else {
++                ++i;
++            }
++        }
++        if (plain_start < n) {
++            auto pids = encode_plain(text.substr(plain_start));
++            out.insert(out.end(), pids.begin(), pids.end());
++        }
++        return out;
++    }
++
+     std::vector<int> encode_chat_v15(const std::string& user_msg,
+                                      const std::string& system_msg = "",
+                                      const std::string& reasoning_effort = "low") const {
+diff --git a/engine/src/nemochonk/nc_unit_test.cpp b/engine/src/nemochonk/nc_unit_test.cpp
+index 804cf589e..6cc09cacc 100644
+--- a/engine/src/nemochonk/nc_unit_test.cpp
++++ b/engine/src/nemochonk/nc_unit_test.cpp
+@@ -282,7 +282,7 @@ static bool test_fp8_block32_linear() {
+ 
+     cublasHandle_t handle; cublasCreate(&handle);
+     __nv_bfloat16 *da, *ddeq; uint8_t *dw, *ds; float *dc;
+-    cudaMalloc(&da, M * K * 2); cudaMalloc(&ddeq, N * K * 2);
++    cudaMalloc(&da, M * K * 2); cudaMalloc(&ddeq, ((size_t)N * K + (size_t)M * (K + N)) * 4);
+     cudaMalloc(&dw, N * K); cudaMalloc(&ds, N * (K / 32)); cudaMalloc(&dc, M * N * 4);
+     cudaMemcpy(da, h_a.data(), M * K * 2, cudaMemcpyHostToDevice);
+     cudaMemcpy(dw, h_fp8.data(), N * K, cudaMemcpyHostToDevice);
+@@ -624,7 +624,7 @@ static bool test_kquant_cuda_and_cpu_parity() {
+         cudaMalloc(&d_a, 16 * K * 2);
+         cudaMalloc(&d_c_bf16, 16 * N * 2);
+         cudaMalloc(&d_c_f32, 16 * N * 4);
+-        cudaMalloc(&d_deq, (size_t)N * K * 2 + 16 * (K + N) * 2);
++        cudaMalloc(&d_deq, ((size_t)N * K + 16 * (K + N)) * 4);
+         cudaMalloc(&d_act, 6 * nc_act_img_col_bytes(K));
+ 
+         NcLinearWeight lw;
