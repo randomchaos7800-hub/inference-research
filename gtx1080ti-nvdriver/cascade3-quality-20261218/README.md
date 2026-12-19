@@ -142,6 +142,9 @@ Agent loop: 45.2 min for the same 18 replay runs (Qwen4 16.1 min), but the model
 
 [video/cascade3-demo.mp4](video/cascade3-demo.mp4): 24 s, 1280x720 H.264, one real prompt (Python log-line parser with two assert tests, thinking off, temperature 0) streamed from the running server in the final config, 183 tokens at **56.2 tok/s decode** (server timings). Recorded with the template from the Mistral video, scripts in [video/](video/), last frame [video/last-frame.png](video/last-frame.png), checksums in `video/SHA256SUMS`. The generated code ran and its asserts passed (checked on the same output before recording). The first take (temperature 0.3) produced a parser with a bug and was not used; the prompt was changed once, to ask for date, time, level and message separately plus asserts, and the final take was run at temperature 0 so the on-screen answer is repeatable. The video does not show the benchmark.
 
+**Disclosure:** this is the second take. The first take, at the replay's sampling settings, produced code with a bug, so it was re-recorded at temperature 0, where the code is correct. The demo shows speed, not the quality verdict above, which stands.
+
+
 ## Files
 
 - [judge-summary.md](judge-summary.md), [judge/](judge/), [judge2/](judge2/): blind packets (4 runs per scenario), score files, unblinding keys (`KEY-do-not-show-judges.json`), per-pass summaries.
