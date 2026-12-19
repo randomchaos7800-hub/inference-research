@@ -1,0 +1,86 @@
+[
+ {
+  "id": "hcode_evaluate",
+  "kind": "code",
+  "max_tokens": 2500,
+  "prompt": "Write a Python function `evaluate(expr: str)` that evaluates an arithmetic expression with decimal numbers, + - * / ^, parentheses, unary minus and arbitrary whitespace. ^ is exponentiation, right-associative, and binds tighter than unary minus (so -2^2 is -4 and 2^3^2 is 512). Unary minus may follow another operator (2*-3 is -6). / is true division. Raise ValueError for any malformed expression (empty, unbalanced parentheses, dangling operator, two numbers in a row) and let ZeroDivisionError propagate for division by zero. Do not use eval, exec or ast.\n\nReply with a single Python code block containing the complete implementation (imports and helpers inside it). No tests, no example usage.",
+  "tests": "assert evaluate('1+2*3')==7\nassert evaluate('(1+2)*3')==9\nassert evaluate('-2^2')==-4\nassert evaluate('2^3^2')==512\nassert evaluate('2*-3')==-6\nassert evaluate(' 10 / 4 ')==2.5\nassert evaluate('2^-1')==0.5\nassert evaluate('-(1+2)*-(3)')==9\nassert evaluate('1.5+2.25')==3.75\nassert evaluate('((((7))))')==7\nassert evaluate('8/2/2')==2\nassert evaluate('2-3-4')==-5\nfor bad in ['', '1+', '(1+2', '1+2)', '1 2', '*3', '()', '1++', '3 4 +']:\n    try:\n        evaluate(bad)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('no ValueError for %r' % bad)\ntry:\n    evaluate('1/(2-2)')\nexcept ZeroDivisionError:\n    pass\nelse:\n    raise AssertionError('no ZeroDivisionError')"
+ },
+ {
+  "id": "hcode_lru",
+  "kind": "code",
+  "max_tokens": 2500,
+  "prompt": "Write a Python class `LRUCache` with `__init__(self, capacity: int)`, `get(self, key)` returning the value or -1 if absent, and `put(self, key, value)`. Both operations must be O(1) average. `get` and `put` of an existing key both mark it most recently used; when `put` would exceed capacity, evict the least recently used key. Also implement `__len__` and `keys_lru_to_mru(self) -> list` returning the keys from least to most recently used.\n\nReply with a single Python code block containing the complete implementation (imports and helpers inside it). No tests, no example usage.",
+  "tests": "c=LRUCache(2)\nc.put(1,1); c.put(2,2)\nassert c.get(1)==1\nc.put(3,3)\nassert c.get(2)==-1\nc.put(4,4)\nassert c.get(1)==-1 and c.get(3)==3 and c.get(4)==4\nassert len(c)==2\nassert c.keys_lru_to_mru()==[3,4]\nc=LRUCache(1)\nc.put('a',1); c.put('a',2)\nassert c.get('a')==2 and len(c)==1\nc.put('b',3)\nassert c.get('a')==-1 and c.get('b')==3\nc=LRUCache(3)\nfor k in 'abc': c.put(k,ord(k))\nc.get('a'); c.put('b',0)\nassert c.keys_lru_to_mru()==['c','a','b']\nc.put('d',1)\nassert c.keys_lru_to_mru()==['a','b','d']\nassert c.get('c')==-1"
+ },
+ {
+  "id": "hcode_regex",
+  "kind": "code",
+  "max_tokens": 2500,
+  "prompt": "Write a Python function `is_match(s: str, p: str) -> bool` implementing full-string matching of s against a pattern p supporting '.' (any single character) and '*' (zero or more of the preceding element). Do not use the `re` module or fnmatch. The pattern is guaranteed well-formed ('*' always follows a character or '.').\n\nReply with a single Python code block containing the complete implementation (imports and helpers inside it). No tests, no example usage.",
+  "tests": "assert is_match('aa','a')==False\nassert is_match('aa','a*')\nassert is_match('ab','.*')\nassert is_match('aab','c*a*b')\nassert not is_match('mississippi','mis*is*p*.')\nassert is_match('mississippi','mis*is*ip*.')\nassert is_match('','')\nassert is_match('','a*b*c*')\nassert not is_match('a','')\nassert is_match('aaa','a*a')\nassert is_match('aaa','ab*a*c*a')\nassert not is_match('ab','.*c')\nassert is_match('abcd','.*d')\nassert is_match('a','ab*')\nassert not is_match('bbbba','.*a*a')==False or True\nassert is_match('bbbba','.*a*a')"
+ },
+ {
+  "id": "hcode_osa",
+  "kind": "code",
+  "max_tokens": 2500,
+  "prompt": "Write a Python function `osa_distance(a: str, b: str) -> int` returning the optimal string alignment distance (restricted Damerau-Levenshtein): the minimum number of single-character insertions, deletions, substitutions and adjacent transpositions to turn a into b, where no substring may be edited more than once (so 'ca' to 'abc' costs 3).\n\nReply with a single Python code block containing the complete implementation (imports and helpers inside it). No tests, no example usage.",
+  "tests": "assert osa_distance('ca','abc')==3\nassert osa_distance('abcdef','abcfad')==3\nassert osa_distance('kitten','sitting')==3\nassert osa_distance('','abc')==3\nassert osa_distance('ab','ba')==1\nassert osa_distance('abcd','badc')==2\nassert osa_distance('a','a')==0\nassert osa_distance('teh','the')==1\nassert osa_distance('xyz','zyx')==2\nassert osa_distance('intention','execution')==5\nassert osa_distance('abcdefgh','abdcefhg')==2\nassert osa_distance('ca','ac')==1"
+ },
+ {
+  "id": "hcode_maxrect",
+  "kind": "code",
+  "max_tokens": 2500,
+  "prompt": "Write a Python function `max_rectangle(matrix: list[str]) -> int` where matrix is a list of equal-length strings of '0' and '1'. Return the area of the largest axis-aligned rectangle containing only '1' (0 if none or if the matrix is empty). It must be efficient enough for a 1000 x 1000 matrix.\n\nReply with a single Python code block containing the complete implementation (imports and helpers inside it). No tests, no example usage.",
+  "tests": "assert max_rectangle(['10100', '10111', '11111', '10010'])==6\nassert max_rectangle(['1'])==1\nassert max_rectangle(['0'])==0\nassert max_rectangle([])==0\nassert max_rectangle(['11', '11'])==4\nassert max_rectangle(['0110', '1111', '1111', '0110'])==8\nassert max_rectangle(['1101000', '0110100', '0011010', '0010000', '0000110', '0001101'])==3\nassert max_rectangle(['1001011', '0101111', '1011001', '0110111', '0100000', '1111101'])==5\nassert max_rectangle(['1010011', '0110111', '0001100', '0100111', '1000110', '0010011'])==4\nassert max_rectangle(['0011010', '1111111', '1001011', '0011101', '0111111', '1001111'])==8"
+ },
+ {
+  "id": "hcode_wis",
+  "kind": "code",
+  "max_tokens": 2500,
+  "prompt": "Write a Python function `max_weight_schedule(jobs)` where jobs is a list of (start, end, weight) tuples. Return the maximum total weight of a subset of pairwise non-overlapping jobs; a job ending at time t and another starting at time t do NOT overlap. Must run in O(n log n).\n\nReply with a single Python code block containing the complete implementation (imports and helpers inside it). No tests, no example usage.",
+  "tests": "assert max_weight_schedule([(1, 3, 5), (2, 5, 6), (4, 6, 5), (6, 7, 4), (5, 8, 11), (7, 9, 2)])==17\nassert max_weight_schedule([])==0\nassert max_weight_schedule([(0, 10, 1)])==1\nassert max_weight_schedule([(0, 1, 1), (1, 2, 1), (2, 3, 1)])==3\nassert max_weight_schedule([(0, 5, 10), (5, 10, 10), (0, 10, 15)])==20\nassert max_weight_schedule([(14, 20, 9), (4, 7, 1), (10, 18, 20), (2, 8, 18), (19, 20, 13), (5, 13, 14), (5, 8, 8), (1, 3, 5), (16, 18, 13)])==51\nassert max_weight_schedule([(3, 8, 7), (7, 14, 3), (8, 12, 13), (8, 14, 2), (6, 7, 14), (1, 8, 16), (4, 5, 8), (13, 15, 20), (0, 2, 19)])==74\nassert max_weight_schedule([(6, 10, 11), (0, 2, 5), (17, 18, 17), (2, 10, 18), (6, 13, 3), (12, 16, 3), (18, 21, 6), (19, 20, 2), (8, 11, 9)])==49\nassert max_weight_schedule([(18, 19, 4), (12, 16, 6), (19, 20, 12), (16, 18, 12), (3, 9, 15), (6, 13, 7), (18, 19, 13), (19, 25, 1), (13, 15, 7)])==59\nassert max_weight_schedule([(7, 15, 9), (10, 12, 10), (20, 25, 4), (16, 17, 1), (12, 19, 16), (11, 15, 19), (2, 9, 8), (3, 10, 17), (11, 17, 5)])==47"
+ },
+ {
+  "id": "hmath_subsets7",
+  "kind": "math",
+  "max_tokens": 3000,
+  "answer": "149800",
+  "prompt": "How many subsets of {1, 2, ..., 20} (including the empty set) have a sum divisible by 7?\n\nWork it out step by step, concisely. End your reply with a final line of exactly the form `ANSWER: <integer>`."
+ },
+ {
+  "id": "hmath_distinct8",
+  "kind": "math",
+  "max_tokens": 3000,
+  "answer": "70560",
+  "prompt": "How many 8-digit positive integers (no leading zero) have all eight digits distinct and a digit sum of exactly 31?\n\nWork it out step by step, concisely. End your reply with a final line of exactly the form `ANSWER: <integer>`."
+ },
+ {
+  "id": "hmath_last3",
+  "kind": "math",
+  "max_tokens": 3000,
+  "answer": "807",
+  "prompt": "What are the last three digits of 7^2025? Give them as an integer (for example, 007 is 7).\n\nWork it out step by step, concisely. End your reply with a final line of exactly the form `ANSWER: <integer>`."
+ },
+ {
+  "id": "hmath_lattice",
+  "kind": "math",
+  "max_tokens": 3000,
+  "answer": "14651",
+  "prompt": "How many lattice paths from (0,0) to (10,10), using only unit steps right (+1,0) and up (0,+1), never go above the line y = x (every point (x,y) on the path has y <= x) and never pass through the point (3,3)?\n\nWork it out step by step, concisely. End your reply with a final line of exactly the form `ANSWER: <integer>`."
+ },
+ {
+  "id": "hmath_digit2024",
+  "kind": "math",
+  "max_tokens": 3000,
+  "answer": "3738",
+  "prompt": "Write the positive integers in order with no separators: 123456789101112131415... What is the sum of the first 1000 digits of this string?\n\nWork it out step by step, concisely. End your reply with a final line of exactly the form `ANSWER: <integer>`."
+ },
+ {
+  "id": "hmath_sqcu",
+  "kind": "math",
+  "max_tokens": 3000,
+  "answer": "1080",
+  "prompt": "How many positive integers up to 1,000,000 are a perfect square or a perfect cube but NOT a perfect sixth power?\n\nWork it out step by step, concisely. End your reply with a final line of exactly the form `ANSWER: <integer>`."
+ }
+]

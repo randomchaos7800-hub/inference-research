@@ -1,0 +1,14 @@
+## 20-task A/B
+ab20_c3_nothink.jsonl {'code': 5, 'math': 5, 'needle': 5} total 15 / 20 | median tg 56.2 | gen tokens total 4583 | fails: code_duration (1h30m15s')==5415 |            ~~~~~~~~~~~~~~^^^^^^^^^^^^ |   File "/tmp/tmp5cg_k5oa/sol.py", line 17, in parse_duration |     raise ValueError("Invalid duration format") | ValueError: Invalid duration format); code_toposort (~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/tmp/tmpggvxtkhy/sol.py", line 29, in toposort |     queue.sort() |     ^^^^^^^^^^ | AttributeError: 'collections.deque' object has no attribute 'sort'); math_change (got 40 want 292); math_digitsum (got 148 want 115); needle_2_3000 (found 0/1)
+ab20_c3_think.jsonl {'code': 4, 'math': 7, 'needle': 6} total 17 / 20 | median tg 56.1 | gen tokens total 40826 | fails: code_duration (no code block); code_flatten (no code block); code_toposort (pw6iiidte/sol.py", line 51, in <module> |     assert toposort({'a':['b','c'],'b':['c'],'c':[]})==['c','b','a'] |            ^^^^^^^^ | NameError: name 'toposort' is not defined. Did you mean: 'topol_sort'?)
+
+## replay mechanical
+replay_c3.jsonl runs 18 tool_calls 350 denied 0 malformed 1 max_steps 5 errors 7 completion_tokens 112708 wall_min 45.2
+
+## long context
+c3_lc1_pride prompt_tokens 104788 score 0/11 needles 0 facts 0 ttft_s 253.9 wall_s 384.1 prefill tok/s 412.9 decode tok/s 46.1 finish length wrong: ['N1', 'N2', 'N3', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8']
+c3_lc2_holmes prompt_tokens 114115 score 0/11 needles 0 facts 0 ttft_s 287.9 wall_s 420.1 prefill tok/s 396.5 decode tok/s 45.4 finish length wrong: ['N1', 'N2', 'N3', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8']
+c3off_lc1_pride prompt_tokens 104789 score 5/11 needles 0 facts 5 ttft_s 254.2 wall_s 255.4 prefill tok/s 412.4 decode tok/s 46.1 finish stop wrong: ['N1', 'N2', 'N3', 'Q3', 'Q4', 'Q7']
+c3off_lc2_holmes prompt_tokens 114116 score 7/11 needles 3 facts 4 ttft_s 287.8 wall_s 290.0 prefill tok/s 396.6 decode tok/s 45.6 finish stop wrong: ['Q4', 'Q6', 'Q7', 'Q8']
+c3think16k_lc1_pride prompt_tokens 104788 score 0/11 needles 0 facts 0 ttft_s 254.5 wall_s 605.9 prefill tok/s 411.9 decode tok/s 45.5 finish length wrong: ['N1', 'N2', 'N3', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8']
+c3think16k_lc2_holmes prompt_tokens 114115 score 0/11 needles 0 facts 0 ttft_s 287.8 wall_s 644.4 prefill tok/s 396.7 decode tok/s 44.9 finish length wrong: ['N1', 'N2', 'N3', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8']

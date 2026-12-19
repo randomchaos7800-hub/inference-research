@@ -1,0 +1,356 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-ygv6pmgd
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-ygv6pmgd/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-ygv6pmgd/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-ygv6pmgd/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-ygv6pmgd/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-ygv6pmgd/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-ygv6pmgd/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-ygv6pmgd/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-ygv6pmgd/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-ygv6pmgd/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-ygv6pmgd/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-ygv6pmgd/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-ygv6pmgd/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-ygv6pmgd/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-ygv6pmgd/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-ygv6pmgd/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-ygv6pmgd/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-ygv6pmgd/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-ygv6pmgd/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-ygv6pmgd/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-ygv6pmgd/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-ygv6pmgd/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-ygv6pmgd/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-ygv6pmgd/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-ygv6pmgd/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-ygv6pmgd/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-ygv6pmgd/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-ygv6pmgd/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-ygv6pmgd/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-ygv6pmgd/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-ygv6pmgd/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-ygv6pmgd/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-ygv6pmgd/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-ygv6pmgd/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-ygv6pmgd/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-ygv6pmgd/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-ygv6pmgd/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-ygv6pmgd/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-ygv6pmgd/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-ygv6pmgd/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-ygv6pmgd/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-ygv6pmgd/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [planned] mkdir: create directory /tmp/rmapi-ns-ygv6pmgd/sys-module
+45. [planned] mkdir: create directory /tmp/rmapi-ns-ygv6pmgd/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-ygv6pmgd/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 282 symlinks /tmp/rmapi-ns-ygv6pmgd/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-ygv6pmgd/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-ygv6pmgd/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-ygv6pmgd/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-ygv6pmgd/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-ygv6pmgd/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-ygv6pmgd/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-ygv6pmgd/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-ygv6pmgd/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-ygv6pmgd/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=~/llama.cpp-cascade3/build-cuda/bin:~/cuda-12.9/targets/x86_64-linux/lib:~/cuda-12.9/lib64
+59. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+60. [planned] exec: execvp ~/llama.cpp-cascade3/build-cuda/bin/llama-server -m ~/models/cascade3/Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf -lm none -ngl 99 -ncmoe 14 -ts 64/36 -c 262144 -b 512 -ub 512 -fa on -t 7 -np 1 -fit off -lv 4 --cache-ram 0 --jinja --port 8097 --host 127.0.0.1 --no-webui --reasoning-format deepseek
+0.00.020.722 I srv  llama_server: initializing ...
+0.00.020.736 I cmn  common_param: common_params_print_info: build 1 (79513e8) with GNU 14.4.0 for Linux x86_64
+0.00.020.736 I cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+0.00.020.736 I cmn  common_param: device_info:
+0.00.052.778 I cmn  common_param:   - CUDA0   : NVIDIA GeForce GTX 1080 Ti (11168 MiB, 11030 MiB free)
+0.00.085.017 I cmn  common_param:   - CUDA1   : NVIDIA GeForce GTX 1080 Ti (11168 MiB, 11030 MiB free)
+0.00.085.026 I cmn  common_param:   - CPU     : Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz (64137 MiB, 64137 MiB free)
+0.00.085.086 I cmn  common_param: system_info: n_threads = 7 (n_threads_batch = 7) / 8 | CUDA : ARCHS = 610 | USE_GRAPHS = 1 | FA_QUANTS = all | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.00.085.129 I srv  init_listene: running without SSL
+0.00.085.232 I srv  init_listene: The UI is disabled
+0.00.085.233 I srv  init_listene: Use --ui/--no-ui (or deprecated --webui/--no-webui) to enable/disable
+0.00.085.258 I srv          init: using 7 threads for HTTP server
+0.00.085.301 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.087.017 I srv    load_model: loading model '~/models/cascade3/Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf'
+0.00.087.018 I srv    load_model: local path '~/models/cascade3/Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf'
+0.00.120.315 I llama_model_loader: loaded meta data with 56 key-value pairs and 401 tensors from ~/models/cascade3/Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf (version GGUF V3 (latest))
+0.00.120.332 I llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+0.00.120.342 I llama_model_loader: - kv   0:                       general.architecture str              = nemotron_h_moe
+0.00.120.343 I llama_model_loader: - kv   1:                               general.type str              = model
+0.00.120.343 I llama_model_loader: - kv   2:                               general.name str              = Hf
+0.00.120.343 I llama_model_loader: - kv   3:                         general.size_label str              = 128x2.4B
+0.00.120.344 I llama_model_loader: - kv   4:                            general.license str              = other
+0.00.120.344 I llama_model_loader: - kv   5:                       general.license.name str              = openmdw-1.1
+0.00.120.344 I llama_model_loader: - kv   6:                       general.license.link str              = https://openmdw.ai/license/1-1/
+0.00.120.346 I llama_model_loader: - kv   7:                   general.base_model.count u32              = 1
+0.00.120.347 I llama_model_loader: - kv   8:                  general.base_model.0.name str              = NVIDIA Nemotron 3 Nano 30B A3B Base BF16
+0.00.120.347 I llama_model_loader: - kv   9:          general.base_model.0.organization str              = Nvidia
+0.00.120.348 I llama_model_loader: - kv  10:              general.base_model.0.repo_url str              = https://huggingface.co/nvidia/NVIDIA-...
+0.00.120.351 I llama_model_loader: - kv  11:                               general.tags arr[str,7]       = ["nvidia", "nemotron-labs-cascade-3",...
+0.00.120.352 I llama_model_loader: - kv  12:                 nemotron_h_moe.block_count u32              = 52
+0.00.120.352 I llama_model_loader: - kv  13:              nemotron_h_moe.context_length u32              = 1048576
+0.00.120.352 I llama_model_loader: - kv  14:            nemotron_h_moe.embedding_length u32              = 2688
+0.00.120.355 I llama_model_loader: - kv  15:         nemotron_h_moe.feed_forward_length arr[i32,52]      = [0, 1856, 0, 1856, 0, 0, 1856, 0, 185...
+0.00.120.355 I llama_model_loader: - kv  16:        nemotron_h_moe.attention.head_count u32              = 32
+0.00.120.356 I llama_model_loader: - kv  17:     nemotron_h_moe.attention.head_count_kv arr[i32,52]      = [0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, ...
+0.00.120.360 I llama_model_loader: - kv  18:              nemotron_h_moe.rope.freq_base f32              = 10000.000000
+0.00.120.361 I llama_model_loader: - kv  19: nemotron_h_moe.attention.layer_norm_rms_epsilon f32              = 0.000010
+0.00.120.361 I llama_model_loader: - kv  20: nemotron_h_moe.attention.layer_norm_epsilon f32              = 0.000010
+0.00.120.362 I llama_model_loader: - kv  21:                nemotron_h_moe.expert_count u32              = 128
+0.00.120.362 I llama_model_loader: - kv  22:           nemotron_h_moe.expert_used_count u32              = 6
+0.00.120.362 I llama_model_loader: - kv  23:          nemotron_h_moe.expert_group_count u32              = 1
+0.00.120.362 I llama_model_loader: - kv  24:     nemotron_h_moe.expert_group_used_count u32              = 1
+0.00.120.363 I llama_model_loader: - kv  25:                  nemotron_h_moe.vocab_size u32              = 131072
+0.00.120.363 I llama_model_loader: - kv  26:        nemotron_h_moe.rope.dimension_count u32              = 84
+0.00.120.363 I llama_model_loader: - kv  27:             nemotron_h_moe.ssm.conv_kernel u32              = 4
+0.00.120.364 I llama_model_loader: - kv  28:              nemotron_h_moe.ssm.state_size u32              = 128
+0.00.120.364 I llama_model_loader: - kv  29:             nemotron_h_moe.ssm.group_count u32              = 8
+0.00.120.364 I llama_model_loader: - kv  30:              nemotron_h_moe.ssm.inner_size u32              = 4096
+0.00.120.365 I llama_model_loader: - kv  31:          nemotron_h_moe.ssm.time_step_rank u32              = 64
+0.00.120.365 I llama_model_loader: - kv  32:      nemotron_h_moe.rope.scaling.finetuned bool             = false
+0.00.120.366 I llama_model_loader: - kv  33:        nemotron_h_moe.attention.key_length u32              = 128
+0.00.120.366 I llama_model_loader: - kv  34:      nemotron_h_moe.attention.value_length u32              = 128
+0.00.120.366 I llama_model_loader: - kv  35:  nemotron_h_moe.expert_feed_forward_length u32              = 1856
+0.00.120.366 I llama_model_loader: - kv  36: nemotron_h_moe.expert_shared_feed_forward_length u32              = 3712
+0.00.120.367 I llama_model_loader: - kv  37:         nemotron_h_moe.expert_shared_count u32              = 1
+0.00.120.367 I llama_model_loader: - kv  38:         nemotron_h_moe.expert_weights_norm bool             = true
+0.00.120.368 I llama_model_loader: - kv  39:        nemotron_h_moe.expert_weights_scale f32              = 2.500000
+0.00.120.368 I llama_model_loader: - kv  40:                       tokenizer.ggml.model str              = gpt2
+0.00.120.368 I llama_model_loader: - kv  41:                         tokenizer.ggml.pre str              = tekken
+0.00.120.370 I llama_model_loader: - kv  42:                      tokenizer.ggml.tokens arr[str,131072]  = ["<unk>", "<s>", "</s>", "[INST]", "[...
+0.00.120.371 I llama_model_loader: - kv  43:                  tokenizer.ggml.token_type arr[i32,131072]  = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, ...
+0.00.120.372 I llama_model_loader: - kv  44:                      tokenizer.ggml.merges arr[str,269443]  = ["Ġ Ġ", "Ġ t", "e r", "i n", "Ġ �...
+0.00.120.372 I llama_model_loader: - kv  45:                tokenizer.ggml.bos_token_id u32              = 1
+0.00.120.372 I llama_model_loader: - kv  46:                tokenizer.ggml.eos_token_id u32              = 11
+0.00.120.373 I llama_model_loader: - kv  47:            tokenizer.ggml.unknown_token_id u32              = 0
+0.00.120.373 I llama_model_loader: - kv  48:            tokenizer.ggml.padding_token_id u32              = 11
+0.00.120.373 I llama_model_loader: - kv  49:               tokenizer.ggml.add_bos_token bool             = true
+0.00.120.373 I llama_model_loader: - kv  50:               tokenizer.ggml.add_sep_token bool             = false
+0.00.120.374 I llama_model_loader: - kv  51:               tokenizer.ggml.add_eos_token bool             = false
+0.00.120.375 I llama_model_loader: - kv  52:                    tokenizer.chat_template str              = {% macro render_extra_keys(json_dict,...
+0.00.120.375 I llama_model_loader: - kv  53:                tokenizer.ggml.clean_spaces bool             = false
+0.00.120.376 I llama_model_loader: - kv  54:               general.quantization_version u32              = 2
+0.00.120.376 I llama_model_loader: - kv  55:                          general.file_type u32              = 15
+0.00.120.377 I llama_model_loader: - type  f32:  237 tensors
+0.00.120.377 I llama_model_loader: - type q5_0:  110 tensors
+0.00.120.377 I llama_model_loader: - type q8_0:   25 tensors
+0.00.120.377 I llama_model_loader: - type q4_K:   29 tensors
+0.00.120.379 I print_info: file format = GGUF V3 (latest)
+0.00.120.380 I print_info: file type   = Q4_K - Medium
+0.00.120.381 I print_info: file size   = 22.82 GiB (6.21 BPW) 
+0.00.120.494 I llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce GTX 1080 Ti) (0000:01:00.0) - 11030 MiB free
+0.00.120.510 I llama_prepare_model_devices: using device CUDA1 (NVIDIA GeForce GTX 1080 Ti) (0000:02:00.0) - 11030 MiB free
+0.00.199.533 I load: 0 unused tokens
+0.00.210.917 I load: printing all EOG tokens:
+0.00.210.919 I load:   - 2 ('</s>')
+0.00.210.920 I load:   - 11 ('<|im_end|>')
+0.00.211.157 I load: special tokens cache size = 1000
+0.00.225.318 I load: token to piece cache size = 0.8499 MB
+0.00.225.333 I print_info: arch                  = nemotron_h_moe
+0.00.225.333 I print_info: vocab_only            = 0
+0.00.225.334 I print_info: no_alloc              = 0
+0.00.225.334 I print_info: n_ctx_train           = 1048576
+0.00.225.335 I print_info: n_embd_inp            = 2688
+0.00.225.335 I print_info: n_embd                = 2688
+0.00.225.336 I print_info: n_embd_out            = 2688
+0.00.225.336 I print_info: n_layer               = 52
+0.00.225.337 I print_info: n_layer_all           = 52
+0.00.225.350 I print_info: n_head                = 32
+0.00.225.355 I print_info: n_head_kv             = [0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+0.00.225.356 I print_info: n_rot                 = 84
+0.00.225.356 I print_info: n_swa                 = 0
+0.00.225.357 I print_info: is_swa_any            = 0
+0.00.225.357 I print_info: non_causal_type       = 0
+0.00.225.357 I print_info: n_embd_head_k         = 128
+0.00.225.358 I print_info: n_embd_head_v         = 128
+0.00.225.361 I print_info: n_gqa                 = [0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+0.00.225.366 I print_info: n_embd_k_gqa          = [0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+0.00.225.369 I print_info: n_embd_v_gqa          = [0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 0, 0, 256, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+0.00.225.371 I print_info: f_norm_eps            = 1.0e-05
+0.00.225.371 I print_info: f_norm_rms_eps        = 1.0e-05
+0.00.225.371 I print_info: f_clamp_kqv           = 0.0e+00
+0.00.225.371 I print_info: f_max_alibi_bias      = 0.0e+00
+0.00.225.372 I print_info: f_logit_scale         = 0.0e+00
+0.00.225.372 I print_info: f_attn_scale          = 0.0e+00
+0.00.225.372 I print_info: f_attn_value_scale    = 0.0000
+0.00.225.377 I print_info: n_ff                  = [0, 1856, 0, 1856, 0, 0, 1856, 0, 1856, 0, 1856, 0, 0, 1856, 0, 1856, 0, 1856, 0, 0, 1856, 0, 1856, 0, 1856, 0, 0, 1856, 0, 1856, 0, 1856, 0, 0, 1856, 0, 1856, 0, 1856, 0, 1856, 0, 0, 1856, 0, 1856, 0, 1856, 0, 1856, 0, 1856]
+0.00.225.377 I print_info: n_expert              = 128
+0.00.225.378 I print_info: n_expert_used         = 6
+0.00.225.378 I print_info: n_expert_groups       = 1
+0.00.225.378 I print_info: n_group_used          = 1
+0.00.225.378 I print_info: causal attn           = 1
+0.00.225.378 I print_info: pooling type          = -1
+0.00.225.378 I print_info: rope type             = -1
+0.00.225.379 I print_info: rope scaling          = linear
+0.00.225.379 I print_info: freq_base_train       = 10000.0
+0.00.225.380 I print_info: freq_scale_train      = 1
+0.00.225.380 I print_info: n_ctx_orig_yarn       = 1048576
+0.00.225.380 I print_info: rope_yarn_log_mul     = 0.0000
+0.00.225.381 I print_info: rope_finetuned        = unknown
+0.00.225.381 I print_info: ssm_d_conv            = 4
+0.00.225.381 I print_info: ssm_d_inner           = 4096
+0.00.225.381 I print_info: ssm_d_state           = 128
+0.00.225.381 I print_info: ssm_dt_rank           = 64
+0.00.225.381 I print_info: ssm_n_group           = 8
+0.00.225.382 I print_info: ssm_dt_b_c_rms        = 0
+0.00.225.382 I print_info: model type            = 31B.A3.5B
+0.00.225.383 I print_info: model params          = 31.58 B
+0.00.225.383 I print_info: general.name          = Hf
+0.00.225.383 I print_info: f_embedding_scale     = 0.000000
+0.00.225.383 I print_info: f_residual_scale      = 0.000000
+0.00.225.384 I print_info: f_attention_scale     = 0.000000
+0.00.225.384 I print_info: n_ff_shexp            = 3712
+0.00.225.386 I print_info: vocab type            = BPE
+0.00.225.387 I print_info: n_vocab               = 131072
+0.00.225.387 I print_info: n_merges              = 269443
+0.00.225.387 I print_info: BOS token             = 1 '<s>'
+0.00.225.387 I print_info: EOS token             = 11 '<|im_end|>'
+0.00.225.387 I print_info: EOT token             = 11 '<|im_end|>'
+0.00.225.388 I print_info: UNK token             = 0 '<unk>'
+0.00.225.388 I print_info: PAD token             = 11 '<|im_end|>'
+0.00.225.388 I print_info: LF token              = 1010 'Ċ'
+0.00.225.388 I print_info: EOG token             = 2 '</s>'
+0.00.225.389 I print_info: EOG token             = 11 '<|im_end|>'
+0.00.225.389 I print_info: max token length      = 150
+0.00.225.457 I load_tensors: loading model tensors, this can take a while... (load_mode = none)
+0.01.693.494 I load_tensors: offloading output layer to GPU
+0.01.693.498 I load_tensors: offloading 51 repeating layers to GPU
+0.01.693.498 I load_tensors: offloaded 53/53 layers to GPU
+0.01.693.504 I load_tensors:        CUDA0 model buffer size =  8040.84 MiB
+0.01.693.505 I load_tensors:        CUDA1 model buffer size =  9390.75 MiB
+0.01.693.506 I load_tensors:    CUDA_Host model buffer size =  5940.38 MiB
+0.05.319.008 I cmn  common_init_: added </s> logit bias = -inf
+0.05.319.012 I cmn  common_init_: added <|im_end|> logit bias = -inf
+0.05.319.751 I llama_context: constructing llama_context
+0.05.319.755 I llama_context: n_seq_max             = 1
+0.05.319.755 I llama_context: n_ctx                 = 262144
+0.05.319.755 I llama_context: n_ctx_seq             = 262144
+0.05.319.756 I llama_context: n_batch               = 512
+0.05.319.756 I llama_context: n_ubatch              = 512
+0.05.319.756 I llama_context: causal_attn           = 1
+0.05.319.757 I llama_context: flash_attn            = enabled
+0.05.319.757 I llama_context: kv_unified            = false
+0.05.319.760 I llama_context: freq_base             = 10000.0
+0.05.319.760 I llama_context: freq_scale            = 1
+0.05.319.760 I llama_context: n_rs_seq              = 0
+0.05.319.760 I llama_context: rs_replay             = false
+0.05.319.761 I llama_context: n_outputs_max         = 1
+0.05.319.761 I llama_context: n_outputs_max_per_seq = 1
+0.05.319.762 I llama_context: n_ctx_seq (262144) < n_ctx_train (1048576) -- the full capacity of the model will not be utilized
+0.05.320.336 I llama_context:  CUDA_Host  output buffer size =     0.50 MiB
+0.05.325.581 I llama_kv_cache:      CUDA0 KV buffer size =  1280.00 MiB
+0.05.326.208 I llama_kv_cache:      CUDA1 KV buffer size =   256.00 MiB
+0.05.326.212 I llama_kv_cache: size = 1536.00 MiB (262144 cells,   6 layers,  1/1 seqs), K (f16):  768.00 MiB, V (f16):  768.00 MiB
+0.05.326.213 I llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 128
+0.05.326.213 I llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 128
+0.05.326.348 I llama_memory_recurrent:      CUDA0 RS buffer size =    31.05 MiB
+0.05.326.422 I llama_memory_recurrent:      CUDA1 RS buffer size =    16.56 MiB
+0.05.326.429 I llama_memory_recurrent: size =   47.62 MiB (     1 cells,  52 layers,  1 seqs  0 rs_seq), R (f32):    1.62 MiB, S (f32):   46.00 MiB, P (f32):    0.00 MiB
+0.05.326.452 I sched_reserve: reserving ...
+0.05.327.303 I resolve_fused_ops: resolving fused DeepSeek V4 HC support:
+0.05.328.698 I resolve_fused_ops: fused DeepSeek V4 HC pre enabled
+0.05.329.649 I resolve_fused_ops: fused DeepSeek V4 HC comb enabled
+0.05.330.591 I resolve_fused_ops: fused DeepSeek V4 HC post enabled
+0.05.389.055 I sched_reserve:      CUDA0 compute buffer size =  1355.05 MiB
+0.05.389.060 I sched_reserve:      CUDA1 compute buffer size =   352.32 MiB
+0.05.389.061 I sched_reserve:  CUDA_Host compute buffer size =   282.27 MiB
+0.05.389.062 I sched_reserve: graph: nodes = 2283, splits = 15, input objects = 3, input tensors = 9
+0.05.389.064 I sched_reserve: reserve took 62.61 ms, sched copies = 1
+0.05.389.097 I cmn          init: llama threadpool init, n_threads = 7
+0.05.389.119 I cmn  common_init_: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+0.05.501.538 I cmn  common_conte: the context does not support partial sequence removal
+0.05.507.155 I srv    load_model: speculative decoding will use checkpoints
+0.05.507.158 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 262144, kv_unified = 'false'
+0.05.507.166 I spec common_specu: no implementations specified for speculative decoding
+0.05.507.167 I srv    load_model: prompt sharing between slots is disabled: single slot
+0.05.507.168 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 262144
+0.05.507.187 I srv    load_model: prompt cache is disabled - use `--cache-ram N` to enable it
+0.05.507.187 I srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+0.05.507.188 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 8192
+0.05.507.204 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+0.05.510.248 I srv          init: init: chat template, example_format: '<|im_start|>system
+You are a helpful assistant<|im_end|>
+<|im_start|>user
+Hello<|im_end|>
+<|im_start|>assistant
+<think></think>Hi there<|im_end|>
+<|im_start|>user
+How are you?<|im_end|>
+<|im_start|>assistant
+<think>'
+0.05.510.828 I srv          init: init: chat template, thinking = 1
+0.05.510.840 I srv          init: preserve_reasoning kwarg: true
+0.05.510.840 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.05.510.869 I srv  server_run_i: model loaded
+0.05.511.080 I srv  server_on_li: listening on http://localhost:8097
+0.05.511.124 I srv  update_slots: all slots are idle
+0.05.961.418 I srv  server_strea: conv_id= (empty=1)
+0.05.961.696 I slot       select: id  0 | task -1 |  - skipping, slot is empty
+0.05.961.700 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.05.961.760 I slot launch_slot_: id  0 | task -1 | sampler chain: logits -> ?penalties -> ?dry -> ?top-n-sigma -> top-k -> ?typical -> top-p -> min-p -> ?xtc -> temp-ext -> dist 
+0.05.961.769 I slot launch_slot_: id  0 | task -1 | sampler params: 
+	repeat_last_n = 64, repeat_penalty = 1.000, frequency_penalty = 0.000, presence_penalty = 0.000
+	dry_multiplier = 0.000, dry_base = 1.750, dry_allowed_length = 2, dry_penalty_last_n = 64
+	top_k = 40, top_p = 0.950, min_p = 0.050, xtc_probability = 0.000, xtc_threshold = 0.100, typical_p = 1.000, top_n_sigma = -1.000, temp = 0.800
+	mirostat = 0, mirostat_lr = 0.100, mirostat_ent = 5.000, adaptive_target = -1.000, adaptive_decay = 0.900
+0.05.961.770 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.05.961.778 I slot   operator(): id  0 | task 0 | new prompt, n_ctx_slot = 262144, n_keep = 0, task.n_tokens = 20
+0.05.961.782 I slot   operator(): id  0 | task 0 | cached n_tokens = 0, memory_seq_rm [0, end)
+0.05.963.212 I sched_graph_realloc: graph reallocation: nodes = 2512 (changed = 0), splits = 15, n_same = 1, n_diff = 0
+0.06.035.398 I slot   operator(): id  0 | task 0 | cached n_tokens = 6, memory_seq_rm [6, end)
+0.06.053.465 I slot create_check: id  0 | task 0 | created context checkpoint 1 of 32 (pos_min = 5, pos_max = 5, n_tokens = 6, size = 47.618 MiB)
+0.06.054.553 I sched_graph_realloc: graph reallocation: nodes = 2512 (changed = 0), splits = 15, n_same = 2, n_diff = 0
+0.06.133.143 I slot   operator(): id  0 | task 0 | cached n_tokens = 16, memory_seq_rm [16, end)
+0.06.133.166 I slot init_sampler: id  0 | task 0 | init sampler, took 0.01 ms, tokens: text = 20, total = 20
+0.06.156.962 I slot create_check: id  0 | task 0 | created context checkpoint 2 of 32 (pos_min = 15, pos_max = 15, n_tokens = 16, size = 47.618 MiB)
+0.06.158.149 I sched_graph_realloc: graph reallocation: nodes = 2512 (changed = 0), splits = 15, n_same = 3, n_diff = 0
+0.06.247.655 I slot print_timing: id  0 | task 0 | prompt eval time =     245.80 ms /    20 tokens (   12.29 ms per token,    81.37 tokens per second)
+0.06.247.660 I slot print_timing: id  0 | task 0 |        eval time =      40.07 ms /     3 tokens (   20.03 ms per token,    49.92 tokens per second)
+0.06.247.661 I slot print_timing: id  0 | task 0 |       total time =     285.87 ms /    23 tokens
+0.06.247.664 I slot print_timing: id  0 | task 0 |    graphs reused =          2
+0.06.247.664 I slot print_timing: id  0 | task 0 |   graph reallocs =          3    /     0        (same size) / (changed size)
+0.06.247.685 I slot      release: id  0 | task 0 | stop processing: n_tokens = 22, truncated = 0
+0.06.247.691 I srv  update_slots: all slots are idle
+0.06.259.220 I srv    operator(): operator(): cleaning up before exit...
+0.06.259.715 I common_memory_breakdown_print: | memory breakdown [MiB]  | total   free     self   model   context   compute    unaccounted |
+0.06.259.717 I common_memory_breakdown_print: |   - CUDA0 (GTX 1080 Ti) | 11168 =  290 + (10706 =  8040 +    1311 +    1355) +         171 |
+0.06.259.717 I common_memory_breakdown_print: |   - CUDA1 (GTX 1080 Ti) | 11168 =  980 + (10015 =  9390 +     272 +     352) +         172 |
+0.06.259.717 I common_memory_breakdown_print: |   - Host                |                  6222 =  5940 +       0 +     282                |
