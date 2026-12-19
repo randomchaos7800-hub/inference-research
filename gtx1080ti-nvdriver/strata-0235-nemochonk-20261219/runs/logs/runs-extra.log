@@ -1,0 +1,50 @@
+2026-12-19T13:13:36-08:00 TAKE extra
+Stopping llama-qwen4.service...
+bench fan: ON
+GPU_OWNER: claude strata-0235 nemochonk benchmark (extras) 2026-12-19T13:13:38-08:00
+=== peer Compact ram=30.48
+exit=6
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 0.55 + scratch 0.95 + experts 3.93 (pool 1261) = 10.53 GiB of budget 10.91 GiB
+[ncx] trunk uploaded: 4.33 GiB in 3.0s
+[ncx] peer: peer plan: the two cards cannot hold all experts (experts 30.72 GiB, room 4.31 GiB on GPU0 + 10.12 GiB on GPU1)
+=== peer Ultra ram=42.17
+exit=6
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 0.55 + scratch 0.95 + experts 3.92 (pool 1260) = 10.53 GiB of budget 10.91 GiB
+[ncx] trunk uploaded: 4.33 GiB in 3.0s
+[ncx] peer: peer plan: the two cards cannot hold all experts (experts 42.21 GiB, room 4.31 GiB on GPU0 + 10.12 GiB on GPU1)
+=== compact-dmtp5-spec1 build=Compact ram-gib=30.48 extra=--dmtp5 /home/dino/models/nemochonk-strata-0235/NemoChonk-Nano-95B-A7B-DMTP5.strata --spec 1 2026-12-19T13:13:45-08:00
+READY 24.7 INFO engine=ncx-serve-0 arch=nemochonk backend=cuda gpus=1 blocks=44 vocab=262144 chunk=1024 vram_experts=1112/14336 expert_slots=1112 experts=14336 expert_cache_mib=0 mtp=1 images=0 prefix_cache=1
+empty decode [13.856, 13.737, 13.732, 13.732, 13.728] ttft [0.887, 0.927, 0.927, 0.927, 0.927]
+depth prefill 66.71 cached decode [27.736, 30.32, 30.351]
+parity raw_france 6 32 15.105
+parity chat_australia 27 26 14.353
+parity chat_time_math 30 64 13.971
+parity chat_code_bal 36 64 13.885
+parity dsa_2500_needle 2469 49 15.651
+=== ultra-dmtp5-spec1 build=Ultra ram-gib=42.17 extra=--dmtp5 /home/dino/models/nemochonk-strata-0235/NemoChonk-Nano-95B-A7B-DMTP5.strata --spec 1 2026-12-19T13:18:39-08:00
+READY 28.7 INFO engine=ncx-serve-0 arch=nemochonk backend=cuda gpus=1 blocks=44 vocab=262144 chunk=1024 vram_experts=1022/14336 expert_slots=1022 experts=14336 expert_cache_mib=0 mtp=1 images=0 prefix_cache=1
+empty decode [13.127, 13.088, 13.085, 13.081, 13.089] ttft [1.168, 1.235, 1.235, 1.235, 1.235]
+depth prefill 72.24 cached decode [32.656, 38.206, 38.791]
+parity raw_france 6 32 13.933
+parity chat_australia 27 21 11.734
+parity chat_time_math 30 64 13.377
+parity chat_code_bal 36 64 10.127
+parity dsa_2500_needle 2469 44 11.719
+=== compact-cpu7 build=Compact ram-gib=30.48 extra=--cpu-experts 7 2026-12-19T13:23:32-08:00
+READY 18.9 INFO engine=ncx-serve-0 arch=nemochonk backend=cuda gpus=1 blocks=44 vocab=262144 chunk=1024 vram_experts=1596/14336 expert_slots=1596 experts=14336 expert_cache_mib=0 mtp=0 images=0 prefix_cache=1
+empty decode [28.819, 28.411, 28.506, 28.268, 27.841] ttft [0.83, 0.79, 0.823, 0.829, 0.831]
+depth prefill 67.63 cached decode [29.177, 29.825, 29.389]
+=== compact-spec1 build=Compact ram-gib=30.48 extra=--spec 1 2026-12-19T13:26:55-08:00
+READY 18.3 INFO engine=ncx-serve-0 arch=nemochonk backend=cuda gpus=1 blocks=44 vocab=262144 chunk=1024 vram_experts=1596/14336 expert_slots=1596 experts=14336 expert_cache_mib=0 mtp=0 images=0 prefix_cache=1
+empty decode [15.468, 15.272, 15.266, 15.272, 15.265] ttft [0.779, 0.846, 0.845, 0.845, 0.845]
+depth prefill 67.99 cached decode [28.065, 30.329, 30.396]
+parity raw_france 6 32 14.297
+parity chat_australia 27 26 16.649
+parity chat_time_math 30 64 16.903
+parity chat_code_bal 36 64 16.888
+parity dsa_2500_needle 2469 49 17.959
+2026-12-19T13:31:32-08:00 FREE
+bench fan: OFF
+GPU_OWNER: free 2026-12-19T13:31:32-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+2026-12-19T13:31:52-08:00 QWEN4_CHECK {"error": {"type": "authentication_error", "message": "missing or wrong API key"}}
