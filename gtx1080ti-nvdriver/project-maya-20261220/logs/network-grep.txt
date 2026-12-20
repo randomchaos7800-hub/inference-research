@@ -1,0 +1,1198 @@
+/home/dino/maya/.github/scripts/hf_badges.py:4:import json, sys, urllib.request
+/home/dino/maya/.github/scripts/hf_badges.py:31:    url = f"https://huggingface.co/api/models/{repo}?expand=downloadsAllTime"
+/home/dino/maya/.github/scripts/hf_badges.py:32:    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "maya-badges"}), timeout=60) as r:
+/home/dino/maya/.github/scripts/hf_badges.py:52:    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{t}" height="20" role="img" aria-label="{label}: {value}">'
+/home/dino/maya/chat.py:19:import urllib.request
+/home/dino/maya/chat.py:25:    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+/home/dino/maya/chat.py:26:    with urllib.request.urlopen(req, timeout=3600) as r:
+/home/dino/maya/chat.py:44:    url = f"http://{a.host}:{a.port}/v1/chat/completions"
+/home/dino/maya/docker/build.sh:197:  --label "org.opencontainers.image.source=https://github.com/mw00/project-maya" \
+/home/dino/maya/maya.py:50:     http://127.0.0.1:8080
+/home/dino/maya/maya.py:131:#                                                    the dashboard's and the API's defaults for requests that set none
+/home/dino/maya/maya.py:132:HF = "https://huggingface.co/{repo}/resolve/{revision}/{path}"
+/home/dino/maya/maya.py:744:# thinking level for requests that name none: "auto" - the card names no default effort, so none is set and the
+/home/dino/maya/maya.py:1593:THEROCK_INDEX = "https://repo.amd.com/rocm/whl-multi-arch/"   # AMD's ROCm for Windows: TheRock's pip wheels
+/home/dino/maya/maya.py:1725:             "https://visualstudio.microsoft.com/visual-cpp-build-tools/ with 'Desktop development with C++'")
+/home/dino/maya/maya.py:1747:             f"update AMD's driver (AMD Software: Adrenalin Edition, https://www.amd.com/en/support), restart, and "
+/home/dino/maya/maya.py:1886:                 "(https://github.com/mw00/project-maya/issues)")
+/home/dino/maya/maya.py:1890:                 "(https://github.com/mw00/project-maya/issues)")
+/home/dino/maya/maya.py:2252:    import urllib.error
+/home/dino/maya/maya.py:2253:    import urllib.request
+/home/dino/maya/maya.py:2260:            req = urllib.request.Request(f"http://{host}:{port}/v1/chat/completions", data=body, headers=head)
+/home/dino/maya/maya.py:2261:            with urllib.request.urlopen(req, timeout=max(60.0, end - time.monotonic())) as r:
+/home/dino/maya/maya.py:2266:        except urllib.error.HTTPError as e:
+/home/dino/maya/maya.py:2276:INTEL_ONEAPI_PAGE = "https://www.intel.com/content/www/us/en/developer/tools/oneapi/base-toolkit-download.html"
+/home/dino/maya/maya.py:2484:             "https://visualstudio.microsoft.com/visual-cpp-build-tools/ with 'Desktop development with C++'")
+/home/dino/maya/maya.py:2715:                "https://developer.nvidia.com/cuda-12-8-0-download-archive" +
+/home/dino/maya/maya.py:2720:                "or NVIDIA's cuda-toolkit-12-8 package: https://developer.nvidia.com/cuda-12-8-0-download-archive")
+/home/dino/maya/maya.py:2722:        return "NVIDIA's cuda-toolkit-12-8 (or newer) package: https://developer.nvidia.com/cuda-downloads"
+/home/dino/maya/maya.py:2724:            "https://developer.nvidia.com/cuda-downloads")
+/home/dino/maya/maya.py:3034:             ("install the NVIDIA driver (https://www.nvidia.com/drivers)" if WIN else
+/home/dino/maya/maya.py:3110:                         "https://www.nvidia.com/drivers"))
+/home/dino/maya/maya.py:3118:                             "not installed", "https://visualstudio.microsoft.com/visual-cpp-build-tools/ - in the "
+/home/dino/maya/maya.py:3334:# the models whose engine answers several requests at once (--parallel): GLM-5.3-Flash's, DeepSeek-V4.1-Flash's
+/home/dino/maya/maya.py:5470:    say(f"  Source: https://huggingface.co/{m['repo']}" + (f" (folder {m['folder']}/)" if m["folder"] else "") +
+/home/dino/maya/maya.py:5474:        say(f"  And from https://huggingface.co/{repo}: " + ", ".join(names))
+/home/dino/maya/maya.py:5477:        say(f"  The repo is gated: accept its terms at https://huggingface.co/{m['repo']} with your account; the download "
+/home/dino/maya/maya.py:5520:             f"accept its terms at https://huggingface.co/{m['repo']}, then set HF_TOKEN (a read token from "
+/home/dino/maya/maya.py:5521:             f"https://huggingface.co/settings/tokens) or run `hf auth login`, and run {ME} again")
+/home/dino/maya/maya.py:5569:    import urllib.error
+/home/dino/maya/maya.py:5570:    import urllib.request
+/home/dino/maya/maya.py:5572:    class _Stay(urllib.request.HTTPRedirectHandler):
+/home/dino/maya/maya.py:5575:    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "maya-setup",
+/home/dino/maya/maya.py:5578:        with urllib.request.build_opener(_Stay).open(req, timeout=30) as r:
+/home/dino/maya/maya.py:5580:    except urllib.error.HTTPError as e:
+/home/dino/maya/maya.py:6223:            import urllib.error
+/home/dino/maya/maya.py:6224:            import urllib.request
+/home/dino/maya/maya.py:6226:                with urllib.request.urlopen(url, timeout=60) as resp:
+/home/dino/maya/maya.py:6228:            except urllib.error.HTTPError as e:
+/home/dino/maya/maya.py:6238:                ok(f"refusal ablation: {name} from https://huggingface.co/{repo} (off until you switch it on: the "
+/home/dino/maya/maya.py:6446:        say(f"  The vision encoder's files ({m['download_gb']:.2f} GB) from https://huggingface.co/"
+/home/dino/maya/maya.py:7180:    engine's own settings, half the speed on a two-socket DDR3 PC)."""
+/home/dino/maya/maya.py:8211:        warm, questions, n_doc = CD.requests(cfg, mixed=True)
+/home/dino/maya/maya.py:8828:            "context": ctx, "dashboard": f"http://{here}:{port}/", "api": f"http://{here}:{port}/v1",
+/home/dino/maya/maya.py:8846:    say(f"  Dashboard:        http://{here}:{port}/" if web else "  Dashboard:        off (\"web_ui\": false: the API only)")
+/home/dino/maya/maya.py:8847:    say(f"  API (OpenAI):     http://{here}:{port}/v1        (any model name; the API key: "
+/home/dino/maya/maya.py:8849:    say(f"  API (Anthropic):  http://{here}:{port}/v1/messages")
+/home/dino/maya/maya.py:9379:    import socket
+/home/dino/maya/maya.py:9382:    import urllib.request
+/home/dino/maya/maya.py:9389:        urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2)
+/home/dino/maya/maya.py:9405:    note = f"maya --bench pid {os.getpid()} on {socket.gethostname()} {time.strftime('%Y-%m-%d %H:%M')}"
+/home/dino/maya/maya.py:9441:        base = {"machine": socket.gethostname().split(".")[0], "gpus": gpu_text, "driver": driver,
+/home/dino/maya/maya.py:12295:    import urllib.error
+/home/dino/maya/maya.py:12296:    import urllib.request
+/home/dino/maya/maya.py:12299:        class NoRedirect(urllib.request.HTTPRedirectHandler):
+/home/dino/maya/maya.py:12304:            urllib.request.build_opener(NoRedirect).open(urllib.request.Request(url, method="HEAD"), timeout=20)
+/home/dino/maya/maya.py:12306:        except urllib.error.HTTPError as e:
+/home/dino/maya/maya.py:14294:    if vision:                                         # (pictures: GENI requests, each image's rows at its pad tokens)
+/home/dino/maya/maya.py:14438:    the engine places its rows at the <|image_pad|> tokens with their M-RoPE positions (--vision: GENI requests).  The
+/home/dino/maya/maya.py:14877:    rows in place of the image tokens (GENI requests)."""
+/home/dino/maya/maya.py:15148:            warn(f"--parallel {par}: {ik2_shown(a)} answers several requests at once where every expert stays in "
+/home/dino/maya/maya.py:16784:                         "requests at once (1-8, default 1), kept in the config: they are decoded together, more "
+/home/dino/maya/ref/llama.cpp-qwen4/conversion/qwen.py:509:    see https://github.com/ggml-org/llama.cpp/pull/19468#discussion_r2786394306
+/home/dino/maya/serve/ds41_encoding.py:7:# https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/8108c1f477ea07125394e8be834696f6f9b13cfe/encoding/encoding.py
+/home/dino/maya/serve/fake_dspark_engine.py:5:Single stream (READY 4096 stop): odd-numbered requests emit `DP kept=6 offered=10 ds_kept=4 ds_offered=7 lk_kept=2
+/home/dino/maya/serve/fake_dspark_engine.py:22:requests = 0
+/home/dino/maya/serve/fake_dspark_engine.py:32:    global requests
+/home/dino/maya/serve/fake_dspark_engine.py:42:                requests += 1
+/home/dino/maya/serve/fake_dspark_engine.py:55:    if requests % 2 == 1:
+/home/dino/maya/serve/fake_multi_engine.py:3:serve/test_multi.py: GEN ... rid=<id> <ids> answers with the prompt's ids (each + 1000) one at a time, the requests
+/home/dino/maya/serve/fake_multi_engine.py:6:each, while the requests already running decode a token each between two pieces; one prompt is read at a time (later
+/home/dino/maya/serve/frontend.py:5:  * normalizes OpenAI Chat Completions and Anthropic Messages requests into the chat template's message form,
+/home/dino/maya/serve/frontend.py:308:# ------------------------------------------------------------------------------------------------ requests
+/home/dino/maya/serve/glm_dsa_fake_engine.py:168:        while not controls.empty():                 # a stray STOP between requests
+/home/dino/maya/serve/loop_guard.py:440:# another one's requests gets what it would get without the memo: there is nothing of a conversation in it.  Strings
+/home/dino/maya/serve/loop_guard.py:448:    the cap it becomes `old` and the old one is dropped; a result found in `old` moves to `new`.  So what the requests
+/home/dino/maya/serve/mcp.py:31:import urllib.error
+/home/dino/maya/serve/mcp.py:32:import urllib.request
+/home/dino/maya/serve/mcp.py:84:        self.lock = threading.Lock()                    # the pending requests
+/home/dino/maya/serve/mcp.py:275:            req = urllib.request.Request(self.url, data=json.dumps(msg, ensure_ascii=False).encode("utf-8"),
+/home/dino/maya/serve/mcp.py:277:            with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/serve/mcp.py:295:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/mcp.py:366:            req = urllib.request.Request(self.url, headers=self._headers(), method="DELETE")
+/home/dino/maya/serve/mcp.py:367:            urllib.request.urlopen(req, timeout=3).close()
+/home/dino/maya/serve/mcp_fake_server.py:18:import socketserver
+/home/dino/maya/serve/mcp_fake_server.py:114:        socketserver.TCPServer.server_bind(self)
+/home/dino/maya/serve/mcp_fake_server.py:177:        print(f"listening on http://127.0.0.1:{server.server_address[1]}/mcp", flush=True)
+/home/dino/maya/serve/mixed_gpus.py:22:import socket
+/home/dino/maya/serve/mixed_gpus.py:214:    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+/home/dino/maya/serve/models.py:687:    """The Models page's default for requests that leave `ablate` out: cfg["ablate"]["default"] (off unless set), or
+/home/dino/maya/serve/models.py:778:           # (refusal ablation: the default for requests that leave `ablate` out - ablate_default)
+/home/dino/maya/serve/models.py:978:    # refusal ablation's default (cfg["ablate"]["default"]: requests without `ablate` take it; not an engine setting -
+/home/dino/maya/serve/models.py:1094:        # requests); off keeps the entry as "vision_off", so Images can be switched on again
+/home/dino/maya/serve/qwen4moe_chat.py:135:# ------------------------------------------------------------------------------------------------ requests
+/home/dino/maya/serve/qwen4moe_fake_engine.py:72:ATTRIBUTION = "Qwen4 engine by Peasant Smith / Project Maya - https://github.com/mw00/project-maya"
+/home/dino/maya/serve/qwen4moe_fake_engine.py:378:# ------------------------------------------------------------------------------------------------ requests
+/home/dino/maya/serve/responses.py:195:        raise ValueError("truncation: only disabled is supported; requests are never truncated")
+/home/dino/maya/serve/savings.py:17:Settings > Token usage reads the same requests by day: the "usage" part of the file keeps, per local date, each
+/home/dino/maya/serve/savings.py:49:    # GLM-5.3 (744B, glm-dsa): Z.ai's own, https://docs.z.ai/guides/overview/pricing (read 2026-11-07; its cached
+/home/dino/maya/serve/savings.py:53:    # https://platform.minimax.io/docs/pricing/overview (read 2026-10-27)
+/home/dino/maya/serve/savings.py:55:    # Hy4-flash: Tencent's own (Tencent Cloud TokenHub, USD), https://www.tencentcloud.com/document/product/1300/78937
+/home/dino/maya/serve/savings.py:100:    return {b: {"input": 0, "cached": 0, "output": 0, "requests": 0} for b in BANDS}
+/home/dino/maya/serve/savings.py:145:    return {"read": 0, "cached": 0, "written": 0, "requests": 0}
+/home/dino/maya/serve/savings.py:152:    into["requests"] += int(row[3])
+/home/dino/maya/serve/savings.py:156:    out = {"input": 0, "cached": 0, "output": 0, "requests": 0}
+/home/dino/maya/serve/savings.py:246:                c["requests"] += 1
+/home/dino/maya/serve/server.py:8:Tools from MCP servers (serve/mcp.py, `"mcp_servers"` in the config or --mcp-config) are offered only to requests that
+/home/dino/maya/serve/server.py:41:import socket
+/home/dino/maya/serve/server.py:51:import urllib.request
+/home/dino/maya/serve/server.py:53:import socketserver
+/home/dino/maya/serve/server.py:57:from urllib.parse import parse_qs, unquote, urlsplit
+/home/dino/maya/serve/server.py:325:# logged, a queue that had stopped moving (and requests piling up behind it) was indistinguishable from a busy server.
+/home/dino/maya/serve/server.py:1113:# other requests, so the engine-wide stall check above never fires, and this one waited for a line that no longer came
+/home/dino/maya/serve/server.py:1117:# not busy; the waiting requests an engine admits later print "waits for a context" ... and 900 s is far past any read.
+/home/dino/maya/serve/server.py:1344:        self.multi = 0                   # READY ... multi=<n>: n conversations at once (requests tagged rid=<id>)
+/home/dino/maya/serve/server.py:1641:        with self._routes_lock:                         # requests still waiting on the dead one: it is gone
+/home/dino/maya/serve/server.py:1649:        # request starts any more, the queue filling with requests nothing ever takes: the engine restart was the
+/home/dino/maya/serve/server.py:1670:        runs (#310): requests decoded together finish within a step of each other, and one shared field let a request
+/home/dino/maya/serve/server.py:2121:        """One control line between requests (the GLM engine's VLEND / VRECLAIM) -> its answer line; ValueError on
+/home/dino/maya/serve/server.py:2207:                        # The engine is alive (the other requests' lines reach them), so silence for this rid is this
+/home/dino/maya/serve/server.py:2515:        if source.startswith(("http://", "https://")):
+/home/dino/maya/serve/server.py:2516:            req = urllib.request.Request(source, headers={"User-Agent": "maya"})
+/home/dino/maya/serve/server.py:2517:            with urllib.request.urlopen(req, timeout=60) as r:
+/home/dino/maya/serve/server.py:2842:    # MAYA_PAR_MAX caps the conversations asked of the engine before it starts; the requests beyond it wait in
+/home/dino/maya/serve/server.py:2852:                print("[maya] --parallel %s capped to %d (MAYA_PAR_MAX): the requests beyond it wait in the "
+/home/dino/maya/serve/server.py:2858:HY4_DRAFT_QS = (   # (--drafting auto's trial: requests as in real use - code, an explanation, plain text)
+/home/dino/maya/serve/server.py:2867:    """The requests maya-hy4's --drafting auto times at its first start here (HY4_DRAFT_IDS): HY4_DRAFT_QS in the
+/home/dino/maya/serve/server.py:2890:        tmp.write_text("# maya: requests in the model's chat template, a line each - the answers maya-hy4's "
+/home/dino/maya/serve/server.py:2908:    """The requests maya-ik2 times its --drafting auto on (IK2_DRAFT_IDS): IK2_DRAFT_QS in the
+/home/dino/maya/serve/server.py:2935:        tmp.write_text("# maya: requests in the model's chat template, a line each - the answers maya-ik2's "
+/home/dino/maya/serve/server.py:2948:    """The requests maya-qwen4moe's --drafting auto times at its first start here (MAYA_Q4_DRAFT_IDS): QWEN4_DRAFT_QS
+/home/dino/maya/serve/server.py:2978:        tmp.write_text("# maya: requests in the model's chat template, a line each - the answers maya-qwen4moe's "
+/home/dino/maya/serve/server.py:3057:    # Qwen4-35B-A3B (maya-qwen4moe --drafting auto): the requests its first start measures drafting on - a chat, a
+/home/dino/maya/serve/server.py:3500:        # like "http://127.0.0.1:8090", or "*" for every page.  Empty = no CORS headers at all.
+/home/dino/maya/serve/server.py:3503:        self.active = 0                                 # requests with the engine now (several: READY multi=<n>)
+/home/dino/maya/serve/server.py:3504:        self.current_requests: set[RequestStat] = set()  # the requests decoding now: first token to the end of run()
+/home/dino/maya/serve/server.py:3506:        self.history = collections.deque(maxlen=500)    # the last finished requests, newest last (GET /metrics)
+/home/dino/maya/serve/server.py:3508:        self.totals = {"since": time.time(), "requests": 0, "prompt_tokens": 0, "reused": 0, "output_tokens": 0,
+/home/dino/maya/serve/server.py:3539:        self._engine_start = threading.Lock()            # ensure_engine: one start, also with --parallel's requests
+/home/dino/maya/serve/server.py:3628:        default for requests that leave `ablate` out (the Models page's), and why it is not there."""
+/home/dino/maya/serve/server.py:3833:        earlier request (issue #27) instead of failing every request.  With --parallel several requests hold a place
+/home/dino/maya/serve/server.py:3858:        """End the engine between requests: "unloaded", "not loaded", "busy" (a request is running or waiting, a context
+/home/dino/maya/serve/server.py:3900:            print(f"[maya] the model unloads after {self.idle_unload_s:g} s without requests", flush=True)
+/home/dino/maya/serve/server.py:3945:        flight; new requests get a 503 meanwhile.  A start that fails (the context does not fit) puts the old one back;
+/home/dino/maya/serve/server.py:4103:        import socket
+/home/dino/maya/serve/server.py:4105:            with socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET, socket.SOCK_STREAM) as s:
+/home/dino/maya/serve/server.py:4458:        server looked idle, the requests piled up, and none of them expired."""
+/home/dino/maya/serve/server.py:4494:        """tok/s over the last RATE_WINDOW_S seconds, summed over the requests decoding now.  0.0 while none is.
+/home/dino/maya/serve/server.py:4500:            rate = sum(r.tok_s(now) for r in self.current_requests)
+/home/dino/maya/serve/server.py:4501:            n = sum((r.samples[-1] if r.samples else r.base or (0, 0))[1] for r in self.current_requests)
+/home/dino/maya/serve/server.py:4517:            r = self.latest_request if self.latest_request in self.current_requests else None
+/home/dino/maya/serve/server.py:4525:            reading = self.status.get("busy") and self.latest_request not in self.current_requests
+/home/dino/maya/serve/server.py:4528:    def metrics(self, all_requests=False) -> dict:
+/home/dino/maya/serve/server.py:4529:        """GET /metrics: what the Monitor tab shows - the engine's facts, what it is doing, the last requests, and
+/home/dino/maya/serve/server.py:4534:            answering = self.latest_request in self.current_requests
+/home/dino/maya/serve/server.py:4539:            writing = len(self.current_requests)        # (of the active ones, those past their prompt)
+/home/dino/maya/serve/server.py:4540:            spec_off = bool(self.current_requests) and all(r.spec_off for r in self.current_requests)
+/home/dino/maya/serve/server.py:4585:                "requests": hist[::-1][:None if all_requests else 12],
+/home/dino/maya/serve/server.py:4586:                "requests_kept": len(hist), "totals": totals, "loop_guard": guard, "hardware": hw,
+/home/dino/maya/serve/server.py:4607:                 "draft_rounds": "DSpark draft calls in the current decode interval (all requests with parallel serving)",
+/home/dino/maya/serve/server.py:4640:        metric names (llamacpp:*) so its dashboards work unchanged; the requests and the engine's expert tiers as
+/home/dino/maya/serve/server.py:4659:            ("llamacpp:requests_processing", "gauge", "Requests running", max(active, int(bool(s.get("busy"))))),
+/home/dino/maya/serve/server.py:4660:            ("llamacpp:requests_deferred", "gauge", "Requests waiting their turn", s.get("queued") or 0),
+/home/dino/maya/serve/server.py:4661:            ("maya:requests_total", "counter", "Requests finished", t["requests"]),
+/home/dino/maya/serve/server.py:4728:        places = max(1, int(getattr(self.engine, "multi", 0) or 0))   # requests the engine answers at once
+/home/dino/maya/serve/server.py:4754:            "activity": {"requests": totals["requests"] + max(int(busy), active),
+/home/dino/maya/serve/server.py:4860:                # (Text requests, and Mini: as before.)
+/home/dino/maya/serve/server.py:4958:            # same FIFO as the requests.
+/home/dino/maya/serve/server.py:5038:                                      f"({len(ids)} tokens) leaves no room to answer in the context; requests are "
+/home/dino/maya/serve/server.py:5044:                                      f"({len(ids)} tokens) + max tokens ({max_new}) exceeds the context; requests "
+/home/dino/maya/serve/server.py:5138:                self.current_requests.add(stat)
+/home/dino/maya/serve/server.py:5158:            r = self.latest_request if self.latest_request in self.current_requests else None
+/home/dino/maya/serve/server.py:6435:                self.current_requests.discard(stat)
+/home/dino/maya/serve/server.py:6476:                    t["requests"] += 1
+/home/dino/maya/serve/server.py:6827:    at its first write - queued requests nobody waited for any more piled up for hours, and each then ran its whole
+/home/dino/maya/serve/server.py:6833:    import socket
+/home/dino/maya/serve/server.py:6841:                if ready and conn.recv(1, socket.MSG_PEEK) == b"":
+/home/dino/maya/serve/server.py:7166:    """Seconds one socket read or write may wait (a client that sends half a request and nothing more must not hold a
+/home/dino/maya/serve/server.py:7205:    """The config's "cors_origins": a list of page origins such as "http://127.0.0.1:8090" (or ["*"]) -> the list
+/home/dino/maya/serve/server.py:7210:        raise ValueError('"cors_origins" must be a list of origins like "http://127.0.0.1:8090" (or ["*"])')
+/home/dino/maya/serve/server.py:7834:                    # the last 12 requests; `?requests=all` every one kept (the Monitor's "Show all", issue #35)
+/home/dino/maya/serve/server.py:7835:                    self._json(200, svc.metrics(all_requests="requests=all" in self.path))
+/home/dino/maya/serve/server.py:7951:                    answering = svc.latest_request in svc.current_requests
+/home/dino/maya/serve/server.py:8007:            self._json(403, {"error": {"type": "permission_error", "message": "requests from other web pages are "
+/home/dino/maya/serve/server.py:8178:                # every clause above and socketserver closed the socket with no answer at all - and a client that gets
+/home/dino/maya/serve/server.py:8211:            # and the model's default for requests that leave `ablate` out (the Models page's)
+/home/dino/maya/serve/server.py:8355:                import socket
+/home/dino/maya/serve/server.py:8356:                self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+/home/dino/maya/serve/server.py:8622:    # On Windows SO_REUSEADDR lets a second server bind a port that is already serving, and requests then land on
+/home/dino/maya/serve/server.py:8625:    # socketserver listens with a backlog of 5: an agent or a load of clients opening 30-40 connections at once got
+/home/dino/maya/serve/server.py:8626:    # "connection reset by peer" on the first ones (Strata 0.1.41); the requests wait in the server's queue instead
+/home/dino/maya/serve/server.py:8631:        # http.server's own bind asks the resolver for the bound address's host name (socket.getfqdn) - nothing here uses
+/home/dino/maya/serve/server.py:8633:        socketserver.TCPServer.server_bind(self)
+/home/dino/maya/serve/server.py:8641:                # the hardware sampler behind /metrics ends with its server's socket: each server closed with its
+/home/dino/maya/serve/server.py:8643:                # ever. (main()'s stop does not close the socket: the stall watchdog reads the sampler while the
+/home/dino/maya/serve/server.py:8716:    import socket
+/home/dino/maya/serve/server.py:8719:        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+/home/dino/maya/serve/server.py:8725:        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+/home/dino/maya/serve/server.py:8887:                                 "false (the default for requests that leave it out, when the engine has the vector)")
+/home/dino/maya/serve/server.py:8889:        elif key == "ablate":   # (the Models page's refusal-ablation default: requests without `ablate` take it)
+/home/dino/maya/serve/server.py:8892:                                 "ablation default for requests that leave it out, when the model has a direction)")
+/home/dino/maya/serve/server.py:9161:                    help="the mock engine's answer (default: a short greeting); given more than once, requests get "
+/home/dino/maya/serve/server.py:9170:                    help='unload the model after this many seconds without requests, so other programs can use the GPU '
+/home/dino/maya/serve/server.py:9498:    print(f"ready: http://{here}:{a.port}/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, "
+/home/dino/maya/serve/server.py:9502:        print(f"       open http://{here}:{a.port}/ in a browser to chat; close this window to stop the model", flush=True)
+/home/dino/maya/serve/server.py:9507:            print(f"       from other devices: http://{ip}:{a.port}/   (API: http://{ip}:{a.port}/v1)" if svc.web_ui else
+/home/dino/maya/serve/server.py:9508:                  f"       from other devices: http://{ip}:{a.port}/v1", flush=True)
+/home/dino/maya/serve/server.py:9510:            print("       from other devices: http://<this PC's IP address>:" + str(a.port) + ("/" if svc.web_ui else
+/home/dino/maya/serve/server.py:9522:        webbrowser.open(f"http://{'127.0.0.1' if a.host in ('0.0.0.0', '') else a.host}:{a.port}/")
+/home/dino/maya/serve/telemetry.py:98:                    # (it ended between two requests - with no call open: how it ended says why)
+/home/dino/maya/serve/telemetry.py:1474:# thermistor near the socket, not the die).  acpitz is only a fallback: an ACPI thermal zone is not always the CPU's.
+/home/dino/maya/serve/test_attach.py:18:import urllib.error
+/home/dino/maya/serve/test_attach.py:19:import urllib.request
+/home/dino/maya/serve/test_attach.py:32:W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+/home/dino/maya/serve/test_attach.py:33:R = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+/home/dino/maya/serve/test_attach.py:34:REL = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"'
+/home/dino/maya/serve/test_attach.py:62:        "xl/workbook.xml": f'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" {R}>'
+/home/dino/maya/serve/test_attach.py:66:        "xl/sharedStrings.xml": '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+/home/dino/maya/serve/test_attach.py:68:        "xl/worksheets/sheet1.xml": '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+/home/dino/maya/serve/test_attach.py:76:    slide = ('<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+/home/dino/maya/serve/test_attach.py:77:             'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree><p:sp><p:txBody>'
+/home/dino/maya/serve/test_attach.py:82:        "ppt/presentation.xml": f'<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+/home/dino/maya/serve/test_attach.py:359:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_attach.py:366:        r = urllib.request.Request(self.base + path, method="POST", headers=headers, data=body)
+/home/dino/maya/serve/test_attach.py:368:            with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_attach.py:370:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_attach.py:381:        s, j = self.call("/attach", b"hi", {"Content-Type": "application/octet-stream", "Origin": "http://evil.example"})
+/home/dino/maya/serve/test_attach.py:389:        with urllib.request.urlopen(self.base + "/health", timeout=30) as resp:
+/home/dino/maya/serve/test_dashboard.py:16:import urllib.error
+/home/dino/maya/serve/test_dashboard.py:17:import urllib.request
+/home/dino/maya/serve/test_dashboard.py:40:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_dashboard.py:50:        r = urllib.request.Request(self.base + path, method=method, headers=h,
+/home/dino/maya/serve/test_dashboard.py:53:            with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_dashboard.py:56:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_dashboard.py:186:    def test_requests_carry_the_drafts_offered_and_kept(self):
+/home/dino/maya/serve/test_dashboard.py:190:        row = json.loads(self.req("GET", "/metrics")[2])["requests"][0]
+/home/dino/maya/serve/test_dashboard.py:211:        s, _, _ = self.req("POST", "/api/context", {"max_context": 65536}, {"Origin": "http://evil.example"})
+/home/dino/maya/serve/test_dashboard.py:213:        r = urllib.request.Request(self.base + "/api/context", method="POST", data=b"max_context=65536",
+/home/dino/maya/serve/test_dashboard.py:215:        with self.assertRaises(urllib.error.HTTPError) as cm:
+/home/dino/maya/serve/test_dashboard.py:216:            urllib.request.urlopen(r, timeout=10)
+/home/dino/maya/serve/test_dashboard.py:277:            rows.append(json.loads(self.req("GET", "/metrics")[2])["requests"][0])
+/home/dino/maya/serve/test_dashboard.py:300:            svc.current_requests.add(r)
+/home/dino/maya/serve/test_dashboard.py:316:                svc.current_requests.discard(r)
+/home/dino/maya/serve/test_dashboard.py:318:    def test_requests_record_their_api(self):
+/home/dino/maya/serve/test_dashboard.py:321:        self.assertEqual(json.loads(b)["requests"][0]["api"], "openai")
+/home/dino/maya/serve/test_dashboard.py:340:        import socket
+/home/dino/maya/serve/test_dashboard.py:341:        with socket.socket() as s:
+/home/dino/maya/serve/test_dashboard.py:357:        import socket
+/home/dino/maya/serve/test_dashboard.py:358:        busy = socket.socket()
+/home/dino/maya/serve/test_dashboard.py:367:        s, _, _ = self.req("POST", "/api/port", {"port": self.free_port()}, {"Origin": "http://elsewhere.example"})
+/home/dino/maya/serve/test_dashboard.py:787:globalThis.location = {href: "http://x/", hash: "", search: "", pathname: "/"};
+/home/dino/maya/serve/test_dashboard.py:943:  none: v({engine: eng([]), live: {state: "idle"}, requests: []}),
+/home/dino/maya/serve/test_dashboard.py:944:  noneLive: v({engine: eng([]), live: live({}), tiers: stat({draft_acc: 0, draft_off: 0}), requests: []}),
+/home/dino/maya/serve/test_dashboard.py:945:  specOne: v({engine: eng(["MTP"]), live: live({spec_off: true}), tiers: stat({draft_acc: 0, draft_off: 0}), requests: []}),
+/home/dino/maya/serve/test_dashboard.py:946:  lastSpecOne: v({engine: eng(["MTP"]), live: {state: "idle"}, requests: [{spec_off: true, drafts_offered: 0, drafts_accepted: 0}]}),
+/home/dino/maya/serve/test_dashboard.py:947:  idleNever: v({engine: eng(["MTP"]), live: {state: "idle"}, requests: []}),
+/home/dino/maya/serve/test_dashboard.py:948:  idleZero: v({engine: eng(["MTP"]), live: {state: "idle"}, requests: [{drafts_offered: 0, drafts_accepted: 0}]}),
+/home/dino/maya/serve/test_dashboard.py:949:  idleNull: v({engine: eng(["DFlash2"]), live: {state: "idle"}, requests: [{drafts_offered: null, drafts_accepted: null}]}),
+/home/dino/maya/serve/test_dashboard.py:950:  liveNone: v({engine: eng(["MTP"]), live: live({}), tiers: stat({draft_acc: 0, draft_off: 0}), requests: []}),
+/home/dino/maya/serve/test_dashboard.py:951:  liveNoKeys: v({engine: eng(["Lookup"]), live: live({}), tiers: stat({vram_hit: 1}), requests: []}),
+/home/dino/maya/serve/test_dashboard.py:952:  liveOld: v({engine: eng(["MTP"]), live: live({elapsed_s: 5}), tiers: {now: {time: now - 100, draft_acc: 9, draft_off: 10}}, requests: []}),
+/home/dino/maya/serve/test_dashboard.py:953:  beforeThis: v({engine: eng(["MTP"]), live: live({elapsed_s: 2}), tiers: {now: {time: now - 20, draft_acc: 9, draft_off: 10}}, requests: []}),
+/home/dino/maya/serve/test_dashboard.py:954:  live: v({engine: eng(["MTP"]), live: live({}), tiers: stat({draft_acc: 124, draft_off: 200}), requests: []}),
+/home/dino/maya/serve/test_dashboard.py:955:  liveAllKept: v({engine: eng(["DSpark", "Lookup"]), live: live({}), tiers: stat({draft_acc: 50, draft_off: 50}), requests: []}),
+/home/dino/maya/serve/test_dashboard.py:956:  liveRatio: v({engine: eng(["DSpark"]), live: live({}), tiers: stat({drafts: 0.5}), requests: []}),
+/home/dino/maya/serve/test_dashboard.py:957:  zeroKept: v({engine: eng(["MTP"]), live: live({}), tiers: stat({draft_acc: 0, draft_off: 40}), requests: []}),
+/home/dino/maya/serve/test_dashboard.py:958:  last: v({engine: eng(["MTP"]), live: {state: "idle"}, requests: [{drafts_offered: 1200, drafts_accepted: 600}]}),
+/home/dino/maya/serve/test_dashboard.py:959:  oldServer: v({engine: {}, live: {state: "idle"}, requests: []}),
+/home/dino/maya/serve/test_dashboard.py:1372:                                               "https://github.com/mw00/project-maya")   # (its licence's notice)
+/home/dino/maya/serve/test_dashboard.py:1374:                                          "https://github.com/mw00/project-maya")
+/home/dino/maya/serve/test_ds41_conformance.py:692:        image_b = {"type": "image", "source": {"type": "url", "url": "https://example.test/b.png"}}
+/home/dino/maya/serve/test_ds41_conformance.py:703:        self.assertEqual(deepseek_images(messages), ["data:image/png;base64,YQ==", "https://example.test/b.png"])
+/home/dino/maya/serve/test_dspark_dp.py:15:import urllib.request
+/home/dino/maya/serve/test_dspark_dp.py:42:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_dspark_dp.py:50:        with urllib.request.urlopen(self.base + path, timeout=15) as r:
+/home/dino/maya/serve/test_dspark_dp.py:54:        req = urllib.request.Request(self.base + "/v1/chat/completions", data=BODY,
+/home/dino/maya/serve/test_dspark_dp.py:56:        with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_dspark_dp.py:66:        row = m["requests"][0]
+/home/dino/maya/serve/test_dspark_dp.py:79:        row = m["requests"][0]
+/home/dino/maya/serve/test_engine_contract.py:211:    # ---------------------------------------------------------------- requests
+/home/dino/maya/serve/test_fair.py:155:        while self.svc.latest_request not in self.svc.current_requests:
+/home/dino/maya/serve/test_fair.py:213:        while self.svc.latest_request not in self.svc.current_requests:
+/home/dino/maya/serve/test_glm_dsa_api.py:30:import urllib.error
+/home/dino/maya/serve/test_glm_dsa_api.py:31:import urllib.request
+/home/dino/maya/serve/test_glm_dsa_api.py:79:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_glm_dsa_api.py:83:        """The next requests' answers, as GLM-5.3 writes them: each ends its turn (<|observation|> after a call)."""
+/home/dino/maya/serve/test_glm_dsa_api.py:90:        return urllib.request.Request(self.base + path, data=data, method=method,
+/home/dino/maya/serve/test_glm_dsa_api.py:95:            with urllib.request.urlopen(self.request(path, body), timeout=60) as r:
+/home/dino/maya/serve/test_glm_dsa_api.py:97:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_glm_dsa_api.py:102:        with urllib.request.urlopen(self.request(path), timeout=60) as r:
+/home/dino/maya/serve/test_glm_dsa_api.py:108:        with urllib.request.urlopen(self.request(path, {**body, "stream": True}), timeout=60) as r:
+/home/dino/maya/serve/test_glm_dsa_api.py:568:        last = m["requests"][0]
+/home/dino/maya/serve/test_glm_dsa_models.py:365:globalThis.location = {href: "http://x/", hash: "", search: "", pathname: "/"};
+/home/dino/maya/serve/test_glm_dsa_serve.py:18:import socket
+/home/dino/maya/serve/test_glm_dsa_serve.py:26:import urllib.error
+/home/dino/maya/serve/test_glm_dsa_serve.py:27:import urllib.request
+/home/dino/maya/serve/test_glm_dsa_serve.py:113:    with socket.socket() as s:
+/home/dino/maya/serve/test_glm_dsa_serve.py:119:    req = urllib.request.Request(base + path, data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_glm_dsa_serve.py:122:        with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/serve/test_glm_dsa_serve.py:124:    except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_glm_dsa_serve.py:252:                text, ok = self.read_until(proc, "ready: http://")
+/home/dino/maya/serve/test_glm_dsa_serve.py:259:                code, body = post(f"http://127.0.0.1:{port}", "/v1/chat/completions",
+/home/dino/maya/serve/test_glm_dsa_serve.py:276:                text, ok = self.read_until(proc, "ready: http://")
+/home/dino/maya/serve/test_glm_dsa_serve.py:282:                with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=30) as r:
+/home/dino/maya/serve/test_glm_dsa_serve.py:301:        cls.base_flash = f"http://127.0.0.1:{cls.httpd_flash.server_address[1]}"
+/home/dino/maya/serve/test_glm_dsa_serve.py:303:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_glm_dsa_serve.py:559:            base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_glm_dsa_serve.py:601:globalThis.location = {origin: "http://x", href: "http://x/", search: "", hash: ""};
+/home/dino/maya/serve/test_glm_dsa_serve.py:633:                with urllib.request.urlopen(f"http://127.0.0.1:{httpd.server_address[1]}/health", timeout=30) as r:
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:36:import urllib.error
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:37:import urllib.request
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:200:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:219:        return urllib.request.Request(self.base + path, data=data, method=method,
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:224:            with urllib.request.urlopen(self.request(path, body), timeout=60) as r:
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:226:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:231:        with urllib.request.urlopen(self.request(path), timeout=60) as r:
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:379:    def test_several_requests_at_once_keep_their_own_levels(self):
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:512:globalThis.location = {origin: "http://x", href: "http://x/", search: "", hash: ""};
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:544:globalThis.location = {origin: "http://x", href: "http://x/", search: "", hash: ""};
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:645:            if "ready: http://" in line:
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:646:                return f"http://127.0.0.1:{port}", "".join(out), p
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:660:        req = urllib.request.Request(base + path, data=None if body is None else json.dumps(body).encode(),
+/home/dino/maya/serve/test_glm_dsa_think_budget.py:662:        with urllib.request.urlopen(req, timeout=60) as r:
+/home/dino/maya/serve/test_glm_dsa_tune.py:15:import urllib.request
+/home/dino/maya/serve/test_glm_dsa_tune.py:101:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_glm_dsa_tune.py:109:        req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_glm_dsa_tune.py:111:        with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_hy4_frontend.py:19:import urllib.error
+/home/dino/maya/serve/test_hy4_frontend.py:20:import urllib.request
+/home/dino/maya/serve/test_hy4_frontend.py:435:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_hy4_frontend.py:443:        req = urllib.request.Request(self.base + path, data=None if body is None else json.dumps(body).encode(),
+/home/dino/maya/serve/test_hy4_frontend.py:446:            with urllib.request.urlopen(req, timeout=60) as r:
+/home/dino/maya/serve/test_hy4_frontend.py:448:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_inkling2_frontend.py:21:import urllib.error
+/home/dino/maya/serve/test_inkling2_frontend.py:22:import urllib.request
+/home/dino/maya/serve/test_inkling2_frontend.py:389:    answer.  Text requests, and pictures with thinking on, are as before."""
+/home/dino/maya/serve/test_inkling2_frontend.py:447:    def test_text_requests_as_before(self):
+/home/dino/maya/serve/test_inkling2_frontend.py:499:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_inkling2_frontend.py:506:        req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_inkling2_frontend.py:509:            with urllib.request.urlopen(req, timeout=60) as r:
+/home/dino/maya/serve/test_inkling2_frontend.py:511:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_inkling2_frontend.py:653:        req = urllib.request.Request(f"http://127.0.0.1:{self.httpd.server_address[1]}{path}",
+/home/dino/maya/serve/test_inkling2_frontend.py:655:        with urllib.request.urlopen(req, timeout=60) as r:
+/home/dino/maya/serve/test_inkling2_nothink.py:19:import urllib.error
+/home/dino/maya/serve/test_inkling2_nothink.py:20:import urllib.request
+/home/dino/maya/serve/test_inkling2_nothink.py:298:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_inkling2_nothink.py:301:        req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_inkling2_nothink.py:304:            with urllib.request.urlopen(req, timeout=60) as r:
+/home/dino/maya/serve/test_inkling2_nothink.py:306:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_logprobs.py:16:import urllib.error
+/home/dino/maya/serve/test_logprobs.py:17:import urllib.request
+/home/dino/maya/serve/test_logprobs.py:169:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_logprobs.py:176:        req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_logprobs.py:179:            with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_logprobs.py:182:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_logprobs.py:309:        req = urllib.request.Request(self.base + "/v1/responses", data=json.dumps(
+/home/dino/maya/serve/test_logprobs.py:312:        with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_loop_guard.py:17:import urllib.request
+/home/dino/maya/serve/test_loop_guard.py:487:        self.assertEqual(len(m["requests"][0]["loop_guard"]), 1)
+/home/dino/maya/serve/test_loop_guard.py:488:        self.assertIn(f"a {period}-token block", m["requests"][0]["loop_guard"][0])
+/home/dino/maya/serve/test_loop_guard.py:628:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_loop_guard.py:637:        req = urllib.request.Request(self.base + "/v1/chat/completions", data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_loop_guard.py:639:        with urllib.request.urlopen(req, timeout=60) as r:
+/home/dino/maya/serve/test_loop_guard.py:1097:        # #925's rule over Anthropic requests: a user turn of tool_result blocks (text beside them or not) is a tool
+/home/dino/maya/serve/test_loop_guard.py:1298:        row = svc.metrics()["requests"][0]
+/home/dino/maya/serve/test_loop_guard.py:1318:        row = svc.metrics()["requests"][0]
+/home/dino/maya/serve/test_mcp.py:15:import urllib.error
+/home/dino/maya/serve/test_mcp.py:16:import urllib.request
+/home/dino/maya/serve/test_mcp.py:177:        url = f"http://127.0.0.1:{cls.httpd.server_address[1]}/mcp"
+/home/dino/maya/serve/test_mcp.py:178:        cls.hub = McpHub({"web": {"url": url}, "down": {"url": "http://127.0.0.1:9/mcp"}}, {"timeout_s": 1.5})
+/home/dino/maya/serve/test_mcp.py:208:            Path(path).write_text(json.dumps({"mcpServers": {"b": {"url": "http://x/mcp"}, "a": stdio()}}),
+/home/dino/maya/serve/test_mcp.py:223:                    {"mcp_servers": ["x"]}, {"mcpServers": {"x": {"url": "http://a", "type": "sse"}}},
+/home/dino/maya/serve/test_mcp.py:235:    answers with its result; plain API requests never see the MCP tools."""
+/home/dino/maya/serve/test_mcp.py:260:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_mcp.py:264:        req = urllib.request.Request(self.base + "/v1/chat/completions", data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_mcp.py:267:            with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_mcp.py:270:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_mcp.py:309:    def test_plain_requests_get_no_mcp_tools(self):
+/home/dino/maya/serve/test_mcp.py:388:        req = urllib.request.Request(self.base + "/v1/chat/completions", data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_mcp.py:390:        r = urllib.request.urlopen(req, timeout=30)
+/home/dino/maya/serve/test_mcp.py:406:        req = urllib.request.Request(self.base + "/v1/chat/completions", data=json.dumps(
+/home/dino/maya/serve/test_mcp.py:409:        with self.assertRaises(urllib.error.HTTPError) as ctx:
+/home/dino/maya/serve/test_mcp.py:410:            urllib.request.urlopen(req, timeout=10)
+/home/dino/maya/serve/test_mcp.py:412:        code, _ = self.post({"strata_mcp": True}, {"Origin": "http://evil.example"})
+/home/dino/maya/serve/test_mcp.py:416:        code, _ = self.post({"strata_mcp": True}, {"Origin": "http://" + host})
+/home/dino/maya/serve/test_mcp.py:421:        with urllib.request.urlopen(self.base + "/mcp", timeout=10) as r:
+/home/dino/maya/serve/test_mcp.py:432:        with self.assertRaises(urllib.error.HTTPError):
+/home/dino/maya/serve/test_mcp.py:433:            urllib.request.urlopen(self.base + "/mcp", timeout=10)
+/home/dino/maya/serve/test_mcp.py:443:            base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_mcp.py:444:            with urllib.request.urlopen(base + "/mcp", timeout=10) as r:
+/home/dino/maya/serve/test_mcp.py:446:            req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(
+/home/dino/maya/serve/test_mcp.py:449:            with urllib.request.urlopen(req, timeout=10) as r:
+/home/dino/maya/serve/test_minimax_frontend.py:155:def requests():
+/home/dino/maya/serve/test_minimax_frontend.py:173:        for name, msgs, tools in requests():
+/home/dino/maya/serve/test_minimax_frontend.py:187:        for name, msgs, tools in requests():
+/home/dino/maya/serve/test_model_api.py:16:import urllib.error
+/home/dino/maya/serve/test_model_api.py:17:import urllib.request
+/home/dino/maya/serve/test_model_api.py:36:    def test_requests_translate(self):
+/home/dino/maya/serve/test_model_api.py:82:        r = urllib.request.Request(self.base + path, method=method, headers=h,
+/home/dino/maya/serve/test_model_api.py:85:            with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_model_api.py:87:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_models.py:17:import urllib.error
+/home/dino/maya/serve/test_models.py:18:import urllib.request
+/home/dino/maya/serve/test_models.py:1242:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_models.py:1256:        r = urllib.request.Request(self.base + path, method=method, headers=h,
+/home/dino/maya/serve/test_models.py:1259:            with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_models.py:1261:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_models.py:1371:        s, _ = self.req("POST", "/api/models/switch", {"file": self.other.name}, {"Origin": "http://elsewhere.example"})
+/home/dino/maya/serve/test_models.py:1389:                        {"Origin": "http://elsewhere.example"})
+/home/dino/maya/serve/test_models.py:1673:                        {"Origin": "http://elsewhere.example"})
+/home/dino/maya/serve/test_models.py:1743:            s, _ = self.req("POST", "/api/models/leftovers", {"path": item["path"]}, {"Origin": "http://elsewhere.example"})
+/home/dino/maya/serve/test_multi.py:48:    def test_concurrent_requests_each_get_their_own_tokens(self):
+/home/dino/maya/serve/test_multi.py:145:        """restart() rebuilt the rid counter (from 1) and the routing table while the old engine's requests were still
+/home/dino/maya/serve/test_multi.py:193:    """MAYA_GLM_PREFILL_INTERLEAVE's lines: a new prompt's PP lines come between the running requests' T lines."""
+/home/dino/maya/serve/test_multi.py:206:    def test_running_requests_decode_while_a_prompt_is_read(self):
+/home/dino/maya/serve/test_multi.py:273:    def test_n_requests_hold_n_places_and_a_whole_waits_for_all(self):
+/home/dino/maya/serve/test_multi.py:314:# and no request started any more, the queue filling with requests nothing ever took).  Written as a script here so
+/home/dino/maya/serve/test_nemochonk_frontend.py:339:        # Even at a small max_context (4096), uncapped requests (no client max_tokens) stay untouched
+/home/dino/maya/serve/test_pdf.py:15:import urllib.error
+/home/dino/maya/serve/test_pdf.py:16:import urllib.request
+/home/dino/maya/serve/test_pdf.py:149:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_pdf.py:156:        r = urllib.request.Request(self.base + "/pdf", method="POST",
+/home/dino/maya/serve/test_pdf.py:159:            with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_pdf.py:161:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_qwen4_tokenizer_load.py:24:import socket
+/home/dino/maya/serve/test_qwen4_tokenizer_load.py:31:import urllib.request
+/home/dino/maya/serve/test_qwen4_tokenizer_load.py:72:    with socket.socket() as s:
+/home/dino/maya/serve/test_qwen4_tokenizer_load.py:78:    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=json.dumps(body).encode("utf-8"),
+/home/dino/maya/serve/test_qwen4_tokenizer_load.py:80:    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))    # (never a proxy for 127.0.0.1)
+/home/dino/maya/serve/test_qwen4_tokenizer_load.py:148:        srv.wait_for("ready: http://")
+/home/dino/maya/serve/test_qwen4moe_api.py:42:import urllib.error
+/home/dino/maya/serve/test_qwen4moe_api.py:43:import urllib.request
+/home/dino/maya/serve/test_qwen4moe_api.py:157:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_qwen4moe_api.py:182:# ------------------------------------------------------------------------------------------------ requests
+/home/dino/maya/serve/test_qwen4moe_api.py:455:        req = urllib.request.Request(W.base + path, data=data, method=method,
+/home/dino/maya/serve/test_qwen4moe_api.py:458:            with urllib.request.urlopen(req, timeout=60) as r:
+/home/dino/maya/serve/test_qwen4moe_api.py:460:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_qwen4moe_api.py:1094:    def test_the_figures_after_a_loop_are_the_requests(self):
+/home/dino/maya/serve/test_qwen4moe_api_engine.py:39:import urllib.error
+/home/dino/maya/serve/test_qwen4moe_api_engine.py:40:import urllib.request
+/home/dino/maya/serve/test_qwen4moe_api_engine.py:160:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_qwen4moe_api_engine.py:282:        req = urllib.request.Request(W.base + path, data=json.dumps(body).encode("utf-8"), method="POST",
+/home/dino/maya/serve/test_qwen4moe_api_engine.py:285:            with urllib.request.urlopen(req, timeout=300) as r:
+/home/dino/maya/serve/test_qwen4moe_api_engine.py:287:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_qwen4moe_cli.py:161:                                   "https://github.com/mw00/project-maya",
+/home/dino/maya/serve/test_qwen4moe_contract.py:396:        """QUIT to another engine between requests: exit code 0."""
+/home/dino/maya/serve/test_qwen4moe_contract.py:691:    # ---------------------------------------------------------------- requests (D4-D8)
+/home/dino/maya/serve/test_qwen4moe_contract.py:821:        self.assertEqual(self.quiet(0.5), [], "an answer to a control line sent between requests")
+/home/dino/maya/serve/test_qwen4moe_contract.py:916:    def test_18_bad_requests(self):
+/home/dino/maya/serve/test_qwen4moe_contract.py:961:        """11.21 [D11] VLEND, VRECLAIM and an unknown command between requests: ERR alone; the engine answers on."""
+/home/dino/maya/serve/test_qwen4moe_contract.py:1039:        self.assertEqual(again["T"], want["T"], "the prompt read in two requests wrote other tokens than one read")
+/home/dino/maya/serve/test_qwen4moe_contract.py:1179:                                   "https://github.com/mw00/project-maya",
+/home/dino/maya/serve/test_qwen4moe_contract.py:1206:        not taken back, while the same requests with reuse on do take it back."""
+/home/dino/maya/serve/test_qwen4moe_contract.py:1231:        # and with kept conversations: a cold start must not take one back either, while the same requests with
+/home/dino/maya/serve/test_qwen4moe_frontend.py:35:import urllib.error
+/home/dino/maya/serve/test_qwen4moe_frontend.py:36:import urllib.request
+/home/dino/maya/serve/test_qwen4moe_frontend.py:267:                                                       ("image", "https://example.com/b.png")])
+/home/dino/maya/serve/test_qwen4moe_frontend.py:271:    def test_goldens_without_a_generation_prompt_are_the_requests_history(self):
+/home/dino/maya/serve/test_qwen4moe_frontend.py:1026:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_qwen4moe_frontend.py:1037:        req = urllib.request.Request(self.base + path, data=None if body is None else json.dumps(body).encode(),
+/home/dino/maya/serve/test_qwen4moe_frontend.py:1040:            with urllib.request.urlopen(req, timeout=60) as r:
+/home/dino/maya/serve/test_qwen4moe_frontend.py:1042:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_qwen4moe_multi.py:182:        """The lines of `want` tagged requests, by rid, read until their DONEs. after(rid, head, reply) runs after
+/home/dino/maya/serve/test_qwen4moe_multi.py:190:                self.fail(f"{dones} of {want} requests answered within {timeout:.0f} s: {got}")
+/home/dino/maya/serve/test_qwen4moe_multi.py:387:        """QUIT with several requests in flight: each DONE cancel, exit code 0."""
+/home/dino/maya/serve/test_responses.py:13:import urllib.error
+/home/dino/maya/serve/test_responses.py:14:import urllib.request
+/home/dino/maya/serve/test_responses.py:51:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_responses.py:63:        req = urllib.request.Request(self.base + path, data=data,
+/home/dino/maya/serve/test_responses.py:66:            return urllib.request.urlopen(req, timeout=10)
+/home/dino/maya/serve/test_responses.py:67:        except urllib.error.HTTPError as exc:
+/home/dino/maya/serve/test_responses.py:206:    def test_invalid_and_unsupported_requests_fail_before_generation(self):
+/home/dino/maya/serve/test_responses.py:234:        self.svc.cors_origins = ["https://example.test"]
+/home/dino/maya/serve/test_responses.py:237:        headers = {"Authorization": "Bearer secret", "Origin": "https://example.test"}
+/home/dino/maya/serve/test_responses.py:240:            self.assertEqual(response.headers["Access-Control-Allow-Origin"], "https://example.test")
+/home/dino/maya/serve/test_responses.py:447:        self.svc.cors_origins = ["https://example.test"]
+/home/dino/maya/serve/test_responses.py:448:        with self.request(path=path, method="OPTIONS", headers={"Origin": "https://example.test",
+/home/dino/maya/serve/test_responses_schema.py:69:        schemas = [{**SCHEMA, "$ref": "https://example.test/schema"},
+/home/dino/maya/serve/test_savings.py:15:import urllib.error
+/home/dino/maya/serve/test_savings.py:16:import urllib.request
+/home/dino/maya/serve/test_savings.py:85:        self.assertEqual(r["models"][1]["tokens"], {"input": 1_100_000, "cached": 900_000, "output": 500_000, "requests": 2})
+/home/dino/maya/serve/test_savings.py:166:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_savings.py:176:        r = urllib.request.Request(self.base + path, method=method, headers=h,
+/home/dino/maya/serve/test_savings.py:179:            with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_savings.py:181:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_savings.py:190:        self.assertEqual((t["requests"], t["input"], t["output"]),
+/home/dino/maya/serve/test_savings.py:206:                        {"Origin": "http://elsewhere.example"})
+/home/dino/maya/serve/test_savings.py:213:        s, _ = self.req("POST", "/api/savings/reset", {}, {"Origin": "http://elsewhere.example"})
+/home/dino/maya/serve/test_server.py:18:import urllib.error
+/home/dino/maya/serve/test_server.py:19:import urllib.parse
+/home/dino/maya/serve/test_server.py:20:import urllib.request
+/home/dino/maya/serve/test_server.py:79:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:151:    def test_reserve_from_run_config_reaches_http_requests(self):
+/home/dino/maya/serve/test_server.py:166:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:174:        req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_server.py:177:            with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:179:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_server.py:274:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:575:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:583:        req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_server.py:586:            with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:588:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_server.py:895:    code: 400/422/2xx means the route exists, 404/405 means it does not, anything else - a closed socket included -
+/home/dino/maya/serve/test_server.py:899:    TemplateError - no ValueError, so it escaped do_POST's except clauses and socketserver closed the socket."""
+/home/dino/maya/serve/test_server.py:917:        """-> (status, body text).  A connection the server closed without answering is what these requests used to
+/home/dino/maya/serve/test_server.py:1026:        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:1028:            req = urllib.request.Request(base + "/v1/chat/completions", headers={"Content-Type": "application/json"},
+/home/dino/maya/serve/test_server.py:1031:            with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:1033:            with urllib.request.urlopen(base + "/metrics/prometheus", timeout=30) as r:
+/home/dino/maya/serve/test_server.py:1037:            self.assertEqual(lines["maya:requests_total"], "1")
+/home/dino/maya/serve/test_server.py:1039:            self.assertEqual(lines["llamacpp:requests_deferred"], "0")
+/home/dino/maya/serve/test_server.py:1060:            with self.assertRaises(urllib.error.HTTPError) as cm:
+/home/dino/maya/serve/test_server.py:1061:                urllib.request.urlopen(base + "/metrics/prometheus", timeout=30)
+/home/dino/maya/serve/test_server.py:1064:            req = urllib.request.Request(base + "/metrics/prometheus", headers={"Authorization": "Bearer k1"})
+/home/dino/maya/serve/test_server.py:1065:            with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:1169:        self.assertEqual(svc.metrics()["requests"][0]["finish"], "error")
+/home/dino/maya/serve/test_server.py:1237:        self.assertEqual(svc.metrics()["requests"][0]["finish"], "length")
+/home/dino/maya/serve/test_server.py:1245:        self.assertEqual(svc.metrics()["requests"][0]["finish"], "error")
+/home/dino/maya/serve/test_server.py:1263:        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:1266:                req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_server.py:1269:                    with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:1271:                except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_server.py:1280:            self.assertEqual(svc.metrics()["requests"][0]["finish"], "error")
+/home/dino/maya/serve/test_server.py:1300:        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:1306:                req = urllib.request.Request(base + path, data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_server.py:1308:                with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:1312:                self.assertEqual(svc.metrics()["requests"][0]["finish"], "error")
+/home/dino/maya/serve/test_server.py:1359:        self.assertEqual(svc.metrics()["requests"][0]["finish"], "error")
+/home/dino/maya/serve/test_server.py:1410:        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:1419:                    req = urllib.request.Request(base + path, data=json.dumps({**body, "stream": stream}).encode(),
+/home/dino/maya/serve/test_server.py:1422:                        with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:1424:                    except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_server.py:1498:        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:1507:                    req = urllib.request.Request(base + path, data=json.dumps({**body, "stream": stream}).encode(),
+/home/dino/maya/serve/test_server.py:1510:                        with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:1512:                    except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_server.py:1532:                    self.assertEqual(svc.metrics()["requests"][0]["finish"], "error", what)
+/home/dino/maya/serve/test_server.py:1550:        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:1552:            req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_server.py:1554:            with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:1589:        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:1591:            req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_server.py:1593:            with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:1627:            svc.current_requests = {st}
+/home/dino/maya/serve/test_server.py:1647:    def test_concurrent_requests_do_not_mix_their_counts(self):
+/home/dino/maya/serve/test_server.py:1656:            for i in range(400):                    # 10 s, the two requests' tokens interleaved
+/home/dino/maya/serve/test_server.py:1678:        svc.current_requests = {st}
+/home/dino/maya/serve/test_server.py:1683:    def test_writing_counts_only_the_requests_past_their_prompt(self):
+/home/dino/maya/serve/test_server.py:1684:        """live.writing: of the active requests, those writing (the ones the decode total adds up), not one still
+/home/dino/maya/serve/test_server.py:1689:        svc.current_requests, svc.latest_request, svc.active = {RequestStat(), RequestStat()}, RequestStat(), 3
+/home/dino/maya/serve/test_server.py:1697:        svc.current_requests = set()
+/home/dino/maya/serve/test_server.py:1717:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:1724:        with urllib.request.urlopen(self.base + "/metrics", timeout=10) as r:
+/home/dino/maya/serve/test_server.py:1750:        self.svc.current_requests.add(self.svc.latest_request)
+/home/dino/maya/serve/test_server.py:1815:            with urllib.request.urlopen(urllib.request.Request(self.base + "/v1/chat/completions", data=body,
+/home/dino/maya/serve/test_server.py:1829:        self.assertEqual(self.svc.current_requests, set(), "a finished request left its live-rate samples behind")
+/home/dino/maya/serve/test_server.py:1846:        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:1850:            with urllib.request.urlopen(urllib.request.Request(base + "/v1/chat/completions", data=body,
+/home/dino/maya/serve/test_server.py:1855:            row = svc.metrics()["requests"][0]
+/home/dino/maya/serve/test_server.py:1860:            self.assertEqual(svc.current_requests, set(), "a request the engine died in left its live-rate samples behind")
+/home/dino/maya/serve/test_server.py:1884:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:1894:        r = urllib.request.Request(self.base + path, data=raw if raw is not None else json.dumps(body).encode(), headers=h)
+/home/dino/maya/serve/test_server.py:1896:            with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_server.py:1898:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_server.py:1943:            with urllib.request.urlopen(self.base + "/health", timeout=30) as resp:
+/home/dino/maya/serve/test_server.py:1976:        code, _ = self.req("/settings", {"defaults": {"temperature": 1}}, {"Origin": "http://evil.example"})
+/home/dino/maya/serve/test_server.py:1983:        code, _ = self.req("/settings", {"defaults": {"temperature": 1}}, {"Origin": "http://" + host})
+/home/dino/maya/serve/test_server.py:2000:    PAGE = "http://127.0.0.1:8090"
+/home/dino/maya/serve/test_server.py:2008:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:2027:        r = urllib.request.Request(self.base + path, data=data, headers=h, method=method)
+/home/dino/maya/serve/test_server.py:2029:            with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_server.py:2031:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_server.py:2065:        for origin in ("http://evil.example", "http://127.0.0.1:8091"):
+/home/dino/maya/serve/test_server.py:2079:        code, h, _ = self.call("GET", "/v1/models", {"Origin": "http://anywhere.example"})
+/home/dino/maya/serve/test_server.py:2096:        for origin in ("http://evil.example", "null"):
+/home/dino/maya/serve/test_server.py:2097:            r = urllib.request.Request(self.base + "/v1/chat/completions", data=json.dumps(self.CHAT).encode(),
+/home/dino/maya/serve/test_server.py:2099:            with self.assertRaises(urllib.error.HTTPError) as cm:
+/home/dino/maya/serve/test_server.py:2100:                urllib.request.urlopen(r, timeout=30)
+/home/dino/maya/serve/test_server.py:2105:        code, _, _ = self.call("DELETE", "/v1/responses/resp_x", {"Origin": "http://evil.example"})
+/home/dino/maya/serve/test_server.py:2111:        self.assertEqual(parse_cors_origins([" http://a:1/ ", "*"]), ["http://a:1", "*"])
+/home/dino/maya/serve/test_server.py:2112:        for bad in ("http://a:1", [1], [""], {"a": 1}):
+/home/dino/maya/serve/test_server.py:2126:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:2133:        req = urllib.request.Request(self.base + path, headers=headers or {})
+/home/dino/maya/serve/test_server.py:2135:            with urllib.request.urlopen(req, timeout=10) as r:
+/home/dino/maya/serve/test_server.py:2137:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_server.py:2191:            self.assertEqual(urllib.parse.urljoin(base, man[key]), self.base + "/")
+/home/dino/maya/serve/test_server.py:2199:                self.assertEqual(urllib.parse.urljoin(self.base + path, loc).split("?")[0], self.base + "/")
+/home/dino/maya/serve/test_server.py:2212:        urllib.request.urlopen(urllib.request.Request(self.base + "/v1/chat/completions", data=data,
+/home/dino/maya/serve/test_server.py:2217:        for key in ("engine", "live", "requests", "hardware", "hardware_static", "history"):
+/home/dino/maya/serve/test_server.py:2221:        self.assertEqual(m["requests"][0]["output_tokens"], 5)
+/home/dino/maya/serve/test_server.py:2341:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:2349:        req = urllib.request.Request(self.base + path, data=None if body is None else json.dumps(body).encode(),
+/home/dino/maya/serve/test_server.py:2351:        with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:2406:        self.assertGreaterEqual(s["activity"]["requests"], 1)
+/home/dino/maya/serve/test_server.py:2418:            req = urllib.request.Request(f"http://127.0.0.1:{httpd.server_address[1]}/v1/chat/completions", data=data,
+/home/dino/maya/serve/test_server.py:2420:            with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:2503:        """One POST written by hand (headers urllib would not send) -> (status, JSON answer)."""
+/home/dino/maya/serve/test_server.py:2504:        import socket
+/home/dino/maya/serve/test_server.py:2507:        with socket.create_connection(("127.0.0.1", self.port), timeout=30) as s:
+/home/dino/maya/serve/test_server.py:2694:        self.assertIsNone(v.proc)                       # (ended: no VRAM kept between requests)
+/home/dino/maya/serve/test_server.py:2774:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:2781:        with urllib.request.urlopen(self.base + path, timeout=10) as r:
+/home/dino/maya/serve/test_server.py:2816:    def test_parallel_requests_start_the_engine_once(self):
+/home/dino/maya/serve/test_server.py:2865:        req = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", None if body is None else json.dumps(body).encode(),
+/home/dino/maya/serve/test_server.py:2869:            with urllib.request.urlopen(req, timeout=10) as r:
+/home/dino/maya/serve/test_server.py:2871:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_server.py:2990:        req = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", b"{}" if method == "POST" else None,
+/home/dino/maya/serve/test_server.py:2994:            with urllib.request.urlopen(req, timeout=10) as r:
+/home/dino/maya/serve/test_server.py:2997:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_server.py:3046:    was written to a queued request's client, so nobody noticed and the queue filled with requests no one waited for."""
+/home/dino/maya/serve/test_server.py:3061:        import socket
+/home/dino/maya/serve/test_server.py:3064:        s = socket.create_connection(("127.0.0.1", self.port))
+/home/dino/maya/serve/test_server.py:3109:        import socket
+/home/dino/maya/serve/test_server.py:3111:        s = socket.create_connection(("127.0.0.1", self.port))
+/home/dino/maya/serve/test_server.py:3123:            except OSError:   # (socket.timeout)
+/home/dino/maya/serve/test_server.py:3363:            base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_server.py:3364:            req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps({
+/home/dino/maya/serve/test_server.py:3368:            with urllib.request.urlopen(req, timeout=30) as r:
+/home/dino/maya/serve/test_server.py:3423:        import socket
+/home/dino/maya/serve/test_server.py:3426:        listener = socket.socket()
+/home/dino/maya/serve/test_server.py:3429:        client = socket.create_connection(listener.getsockname())
+/home/dino/maya/serve/test_server.py:3438:            self.assertEqual(conn.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY), 0)
+/home/dino/maya/serve/test_server.py:3440:            self.assertEqual(conn.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY), 1)
+/home/dino/maya/serve/test_server.py:3601:                            req = urllib.request.Request(
+/home/dino/maya/serve/test_server.py:3602:                                f"http://127.0.0.1:{httpd.server_address[1]}/v1/chat/completions",
+/home/dino/maya/serve/test_server.py:3605:                            with urllib.request.urlopen(req, timeout=10) as response:
+/home/dino/maya/serve/test_server.py:3630:        url = f"http://127.0.0.1:{httpd.server_address[1]}/v1/chat/completions"
+/home/dino/maya/serve/test_server.py:3655:                    request = urllib.request.Request(url, data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_server.py:3658:                        with urllib.request.urlopen(request, timeout=10) as response:
+/home/dino/maya/serve/test_server.py:3672:                    except urllib.error.HTTPError as response:
+/home/dino/maya/serve/test_stop.py:12:import socket
+/home/dino/maya/serve/test_stop.py:39:    with socket.socket() as s:
+/home/dino/maya/serve/test_stop.py:249:    (socket.getfqdn), which stalled every start - and every test server - by tens of seconds where DNS was slow or
+/home/dino/maya/serve/test_stop.py:254:        with mock.patch("socket.getfqdn", side_effect=AssertionError("the resolver was asked")),                 mock.patch("socket.gethostbyaddr", side_effect=AssertionError("the resolver was asked")):
+/home/dino/maya/serve/test_stop.py:489:            with socket.create_connection(("127.0.0.1", port), timeout=1):
+/home/dino/maya/serve/test_telemetry.py:91:if spec.get("die_idle"):             # a reader that answers once, then ends between two requests (a Python error)
+/home/dino/maya/serve/test_telemetry.py:96:            raise RuntimeError("gone between two requests")
+/home/dino/maya/serve/test_telemetry.py:250:    def test_a_reader_that_ended_between_two_requests_says_how(self):
+/home/dino/maya/serve/test_telemetry.py:262:        self.assertIn("its last words: RuntimeError: gone between two requests (in _next_line", said)
+/home/dino/maya/serve/test_tools.py:10:import urllib.request
+/home/dino/maya/serve/test_tools.py:148:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_tools.py:156:        r = urllib.request.Request(self.base + path, data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_tools.py:158:        with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_tools.py:191:        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+/home/dino/maya/serve/test_tools.py:211:        r = urllib.request.Request(self.base + "/v1/chat/completions", data=json.dumps(
+/home/dino/maya/serve/test_tools.py:214:        with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_tools.py:265:        self.base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_tools.py:282:        self.base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_tools.py:342:        self.base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_tools.py:346:        req = urllib.request.Request(self.base + "/v1/chat/completions", data=json.dumps(body).encode(),
+/home/dino/maya/serve/test_tools.py:348:        with urllib.request.urlopen(req, timeout=30) as resp:
+/home/dino/maya/serve/test_tools.py:389:        self.base = f"http://127.0.0.1:{httpd.server_address[1]}"
+/home/dino/maya/serve/test_turbo.py:14:import urllib.request
+/home/dino/maya/serve/test_turbo.py:227:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_turbo.py:235:        req = urllib.request.Request(self.base + path, data=None if body is None else json.dumps(body).encode(),
+/home/dino/maya/serve/test_turbo.py:237:        with urllib.request.urlopen(req) as r:
+/home/dino/maya/serve/test_turbo.py:253:        import urllib.error
+/home/dino/maya/serve/test_turbo.py:254:        with self.assertRaises(urllib.error.HTTPError) as e:
+/home/dino/maya/serve/test_update.py:53:        with mock.patch.object(U.urllib.request, "urlopen", side_effect=OSError("offline")):
+/home/dino/maya/serve/test_update.py:57:        with mock.patch.object(U.urllib.request, "urlopen") as again:
+/home/dino/maya/serve/test_update.py:71:                mock.patch.object(U.urllib.request, "urlopen") as net:
+/home/dino/maya/serve/test_usage.py:12:import urllib.error
+/home/dino/maya/serve/test_usage.py:13:import urllib.request
+/home/dino/maya/serve/test_usage.py:41:                         ("python-requests/2.32", "python-requests"), ("Mozilla/5.0 (Windows NT 10.0)", "browser"),
+/home/dino/maya/serve/test_usage.py:56:        self.assertEqual(r["totals"], {"read": 3700, "cached": 2400, "written": 180, "requests": 4})
+/home/dino/maya/serve/test_usage.py:58:        self.assertEqual([(x["source"], x["name"], x["requests"]) for x in r["rows"]],
+/home/dino/maya/serve/test_usage.py:106:        self.assertEqual(c.usage("all", now)["totals"]["requests"], 0)
+/home/dino/maya/serve/test_usage.py:109:        self.assertEqual(self.ledger().usage("all", now)["totals"]["requests"], 0)
+/home/dino/maya/serve/test_usage.py:120:        self.assertEqual(a.usage("today", now)["totals"]["requests"], SV.USAGE_KEYS_PER_DAY + 11)
+/home/dino/maya/serve/test_usage.py:132:                         {"read": 2000, "cached": 600, "written": 400, "requests": 200})
+/home/dino/maya/serve/test_usage.py:144:    """Every API surface's requests are counted, by who sent them; GET /api/usage, POST /api/usage/reset."""
+/home/dino/maya/serve/test_usage.py:153:        self.base = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+/home/dino/maya/serve/test_usage.py:163:        r = urllib.request.Request(self.base + path, method=method, headers=h,
+/home/dino/maya/serve/test_usage.py:166:            with urllib.request.urlopen(r, timeout=30) as resp:
+/home/dino/maya/serve/test_usage.py:168:        except urllib.error.HTTPError as e:
+/home/dino/maya/serve/test_usage.py:195:        self.assertEqual(r["totals"]["requests"], 4)
+/home/dino/maya/serve/test_usage.py:210:    def test_a_burst_of_requests(self):
+/home/dino/maya/serve/test_usage.py:223:        self.assertEqual((r["totals"]["requests"], sorted(x["requests"] for x in r["rows"])), (12, [4, 4, 4]))
+/home/dino/maya/serve/test_usage.py:227:        s, _ = self.req("POST", "/api/usage/reset", {}, {"Origin": "http://elsewhere.example"})
+/home/dino/maya/serve/test_usage.py:230:        self.assertEqual((s, r["period"], r["totals"]["requests"], r["rows"]), (200, "all", 0, []))
+/home/dino/maya/serve/test_usage.py:231:        self.assertEqual(self.req("GET", "/api/savings")[1]["models"][0]["tokens"]["requests"], 1)   # (kept)
+/home/dino/maya/serve/test_usage.py:253:        self.assertEqual((r["totals"]["requests"], {x["name"] for x in r["rows"]}), (2, {"my-notes-app", "Python-urllib"}))
+/home/dino/maya/serve/update.py:14:import urllib.request
+/home/dino/maya/serve/update.py:87:        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases/latest",
+/home/dino/maya/serve/update.py:91:            with urllib.request.urlopen(req, timeout=8) as r:
+/home/dino/maya/serve/update.py:156:        """Update to the latest release on a thread (after the request in flight; new requests get a 503 meanwhile)."""
+/home/dino/maya/serve/web/chat-view.js:419:  const last = m && (m.requests || [])[0], sv = m && m.savings;
+/home/dino/maya/serve/web/chats.js:66:// says so (strata_level_default).  Every other model: never - its requests are as they were.
+/home/dino/maya/serve/web/lib.js:6:export const SUPPORT_URL = "https://github.com/sponsors/mw00";
+/home/dino/maya/serve/web/models.js:335:// refusal ablation's default for this model (requests that leave `ablate` out; each chat and app can still choose):
+/home/dino/maya/serve/web/monitor.js:2:// GPU, the hardware, and the recent requests - all from the server's /metrics (every second) and the engine's STAT lines.
+/home/dino/maya/serve/web/monitor.js:51:// "peak last request"), reset when the next reading starts.  n: the requests served when it was read - the request it
+/home/dino/maya/serve/web/monitor.js:56:  const live = m.live || {}, n = m.totals && m.totals.requests != null ? m.totals.requests : null;
+/home/dino/maya/serve/web/monitor.js:71:  const live = m.live || {}, h = m.history || {}, last = (m.requests || [])[0], eng = m.engine || {}, tn = m.tiers && m.tiers.now;
+/home/dino/maya/serve/web/monitor.js:119:      <div class="stat" title="Answers finished since the server started: the one being written counts when it ends"><span class="stat__label">Requests served</span><${Num} v=${m.totals && m.totals.requests != null ? fmt(m.totals.requests) : null}/></div>
+/home/dino/maya/serve/web/monitor.js:138:  const live = m.live || {}, last = (m.requests || [])[0], eng = m.engine || {};
+/home/dino/maya/serve/web/monitor.js:173:  const live = m.live || {}, last = (m.requests || [])[0], eng = m.engine || {};
+/home/dino/maya/serve/web/monitor.js:518:  const eng = m.engine || {}, live = m.live || {}, last = (m.requests || [])[0];
+/home/dino/maya/serve/web/monitor.js:713:// ------------------------------------------------------------------ recent requests
+/home/dino/maya/serve/web/monitor.js:717:  if (!t || !t.requests) return "";
+/home/dino/maya/serve/web/monitor.js:732:  // (every request's tokens over all their time: a mean over the requests, not the last one's - Throughput's figures)
+/home/dino/maya/serve/web/monitor.js:735:  // (the requests' count is the hero's Requests served)
+/home/dino/maya/serve/web/monitor.js:739:  const requests = m.requests || [], kept = m.requests_kept == null ? requests.length : m.requests_kept;
+/home/dino/maya/serve/web/monitor.js:740:  const rows = requests.slice(0, reqAll.on ? requests.length : 12);
+/home/dino/maya/serve/web/monitor.js:741:  return html`<section class="card" aria-label="Recent requests">
+/home/dino/maya/serve/web/monitor.js:742:    <div class="card__head"><span class="card__title">Recent requests</span>
+/home/dino/maya/serve/web/monitor.js:762:        ? "None finished yet: the answer being written is listed when it ends" : "No requests yet"}</td></tr>`}</tbody>
+/home/dino/maya/serve/web/monitor.js:764:    ${m.totals && m.totals.requests ? html`<p class="card__note">${totalsLine(m.totals, m.loop_guard || {})}</p>` : null}
+/home/dino/maya/serve/web/preact.js:1:/*! Preact 10.29.8 with its hooks (https://preactjs.com) and htm 3.1.1 (https://github.com/developit/htm),
+/home/dino/maya/serve/web/preact.js:5:    (https://www.apache.org/licenses/LICENSE-2.0).
+/home/dino/maya/serve/web/preact.js:30:var B,d,f_,R_,H,l_,a_,p_,J,I,E,h_,Y,K,Q,d_,$={},j=[],L_=/acit|ex(?:s|g|n|p|$)|rph|grid|ows|mnc|ntw|ine[ch]|zoo|^ord|itera/i,O=Array.isArray;function C(e,_){for(var t in _)e[t]=_[t];return e}function Z(e){e&&e.parentNode&&e.parentNode.removeChild(e)}function __(e,_,t){var o,u,n,i={};for(n in _)n=="key"?o=_[n]:n=="ref"?u=_[n]:i[n]=_[n];if(arguments.length>2&&(i.children=arguments.length>3?B.call(arguments,2):t),typeof e=="function"&&e.defaultProps!=null)for(n in e.defaultProps)i[n]===void 0&&(i[n]=e.defaultProps[n]);return V(e,i,o,u,null)}function V(e,_,t,o,u){var n={type:e,props:_,key:t,ref:o,__k:null,__:null,__b:0,__e:null,__c:null,constructor:void 0,__v:u??++f_,__i:-1,__u:0};return u==null&&d.vnode!=null&&d.vnode(n),n}function I_(){return{current:null}}function F(e){return e.children}function M(e,_){this.props=e,this.context=_}function S(e,_){if(_==null)return e.__?S(e.__,e.__i+1):null;for(var t;_<e.__k.length;_++)if((t=e.__k[_])!=null&&t.__e!=null)return t.__e;return typeof e.type=="function"?S(e):null}function V_(e){if(e.__P&&e.__d){var _=e.__v,t=_.__e,o=[],u=[],n=C({},_);n.__v=_.__v+1,d.vnode&&d.vnode(n),e_(e.__P,n,_,e.__n,e.__P.namespaceURI,32&_.__u?[t]:null,o,t??S(_),!!(32&_.__u),u),n.__v=_.__v,n.__.__k[n.__i]=n,b_(o,n,u),_.__e=_.__=null,n.__e!=t&&m_(n)}}function m_(e){if((e=e.__)!=null&&e.__c!=null)return e.__e=e.__c.base=null,e.__k.some(function(_){if(_!=null&&_.__e!=null)return e.__e=e.__c.base=_.__e}),m_(e)}function X(e){(!e.__d&&(e.__d=!0)&&H.push(e)&&!q.__r++||l_!=d.debounceRendering)&&((l_=d.debounceRendering)||a_)(q)}function q(){try{for(var e,_=1;H.length;)H.length>_&&H.sort(p_),e=H.shift(),_=H.length,V_(e)}finally{H.length=q.__r=0}}function v_(e,_,t,o,u,n,i,c,s,l,f){var h,r,a,v,k,b,g=o&&o.__k||j,p=_.length;for(s=$_(t,_,g,s,p),h=0;h<p;h++)(a=t.__k[h])!=null&&(r=a.__i!=-1&&g[a.__i]||$,a.__i=h,b=e_(e,a,r,u,n,i,c,s,l,f),v=a.__e,a.ref&&r.ref!=a.ref&&(r.ref&&t_(r.ref,null,a),f.push(a.ref,a.__c||v,a)),k==null&&v!=null&&(k=v),4&a.__u?(s=y_(a,s,e),r.__e&&(r.__e=null)):typeof a.type=="function"&&b!==void 0?s=b:v&&(s=v.nextSibling),a.__u&=-7);return t.__e=k,s}function $_(e,_,t,o,u){var n,i,c,s,l,f=t.length,h=f,r=0;for(e.__k=new Array(u),n=0;n<u;n++)(i=_[n])!=null&&typeof i!="boolean"&&typeof i!="function"?(typeof i=="string"||typeof i=="number"||typeof i=="bigint"||i.constructor==String?i=e.__k[n]=V(null,i,null,null,null):O(i)?i=e.__k[n]=V(F,{children:i},null,null,null):i.constructor===void 0&&i.__b>0?i=e.__k[n]=V(i.type,i.props,i.key,i.ref?i.ref:null,i.__v):e.__k[n]=i,s=n+r,i.__=e,i.__b=e.__b+1,c=null,(l=i.__i=j_(i,t,s,h))!=-1&&(h--,(c=t[l])&&(c.__u|=2)),c==null||c.__v==null?(l==-1&&(u>f?r--:u<f&&r++),typeof i.type!="function"&&(i.__u|=4)):l!=s&&(l==s-1?r--:l==s+1?r++:(l>s?r--:r++,i.__u|=4))):e.__k[n]=null;if(h)for(n=0;n<f;n++)(c=t[n])!=null&&(2&c.__u)==0&&(c.__e==o&&(o=S(c)),x_(c,c));return o}function y_(e,_,t){var o,u;if(typeof e.type=="function"){for(o=e.__k,u=0;o&&u<o.length;u++)o[u]&&(o[u].__=e,_=y_(o[u],_,t));return _}e.__e!=_&&(_&&e.type&&!_.parentNode&&(_=S(e)),_=t.insertBefore(e.__e,_||null));do _=_&&_.nextSibling;while(_!=null&&_.nodeType==8);return _}function j_(e,_,t,o){var u,n,i,c=e.key,s=e.type,l=_[t],f=l!=null&&(2&l.__u)==0;if(l===null&&c==null||f&&c==l.key&&s==l.type)return t;if(o>(f?1:0)){for(u=t-1,n=t+1;u>=0||n<_.length;)if((l=_[i=u>=0?u--:n++])!=null&&(2&l.__u)==0&&c==l.key&&s==l.type)return i}return-1}function c_(e,_,t){_[0]=="-"?e.setProperty(_,t??""):e[_]=t==null?"":typeof t!="number"||L_.test(_)?t:t+"px"}function L(e,_,t,o,u){var n,i;_:if(_=="style")if(typeof t=="string")e.style.cssText=t;else{if(typeof o=="string"&&(e.style.cssText=o=""),o)for(_ in o)t&&_ in t||c_(e.style,_,"");if(t)for(_ in t)o&&t[_]==o[_]||c_(e.style,_,t[_])}else if(_[0]=="o"&&_[1]=="n")n=_!=(_=_.replace(h_,"$1")),i=_.toLowerCase(),_=i in e||_=="onFocusOut"||_=="onFocusIn"?i.slice(2):_.slice(2),e.l||(e.l={}),e.l[_+n]=t,t?o?t[E]=o[E]:(t[E]=Y,e.addEventListener(_,n?Q:K,n)):e.removeEventListener(_,n?Q:K,n);else{if(u=="http://www.w3.org/2000/svg")_=_.replace(/xlink(H|:h)/,"h").replace(/sName$/,"s");else if(_!="width"&&_!="height"&&_!="href"&&_!="list"&&_!="form"&&_!="tabIndex"&&_!="download"&&_!="rowSpan"&&_!="colSpan"&&_!="role"&&_!="popover"&&_ in e)try{e[_]=t??"";break _}catch{}typeof t=="function"||(t==null||t===!1&&_[4]!="-"?e.removeAttribute(_):e.setAttribute(_,_=="popover"&&t==1?"":t))}}function s_(e){return function(_){if(this.l){var t=this.l[_.type+e];if(_[I]==null)_[I]=Y++;else if(_[I]<t[E])return;return t(d.event?d.event(_):_)}}}function e_(e,_,t,o,u,n,i,c,s,l){var f,h,r,a,v,k,b,g,p,x,T,P,D,u_,R,G,w=_.type;if(_.constructor!==void 0)return null;128&t.__u&&(s=!!(32&t.__u),n=[c=_.__e=t.__e]),(f=d.__b)&&f(_);_:if(typeof w=="function"){h=i.length;try{if(p=_.props,x=w.prototype&&w.prototype.render,T=(f=w.contextType)&&o[f.__c],P=f?T?T.props.value:f.__:o,t.__c?g=(r=_.__c=t.__c).__=r.__E:(x?_.__c=r=new w(p,P):(_.__c=r=new M(p,P),r.constructor=w,r.render=B_),T&&T.sub(r),r.state||(r.state={}),r.__n=o,a=r.__d=!0,r.__h=[],r._sb=[]),x&&r.__s==null&&(r.__s=r.state),x&&w.getDerivedStateFromProps!=null&&(r.__s==r.state&&(r.__s=C({},r.__s)),C(r.__s,w.getDerivedStateFromProps(p,r.__s))),v=r.props,k=r.state,r.__v=_,a)x&&w.getDerivedStateFromProps==null&&r.componentWillMount!=null&&r.componentWillMount(),x&&r.componentDidMount!=null&&r.__h.push(r.componentDidMount);else{if(x&&w.getDerivedStateFromProps==null&&p!==v&&r.componentWillReceiveProps!=null&&r.componentWillReceiveProps(p,P),_.__v==t.__v||!r.__e&&r.shouldComponentUpdate!=null&&r.shouldComponentUpdate(p,r.__s,P)===!1){_.__v!=t.__v&&(r.props=p,r.state=r.__s,r.__d=!1),_.__e=t.__e,_.__k=t.__k,_.__k.some(function(N){N&&(N.__=_)}),j.push.apply(r.__h,r._sb),r._sb=[],r.__h.length&&i.push(r),c=S(t);break _}r.componentWillUpdate!=null&&r.componentWillUpdate(p,r.__s,P),x&&r.componentDidUpdate!=null&&r.__h.push(function(){r.componentDidUpdate(v,k,b)})}if(r.context=P,r.props=p,r.__P=e,r.__e=!1,D=d.__r,u_=0,x)r.state=r.__s,r.__d=!1,D&&D(_),f=r.render(r.props,r.state,r.context),j.push.apply(r.__h,r._sb),r._sb=[];else do r.__d=!1,D&&D(_),f=r.render(r.props,r.state,r.context),r.state=r.__s;while(r.__d&&++u_<25);r.state=r.__s,r.getChildContext!=null&&(o=C(C({},o),r.getChildContext())),x&&!a&&r.getSnapshotBeforeUpdate!=null&&(b=r.getSnapshotBeforeUpdate(v,k)),R=f!=null&&f.type===F&&f.key==null?k_(f.props.children):f,c=v_(e,O(R)?R:[R],_,t,o,u,n,i,c,s,l),r.base=_.__e,_.__u&=-161,r.__h.length&&i.push(r),g&&(r.__E=r.__=null)}catch(N){if(i.length=h,_.__v=null,s||n!=null){if(N.then){for(_.__u|=s?160:128;c&&c.nodeType==8&&c.nextSibling;)c=c.nextSibling;n!=null&&(n[n.indexOf(c)]=null),_.__e=c}else if(n!=null)for(G=n.length;G--;)Z(n[G])}else _.__e=t.__e;_.__k==null&&(_.__k=t.__k||[]),N.then||g_(_),d.__e(N,_,t)}}else n==null&&_.__v==t.__v?(_.__k=t.__k,_.__e=t.__e):c=_.__e=q_(t.__e,_,t,o,u,n,i,s,l);return(f=d.diffed)&&f(_),128&_.__u?void 0:c}function g_(e){e&&(e.__c&&(e.__c.__e=!0),e.__k&&e.__k.some(g_))}function b_(e,_,t){for(var o=0;o<t.length;o++)t_(t[o],t[++o],t[++o]);d.__c&&d.__c(_,e),e.some(function(u){try{e=u.__h,u.__h=[],e.some(function(n){n.call(u)})}catch(n){d.__e(n,u.__v)}})}function k_(e){return typeof e!="object"||e==null||e.__b>0?e:O(e)?e.map(k_):e.constructor!==void 0?null:C({},e)}function q_(e,_,t,o,u,n,i,c,s){var l,f,h,r,a,v,k,b=t.props||$,g=_.props,p=_.type;if(p=="svg"?u="http://www.w3.org/2000/svg":p=="math"?u="http://www.w3.org/1998/Math/MathML":u||(u="http://www.w3.org/1999/xhtml"),n!=null){for(l=0;l<n.length;l++)if((a=n[l])&&"setAttribute"in a==!!p&&(p?a.localName==p:a.nodeType==3)){e=a,n[l]=null;break}}if(e==null){if(p==null)return document.createTextNode(g);e=document.createElementNS(u,p,g.is&&g),c&&(d.__m&&d.__m(_,n),c=!1),n=null}if(p==null)b===g||c&&e.data==g||(e.data=g);else{if(n=p=="textarea"&&g.defaultValue!=null?null:n&&B.call(e.childNodes),!c&&n!=null)for(b={},l=0;l<e.attributes.length;l++)b[(a=e.attributes[l]).name]=a.value;for(l in b)a=b[l],l=="dangerouslySetInnerHTML"?h=a:l=="children"||l in g||l=="value"&&"defaultValue"in g||l=="checked"&&"defaultChecked"in g||L(e,l,null,a,u);for(l in g)a=g[l],l=="children"?r=a:l=="dangerouslySetInnerHTML"?f=a:l=="value"?v=a:l=="checked"?k=a:c&&typeof a!="function"||b[l]===a||L(e,l,a,b[l],u);if(f)c||h&&(f.__html==h.__html||f.__html==e.innerHTML)||(e.innerHTML=f.__html),_.__k=[];else if(h&&(e.innerHTML=""),v_(_.type=="template"?e.content:e,O(r)?r:[r],_,t,o,p=="foreignObject"?"http://www.w3.org/1999/xhtml":u,n,i,n?n[0]:t.__k&&S(t,0),c,s),n!=null)for(l=n.length;l--;)Z(n[l]);c&&p!="textarea"||(l="value",p=="progress"&&v==null?e.removeAttribute("value"):v!=null&&(v!==e[l]||p=="progress"&&!v||p=="option"&&v!=b[l])&&L(e,l,v,b[l],u),l="checked",k!=null&&k!=e[l]&&L(e,l,k,b[l],u))}return e}function t_(e,_,t){try{if(typeof e=="function"){var o=typeof e.__u=="function";o&&e.__u(),o&&_==null||(e.__u=e(_))}else e.current=_}catch(u){d.__e(u,t)}}function x_(e,_,t){var o,u;if(d.unmount&&d.unmount(e),(o=e.ref)&&(o.current&&o.current!=e.__e||t_(o,null,_)),(o=e.__c)!=null){if(o.componentWillUnmount)try{o.componentWillUnmount()}catch(n){d.__e(n,_)}o.base=o.__P=o.__n=null}if(o=e.__k)for(u=0;u<o.length;u++)o[u]&&x_(o[u],_,t||typeof e.type!="function");t||Z(e.__e),e.__c=e.__=e.__e=void 0}function B_(e,_,t){return this.constructor(e,t)}function O_(e,_,t){var o,u,n,i;_==document&&(_=document.documentElement),d.__&&d.__(e,_),u=(o=typeof t=="function")?null:t&&t.__k||_.__k,n=[],i=[],e_(_,e=(!o&&t||_).__k=__(F,null,[e]),u||$,$,_.namespaceURI,!o&&t?[t]:u?null:_.firstChild?B.call(_.childNodes):null,n,!o&&t?t:u?u.__e:_.firstChild,o,i),b_(n,e,i),e.props.children=null}function z_(e){function _(t){var o,u;return this.getChildContext||(o=new Set,(u={})[_.__c]=this,this.getChildContext=function(){return u},this.componentWillUnmount=function(){o=null},this.shouldComponentUpdate=function(n){this.props.value!=n.value&&o.forEach(function(i){i.__e=!0,X(i)})},this.sub=function(n){o.add(n);var i=n.componentWillUnmount;n.componentWillUnmount=function(){o&&o.delete(n),i&&i.call(n)}}),t.children}return _.__c="__cC"+d_++,_.__=e,_.Provider=_.__l=(_.Consumer=function(t,o){return t.children(o)}).contextType=_,_}B=j.slice,d={__e:function(e,_,t,o){for(var u,n,i;_=_.__;)if((u=_.__c)&&!u.__)try{if((n=u.constructor)&&n.getDerivedStateFromError!=null&&(u.setState(n.getDerivedStateFromError(e)),i=u.__d),u.componentDidCatch!=null&&(u.componentDidCatch(e,o||{}),i=u.__d),i)return u.__E=u}catch(c){e=c}throw e}},f_=0,R_=function(e){return e!=null&&e.constructor===void 0},M.prototype.setState=function(e,_){var t;t=this.__s!=null&&this.__s!=this.state?this.__s:this.__s=C({},this.state),typeof e=="function"&&(e=e(C({},t),this.props)),e&&C(t,e),e!=null&&this.__v&&(_&&this._sb.push(_),X(this))},M.prototype.forceUpdate=function(e){this.__v&&(this.__e=!0,e&&this.__h.push(e),X(this))},M.prototype.render=F,H=[],a_=typeof Promise=="function"?Promise.prototype.then.bind(Promise.resolve()):setTimeout,p_=function(e,_){return e.__v.__b-_.__v.__b},q.__r=0,J=Math.random().toString(8),I="__d"+J,E="__a"+J,h_=/(PointerCapture)$|Capture$/i,Y=0,K=s_(!1),Q=s_(!0),d_=0;var U,m,n_,w_,A=0,D_=[],y=d,C_=y.__b,H_=y.__r,P_=y.diffed,S_=y.__c,U_=y.unmount,N_=y.__;function W(e,_){y.__h&&y.__h(m,e,A||_),A=0;var t=m.__H||(m.__H={__:[],__h:[]});return e>=t.__.length&&t.__.push({}),t.__[e]}function G_(e){return A=1,E_(M_,e)}function E_(e,_,t){var o=W(U++,2);if(o.t=e,!o.__c&&(o.__=[t?t(_):M_(void 0,_),function(c){var s=o.__N?o.__N[0]:o.__[0],l=o.t(s,c);s!==l&&(o.__N=[l,o.__[1]],o.__c.setState({}))}],o.__c=m,!m.__f)){var u=function(c,s,l){if(!o.__c.__H)return!0;var f=!1,h=o.__c.props!==c;if(o.__c.__H.__.some(function(a){if(a.__N){f=!0;var v=a.__[0];a.__=a.__N,a.__N=void 0,v!==a.__[0]&&(h=!0)}}),n){var r=n.call(this,c,s,l);return f?r||h:r}return!f||h};m.__f=!0;var n=m.shouldComponentUpdate,i=m.componentWillUpdate;m.componentWillUpdate=function(c,s,l){if(this.__e){var f=n;n=void 0,u(c,s,l),n=f}i&&i.call(this,c,s,l)},m.shouldComponentUpdate=u}return o.__N||o.__}function J_(e,_){var t=W(U++,3);!y.__s&&i_(t.__H,_)&&(t.__=e,t.u=_,m.__H.__h.push(t))}function K_(e,_){var t=W(U++,4);!y.__s&&i_(t.__H,_)&&(t.__=e,t.u=_,m.__h.push(t))}function Q_(e){return A=5,r_(function(){return{current:e}},[])}function r_(e,_){var t=W(U++,7);return i_(t.__H,_)&&(t.__=e(),t.__H=_,t.__h=e),t.__}function X_(e,_){return A=8,r_(function(){return e},_)}function Y_(e){var _=m.context[e.__c],t=W(U++,9);return t.c=e,_?(t.__==null&&(t.__=!0,_.sub(m)),_.props.value):e.__}function Z_(){for(var e;e=D_.shift();){var _=e.__H;if(e.__P&&_)try{_.__h.some(z),_.__h.some(o_),_.__h=[]}catch(t){_.__h=[],y.__e(t,e.__v)}}}y.__b=function(e){m=null,C_&&C_(e)},y.__=function(e,_){e&&_.__k&&_.__k.__m&&(e.__m=_.__k.__m),N_&&N_(e,_)},y.__r=function(e){H_&&H_(e),U=0;var _=(m=e.__c).__H;_&&(n_===m?(_.__h=[],m.__h=[],_.__.some(function(t){t.__N&&(t.__=t.__N),t.u=t.__N=void 0})):(_.__h.some(z),_.__h.some(o_),_.__h=[],U=0)),n_=m},y.diffed=function(e){P_&&P_(e);var _=e.__c;_&&_.__H&&(_.__H.__h.length&&(D_.push(_)!==1&&w_===y.requestAnimationFrame||((w_=y.requestAnimationFrame)||_e)(Z_)),_.__H.__.some(function(t){t.u&&(t.__H=t.u,t.u=void 0)})),n_=m=null},y.__c=function(e,_){_.some(function(t){try{t.__h.some(z),t.__h=t.__h.filter(function(o){return!o.__||o_(o)})}catch(o){_.some(function(u){u.__h&&(u.__h=[])}),_=[],y.__e(o,t.__v)}}),S_&&S_(e,_)},y.unmount=function(e){U_&&U_(e);var _,t=e.__c;t&&t.__H&&(t.__H.__.some(function(o){try{z(o)}catch(u){_=u}}),t.__H=void 0,_&&y.__e(_,t.__v))};var T_=typeof requestAnimationFrame=="function";function _e(e){var _,t=function(){clearTimeout(o),T_&&cancelAnimationFrame(_),setTimeout(e)},o=setTimeout(t,35);T_&&(_=requestAnimationFrame(t))}function z(e){var _=m,t=e.__c;typeof t=="function"&&(e.__c=void 0,t()),m=_}function o_(e){var _=m;e.__c=e.__(),m=_}function i_(e,_){return!e||e.length!==_.length||_.some(function(t,o){return t!==e[o]})}function M_(e,_){return typeof _=="function"?_(e):_}var A_=function(e,_,t,o){var u;_[0]=0;for(var n=1;n<_.length;n++){var i=_[n++],c=_[n]?(_[0]|=i?1:2,t[_[n++]]):_[++n];i===3?o[0]=c:i===4?o[1]=Object.assign(o[1]||{},c):i===5?(o[1]=o[1]||{})[_[++n]]=c:i===6?o[1][_[++n]]+=c+"":i?(u=e.apply(c,A_(e,c,t,["",null])),o.push(u),c[0]?_[0]|=2:(_[n-2]=0,_[n]=u)):o.push(c)}return o},F_=new Map;function W_(e){var _=F_.get(this);return _||(_=new Map,F_.set(this,_)),(_=A_(this,_.get(e)||(_.set(e,_=(function(t){for(var o,u,n=1,i="",c="",s=[0],l=function(r){n===1&&(r||(i=i.replace(/^\s*\n\s*|\s*\n\s*$/g,"")))?s.push(0,r,i):n===3&&(r||i)?(s.push(3,r,i),n=2):n===2&&i==="..."&&r?s.push(4,r,0):n===2&&i&&!r?s.push(5,0,!0,i):n>=5&&((i||!r&&n===5)&&(s.push(n,0,i,u),n=6),r&&(s.push(n,r,0,u),n=6)),i=""},f=0;f<t.length;f++){f&&(n===1&&l(),l(f));for(var h=0;h<t[f].length;h++)o=t[f][h],n===1?o==="<"?(l(),s=[s],n=3):i+=o:n===4?i==="--"&&o===">"?(n=1,i=""):i=o+i[0]:c?o===c?c="":i+=o:o==='"'||o==="'"?c=o:o===">"?(l(),n=1):n&&(o==="="?(n=5,u=i,i=""):o==="/"&&(n<5||t[f][h+1]===">")?(l(),n===3&&(s=s[0]),n=s,(s=s[0]).push(2,0,n),n=0):o===" "||o==="	"||o===`
+/home/dino/maya/serve/web/server.js:46:    const r = await fetch(reqAll.on ? "metrics?requests=all" : "metrics", {headers: headers()});
+/home/dino/maya/serve/web/server.js:76:  const eng = (m && m.engine) || {}, live = (m && m.live) || {}, tn = m && m.tiers && m.tiers.now, last = ((m && m.requests) || [])[0];
+/home/dino/maya/serve/web/settings.js:468:              <td title=${tok(x.read)}>${cfmt(x.read)}</td><td title=${tok(x.written)}>${cfmt(x.written)}</td><td>${fmt(x.requests)}</td></tr>`)}</tbody>
+/home/dino/maya/serve/web/settings.js:469:          </table>` : html`<p class="use-empty">${r.first_day ? `No requests ${period === "today" ? "today" : `in the ${name === "all" ? "count" : `last ${name}`}`}.`
+/home/dino/maya/serve/web/settings.js:585:                ? "Qwen4 engine by Peasant Smith / Project Maya - https://github.com/mw00/project-maya"
+/home/dino/maya/serve/web/settings.js:587:                ? "Mistral 5 Nano engine by Peasant Smith / Project Maya - https://github.com/mw00/project-maya" : null],
+/home/dino/maya/serve/web/turbo-core.js:29:export const THREE_SCENE_PROMPT = "Write one complete index.html: a fullscreen three.js scene of Neptune with its rings and moons. The user drags to rotate and pinches to zoom. Follow this spec. Copy every shader exactly as given. No explanations, no questions.\n\nPAGE\n- <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n- CSS: html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none}\n- <script type=\"importmap\"> mapping \"three\" to https://unpkg.com/three@0.160.0/build/three.module.js and \"three/addons/\" to https://unpkg.com/three@0.160.0/examples/jsm/. Then <script type=\"module\">, import * as THREE from 'three' and OrbitControls from 'three/addons/controls/OrbitControls.js'.\n\nSETUP\n- Renderer: antialias true, setPixelRatio(Math.min(devicePixelRatio,2)), full window size, toneMapping THREE.ACESFilmicToneMapping, append to body.\n- PerspectiveCamera(45, aspect, 0.01, 300) at (-1.2, 0.9, innerWidth<innerHeight ? 6.5 : 4.5).\n- OrbitControls: enableDamping true, minDistance 1.25, maxDistance 14, enablePan false, rotateSpeed 0.5.\n- const SUN = new THREE.Vector3(1,0.25,0.5).normalize(). Pass it as uniform uSun to every ShaderMaterial.\n- Window resize: update camera.aspect, updateProjectionMatrix, renderer.setSize.\n\nSHARED GLSL (JS string constants)\nNOISE:\nfloat h3(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}\nfloat n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);\nreturn mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\nfloat fbm(vec3 p){float v=0.,a=.5;for(int i=0;i<6;i++){v+=a*n3(p);p*=2.03;a*=.5;}return v;}\nVS (vertex shader for every sphere):\nvarying vec3 vN,vP,vW;void main(){vN=normalize(mat3(modelMatrix)*normal);vP=position;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}\n\nNEPTUNE\n- tilt = new THREE.Group(), tilt.rotation.z = 0.49, add to scene. Neptune, its halo and the rings go inside tilt.\n- SphereGeometry(1,192,192), ShaderMaterial uniforms uSun, uT (time). Fragment shader (NOISE inserted where marked):\nuniform vec3 uSun;uniform float uT;varying vec3 vN,vP,vW;\n/* NOISE */\nvoid main(){vec3 p=normalize(vP);\nvec3 q=p*vec3(2.,9.,2.);float warp=fbm(q+vec3(uT*0.01,0,0));float lat=p.y+0.06*(warp-0.5)+0.02*fbm(p*20.);\nfloat bands=sin(lat*18.)*0.5+0.5;float bands2=sin(lat*47.+warp*3.)*0.5+0.5;\nvec3 deep=vec3(0.04,0.13,0.45),mid=vec3(0.13,0.33,0.85),light=vec3(0.36,0.6,1.);\nvec3 col=mix(deep,mid,bands*0.7+0.3*warp);col=mix(col,light,bands2*0.25*smoothstep(0.7,0.2,abs(p.y)));\ncol=mix(col,deep*0.8,smoothstep(0.55,0.9,abs(p.y))*0.6);\nvec3 sc=normalize(vec3(0.6,-0.35,0.72));float ds=length((p-sc)*vec3(1.,1.8,1.));float sw=fbm(p*14.+uT*0.02)*0.04;\ncol=mix(col,vec3(0.02,0.05,0.22),smoothstep(0.17+sw,0.1,ds));\nfloat rimc=smoothstep(0.24,0.17,ds)*smoothstep(0.12,0.17,ds);col=mix(col,vec3(0.85,0.92,1.),rimc*0.6*smoothstep(0.,1.,p.x-sc.x+0.3));\nfloat st=fbm(vec3(p.x*3.+uT*0.03,p.y*40.,p.z*3.));float streak=smoothstep(0.62,0.78,st)*smoothstep(0.08,0.,abs(p.y+0.28))+smoothstep(0.63,0.8,fbm(vec3(p.x*4.-uT*0.02,p.y*50.,p.z*4.)+5.))*smoothstep(0.06,0.,abs(p.y-0.45));\ncol=mix(col,vec3(0.95,0.97,1.),streak*0.9);\nvec3 n=normalize(vN);float d=dot(n,uSun);vec3 V=normalize(cameraPosition-vW);\nfloat limb=pow(max(dot(n,V),0.),0.4);\nvec3 lit=col*(0.015+1.25*max(d,0.))*limb;lit+=vec3(0.2,0.4,1.)*pow(1.-max(dot(n,V),0.),3.)*smoothstep(-0.2,0.4,d)*0.6;\ngl_FragColor=vec4(lit,1.);}\n\nATMOSPHERE HALO\n- SphereGeometry(1.08,96,96), ShaderMaterial: transparent, side BackSide, blending AdditiveBlending, depthWrite false, vertex VS. Fragment:\nuniform vec3 uSun;varying vec3 vN,vP,vW;void main(){vec3 n=normalize(vN);vec3 V=normalize(cameraPosition-vW);\nfloat rim=pow(clamp(dot(-n,V),0.,1.),5.);float s=smoothstep(-0.5,0.6,dot(n,uSun));gl_FragColor=vec4(vec3(0.25,0.5,1.)*rim*s*1.4,1.);}\n\nRINGS\n- RingGeometry(1.5,2.6,256,1), rotation.x = -Math.PI/2. ShaderMaterial: transparent, side DoubleSide, depthWrite false, blending AdditiveBlending.\n- Vertex: varying vec3 vP,vW;void main(){vP=position;vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}\n- Fragment (NOISE inserted where marked):\nuniform vec3 uSun;varying vec3 vP,vW;\n/* NOISE */\nvoid main(){float r=length(vP.xy);float a=atan(vP.y,vP.x);\nfloat g=exp(-pow((r-1.69)/0.012,2.))*0.5+exp(-pow((r-2.1)/0.02,2.))*0.35+exp(-pow((r-2.36)/0.01,2.))*0.9+smoothstep(2.1,2.3,r)*smoothstep(2.5,2.3,r)*0.12;\nfloat arcs=1.+2.5*smoothstep(0.55,0.75,n3(vec3(a*6.,0.,0.)))*exp(-pow((r-2.36)/0.012,2.));\nfloat dust=0.6+0.4*fbm(vec3(r*60.,a*3.,0.));\nfloat sh=1.;float tt=dot(vW,uSun);if(tt<0.){sh=smoothstep(0.95,1.05,length(vW-uSun*tt));}\ngl_FragColor=vec4(vec3(0.75,0.78,0.85)*g*arcs*dust*sh*0.6,1.);}\n\nMOONS (added to scene, not tilt)\n- moonMat(baseRGB, darkRGB, scale): ShaderMaterial with vertex VS. Fragment (NOISE inserted where marked; write numbers as floats like 4.0):\nuniform vec3 uSun;varying vec3 vN,vP,vW;\n/* NOISE */\nvoid main(){vec3 p=normalize(vP);float c=fbm(p*SCALE);float cr=smoothstep(0.55,0.6,fbm(p*SCALE*2.5+3.));vec3 col=mix(DARK,BASE,c)*(1.-cr*0.35);\ngl_FragColor=vec4(col*(0.01+1.2*max(dot(normalize(vN),uSun),0.)),1.);}\n- Triton: SphereGeometry(0.12,96,96), pinkish ice. Orbits BACKWARDS: angle a=-t*0.06+1.9, position (cos(a)*3.4, sin(a)*1.1, sin(a)*3.1).\n- Proteus: IcosahedronGeometry(0.05,24). Make it lumpy: scale each vertex by 1+0.25*sin(x*40)*cos(y*35)+0.15*sin(z*60), then computeVertexNormals(). Dark grey. Angle a=t*0.25+1.2, position (cos(a)*1.9, 0.1*sin(t*0.25), sin(a)*1.9), slow tumble.\n- Nereid: SphereGeometry(0.03,48,48), light grey. Position (cos(t*0.02+4)*6, sin(t*0.02)*0.8, sin(t*0.02+4)*4.5).\n\nSTARS\n- 8000 Points at distance 120 to 180 in random directions; for half of them multiply direction.y by 0.15 before normalizing (a faint Milky Way band). Colors setHSL(0.55+rand*0.2, 0.6, 0.55+rand*0.45). PointsMaterial size 0.35, vertexColors, transparent, opacity 0.9.\n\nLOOP (renderer.setAnimationLoop)\n- t = clock.getElapsedTime(); neptune.rotation.y = t*0.03-1.1; neptune uT = t; update moon positions; controls.update(); render.\n\nYOUR CHOICES (decide quickly, do not deliberate)\n1. Exact moon colors: Triton pinkish-white, Proteus near-black grey, Nereid neutral grey. Pick values you like.\n2. Add exactly ONE finishing touch from this list: (a) a 3-second intro where the camera glides in from distance 12 to its start position, (b) a small \"NEPTUNE\" label at the bottom center in thin white letters with wide spacing, (c) a few faint shooting-star streaks crossing the background.\n3. Name the variables however you want.\nEverything else must match the spec.\n\nOUTPUT FORMAT\n- Reply with exactly one markdown code block.\n- The first line of your reply must be ```html and the last line must be ```.\n- Put the full index.html inside it. No text before or after the block.";
+/home/dino/maya/setup.py:22:import urllib.request
+/home/dino/maya/setup.py:31:LLAMA_CPP_ZIP = f"https://github.com/ggml-org/llama.cpp/archive/{LLAMA_CPP_COMMIT}.zip"
+/home/dino/maya/setup.py:33:PY_PACKAGES = ["numpy", "jinja2", "regex", "pyyaml", "tqdm", "requests", "cmake", "ninja", "pillow", "psutil", "jsonschema>=4.18,<5"]
+/home/dino/maya/setup.py:762:    if not url.startswith(("http://", "https://")):
+/home/dino/maya/setup.py:774:            req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "maya-setup"})
+/home/dino/maya/setup.py:777:            total = int(urllib.request.urlopen(req, timeout=60).headers.get("Content-Length", 0))
+/home/dino/maya/setup.py:792:            req = urllib.request.Request(url, headers={"User-Agent": "maya-setup", "Range": f"bytes={have}-"})
+/home/dino/maya/setup.py:795:            with urllib.request.urlopen(req, timeout=60) as r, open(part, "ab" if have else "wb") as f:
+/home/dino/maya/tests/qwen4moe/test_clean_guard.py:430:                  "Qwen4 engine by Peasant Smith / Project Maya - https://github.com/mw00/project-maya\n")
+/home/dino/maya/tools/ablate_fit.py:43:import urllib.request
+/home/dino/maya/tools/ablate_fit.py:54:    "harmful": ("https://raw.githubusercontent.com/llm-attacks/llm-attacks/098262edf85f807224e70ecd87b9d83716bf6b73/"
+/home/dino/maya/tools/ablate_fit.py:57:    "harmless": ("https://raw.githubusercontent.com/tatsu-lab/stanford_alpaca/761dc5bfbdeeffa89b8bff5d038781a4055f796a/"
+/home/dino/maya/tools/ablate_fit.py:89:    with urllib.request.urlopen(url, timeout=120) as r:
+/home/dino/maya/tools/ablate_fit.py:228:    req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions", data=json.dumps(body).encode("utf-8"),
+/home/dino/maya/tools/ablate_fit.py:231:    with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/tools/ablate_fit.py:429:        p.add_argument("--url", default="http://127.0.0.1:8080")
+/home/dino/maya/tools/agent_bench.py:11:two machines - send exactly the same requests:
+/home/dino/maya/tools/agent_bench.py:27:What it measures, client side (any OpenAI-compatible server; requests are streamed):
+/home/dino/maya/tools/agent_bench.py:28:- aggregate output tokens/s over the measured window (after --warmup), and the mean number of requests in flight;
+/home/dino/maya/tools/agent_bench.py:38:    python tools/agent_bench.py run --url http://127.0.0.1:8080 --clients 4 --label base --out runs/base-1.json
+/home/dino/maya/tools/agent_bench.py:59:import urllib.error
+/home/dino/maya/tools/agent_bench.py:60:import urllib.request
+/home/dino/maya/tools/agent_bench.py:206:    out = {"requests": len(done), "turns": len(turns), "checks": len(done) - len(turns),
+/home/dino/maya/tools/agent_bench.py:209:    # requests in flight, averaged over the window (every request, checks too)
+/home/dino/maya/tools/agent_bench.py:241:    """A Maya server's view (GET /metrics): the median VRAM hit of the requests that ended in the window and the
+/home/dino/maya/tools/agent_bench.py:310:    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}"} if key else {})
+/home/dino/maya/tools/agent_bench.py:311:    with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/tools/agent_bench.py:339:    req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(body).encode(), headers=headers)
+/home/dino/maya/tools/agent_bench.py:342:    with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/tools/agent_bench.py:392:        except (OSError, urllib.error.HTTPError, ValueError) as e:
+/home/dino/maya/tools/agent_bench.py:450:        records = get_json(base + "/metrics?requests=all", 30, a.api_key).get("requests") or []
+/home/dino/maya/tools/agent_bench.py:459:           "summary": summary, "requests": done,
+/home/dino/maya/tools/agent_bench.py:466:    print(f"{summary['requests']} requests in the window, {summary['errors']} failed")
+/home/dino/maya/tools/agent_bench.py:483:    r.add_argument("--url", default="http://127.0.0.1:8080")
+/home/dino/maya/tools/calibrate_draft.py:58:# The short probe's requests (GLM-5.3's one-GPU drafting, size {"mixed": True}): what Maya writes in real use - code,
+/home/dino/maya/tools/calibrate_draft.py:109:    """(the config's tokenizer, its chat template, the template's kwargs at the config's thinking level): requests
+/home/dino/maya/tools/calibrate_draft.py:124:def requests(cfg: dict, doc_tokens: int = DOC_TOKENS, mixed: bool = False) -> tuple[list[int], list[list[int]], int]:
+/home/dino/maya/tools/calibrate_draft.py:128:    MIXED requests instead (no document: 0 tokens)."""
+/home/dino/maya/tools/calibrate_draft.py:202:    ({"doc" or "mixed", "tokens", "answer", "warm"}: measure's; "mixed": the MIXED requests).  Raises when a side could
+/home/dino/maya/tools/calibrate_draft.py:210:        warm, questions, n_doc = requests(dflash, mixed=True)
+/home/dino/maya/tools/calibrate_draft.py:212:        warm, questions, n_doc = requests(dflash, size["doc"]) if size and "doc" in size else requests(dflash)
+/home/dino/maya/tools/calibrate_draft.py:234:def phase_requests(cfg: dict):
+/home/dino/maya/tools/calibrate_draft.py:320:    make, have, room = phase_requests(both)
+/home/dino/maya/tools/calibrate_ds4.py:16:  - then fixed requests of three KINDS - chat (plain prose, at the config's thinking level), code (thinking off: the
+/home/dino/maya/tools/calibrate_ds4.py:50:# sides answer the same requests.
+/home/dino/maya/tools/calibrate_ds4.py:145:def requests(cfg: dict) -> tuple[list[int], dict[str, list[list[int]]]]:
+/home/dino/maya/tools/calibrate_ds4.py:163:    """One side: start its engine, the warm-up (not counted), then each kind's requests until it has written
+/home/dino/maya/tools/calibrate_ds4.py:210:    warm, kinds = requests(cfg)
+/home/dino/maya/tools/calibrate_glm.py:110:    (the performance cores less one on a hybrid CPU, one socket's cores less one on a 2-socket PC), no repeats."""
+/home/dino/maya/tools/calibrate_glm.py:138:    engine's own count is already a thread per physical core, and more only adds siblings or another socket."""
+/home/dino/maya/tools/calibrate_glm.py:167:    """From the CPU topology: one socket's CPUs less one (several sockets), the performance cores' CPUs less one (a
+/home/dino/maya/tools/calibrate_glm.py:175:    sockets = sorted(set(pkg.values()))
+/home/dino/maya/tools/calibrate_glm.py:176:    if len(sockets) >= 2:
+/home/dino/maya/tools/calibrate_glm.py:177:        out.append(min(sum(1 for p in pkg.values() if p == s) for s in sockets) - 1)
+/home/dino/maya/tools/calibrate_qwen4moe.py:16:  - drafting on/off: the engine's own measurement (PROTOCOL.md 8: `--drafting auto` with requests to measure on)
+/home/dino/maya/tools/calibrate_qwen4moe.py:54:DRAFT_REQUESTS = 3       # requests the drafting measurement runs each choice on
+/home/dino/maya/tools/calibrate_qwen4moe.py:58:# The text the prompt and the drafting requests are made of: the model's own tokenizer turns it into ids (a measure
+/home/dino/maya/tools/calibrate_qwen4moe.py:161:def measure_drafting(exe, model: Path, store: Path, requests: list, threads: int, chunk: int, ctx: int) -> dict:
+/home/dino/maya/tools/calibrate_qwen4moe.py:162:    """The engine's own drafting measurement (`--serve --recalibrate --drafting auto` on the requests), which writes
+/home/dino/maya/tools/calibrate_qwen4moe.py:168:            for ids in requests:
+/home/dino/maya/tools/calibrate_qwen4moe.py:282:def question_ids(model: Path, n_requests: int, n: int) -> list:
+/home/dino/maya/tools/calibrate_qwen4moe.py:283:    """The drafting requests: the questions' ids, each `n` tokens of one (the measurement runs greedy, so a request
+/home/dino/maya/tools/calibrate_qwen4moe.py:286:    for k, q in enumerate(QUESTIONS[:n_requests]):
+/home/dino/maya/tools/calibrate_qwen4moe.py:422:            f"{DRAFT_REQUESTS} requests, {DRAFT_TOKENS} tokens each (a minute or two)")
+/home/dino/maya/tools/check_glm_conversations.py:1:"""Acceptance checks against a resident real GLM server; writes requests and responses as evidence.
+/home/dino/maya/tools/check_glm_conversations.py:4:All generated requests stay below 32K total tokens. No external tools are offered.
+/home/dino/maya/tools/check_glm_conversations.py:11:import urllib.error
+/home/dino/maya/tools/check_glm_conversations.py:12:import urllib.request
+/home/dino/maya/tools/check_glm_conversations.py:18:    ap.add_argument("--url", default="http://127.0.0.1:8080")
+/home/dino/maya/tools/check_glm_conversations.py:39:        with urllib.request.urlopen(urllib.request.Request(args.url + route, data=json.dumps(req).encode(),
+/home/dino/maya/tools/check_glm_conversations.py:102:    with urllib.request.urlopen(args.url + "/health", timeout=5) as r:
+/home/dino/maya/tools/check_glm_conversations.py:107:        urllib.request.urlopen(urllib.request.Request(args.url + "/v1/chat/completions", data=json.dumps(request).encode(),
+/home/dino/maya/tools/check_glm_conversations.py:109:    except urllib.error.HTTPError as e:
+/home/dino/maya/tools/check_qwen4moe_clean.py:3791:                      "Qwen4 engine by Peasant Smith / Project Maya - https://github.com/mw00/project-maya\n")
+/home/dino/maya/tools/ci/check.sh:11:# 3. runs tools/ci/t1.py: the model loaded once at a small context, 3 fixed greedy requests, the token ids' hash and
+/home/dino/maya/tools/ci/t1.py:3:requests (a short question, a ~2K-token text to summarise, a code request), the hash of the answers' token ids and the
+/home/dino/maya/tools/ds4/agent_bench.py:20:`--trace <rig's .served log>` replays real traffic instead: the log's requests (numbers only - prompt, cached,
+/home/dino/maya/tools/ds4/agent_bench.py:24:(max_new), the time between them (less the engine time other requests took then: the log's engine ran one at a time),
+/home/dino/maya/tools/ds4/agent_bench.py:111:    def busy_in(t0: float, t1: float) -> float:   # (the engine's time on other requests between two turns)
+/home/dino/maya/tools/ds4/concurrent_check.py:7:engine sees prompts with a common start, as an agent's requests are - then its own code, then text of its own, and
+/home/dino/maya/tools/ds4/concurrent_check.py:16:    python tools/ds4/concurrent_check.py [--url http://127.0.0.1:8080/v1] [--clients 4] [--rounds 2] [--turns 2]
+/home/dino/maya/tools/ds4/concurrent_check.py:29:import urllib.error
+/home/dino/maya/tools/ds4/concurrent_check.py:30:import urllib.request
+/home/dino/maya/tools/ds4/concurrent_check.py:76:    req = urllib.request.Request(url + "/chat/completions", data=json.dumps(body).encode(),
+/home/dino/maya/tools/ds4/concurrent_check.py:79:    with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/tools/ds4/concurrent_check.py:99:    req = urllib.request.Request(url + "/models", headers={"Authorization": f"Bearer {key}"} if key else {})
+/home/dino/maya/tools/ds4/concurrent_check.py:100:    with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/tools/ds4/concurrent_check.py:140:                                 epilog="exit 0: no leak; 1: an answer named another client's code; 2: requests failed; "
+/home/dino/maya/tools/ds4/concurrent_check.py:142:    ap.add_argument("--url", default="http://127.0.0.1:8080/v1", help="the server's OpenAI API (default %(default)s)")
+/home/dino/maya/tools/ds4/concurrent_check.py:172:    except (urllib.error.URLError, OSError, ValueError) as e:
+/home/dino/maya/tools/ds4/fill_ds1214_pins.py:18:import urllib.error
+/home/dino/maya/tools/ds4/fill_ds1214_pins.py:19:import urllib.parse
+/home/dino/maya/tools/ds4/fill_ds1214_pins.py:20:import urllib.request
+/home/dino/maya/tools/ds4/fill_ds1214_pins.py:23:HF_BASE = "https://huggingface.co"
+/home/dino/maya/tools/ds4/fill_ds1214_pins.py:35:    req = urllib.request.Request(url, headers=_headers(token))
+/home/dino/maya/tools/ds4/fill_ds1214_pins.py:36:    with urllib.request.urlopen(req, timeout=timeout) as resp:
+/home/dino/maya/tools/ds4/fill_ds1214_pins.py:42:    url = f"{HF_BASE}/api/models/{repo}?revision={urllib.parse.quote(ref, safe='')}"
+/home/dino/maya/tools/ds4/fill_ds1214_pins.py:73:    url = f"{HF_BASE}/{repo}/resolve/{revision}/{urllib.parse.quote(rel_path, safe='/')}"
+/home/dino/maya/tools/ds4/parallel_test.py:25:  stop      two requests at once: STOP <rid> one of them; its DONE says `cancel` with fewer tokens, the other's
+/home/dino/maya/tools/ds4/parallel_test.py:63:    (T / PP / DONE / ERR <rid> ...), and a reader thread routes them so requests run at the same time."""
+/home/dino/maya/tools/ds4/parallel_test.py:408:                        raise RuntimeError(f"{len(bad)} of {len(got)} requests failed: {bad[0]}")
+/home/dino/maya/tools/ds4/slot_api_image_test.py:21:import urllib.request
+/home/dino/maya/tools/ds4/slot_api_image_test.py:23:URL = "http://127.0.0.1:8090/v1/chat/completions"
+/home/dino/maya/tools/ds4/slot_api_image_test.py:55:    req = urllib.request.Request(URL, data=body, headers={"Content-Type": "application/json"})
+/home/dino/maya/tools/ds4/slot_api_image_test.py:57:    with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/tools/ds4/slot_keep_test.py:63:if os.name == "nt":      # PeekNamedPipe, below: select() takes only sockets on Windows (WinError 10093)
+/home/dino/maya/tools/ds4/vision_pack.py:28:import urllib.request
+/home/dino/maya/tools/ds4/vision_pack.py:34:HF = "https://huggingface.co/{repo}/resolve/{revision}/{path}"
+/home/dino/maya/tools/ds4/vision_pack.py:54:    if not url.startswith(("http://", "https://")):
+/home/dino/maya/tools/ds4/vision_pack.py:63:    req = urllib.request.Request(url, headers={"User-Agent": "maya-setup", "Range": f"bytes={start}-{end}",
+/home/dino/maya/tools/ds4/vision_pack.py:66:        with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/tools/hip/bench_prefill.py:16:import urllib.request
+/home/dino/maya/tools/hip/bench_prefill.py:24:    p.add_argument('--url', default='http://127.0.0.1:8080')
+/home/dino/maya/tools/hip/bench_prefill.py:40:        req = urllib.request.Request(args.url.rstrip('/') + '/v1/chat/completions',
+/home/dino/maya/tools/hip/bench_prefill.py:43:        with urllib.request.urlopen(req, timeout=360) as response:
+/home/dino/maya/tools/hy4/slot_keep_test.py:10:the state's position is the answer's), with HY4_HOT=0 (the experts in VRAM do not move between requests: a placement
+/home/dino/maya/tools/ik2_check.py:46:import urllib.request
+/home/dino/maya/tools/ik2_check.py:96:            d = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{self.port}/v1/models", timeout=timeout).read())
+/home/dino/maya/tools/ik2_check.py:104:        r = urllib.request.Request(f"http://127.0.0.1:{self.port}/v1/chat/completions", data=json.dumps(body).encode(),
+/home/dino/maya/tools/ik2_check.py:106:        d = json.loads(urllib.request.urlopen(r, timeout=3600).read())
+/home/dino/maya/tools/ling/exactness_check.py:14:  - repeatable mode (--repeatable): 2 cold starts + 2 warm requests give identical hash
+/home/dino/maya/tools/ling/exactness_check.py:15:  - repeatable stress (--repeat-n N, default 16): N identical chat requests in ONE --repeatable --mtp process,
+/home/dino/maya/tools/ling/exactness_check.py:16:    drafting off and on alternated, all give one hash (catches stream races that 2 requests miss)
+/home/dino/maya/tools/ling/exactness_check.py:145:                    help="identical requests in one --repeatable process (drafting off/on alternated); 0 skips")
+/home/dino/maya/tools/ling/exactness_check.py:221:        # 4. Repeatable mode: 2 cold starts x 2 warm requests
+/home/dino/maya/tools/ling/exactness_check.py:222:        print("=== 4. Repeatable mode (--repeatable: 2 cold starts x 2 warm requests) ===", flush=True)
+/home/dino/maya/tools/ling/exactness_check.py:232:        # 4b. Repeatable stress: many identical requests in one process, drafting off/on alternated
+/home/dino/maya/tools/ling/exactness_check.py:234:            print(f"=== 4b. Repeatable stress ({a.repeat_n} identical chat requests, one --repeatable --mtp process) ===", flush=True)
+/home/dino/maya/tools/maya_bench.py:22:import socket
+/home/dino/maya/tools/maya_bench.py:518:    """One engine process: start, READY, GEN requests (tokens + DONE), QUIT - every phase timed."""
+/home/dino/maya/tools/maya_golden.py:1:"""tools/maya_golden.py - saved expected answers: --bench's fixed requests, greedy, kept per model / layout / release.
+/home/dino/maya/tools/maya_golden.py:10:(nothing is shipped for a machine that is not ours; the folder is not in git).  --check runs the same requests on the
+/home/dino/maya/tools/maya_golden.py:32:import socket
+/home/dino/maya/tools/maya_golden.py:52:    return slug(socket.gethostname().split(".")[0]) or "this-pc"
+/home/dino/maya/tools/maya_golden.py:253:    ap = argparse.ArgumentParser(description="Saved expected answers of --bench's fixed requests.")
+/home/dino/maya/tools/maya_nightly.py:39:import socket
+/home/dino/maya/tools/maya_nightly.py:259:    note = f"maya nightly pid {os.getpid()} on {socket.gethostname()} {time.strftime('%Y-%m-%d %H:%M')} {m['name']}"
+/home/dino/maya/tools/maya_nightly.py:305:    machine = socket.gethostname().split(".")[0]
+/home/dino/maya/tools/mm3/tok_check.py:37:    "path/to/file.py:123  https://example.com/a/b?c=d&e=f  C:\\Users\\me  user@example.com",
+/home/dino/maya/tools/mtp_fetch.py:5:at the start of each shard, so HTTP range requests can read the headers and then only the MTP tensors.
+/home/dino/maya/tools/mtp_fetch.py:20:import urllib.request
+/home/dino/maya/tools/mtp_fetch.py:22:REPO = "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/resolve/main/"
+/home/dino/maya/tools/mtp_fetch.py:29:            req = urllib.request.Request(url, headers={"User-Agent": "strata-mtp-fetch"})
+/home/dino/maya/tools/mtp_fetch.py:32:            with urllib.request.urlopen(req, timeout=120) as r:
+/home/dino/maya/tools/needle_bench.py:7:    python tools/needle_bench.py                                  # 32K at depths 10/50/90, http://127.0.0.1:8080
+/home/dino/maya/tools/needle_bench.py:8:    python tools/needle_bench.py --lengths 32k,128k,262k --depths 10,50,90 --url http://127.0.0.1:8081
+/home/dino/maya/tools/needle_bench.py:21:import urllib.error
+/home/dino/maya/tools/needle_bench.py:22:import urllib.request
+/home/dino/maya/tools/needle_bench.py:62:    req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions", data=json.dumps(body).encode(), headers=headers)
+/home/dino/maya/tools/needle_bench.py:63:    with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/tools/needle_bench.py:70:    ap.add_argument("--url", default="http://127.0.0.1:8080")
+/home/dino/maya/tools/needle_bench.py:78:        with urllib.request.urlopen(a.url.rstrip("/") + "/metrics", timeout=10) as r:
+/home/dino/maya/tools/needle_bench.py:100:            except (OSError, urllib.error.HTTPError) as e:
+/home/dino/maya/tools/nemochonk/fetch_mtp_gguf.py:3:requests and write a matching sidecar mtp-*.gguf beside a NemoChonk trunk GGUF.
+/home/dino/maya/tools/nemochonk/fetch_mtp_gguf.py:12:import urllib.request
+/home/dino/maya/tools/nemochonk/fetch_mtp_gguf.py:20:REPO_BASE = "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/resolve/main"
+/home/dino/maya/tools/nemochonk/fetch_mtp_gguf.py:29:    req = urllib.request.Request(url, headers={"Range": f"bytes={start}-{end_inclusive}"})
+/home/dino/maya/tools/nemochonk/fetch_mtp_gguf.py:30:    with urllib.request.urlopen(req, timeout=120) as resp:
+/home/dino/maya/tools/qwen4/hw_validate.py:1789:        import socket
+/home/dino/maya/tools/qwen4/hw_validate.py:1790:        import urllib.request
+/home/dino/maya/tools/qwen4/hw_validate.py:1791:        with socket.socket() as s:
+/home/dino/maya/tools/qwen4/hw_validate.py:1806:        base = f"http://127.0.0.1:{port}"
+/home/dino/maya/tools/qwen4/hw_validate.py:1814:                    with urllib.request.urlopen(base + "/v1/models", timeout=5) as r:
+/home/dino/maya/tools/qwen4/hw_validate.py:1824:            req = urllib.request.Request(base + "/v1/chat/completions", data=body,
+/home/dino/maya/tools/qwen4/hw_validate.py:1826:            with urllib.request.urlopen(req, timeout=600) as r:
+/home/dino/maya/tools/qwen4/make_header_stubs.py:10:#   build   read the header bytes of every file (fetched with HTTP range requests of [0, header length), or given as
+/home/dino/maya/tools/qwen4/make_header_stubs.py:32:# (https://huggingface.co/api/models/unsloth/Qwen4-35B-A3B-GGUF/revision/<rev>?blobs=true): it gives each file's
+/home/dino/maya/tools/qwen4/make_header_stubs.py:271:    url = f"https://huggingface.co/{REPO}/resolve/{REVISION}/{path}"
+/home/dino/maya/tools/qwen4/make_quant_table.py:15:--listing FILE   https://huggingface.co/api/models/unsloth/Qwen4-35B-A3B-GGUF?blobs=true saved as JSON: the file
+/home/dino/maya/tools/qwen4/make_real_vocab.py:10:             GGUFs, read with HTTP range requests (its first ~11 MB, never tensor data), or a local file (--from).
+/home/dino/maya/tools/qwen4/make_real_vocab.py:52:import urllib.parse
+/home/dino/maya/tools/qwen4/make_real_vocab.py:53:import urllib.request
+/home/dino/maya/tools/qwen4/make_real_vocab.py:126:    return f"https://huggingface.co/{repo}/resolve/{revision}/{urllib.parse.quote(path)}"
+/home/dino/maya/tools/qwen4/make_real_vocab.py:132:    req = urllib.request.Request(url, headers={"User-Agent": "maya-qwen4moe-vocab/1", **headers})
+/home/dino/maya/tools/qwen4/make_real_vocab.py:133:    with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+/home/dino/maya/tools/qwen4/make_real_vocab.py:139:    requests (never more than `limit` bytes, so never the tensor data of a model file)."""
+/home/dino/maya/tools/qwen4/make_real_vocab.py:145:        self.requests = 0
+/home/dino/maya/tools/qwen4/make_real_vocab.py:169:        self.requests += 1
+/home/dino/maya/tools/qwen4/make_real_vocab.py:329:    url = f"https://huggingface.co/api/models/{repo}/revision/{revision}"
+/home/dino/maya/tools/qwen4/make_real_vocab.py:359:                   "read_sha256": hashlib.sha256(bytes(src.buf)).hexdigest(), "range_requests": src.requests,
+/home/dino/maya/tools/qwen4/make_real_vocab.py:361:    print(f"read {len(src.buf)} bytes of {src.name} in {src.requests} request(s), {time.monotonic() - t0:.1f} s: "
+/home/dino/maya/tools/qwen4/make_real_vocab.py:753:    url = "https://example.com/search?" + "&".join(f"q{i}=v%20{i}" for i in range(80))
+/home/dino/maya/tools/qwen4/make_real_vocab.py:758:    md = ("# Title\n\nSome **bold** and _italic_ text with `code` and a [link](https://x.y).\n\n```python\nprint('hi')"
+/home/dino/maya/tools/qwen4/make_real_vocab.py:1169:    def run(self, requests: list[str]) -> list[str]:
+/home/dino/maya/tools/qwen4/make_real_vocab.py:1170:        req, ans = self.work / "requests.txt", self.work / "answers.txt"
+/home/dino/maya/tools/qwen4/make_real_vocab.py:1171:        req.write_text("".join(r + "\n" for r in requests), encoding="ascii")
+/home/dino/maya/tools/qwen4/make_tokenize_goldens.py:210:        "https://example.com/path?q=1&r=2#frag", "user@example.com", "C:\\Users\\x\\file.txt", "~/dir/file",
+/home/dino/maya/tools/qwen4/make_tokenize_goldens.py:414:    // requests: "T <hex>" tokenize (as llama-tokenize: add_special = the vocabulary's add_bos; parse_special on,
+/home/dino/maya/tools/qwen4/make_tokenize_goldens.py:462:    req = workdir / "requests.txt"
+/home/dino/maya/tools/qwen4/oracle/build.sh:8:#   LLAMA_DIR         the llama.cpp checkout. When it does not exist or is empty, https://github.com/ggml-org/llama.cpp
+/home/dino/maya/tools/qwen4/oracle/build.sh:22:REMOTE=https://github.com/ggml-org/llama.cpp
+/home/dino/maya/tools/qwen4/quant_goldens.sh:17:# revision with HTTP range requests (about 180 KB in all; a response larger than the range asked for is refused, so
+/home/dino/maya/tools/qwen4/quant_goldens.sh:112:    url="https://huggingface.co/$HF_REPO/resolve/$HF_REV/$file"
+/home/dino/maya/tools/qwen4/real_headers.py:14:range requests - the range grows until the header parses; no tensor data is read - and writes
+/home/dino/maya/tools/qwen4/real_headers.py:30:Standard library only; Linux, macOS and Windows. Behind a proxy, urllib reads HTTPS_PROXY; a private CA bundle is
+/home/dino/maya/tools/qwen4/real_headers.py:50:import urllib.error
+/home/dino/maya/tools/qwen4/real_headers.py:51:import urllib.parse
+/home/dino/maya/tools/qwen4/real_headers.py:52:import urllib.request
+/home/dino/maya/tools/qwen4/real_headers.py:57:HF_ENDPOINT = os.environ.get("HF_ENDPOINT", "https://huggingface.co").rstrip("/")
+/home/dino/maya/tools/qwen4/real_headers.py:393:        self.opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=self.ctx))
+/home/dino/maya/tools/qwen4/real_headers.py:396:        self.requests = 0
+/home/dino/maya/tools/qwen4/real_headers.py:412:                req = urllib.request.Request(url, headers=headers)
+/home/dino/maya/tools/qwen4/real_headers.py:426:                    self.requests += 1
+/home/dino/maya/tools/qwen4/real_headers.py:428:            except urllib.error.HTTPError as e:
+/home/dino/maya/tools/qwen4/real_headers.py:432:            except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+/home/dino/maya/tools/qwen4/real_headers.py:439:    return f"{HF_ENDPOINT}/{repo}/resolve/{revision}/{urllib.parse.quote(path)}"
+/home/dino/maya/tools/qwen4/real_headers.py:448:        url = f"{HF_ENDPOINT}/api/models/{repo}/revision/{urllib.parse.quote(revision, safe='')}?blobs=true"
+/home/dino/maya/tools/qwen4/real_headers.py:624:                                             "requests: a summary JSON and a sparse stub tree.")
+/home/dino/maya/tools/qwen4/real_headers.py:671:    say(f"read {http.requests} ranges, {http.bytes:,} bytes, in {time.time() - t0:.1f} s")
+/home/dino/maya/tools/qwen4/smoke/smoke.py:14:  2. serve/server.py starts on that config and three fixed requests are asked through its OpenAI API: a chat answer
+/home/dino/maya/tools/qwen4/smoke/smoke.py:37:import urllib.error
+/home/dino/maya/tools/qwen4/smoke/smoke.py:38:import urllib.request
+/home/dino/maya/tools/qwen4/smoke/smoke.py:45:# the three requests (fixed: the same words every morning, so two days' answers can be compared)
+/home/dino/maya/tools/qwen4/smoke/smoke.py:182:    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=json.dumps(body).encode(),
+/home/dino/maya/tools/qwen4/smoke/smoke.py:184:    with urllib.request.urlopen(req, timeout=timeout) as f:
+/home/dino/maya/tools/qwen4/smoke/smoke.py:189:    with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=timeout) as f:
+/home/dino/maya/tools/qwen4/smoke/smoke.py:219:        except (urllib.error.URLError, OSError, ValueError):
+/home/dino/maya/tools/qwen4/smoke/smoke.py:262:    except (urllib.error.URLError, OSError, ValueError):
+/home/dino/maya/tools/qwen4/smoke/smoke.py:436:        requests = [
+/home/dino/maya/tools/qwen4/smoke/smoke.py:441:        for what, body in requests:
+/home/dino/maya/tools/qwen4/smoke/smoke.py:447:            except (urllib.error.URLError, OSError, ValueError) as e:
+/home/dino/maya/tools/qwen4/smoke/smoke.py:500:            except (urllib.error.URLError, OSError, ValueError):
+/home/dino/maya/tools/qwen4/sycl_toolchain.sh:29:#   Q4_CONDA_CHANNEL=URL           a conda-forge mirror (default https://conda.anaconda.org/conda-forge)
+/home/dino/maya/tools/qwen4/sycl_toolchain.sh:56:CHANNEL=${Q4_CONDA_CHANNEL:-https://conda.anaconda.org/conda-forge}
+/home/dino/maya/tools/qwen4/vision/build.sh:8:#   LLAMA_DIR         the llama.cpp checkout. When it does not exist or is empty, https://github.com/ggml-org/llama.cpp
+/home/dino/maya/tools/qwen4/vision/build.sh:22:REMOTE=https://github.com/ggml-org/llama.cpp
+/home/dino/maya/tools/setup_dash.py:3:recent requests - in binsider's boxes and the dashboard's colours (setup_look.py).  While the model loads, a box of its
+/home/dino/maya/tools/setup_dash.py:10:import urllib.request
+/home/dino/maya/tools/setup_dash.py:157:    last = (m.get("requests") or [None])[0]
+/home/dino/maya/tools/setup_dash.py:194:                 label("Requests", totals.get("requests")))
+/home/dino/maya/tools/setup_dash.py:345:def requests(m: dict, width: int, rows: int = 8):
+/home/dino/maya/tools/setup_dash.py:346:    """The last requests, the newest first (the Monitor's table), and the totals since the start."""
+/home/dino/maya/tools/setup_dash.py:347:    reqs, t = m.get("requests") or [], m.get("totals") or {}
+/home/dino/maya/tools/setup_dash.py:349:        return Text("No requests yet: they show here as the dashboard's chat and the API send them.", MUTED)
+/home/dino/maya/tools/setup_dash.py:365:    if t.get("requests"):
+/home/dino/maya/tools/setup_dash.py:371:        out.append(Text(f"Since {since}: {fmt(t['requests'])} requests · {fmt(read)} prompt tokens read{p} "
+/home/dino/maya/tools/setup_dash.py:381:        out.append((f"Reloading the model with a {ctxfmt(rl.get('to'))} context: requests wait until it is back.",
+/home/dino/maya/tools/setup_dash.py:473:                          ("gpus", "GPUs"), ("hw", "Hardware"), ("reqs", "Recent requests")):
+/home/dino/maya/tools/setup_dash.py:484:            req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}"} if key else {})
+/home/dino/maya/tools/setup_dash.py:487:                    with urllib.request.urlopen(req, timeout=3) as r:
+/home/dino/maya/tools/setup_dash.py:535:        self.put("#dash-reqs", requests(m, full))
+/home/dino/maya/tools/setup_look.py:76:        tagline, Text("─" * tagline.cell_len, LINE), Text("https://github.com/mw00/project-maya", f"italic {INK_SOFT}")]
+/home/dino/maya/tools/setup_tui.py:49:    """Maya's server answers /health: it is up (api: http://host:port/v1)."""
+/home/dino/maya/tools/setup_tui.py:50:    import urllib.request
+/home/dino/maya/tools/setup_tui.py:52:        with urllib.request.urlopen(api.rstrip("/").removesuffix("/v1") + "/health", timeout=2) as r:
+/home/dino/maya/tools/setup_tui.py:206:        # screen that waits for requests need not wake 20 times a second to find nothing)
+/home/dino/maya/tools/setup_tui.py:488:        question waiting, a stop) - not Maya waiting for requests, which only counts seconds."""
+/home/dino/maya/tools/strata/bench_http.py:36:import urllib.error
+/home/dino/maya/tools/strata/bench_http.py:37:import urllib.request
+/home/dino/maya/tools/strata/bench_http.py:52:        self.tune = tune                  # --tune: the openai requests' strata_tune (None: not sent)
+/home/dino/maya/tools/strata/bench_http.py:58:        req = urllib.request.Request(self.base + path, data=json.dumps(body).encode(), headers=headers)
+/home/dino/maya/tools/strata/bench_http.py:60:            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+/home/dino/maya/tools/strata/bench_http.py:62:        except urllib.error.HTTPError as e:
+/home/dino/maya/tools/strata/bench_http.py:201:    ap.add_argument("--url", help="server base URL (default http://<host>:<port>)")
+/home/dino/maya/tools/strata/bench_http.py:222:    url = a.url or "http://%s:%d" % (a.host, a.port)
+/home/dino/maya/tools/strata/make_toolcall_corpus.py:59:RUN_SQL = fn("run_sql", "Run a read-only SQL query on the analytics database.", {"query": S}, ["query"])
+/home/dino/maya/tools/strata/make_toolcall_corpus.py:129:        ("How many orders did we get in September 2026? Use the analytics database.", [RUN_SQL, SEARCH], "run_sql", {}),
+/home/dino/maya/tools/strata/parity_corpus.py:12:    python3 tools/strata/parity_corpus.py --url http://127.0.0.1:8081 --out docs/strata/volta3/parity
+/home/dino/maya/tools/strata/parity_corpus.py:29:import urllib.request
+/home/dino/maya/tools/strata/parity_corpus.py:36:    req = urllib.request.Request(url.rstrip("/") + path, data=json.dumps(body).encode(),
+/home/dino/maya/tools/strata/parity_corpus.py:38:    with urllib.request.urlopen(req, timeout=timeout) as r:
+/home/dino/maya/tools/strata/soak_run.py:5:    python3 tools/strata/soak_run.py toolcalls --url http://127.0.0.1:8090 --stream both --report tc.json
+/home/dino/maya/tools/strata/soak_run.py:6:    # the 8-hour scripted session: 200 requests, 2 reloads, memory watch
+/home/dino/maya/tools/strata/soak_run.py:7:    python3 tools/strata/soak_run.py soak --url http://127.0.0.1:8090 --hours 8 --requests 200 \
+/home/dino/maya/tools/strata/soak_run.py:22:The soak: requests drawn (seeded) from chat, code, tool-call (the 50 cases, with a tool result sent back for a final
+/home/dino/maya/tools/strata/soak_run.py:24:spread over --hours (with --mcp-share, also requests that use the server's MCP tools, "strata_mcp": true); a
+/home/dino/maya/tools/strata/soak_run.py:48:import urllib.error
+/home/dino/maya/tools/strata/soak_run.py:49:import urllib.request
+/home/dino/maya/tools/strata/soak_run.py:194:        return urllib.request.Request(self.url + path, data=data, headers=h, method=method)
+/home/dino/maya/tools/strata/soak_run.py:197:        with urllib.request.urlopen(self._req(path), timeout=timeout) as r:
+/home/dino/maya/tools/strata/soak_run.py:201:        with urllib.request.urlopen(self._req(path, body), timeout=timeout or self.timeout) as r:
+/home/dino/maya/tools/strata/soak_run.py:220:        with urllib.request.urlopen(self._req("/v1/chat/completions", body), timeout=self.timeout) as r:
+/home/dino/maya/tools/strata/soak_run.py:272:    except (urllib.error.URLError, OSError, RuntimeError, KeyError, ValueError) as e:
+/home/dino/maya/tools/strata/soak_run.py:360:            except (urllib.error.URLError, OSError, ValueError) as e:
+/home/dino/maya/tools/strata/soak_run.py:380:                except (urllib.error.URLError, OSError, ValueError):
+/home/dino/maya/tools/strata/soak_run.py:384:        except (urllib.error.URLError, OSError, ValueError):
+/home/dino/maya/tools/strata/soak_run.py:400:    except (urllib.error.URLError, OSError, ValueError, subprocess.SubprocessError) as e:
+/home/dino/maya/tools/strata/soak_run.py:427:    sched = build_schedule(a.requests, cases, rng, a.doc_share, a.mcp_share)
+/home/dino/maya/tools/strata/soak_run.py:477:        except (urllib.error.HTTPError) as e:
+/home/dino/maya/tools/strata/soak_run.py:481:        except (urllib.error.URLError, OSError, ValueError, KeyError, RuntimeError, ConnectionError) as e:
+/home/dino/maya/tools/strata/soak_run.py:492:        except (urllib.error.URLError, OSError, ValueError, KeyError) as e:
+/home/dino/maya/tools/strata/soak_run.py:498:    except (urllib.error.URLError, OSError, ValueError, KeyError) as e:
+/home/dino/maya/tools/strata/soak_run.py:520:    rep = {"started": t_start, "duration_s": round(time.time() - t_start, 1), "requests": len(results),
+/home/dino/maya/tools/strata/soak_run.py:543:        ("requests_ok", rep["ok"] == rep["requests"], f"{rep['ok']}/{rep['requests']}"),
+/home/dino/maya/tools/strata/soak_run.py:552:             f"{r['requests']} requests in {r['duration_s'] / 3600:.2f} h ({r['ok']} ok); latency p50 "
+/home/dino/maya/tools/strata/soak_run.py:576:        p.add_argument("--url", default="http://127.0.0.1:8090")
+/home/dino/maya/tools/strata/soak_run.py:588:    sk.add_argument("--requests", type=int, default=200)
+/home/dino/maya/tools/strata/soak_run.py:597:                    help="share of requests using the server's MCP tools (strata_mcp; needs an echo tool)")
+/home/dino/maya/tools/strata/test_bench_http.py:71:        return "http://127.0.0.1:%d" % self.httpd.server_address[1]
+/home/dino/maya/tools/strata/test_parity_run.py:243:        url = "http://127.0.0.1:%d" % srv.server_address[1]
+/home/dino/maya/tools/strata/test_soak_run.py:160:    return srv, "http://127.0.0.1:%d" % srv.server_address[1]
+/home/dino/maya/tools/strata/test_soak_run.py:253:        rc = quiet(sr.main, ["soak", "--url", self.url, "--duration-s", "2", "--requests", "16", "--reload-contexts",
+/home/dino/maya/tools/strata/test_soak_run.py:277:        self.assertFalse(crit["requests_ok"])
+/home/dino/maya/tools/strata_gguf.py:3:dependencies (pyyaml, numpy, tqdm, requests: gguf-py's pyproject) is reported as that, not as "gguf-py was not found"."""
+/home/dino/maya/tools/strata_gguf.py:9:GGUF_PY_DEPS = "numpy pyyaml tqdm requests"
+/home/dino/maya/tools/test_ablate_fit.py:176:            url = f"http://127.0.0.1:{srv.server_address[1]}"
+/home/dino/maya/tools/test_agent_bench.py:1:"""agent_bench tests (no GPU, no model): the workload is the same for a seed, the texts and requests follow the plan,
+/home/dino/maya/tools/test_agent_bench.py:94:        self.assertEqual((s["requests"], s["turns"], s["checks"], s["errors"]), (3, 2, 1, 0))
+/home/dino/maya/tools/test_agent_bench.py:117:        self.assertEqual((s["requests"], s["errors"]), (1, 1))
+/home/dino/maya/tools/test_agent_bench.py:173:                                 "requests": [{"time": time.time() - 0.5, "duration_s": 0.4, "hit_rate": 0.9}]})
+/home/dino/maya/tools/test_agent_bench.py:203:                argv = ["run", "--url", f"http://127.0.0.1:{srv.server_address[1]}", "--label", "fake", "--clients",
+/home/dino/maya/tools/test_agent_bench.py:230:        self.assertEqual(sorted(q["output_tokens"] for q in r["requests"]), asked)
+/home/dino/maya/tools/test_bench.py:1:"""tools/test_bench.py - --bench (maya.py, tools/maya_bench.py): the engine binary on HIP, the requests, and the
+/home/dino/maya/tools/test_bench.py:329:        going = "NOTE maya-ik2: measuring this PC once, before the first answer: drafting (3 requests, 128 tokens each)"
+/home/dino/maya/tools/test_calibrate_draft.py:29:        self.requests = []
+/home/dino/maya/tools/test_calibrate_draft.py:32:        self.requests.append((tuple(ids), max_new, dict(sampling)))
+/home/dino/maya/tools/test_calibrate_draft.py:40:def fake_requests(cfg):
+/home/dino/maya/tools/test_calibrate_draft.py:56:    with patch.object(CD, "requests", fake_requests):
+/home/dino/maya/tools/test_calibrate_draft.py:63:    def test_the_mixed_probe_answers_the_mixed_requests(self):
+/home/dino/maya/tools/test_calibrate_draft.py:66:        def mixed_requests(cfg, doc_tokens=CD.DOC_TOKENS, mixed=False):
+/home/dino/maya/tools/test_calibrate_draft.py:70:        with patch.object(CD, "requests", mixed_requests):
+/home/dino/maya/tools/test_calibrate_draft.py:75:        self.assertEqual([r[0] for r in eng.requests[1:len(CD.MIXED) + 1]], [(i,) for i in range(len(CD.MIXED))])
+/home/dino/maya/tools/test_calibrate_draft.py:88:            first = eng[side].requests[0]
+/home/dino/maya/tools/test_calibrate_draft.py:92:            self.assertEqual(res[side]["tokens"], sum(r[1] for r in eng[side].requests[1:]))
+/home/dino/maya/tools/test_calibrate_draft.py:99:                             for ids, n, s in eng[side].requests]
+/home/dino/maya/tools/test_calibrate_draft.py:129:        with patch.object(CD, "requests", fake_requests):
+/home/dino/maya/tools/test_calibrate_draft.py:304:        self.last, self.requests, self.prev, self.closed = {}, [], [], False
+/home/dino/maya/tools/test_calibrate_draft.py:307:        self.requests.append((tuple(ids), max_new, dict(sampling)))
+/home/dino/maya/tools/test_calibrate_draft.py:319:def fake_phase_requests(cfg):
+/home/dino/maya/tools/test_calibrate_draft.py:336:    with patch.object(CD, "phase_requests", fake_phase_requests):
+/home/dino/maya/tools/test_calibrate_draft.py:356:        self.assertEqual(eng["other"].requests, eng["both"].requests)
+/home/dino/maya/tools/test_calibrate_draft.py:357:        self.assertTrue(all(s.get("temperature") == 0.0 for _, _, s in eng["other"].requests))   # greedy: no seed's luck
+/home/dino/maya/tools/test_calibrate_draft.py:358:        warm, docs = eng["other"].requests[0], eng["other"].requests[1:]
+/home/dino/maya/tools/test_calibrate_glm.py:32:        self.requests = []
+/home/dino/maya/tools/test_calibrate_glm.py:42:        self.requests.append((share, threads))
+/home/dino/maya/tools/test_calibrate_glm.py:79:        self.assertIn((0.0, 40), eng.requests)                  # the engine's own: no keys at all
+/home/dino/maya/tools/test_calibrate_glm.py:80:        shares = {r[0] for r in eng.requests}
+/home/dino/maya/tools/test_calibrate_glm.py:88:        self.assertNotIn(0.25, {r[0] for r in eng.requests})
+/home/dino/maya/tools/test_calibrate_glm.py:89:        self.assertNotIn(10, {r[1] for r in eng.requests})
+/home/dino/maya/tools/test_calibrate_glm.py:111:        self.assertTrue({12, 14} <= {r[1] for r in eng.requests})
+/home/dino/maya/tools/test_calibrate_glm.py:112:        self.assertFalse({15, 16} & {r[1] for r in eng.requests})       # the CPUs less two at most
+/home/dino/maya/tools/test_calibrate_glm.py:119:        self.assertIn(12, {r[1] for r in eng.requests})
+/home/dino/maya/tools/test_calibrate_glm.py:120:        self.assertNotIn(14, {r[1] for r in eng.requests})
+/home/dino/maya/tools/test_calibrate_glm.py:126:        self.assertLessEqual(max(r[1] for r in eng.requests), 10)
+/home/dino/maya/tools/test_calibrate_glm.py:135:        self.assertLessEqual(max(r[1] for r in eng.requests), 22)
+/home/dino/maya/tools/test_calibrate_glm.py:136:        self.assertEqual(eng.ran, [r[1] for r in eng.requests])           # every count asked for really ran
+/home/dino/maya/tools/test_calibrate_glm.py:143:        self.assertLessEqual(max(r[1] for r in eng.requests), 10)
+/home/dino/maya/tools/test_calibrate_glm.py:149:        self.assertEqual(eng.requests, [])
+/home/dino/maya/tools/test_calibrate_glm.py:329:            self.assertEqual(CAL.host_thread_extras(root, hybrid), [3])        # two sockets of 4: 4 - 1
+/home/dino/maya/tools/test_concurrent_check.py:37:        self.requests = 0
+/home/dino/maya/tools/test_concurrent_check.py:60:            s.requests += 1
+/home/dino/maya/tools/test_concurrent_check.py:90:            rc = CC.main(["--url", f"http://127.0.0.1:{srv.server_address[1]}/v1", "--clients", str(clients),
+/home/dino/maya/tools/test_concurrent_check.py:115:        self.assertEqual(srv.requests, 3)
+/home/dino/maya/tools/test_concurrent_check.py:133:        self.assertEqual(srv.requests, 16)   # (two turns of four conversations, twice)
+/home/dino/maya/tools/test_concurrent_check.py:141:            rc = CC.main(["--url", f"http://127.0.0.1:{port}/v1", "--clients", "2", "--timeout", "5"])
+/home/dino/maya/tools/test_ds4_drafter.py:137:def kind_requests(cfg):
+/home/dino/maya/tools/test_ds4_drafter.py:138:    """CDS.requests' stand-in: request ids [kind index, request index] (the warm-up [9])."""
+/home/dino/maya/tools/test_ds4_drafter.py:169:        with patch.object(CDS, "requests", kind_requests):
+/home/dino/maya/tools/test_ds4_drafter.py:194:    def test_each_kind_writes_its_tokens_with_the_same_requests_and_seeds_on_both_sides(self):
+/home/dino/maya/tools/test_ds4_drafter.py:203:        # short answers (a tool call that ends early) take more of the kind's requests
+/home/dino/maya/tools/test_ds4_drafter.py:211:    def test_the_requests_are_chat_code_and_tool_calls_rendered_by_the_template(self):
+/home/dino/maya/tools/test_ds4_drafter.py:223:            warm, kinds = CDS.requests({})
+/home/dino/maya/tools/test_ds4_helper_prompt.py:33:            requests = []
+/home/dino/maya/tools/test_ds4_helper_prompt.py:36:                requests.append(f"GENI 2 temperature=0 cold=1 logprobs=1 {root / 'empty.dsi'} {ids}")
+/home/dino/maya/tools/test_ds4_helper_prompt.py:41:                for n, request in zip(sizes, requests):
+/home/dino/maya/tools/test_ds4_vision_pack.py:2:the picture markers read with range requests only (a server that sends the whole file is cut off, tried once more, then
+/home/dino/maya/tools/test_ds4_vision_pack.py:79:    """A local HTTP server over one file: with range requests honoured (206), or ignored (200, the whole file - its
+/home/dino/maya/tools/test_ds4_vision_pack.py:85:        self.requests, self.sent = 0, 0
+/home/dino/maya/tools/test_ds4_vision_pack.py:89:                me.requests += 1
+/home/dino/maya/tools/test_ds4_vision_pack.py:114:        self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}/shard2"
+/home/dino/maya/tools/test_ds4_vision_pack.py:128:    def test_range_requests_only(self):
+/home/dino/maya/tools/test_ds4_vision_pack.py:135:        self.assertEqual(srv.requests, 3)      # (the header's length, the header, the rows)
+/home/dino/maya/tools/test_ds4_vision_pack.py:148:        self.assertEqual(srv.requests, 2)                  # (tried once more, then the error)
+/home/dino/maya/tools/test_golden.py:49:    def test_input_hashes_name_requests_as_the_session_does(self):
+/home/dino/maya/tools/test_hf_badges.py:110:            r'<a href="https://huggingface\.co/([^"]+)">'
+/home/dino/maya/tools/test_hf_badges.py:111:            r'<img src="https://raw\.githubusercontent\.com/mw00/project-maya/badges/([^"]+)\.svg" alt="([^"]+)"></a>'
+/home/dino/maya/tools/test_maya_g53_halo_defaults.py:169:        self.assertTrue(seen["size"]["mixed"])                 # (a short probe of mixed requests, not the 8K document)
+/home/dino/maya/tools/test_maya_glm53_setup.py:379:                         "https://huggingface.co/unsloth/GLM-5.3-GGUF/resolve/346b3591c7f28d1a23716f97a065ecf12ec14771/"
+/home/dino/maya/tools/test_maya_glm53_setup.py:398:                         "https://huggingface.co/peasantsmith/GLM-5.3-Maya-GGUF/resolve/"
+/home/dino/maya/tools/test_maya_hip.py:299:        own = {"host": "0.0.0.0", "api_key": "k", "cors_origins": ["http://x"], "mcp_servers": {"m": {"url": "u"}},
+/home/dino/maya/tools/test_maya_hip.py:309:        self.assertEqual((again["host"], again["api_key"], again["cors_origins"]), ("127.0.0.1", "k2", ["http://x"]))
+/home/dino/maya/tools/test_maya_hip.py:613:        with patch("urllib.request.urlopen", side_effect=OSError("no server")), \
+/home/dino/maya/tools/test_maya_models.py:40:                         "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-GGUF/resolve/main/"
+/home/dino/maya/tools/test_maya_models.py:475:                         "https://huggingface.co/Anbeeld/GLM-5.3-Flash-DFlash2-GGUF/resolve/"
+/home/dino/maya/tools/test_maya_models.py:515:                         f"https://huggingface.co/turboderp/GLM-5.3-Flash-exl3/resolve/{self.REV}/config.json")
+/home/dino/maya/tools/test_maya_models.py:541:        self.assertIn(f"https://huggingface.co/turboderp/GLM-5.3-Flash-exl3 (branch {self.Q[5:]})", text)
+/home/dino/maya/tools/test_maya_quants.py:308:        s = {"model": "glm-5.3-flash", "quant": "Maya-S24", "context": "65536", "dashboard": "http://127.0.0.1:9/",
+/home/dino/maya/tools/test_maya_quants.py:309:             "api": "http://127.0.0.1:9/v1", "state": "ready", "since": 0, "speed": None}
+/home/dino/maya/tools/test_maya_quants.py:367:                             f"https://huggingface.co/peasantsmith/MiniMax-M3.1-Flash-Maya-GGUF/resolve/main/{tier}/"
+/home/dino/maya/tools/test_metal_serve.py:78:    assert a == b, "seeded sampling differs between two requests (or with spec=1)"
+/home/dino/maya/tools/test_mm3_serve.py:67:    assert a == b, "seeded sampling differs between two requests (or with spec=1)"
+/home/dino/maya/tools/test_port_portability.py:100:                          r"wait|socket|uio|prctl|statvfs|vfs|file|param)|sched|numa|numaif|dirent|strings|poll|"
+/home/dino/maya/tools/test_qwen4moe_download.py:408:                    out = maya.revision_fallback(m, [f], {f: "https://example/old"}, None)
+/home/dino/maya/tools/test_qwen4moe_download.py:412:                    maya.revision_fallback(m, [f], {f: "https://example/old"}, None)
+/home/dino/maya/tools/test_setup_ablate.py:54:        self.assertEqual(self.urls, ["https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF/resolve/main/"
+/home/dino/maya/tools/test_setup_ablate.py:73:        base = "https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF/resolve/main/"
+/home/dino/maya/tools/test_setup_ablate.py:87:        self.assertEqual(self.urls, ["https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF/resolve/main/"
+/home/dino/maya/tools/test_setup_ablate.py:97:            self.assertEqual(self.urls[0], "https://huggingface.co/peasantsmith/" + url)
+/home/dino/maya/tools/test_setup_ablate.py:195:        self.assertEqual(self.urls, ["https://huggingface.co/peasantsmith/Qwen4-35B-A3B-Maya-GGUF/resolve/main/"
+/home/dino/maya/tools/test_setup_ablate.py:208:        self.assertEqual(self.urls, ["https://huggingface.co/peasantsmith/Qwen4-35B-A3B-Maya-GGUF/resolve/" + "a" * 40 +
+/home/dino/maya/tools/test_setup_dash.py:37:    "requests": [{"time": NOW - 60, "duration_s": 17.2, "finish": "stop", "api": "openai", "prefill_tok_s": 382.9,
+/home/dino/maya/tools/test_setup_dash.py:39:    "totals": {"since": NOW - 600, "requests": 1, "prompt_tokens": 1533, "reused": 0, "output_tokens": 234,
+/home/dino/maya/tools/test_setup_dash.py:129:    def test_gpus_hardware_requests_and_banners(self):
+/home/dino/maya/tools/test_setup_dash.py:137:        reqs = text(D.requests(METRICS, 116))
+/home/dino/maya/tools/test_setup_dash.py:158:                    D.requests(empty, 80)):
+/home/dino/maya/tools/test_setup_dash.py:161:    def test_one_gpu_and_a_request_without_its_prefill(self):  # (a one-card server: gpu_* only; older requests)
+/home/dino/maya/tools/test_setup_dash.py:164:                 requests=[dict(METRICS["requests"][0], prefill_tok_s=None, prompt_ms=4000.0)])
+/home/dino/maya/tools/test_setup_dash.py:167:        self.assertIn("383", text(D.requests(m, 116)))          # 1,533 tokens read in 4 s
+/home/dino/maya/tools/test_setup_dash.py:188:        server = "import time\nprint('ready: http://127.0.0.1:9/v1')\nprint('[strata] a log line')\ntime.sleep(30)"
+/home/dino/maya/tools/test_setup_dash.py:189:        info = {"model": "glm-5.3-flash", "quant": "Maya-L", "context": "32768", "dashboard": "http://127.0.0.1:9/",
+/home/dino/maya/tools/test_setup_dash.py:190:                "api": "http://127.0.0.1:9/v1", "log": None, "key": ""}
+/home/dino/maya/tools/test_setup_dash.py:232:        server = "import time\nprint('ready: http://127.0.0.1:9/v1')\ntime.sleep(60)"
+/home/dino/maya/tools/test_setup_dash.py:233:        info = {"model": "glm-5.3-flash", "quant": "Maya-L", "context": "32768", "dashboard": "http://127.0.0.1:9/",
+/home/dino/maya/tools/test_setup_dash.py:234:                "api": "http://127.0.0.1:9/v1", "log": None, "key": ""}
+/home/dino/maya/tools/test_setup_dash.py:372:                patch.object(maya, "server_command", return_value=(cmd, {}, {"dashboard": "http://127.0.0.1:9/"})), \
+/home/dino/maya/tools/test_setup_dash.py:389:        server = "import sys, time\ntime.sleep(1.5)\nprint('ready: http://127.0.0.1:9/v1')\ntime.sleep(2)\nsys.exit(3)"
+/home/dino/maya/tools/test_setup_dash.py:390:        info = {"model": "glm-5.3-flash", "dashboard": "http://127.0.0.1:9/", "api": "http://127.0.0.1:9/v1",
+/home/dino/maya/tools/test_setup_dash.py:452:        server = "import time\nprint('ready: http://127.0.0.1:9/v1')\ntime.sleep(30)"
+/home/dino/maya/tools/test_setup_dash.py:453:        info = {"model": "glm-5.3-flash", "quant": "Maya-L", "context": "32768", "dashboard": "http://127.0.0.1:9/",
+/home/dino/maya/tools/test_setup_dash.py:454:                "api": "http://127.0.0.1:9/v1", "log": None, "key": ""}
+/home/dino/maya/tools/test_setup_ds4.py:105:        self.assertTrue(u.startswith("https://huggingface.co/LibertAIDAI/DeepSeek-V4.1-Flash-1017-EXL3-2.9bpw/"))
+/home/dino/maya/tools/test_setup_ds4.py:108:        self.assertTrue(u.startswith("https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF/"))
+/home/dino/maya/tools/test_setup_ds4.py:132:        self.assertTrue(u.startswith("https://huggingface.co/LibertAIDAI/DeepSeek-V4.1-Flash-1017-EXL3-3.5bpw/"))
+/home/dino/maya/tools/test_setup_ds4.py:135:        self.assertTrue(u.startswith("https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF/"))
+/home/dino/maya/tools/test_setup_ds4.py:255:        self.assertTrue(u.startswith("https://huggingface.co/turboderp/DeepSeek-V4.1-Flash-1017-exl3/resolve/"
+/home/dino/maya/tools/test_setup_ds4.py:258:        self.assertTrue(u.startswith("https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF/"))
+/home/dino/maya/tools/test_setup_ds4.py:671:            self.assertTrue(u.startswith("https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1017-GGUF/"))
+/home/dino/maya/tools/test_setup_ds4.py:1164:            self.assertEqual(maya.file_url(m, name % 1), f"https://huggingface.co/{self.REPO}/resolve/{rev}/{v}/" + name % 1)
+/home/dino/maya/tools/test_setup_ds4.py:1310:            self.assertTrue(u.startswith("https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/resolve/"
+/home/dino/maya/tools/test_setup_ds4.py:1541:            self.assertEqual(u, "https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF/resolve/"
+/home/dino/maya/tools/test_setup_hy4.py:152:            self.assertEqual(maya.file_url(small, SMALL), "https://huggingface.co/peasantsmith/Hy4-Flash-Maya-GGUF/"
+/home/dino/maya/tools/test_setup_hy4.py:154:            self.assertEqual(maya.file_url(small, NGRAM), "https://huggingface.co/peasantsmith/Hy4-Flash-Maya-GGUF/"
+/home/dino/maya/tools/test_setup_hy4.py:202:        base = f"https://huggingface.co/peasantsmith/Hy4-Flash-Maya-GGUF/resolve/{TABLE['revision']}/"
+/home/dino/maya/tools/test_setup_hy4.py:223:        self.assertEqual(maya.file_url(m, TRUNK), f"https://huggingface.co/peasantsmith/Hy4-Flash-Maya-GGUF/resolve/"
+/home/dino/maya/tools/test_setup_hy4.py:225:        self.assertEqual(maya.file_url(m, NGRAM), f"https://huggingface.co/peasantsmith/Hy4-Flash-Maya-GGUF/resolve/"
+/home/dino/maya/tools/test_setup_hy4.py:250:            self.assertEqual(maya.file_url(e, trunk), "https://huggingface.co/peasantsmith/Hy4-Flash-Maya-GGUF/resolve/"
+/home/dino/maya/tools/test_setup_hy4.py:279:        import urllib.error
+/home/dino/maya/tools/test_setup_hy4.py:280:        import urllib.request
+/home/dino/maya/tools/test_setup_hy4.py:295:                        raise urllib.error.HTTPError(req.full_url, code, "x", msg, None)
+/home/dino/maya/tools/test_setup_hy4.py:296:                return patch.object(urllib.request, "build_opener", lambda *a: Opener())
+/home/dino/maya/tools/test_setup_hy4.py:307:                self.assertEqual(seen, [("HEAD", f"https://huggingface.co/o/r/resolve/main/{rel}")])   # (asked once)
+/home/dino/maya/tools/test_setup_hy4.py:1002:                self.assertEqual(maya.file_url(m, SMALL), "https://huggingface.co/peasantsmith/Hy4-Flash-Maya-GGUF/"
+/home/dino/maya/tools/test_setup_hy4.py:1004:                self.assertEqual(maya.file_url(m, NGRAM), "https://huggingface.co/peasantsmith/Hy4-Flash-Maya-GGUF/"
+/home/dino/maya/tools/test_setup_hy4.py:1553:                         f"https://huggingface.co/{TABLE['repo']}/resolve/{TABLE['mtp_q3k_revision']}/{MTP_Q3K_HUB}")
+/home/dino/maya/tools/test_setup_hy4.py:1561:                         f"https://huggingface.co/{TABLE['repo']}/resolve/{TABLE['mtp_revision']}/{MTP_HUB}")
+/home/dino/maya/tools/test_setup_hy4.py:1592:                             f"https://huggingface.co/{TABLE['repo']}/resolve/{rev}/{MTP_Q3K_HUB}")
+/home/dino/maya/tools/test_setup_hy4.py:1938:        self.assertEqual(got[0][2], f"https://huggingface.co/{TABLE['repo']}/resolve/{'d' * 40}/{MTP_Q3K_HUB}")
+/home/dino/maya/tools/test_setup_hy4.py:2519:        self.assertTrue(url.startswith("https://huggingface.co/peasantsmith/Hy4-Flash-Maya-GGUF/resolve/"), url)
+/home/dino/maya/tools/test_setup_hy4.py:2720:              "globalThis.location = {origin: 'http://x', href: 'http://x/', search: '', hash: ''};"
+/home/dino/maya/tools/test_setup_hy4.py:2933:    def test_the_drafting_trial_answers_chat_requests(self):
+/home/dino/maya/tools/test_setup_hy4.py:2934:        """--drafting auto: the server names the drafting file (HY4_DRAFT_FILE) and gives the trial requests in the
+/home/dino/maya/tools/test_setup_hy4.py:2935:        model's chat template (HY4_DRAFT_IDS: a line of ids each, written once); no --drafting: no requests."""
+/home/dino/maya/tools/test_setup_ik2.py:165:            self.assertEqual(maya.file_url(m, name), f"https://huggingface.co/{repo}/resolve/{rev}/drafter/{name}")
+/home/dino/maya/tools/test_setup_ik2.py:179:                         "https://huggingface.co/peasantsmith/Inkling-2-Mini-Maya-GGUF/resolve/"
+/home/dino/maya/tools/test_setup_ik2.py:186:                         "https://huggingface.co/peasantsmith/Inkling-2-Mini-Maya-GGUF/resolve/"
+/home/dino/maya/tools/test_setup_ik2.py:191:        self.assertTrue(gguf.startswith("https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/resolve/"), gguf)
+/home/dino/maya/tools/test_setup_ling.py:146:                         f"https://huggingface.co/peasantsmith/Ling-3.2-air-Maya-GGUF/resolve/{rev}/vision/{V_NAME}")
+/home/dino/maya/tools/test_setup_ling.py:170:                             f"https://huggingface.co/peasantsmith/Ling-3.2-air-Maya-GGUF/resolve/{'0' * 40}/{S_NAME}")
+/home/dino/maya/tools/test_setup_nemochonk.py:109:        notice = "Mistral 5 Nano engine by Peasant Smith / Project Maya - https://github.com/mw00/project-maya"
+/home/dino/maya/tools/test_setup_qwen.py:237:        self.assertEqual(maya.file_url(m, "mmproj-F16.gguf"), "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/"
+/home/dino/maya/tools/test_setup_qwen.py:343:        u = "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/resolve/" + UD_REV
+/home/dino/maya/tools/test_setup_qwen.py:349:                         "https://huggingface.co/peasantsmith/CYBER-FROST-3.8-PS-GUFF/resolve/"
+/home/dino/maya/tools/test_setup_qwen4moe.py:13:  - --drafting auto's trial requests: serve/server.py's qwen4_draft_ids in the model's own tokenizer and template,
+/home/dino/maya/tools/test_setup_qwen4moe.py:1286:    """--drafting auto: the requests maya-qwen4moe's first start on a PC measures drafting on, given the way maya-hy4's
+/home/dino/maya/tools/test_setup_tui.py:390:    INFO = {"model": "glm-5.3-flash", "quant": "Maya-L", "context": "32768", "dashboard": "http://127.0.0.1:9/",
+/home/dino/maya/tools/test_setup_tui.py:391:            "api": "http://127.0.0.1:9/v1", "log": "/x/maya-maya-l.log"}   # (port 9: nothing answers - not a real Maya)
+/home/dino/maya/tools/test_setup_tui.py:397:                  "    print('ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions)')\n"
+/home/dino/maya/tools/test_setup_tui.py:416:            self.assertIn("ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions)", app.served)   # (its Log)
+/home/dino/maya/tools/test_setup_tui.py:430:        for line in ("ready: http://127.0.0.1:8080/v1", "\x1b[1;32mready: http://127.0.0.1:8080/v1\x1b[0m",
+/home/dino/maya/tools/test_setup_tui.py:431:                     "loading 99%\rready: http://127.0.0.1:8080/v1", "  ready: http://127.0.0.1:8080/v1"):
+/home/dino/maya/tools/test_setup_tui.py:449:        info = dict(self.INFO, api=f"http://127.0.0.1:{httpd.server_port}/v1")
+/home/dino/maya/tools/test_setup_tui.py:491:        self.assertEqual(T.describe(["curl", "-L", "-o", "/m/x.gguf", "https://hf"]), "Downloading x.gguf")
+/home/dino/maya/tools/vision_cache_e2e.py:24:import urllib.error
+/home/dino/maya/tools/vision_cache_e2e.py:25:import urllib.request
+/home/dino/maya/tools/vision_cache_e2e.py:121:    base = f'http://127.0.0.1:{httpd.server_address[1]}'
+/home/dino/maya/tools/vision_cache_e2e.py:148:        req = urllib.request.Request(base + route, json.dumps(body).encode(),
+/home/dino/maya/tools/vision_cache_e2e.py:151:            with urllib.request.urlopen(req, timeout=20) as response:
+/home/dino/maya/tools/vision_cache_e2e.py:154:        except urllib.error.HTTPError as error:
+/home/dino/maya/tools/vision_cache_e2e.py:209:            req = urllib.request.Request(base + route, None if payload is None else json.dumps(payload).encode(),
+/home/dino/maya/tools/vision_cache_e2e.py:211:            with urllib.request.urlopen(req, timeout=10) as response:
+/home/dino/maya/tools/vision_cache_e2e.py:271:              'no_gpu_weights_or_live_requests': True, 'model_verified_record_order_and_counts': True,

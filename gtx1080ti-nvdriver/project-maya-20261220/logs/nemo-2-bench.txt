@@ -1,0 +1,25 @@
+Project Maya v1.2.33 benchmark, 2026-12-20 10:15
+GPUs: 2x NVIDIA GeForce GTX 1080 Ti; RAM 63 GB; CPU Intel(R) Core(TM) i7-9700K CPU @ 3.60GHz
+setup: maya-nemochonk-maya-s.json, context 32768, GPUs [0, 1], drafting: drafting auto, 79% of drafts accepted
+decode (writing the answer): median 53.6 (50.5-66.4) tokens/s over 3 answers of 256 tokens (greedy, thinking off)
+prompt reading: 2K tokens, median 155 (152-157) tokens/s
+prompt reading: 8K tokens, median 152 (151-152) tokens/s
+layout: GPUs: dev0,dev1 | engine: engine_kind=nemochonk | drafting: drafting auto (engine log kept: /home/dino/maya/.bench-logs/this-r1.log)
+wall time: quiet check 1 s, load 14 s, warm-up 14 s, decode 15 s, prompts 202 s, stop 1 s (total 245 s); all 248 s
+cha0tikbench | 2x NVIDIA GeForce GTX 1080 Ti | 580.178.04 | nemochonk-nano-95b NemoChonk-Nano-95B-A7B-Preview-Maya-S | 32K KV auto drafting auto, 79% of drafts accepted | dce6cdc8 | v1.2.33 | decode 53.6 (50.5-66.4) | prompt 2K 155 / 8K 152 | 2026-12-20
+
+engine lines:
+maya-nemochonk: model ~/models/maya/nemochonk/Maya-S/NemoChonk-Nano-95B-A7B-Preview-Maya-S-IQ2_M.gguf: nemochonk, 40 blocks (32 GDP, 8 sparse-MQA), 4 dense / 28 MoE / 8 none, 512 experts top-10, vocabulary 262144, trained context 1048576, MTP block built into model
+maya-nemochonk: backend cuda: CUDA, 2 GPU(s) (NVIDIA GeForce GTX 1080 Ti, NVIDIA GeForce GTX 1080 Ti), layer split GPU0:18L/16.0GiB GPU1:22L/18.2GiB +MTP [experts: 6188 VRAM, 8148 RAM (CPU 8T/1N AVX2+FMA), 0 SSD] [kv: auto]; ready in 13.71 s
+maya-nemochonk: env MAYA_Q4_SNAPSHOTS=8 MAYA_Q4_SNAPSHOT_MIB=391 MAYA_Q4_SNAPSHOT_EVERY=4096; context 32768, kv auto (auto) 0.35 GiB at the full context
+maya-nemochonk: session is up (serve, context 32768)
+nemochonk serve: prompt 2048 tokens (0 reused) in 12917.1 ms, 158.5 tok/s; decode 32 tokens in 721.5 ms, 44.4 tok/s; length; drafts 8 of 11 kept (mtp 6/7, lookup 2/4), 23 appends, draft 76.7ms verify 643.8ms
+nemochonk serve: prompt 41 tokens (0 reused) in 382.5 ms, 107.2 tok/s; decode 256 tokens in 5071.4 ms, 50.5 tok/s; length; drafts 81 of 121 kept (mtp 35/49, lookup 46/72), 174 appends, draft 220.9ms verify 4844.8ms
+nemochonk serve: prompt 33 tokens (0 reused) in 385.8 ms, 85.5 tok/s; decode 256 tokens in 4772.7 ms, 53.6 tok/s; length; drafts 100 of 138 kept (mtp 96/123, lookup 4/15), 155 appends, draft 520.7ms verify 4243.9ms
+nemochonk serve: prompt 36 tokens (0 reused) in 358.6 ms, 100.4 tok/s; decode 256 tokens in 3857.4 ms, 66.4 tok/s; length; drafts 152 of 165 kept (mtp 142/153, lookup 10/12), 103 appends, draft 593.2ms verify 3260.1ms
+nemochonk serve: prompt 2048 tokens (0 reused) in 13235.7 ms, 154.7 tok/s; decode 1 tokens in 0.3 ms, 3068.5 tok/s; length; drafts 0 of 0 kept (mtp 0/0, lookup 0/0), 0 appends, draft 0.0ms verify 0.0ms
+nemochonk serve: prompt 8192 tokens (0 reused) in 53780.6 ms, 152.3 tok/s; decode 1 tokens in 0.6 ms, 1794.5 tok/s; length; drafts 0 of 0 kept (mtp 0/0, lookup 0/0), 0 appends, draft 0.0ms verify 0.0ms
+nemochonk serve: prompt 2048 tokens (0 reused) in 13447.7 ms, 152.3 tok/s; decode 1 tokens in 0.3 ms, 3252.4 tok/s; length; drafts 0 of 0 kept (mtp 0/0, lookup 0/0), 0 appends, draft 0.0ms verify 0.0ms
+nemochonk serve: prompt 8192 tokens (0 reused) in 53958.0 ms, 151.8 tok/s; decode 1 tokens in 0.5 ms, 1928.6 tok/s; length; drafts 0 of 0 kept (mtp 0/0, lookup 0/0), 0 appends, draft 0.0ms verify 0.0ms
+nemochonk serve: prompt 2048 tokens (0 reused) in 13061.6 ms, 156.8 tok/s; decode 1 tokens in 0.3 ms, 3314.3 tok/s; length; drafts 0 of 0 kept (mtp 0/0, lookup 0/0), 0 appends, draft 0.0ms verify 0.0ms
+nemochonk serve: prompt 8192 tokens (0 reused) in 54239.7 ms, 151.0 tok/s; decode 1 tokens in 0.5 ms, 1911.9 tok/s; length; drafts 0 of 0 kept (mtp 0/0, lookup 0/0), 0 appends, draft 0.0ms verify 0.0ms

@@ -1,0 +1,50 @@
+{
+ "exe": "/home/dino/maya/build/maya-nemochonk",
+ "backend": "cuda",
+ "gpu": [
+  0,
+  1
+ ],
+ "args": [
+  "--serve",
+  "--backend",
+  "cuda",
+  "--model",
+  "/home/dino/models/maya/nemochonk/Maya-S/NemoChonk-Nano-95B-A7B-Preview-Maya-S-IQ2_M.gguf",
+  "--max-context",
+  "32768",
+  "--kv",
+  "auto",
+  "--gpus",
+  "0,1",
+  "--drafting",
+  "auto"
+ ],
+ "cwd": "/home/dino/maya",
+ "tokenizer": "/home/dino/models/maya/nemochonk/maya-nemochonk/tokenizer",
+ "chat_template": "/home/dino/models/maya/nemochonk/maya-nemochonk/tokenizer/chat_template.jinja",
+ "model_name": "nemochonk-nano-95b",
+ "port": 8092,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "min_p": 0.005
+ },
+ "reasoning_effort": "high",
+ "lib_dirs": [
+  "/home/dino/cuda-12.9/lib64",
+  "/home/dino/cuda-12.9/targets/x86_64-linux/lib"
+ ],
+ "log": "/home/dino/maya/maya-nemochonk-maya-s.log",
+ "installer": {
+  "family": "nemochonk",
+  "quant": "NemoChonk-Nano-95B-A7B-Preview-Maya-S",
+  "nemochonk_quant": "maya-s",
+  "mtp": "builtin",
+  "drafting": "auto",
+  "models_dir": "/home/dino/Maya-data/models",
+  "model_dir": "/home/dino/models/maya/nemochonk",
+  "written": "2026-12-20 10:05",
+  "ablate": "off"
+ }
+}

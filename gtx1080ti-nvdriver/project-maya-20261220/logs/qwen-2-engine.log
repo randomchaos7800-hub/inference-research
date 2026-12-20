@@ -1,0 +1,40 @@
+maya-qwen4moe: 0.1.0-dev+v1.2.33, x86-64 AVX FMA F16C AVX2, 8 threads, spec_ref=c1ba741d
+maya-qwen4moe: /home/dino/models/maya/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf is Qwen4, decided by tokenizer.ggml.pre "qwen4"
+maya-qwen4moe: model /home/dino/models/maya/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf: qwen4exp, 40 layers (30 recurrent, 10 attention), 256 experts top-8, vocabulary 248320, trained context 1048576
+maya-qwen4moe: model family qwen4 (tokenizer qwen4), "Qwen4-35B-A3B", MTP block from /home/dino/models/maya/qwen4/MTP/mtp-Qwen4-35B-A3B-20261207-Q8_0.gguf, in place of the model's own; weights mapped: 32.68 GiB (bf16:0.07G f16:0.00G f32:0.10G iq4_nl:11.81G iq4_xs:6.85G q4_K:8.46G q5_K:3.54G q6_K:0.42G q8_0:3.85G), read as they are used
+maya-qwen4moe: measuring this PC once, before the first answer: drafting (7 choices, 3 requests, 48 tokens each)
+maya-qwen4moe: measuring this PC: 1 of 7 choices done in 10 s - about 57 s more
+maya-qwen4moe: measuring this PC: 2 of 7 choices done in 15 s - about 37 s more
+maya-qwen4moe: measuring this PC: 3 of 7 choices done in 24 s - about 32 s more
+maya-qwen4moe: measuring this PC: 4 of 7 choices done in 29 s - about 22 s more
+maya-qwen4moe: measuring this PC: 5 of 7 choices done in 34 s - about 14 s more
+maya-qwen4moe: measuring this PC: 6 of 7 choices done in 39 s - about 7 s more
+maya-qwen4moe: measuring this PC: 7 of 7 choices done in 45 s - about 0 s more
+maya-qwen4moe: WARNING - drafting changed a greedy answer in the measurement (a backend whose rows depend on the batch): drafting off
+maya-qwen4moe: --gpus 0,1, --layer-split auto: layer split active
+maya-qwen4moe: backend cuda: 2 GPUs: [0] NVIDIA GeForce GTX 1080 Ti (sm_61, 28 SMs, L2 2 MiB, smem 48 KiB, fast on, scale auto:off) L0-20 (9765 MiB), [1] NVIDIA GeForce GTX 1080 Ti (sm_61, 28 SMs, L2 2 MiB, smem 48 KiB, fast on, scale auto:off) L21-39+head (9869 MiB), q8 KV, routed experts 10185 in VRAM, 55 in RAM (98 MiB); device 0 memory for the backend: 10434 MiB (free less the reserve); device 0 KV pages in RAM: 701 MiB (pinned, read in place by the GPU); device 1 memory for the backend: 10430 MiB (free less the reserve); device 1 KV pages in RAM: 701 MiB (pinned, read in place by the GPU); experts placed by the use this PC has seen and moved between VRAM and RAM as use shifts; ready in 49.10 s
+maya-qwen4moe: env MAYA_Q4_SNAPSHOTS=8 MAYA_Q4_SNAPSHOT_MIB=1466 (the default: one sequence at the full context) MAYA_Q4_SNAPSHOT_EVERY=524288 (restore points: at most 8, holding at most 1466 MiB together, the least recently used given up first; one every 524288 tokens of a long prompt besides the one at its end)
+maya-qwen4moe: context 131072, kv q8 (the CPU reference keeps q8) 1.37 GiB at the full context, recurrent state 63.13 MiB, restore points at most 8 and 1466 MiB (each the recurrent state alone)
+maya-qwen4moe: env MAYA_Q4_SNAPSHOT_WRITTEN=1024 (a restore point every 1024 written tokens)
+maya-qwen4moe: env MAYA_Q4_NO_REUSE=1 (every prompt is read from 0: cold measurements; the state, its restore points and the kept conversations are still kept)
+maya-qwen4moe: env MAYA_Q4_SLOT_KEEP=0 (no kept conversations but a PAUSE keep's; 1 keeps them, also across starts)
+maya-qwen4moe: env MAYA_Q4_WATCHDOG_S=1800 (a request that writes no line for that long ends the engine, issue #29)
+maya-qwen4moe: end ids 248044 <|endoftext|>, 248046 <|im_end|>, 248063 <|fim_pad|>, 248064 <|repo_name|>, 248065 <|file_sep|> (llama.cpp's end-of-generation set for this vocabulary; Maya's server stops on <|im_end|> and <|endoftext|> only, and reads an answer that ends at another as cut short)
+drafting: off - --drafting auto: a drafted answer differed from the plain one - off
+maya-qwen4moe: session is up (serve, context 131072)
+CUDA0 VRAM before the expert pool: total 10.91 GB, weights 1.01 GB, state/KV (131072 ctx) 0.12 GB
+CUDA1 VRAM before the expert pool: total 10.91 GB, weights 1.26 GB, state/KV (131072 ctx) 0.11 GB
+INFO engine=0.1.0-dev+v1.2.33 engine_kind=qwen4moe arch=qwen4exp context=131072 kv=q8 cpu_threads=1 backend=cuda
+INFO experts=10240 expert_slots=10185 ram_slots=55 vision=none spec=off mtp=0 lookup=0 logit_bias=1 starts=1 think_soft=1 gpus=2 vram_slots=10185 vram_gb=16.90 ram_gb=0.10 disk_gb=0.00 logprobs=20 kv_cap=1465.632 watchdog_s=1800 path=map eos=248044,248046,248063,248064,248065 spec_ref=c1ba741d
+VRAM dev=0 pci=0000:01:00.0 total=11710496768 free=484442112 weights=1079303168 kv=126129920 kv_ram=735313920 act=608226624 drafter=0 window=0 pool=9160359936 tail=0 borrow=0 vision=0 slots=5376 layers=0-21 ctx=131072
+VRAM dev=1 pci=0000:02:00.0 total=11710496768 free=555745280 weights=1357960704 kv=121476864 kv_ram=735313920 act=425792960 drafter=0 window=0 pool=8990687232 tail=0 borrow=0 vision=0 slots=4809 layers=21-40 ctx=131072
+qwen4moe serve: prompt 2048 tokens (0 reused) in 19861.1 ms, 103.1 tok/s; decode 32 tokens in 680.0 ms, 47.1 tok/s; length
+qwen4moe serve: prompt 46 tokens (0 reused) in 1019.4 ms, 45.1 tok/s; decode 256 tokens in 4488.7 ms, 57.0 tok/s; length
+qwen4moe serve: prompt 40 tokens (0 reused) in 951.5 ms, 42.0 tok/s; decode 256 tokens in 4490.6 ms, 57.0 tok/s; length
+qwen4moe serve: prompt 40 tokens (0 reused) in 944.5 ms, 42.3 tok/s; decode 256 tokens in 4487.4 ms, 57.0 tok/s; length
+qwen4moe serve: prompt 2048 tokens (0 reused) in 20020.9 ms, 102.3 tok/s; decode 1 tokens in 0.3 ms, 3986.5 tok/s; length
+qwen4moe serve: prompt 8192 tokens (0 reused) in 82657.4 ms, 99.1 tok/s; decode 1 tokens in 0.3 ms, 3808.9 tok/s; length
+qwen4moe serve: prompt 2048 tokens (0 reused) in 20270.9 ms, 101.0 tok/s; decode 1 tokens in 0.4 ms, 2595.2 tok/s; length
+qwen4moe serve: prompt 8192 tokens (0 reused) in 83036.6 ms, 98.7 tok/s; decode 1 tokens in 0.3 ms, 3872.0 tok/s; length
+qwen4moe serve: prompt 2048 tokens (0 reused) in 19967.9 ms, 102.6 tok/s; decode 1 tokens in 0.3 ms, 3996.2 tok/s; length
+qwen4moe serve: prompt 8192 tokens (0 reused) in 82798.3 ms, 98.9 tok/s; decode 1 tokens in 0.3 ms, 3590.8 tok/s; length
