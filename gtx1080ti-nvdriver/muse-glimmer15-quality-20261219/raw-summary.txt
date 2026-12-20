@@ -1,0 +1,19 @@
+## 20-task A/B
+ab20_muse_low.jsonl {'code': 7, 'math': 7, 'needle': 6} total 20/20 | median tg 27.4 | gen 6648 | wall 338.1 s | fails: none
+ab20_muse_think.jsonl {'code': 7, 'math': 7, 'needle': 5} total 19/20 | median tg 27.3 | gen 48767 | wall 1904.0 s | fails: needle_6_12000 (found 0/1)
+
+## Hard 12-task set
+ab20h_muse_low.jsonl {'code': 6, 'math': 5} total 11/12 | median tg 27.4 | gen 6136 | wall 229.1 s | fails: hmath_digit2024 (got 3843 want 3738)
+ab20h_muse_think.jsonl {'code': 6, 'math': 6} total 12/12 | median tg 27.3 | gen 30473 | wall 1127.1 s | fails: none
+
+## Replay mechanical
+replay_muse.jsonl runs=18 tool_calls=188 denied=0 malformed=0 leaked=0 max_steps=0 errors=1 no_final=1 completion_tokens=54415 wall_min=45.9
+
+## Long context
+muse_lc1_pride prompt_tokens=104644 completion_tokens=2512 score=10/11 needles=3 facts=7 ttft_s=370.3 wall_s=473.5 prefill_tps=282.8 decode_tps=24.3 finish=stop wrong=['Q3']
+muse_lc2_holmes prompt_tokens=114348 completion_tokens=1314 score=11/11 needles=3 facts=8 ttft_s=415.9 wall_s=470.3 prefill_tps=274.8 decode_tps=24.1 finish=stop wrong=[]
+
+## Speed sweep
+depth=1024 prompt_tokens=896 prefill_tps=421.0 prompt_ms=2128 decode_tps=27.42 decode_n=128 code_ok=True
+depth=32768 prompt_tokens=32640 prefill_tps=363.0 prompt_ms=89909 decode_tps=25.92 decode_n=128 code_ok=True
+depth=100000 prompt_tokens=99872 prefill_tps=288.9 prompt_ms=345703 decode_tps=24.43 decode_n=128 code_ok=True
