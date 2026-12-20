@@ -1,0 +1,130 @@
+bench fan: OFF
+bench fan: ON
+GPU_OWNER: claude restack 2026-12-19 hardware comparison (old 49a62e90 vs restacked) 2026-12-19T15:50:52-08:00
+== module before: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60  kernel 7.3.6-2-default  boot f7391302-e8ff-454b-a5aa-8c1462670287
+01:00.0 VGA compatible controller [0300]: NVIDIA Corporation GP102 [GeForce GTX 1080 Ti] [10de:1b06] (rev a1)
+01:00.1 Audio device [0403]: NVIDIA Corporation GP102 HDMI Audio Controller [10de:10ef] (rev a1)
+02:00.0 VGA compatible controller [0300]: NVIDIA Corporation GP102 [GeForce GTX 1080 Ti] [10de:1b06] (rev a1)
+02:00.1 Audio device [0403]: NVIDIA Corporation GP102 HDMI Audio Controller [10de:10ef] (rev a1)
+[15:50:52] PHASE: prime: production first open (POST)
+== prime (production): 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+GPU 0: NVIDIA GeForce GTX 1080 Ti (UUID: GPU-981de39c-44b4-ada7-a8a8-80d4babbf4e9)
+GPU 1: NVIDIA GeForce GTX 1080 Ti (UUID: GPU-c3aaa4f4-1ff7-cab1-1c16-7032139ec343)
+bench fan: OFF
+[15:51:10] PHASE: baseline idle (fan off)
+[15:53:10] PHASE: after baseline (fan auto)
+######## OLD  6412a0e78154d225  2026-12-19T15:53:15-08:00
+[15:53:15] PHASE: OLD unload+load
+[15:53:18] unload: bind-dev-nodes --unbind
+[15:53:23] unbind 0000:01:00.0 rc=0
+[15:53:28] unbind 0000:02:00.0 rc=0
+[15:53:28] rmmod rc=0
+[15:53:28] load /home/dino/restack2-hw/nvidia_rs.old.ko  rc=0
+loaded: 65246d9c2e52dc942fd7bd4bf358ae6a757d4fde srcversion=4CB650201855CA13A7E7327
+0000:01:00.0
+0000:02:00.0
+== load-time kernel log:
+Dec 19 15:53:28 cha0tikbench kernel: nvidia_rs: unknown parameter 'gp102_cold_post' ignored
+== idle: 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+== nvidia-smi
+index, name, pci.bus_id, clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu, fan.speed [%], power.limit [W]
+0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 607 MHz, 405 MHz, 34, [N/A], 250.00 W
+1, NVIDIA GeForce GTX 1080 Ti, 00000000:02:00.0, 1480 MHz, 1251 MHz, 37, [N/A], 250.00 W
+[15:53:55] PHASE: OLD cuda smoke+peer
+== CUDA smoke + peer
+torch 2.6.0+cu126 devices 2
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=8.29e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.34e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 1.58 GB/s byte_exact=True PASS
+SMOKE PASS
+card 0: context ok
+card 1: context ok
+check: PASS
+[15:53:59] PHASE: OLD ctxtime
+== ctxtime x6
+cuInit 3.7 ms  cuCtxCreate 49.8 ms  destroy 9.0 ms  total 63.2 ms
+cuInit 3.8 ms  cuCtxCreate 132.7 ms  destroy 8.6 ms  total 145.8 ms
+cuInit 3.7 ms  cuCtxCreate 53.4 ms  destroy 9.0 ms  total 66.7 ms
+cuInit 3.8 ms  cuCtxCreate 49.3 ms  destroy 9.4 ms  total 63.1 ms
+cuInit 3.9 ms  cuCtxCreate 49.0 ms  destroy 9.1 ms  total 62.7 ms
+cuInit 3.8 ms  cuCtxCreate 53.0 ms  destroy 9.2 ms  total 66.6 ms
+[15:54:00] PHASE: OLD cudnn
+== cudnn
+      1 FAIL conv2d fwd+bwd fp16: rel_err=4.42e-02 0.07s
+      1 PASS conv2d fwd+bwd fp32 benchmark=True (algo search): rel_err=5.56e-06 0.06s
+      1 PASS conv2d fwd+bwd fp32: rel_err=5.36e-06 0.32s
+      1 PASS conv_transpose/depthwise/batchnorm/pool: rel_err=3.74e-07 0.02s
+      1 PASS LSTM (cuDNN RNN): rel_err=3.39e-07 0.05s
+      1 PASS train CNN: 128.5 ms/step (498 img/s), loss 1.113
+      1 RESULT 1 FAIL(S)
+[15:54:09] PHASE: OLD managed
+== managed (prtests 192 200)
+elapsed 277.2 s
+MANAGED RESULT: PASS (0 failing checks)
+  rc=0
+== gdev_managed
+cuCtxDestroy_v2 rc=0 14.6ms
+{"concurrent_managed_access": 1, "cpu_read_prefetched_ok": true, "gpu_read_mismatches": 0, "passed": true}
+  rc=0
+[15:58:47] PHASE: OLD uvm advise
+== UVM advise/prefetch (tools/uvm_prefetch_advise_test.c, full mode; preferred location CPU + prefetch paths)
+57. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+58. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+59. [planned] exec: execvp timeout -k 5 300 /home/dino/restack2-hw/uvm-prefetch-advise-test 0000:01:00.0 --mode full
+FAIL cuModuleLoadData(&mod, PTX_MULTIPAGE_RW): status=218
+{"passed":false,"failed_call":"cuModuleLoadData(&mod, PTX_MULTIPAGE_RW)","status":218}
+  rc=1
+[15:58:47] PHASE: OLD uvm revoke probe
+== UVM revoke probe (new test: GPU-resident pages, preferred=CPU, CPU touch, GPU write, prefetch both ways; 64 MiB x 8)
+  after GPU write, preferred=CPU, CPU read         mismatched words 0
+  GPU write to CPU-preferred range                 mismatched words 0
+  prefetch GPU, GPU write, prefetch CPU            mismatched words 0
+{"passed":true,"rounds":8,"mib":64,"fails":0}
+  rc=0
+[15:58:49] PHASE: OLD load (boost/mclk)
+== boost / memory clock / power / fan under load
+  load sample 1: 01 gpc=1683 mem=5508 mV=862 P=247W T=68C pwm=63 util=99 | 02 gpc=1784 mem=5508 mV=875 P=244W T=52C pwm=0 util=93 | 
+  load sample 2: 01 gpc=1683 mem=5508 mV=862 P=248W T=69C pwm=68 util=99 | 02 gpc=1784 mem=5508 mV=875 P=245W T=54C pwm=1 util=74 | 
+  load sample 3: 01 gpc=1683 mem=5508 mV=862 P=248W T=69C pwm=70 util=99 | 02 gpc=1771 mem=5508 mV=875 P=246W T=55C pwm=9 util=99 | 
+  load rc=0
+  smi: index, clocks.current.sm [MHz], clocks.current.memory [MHz], clocks.max.sm [MHz], power.draw [W], power.limit [W], temperature.gpu, fan.speed [%]
+  smi: 0, 1670 MHz, 5508 MHz, 1530 MHz, 250.28 W, 250.00 W, 68, [N/A]
+  smi: 1, 1771 MHz, 5508 MHz, 1530 MHz, 247.66 W, 250.00 W, 58, [N/A]
+[15:59:11] PHASE: OLD nvenc
+== NVENC
+  nvenc card0 rc=0 NVENC H.264 PASS: 5 frames, 2966 bytes written to /home/dino/restack2-hw/OLD-enc-card0.h264
+  nvenc card1 rc=0 NVENC H.264 PASS: 5 frames, 2966 bytes written to /home/dino/restack2-hw/OLD-enc-card1.h264
+  nvenc c0x2 rc=0,0
+  nvenc x01 rc=0,0
+  engine lists:      18 GET_ENGINES_V2 rc=0 status=0x0 count=10: 0x1 0x9 0xa 0xb 0xc 0x13 0x1b 0x1c 0x22 0x26 
+== CUDA after encode
+torch 2.6.0+cu126 devices 2
+SMOKE PASS
+[15:59:16] PHASE: OLD kill stress
+== kill stress x10
+/home/dino/restack2-hw/killstress.sh: line 22:  4671 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack2-hw/killstress.sh: line 22:  4672 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+OLD round 8: wait=5s started=3 D=0 gone_after=0s fresh_ctx=4.0 kernel_errlines=0 taint=12288
+/home/dino/restack2-hw/killstress.sh: line 22:  4802 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack2-hw/killstress.sh: line 22:  4803 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack2-hw/killstress.sh: line 22:  4804 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+OLD round 9: wait=5s started=3 D=0 gone_after=0s fresh_ctx=4.0 kernel_errlines=0 taint=12288
+/home/dino/restack2-hw/killstress.sh: line 22:  4898 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack2-hw/killstress.sh: line 22:  4899 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack2-hw/killstress.sh: line 22:  4900 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+OLD round 10: wait=5s started=3 D=0 gone_after=0s fresh_ctx=4.0 kernel_errlines=0 taint=12288
+OLD TOTAL: D=0 fresh_ctx_failures=0 taint 12288->12288
+== kernel log since load:
+Dec 19 15:53:28 cha0tikbench kernel: nvidia_rs: unknown parameter 'gp102_cold_post' ignored
+[16:00:34] PHASE: OLD unload
+== unload
+[16:00:37] unload: bind-dev-nodes --unbind
+[16:00:43] unbind 0000:01:00.0 rc=0
+[16:00:50] unbind 0000:02:00.0 rc=0
+rmmod: ERROR: Module nvidia_rs is in use
+[16:00:50] rmmod rc=1
+unload rc=1 tainted=12288
+[16:00:50] wedge state logged to /home/dino/restack2-hw/WEDGE-160050.txt
+[16:00:50] SUSPECTED WEDGE: not restoring, not rebooting
