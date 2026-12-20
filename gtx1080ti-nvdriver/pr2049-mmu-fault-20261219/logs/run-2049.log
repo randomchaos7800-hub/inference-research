@@ -1,0 +1,535 @@
+=== PR #2049 + restack2/G HARDWARE TEST (2026-12-19T18:32:51-08:00) ===
+KO sha256: b9dbab1b4db4d6fa6d792c12c37c769bbc2022c69a22b1a5b06e38604e8647ec  /home/dino/restack2-build/pr2049-on-G/kernel-open/nvidia_rs.ko
+=== Unloading production nvidia_rs ===
+[18:32:51] unload: bind-dev-nodes --unbind
+[18:32:56] unbind 0000:01:00.0 rc=0
+[18:33:00] unbind 0000:02:00.0 rc=0
+[18:33:00] rmmod rc=0
+=== Loading #2049+restack2/G nvidia_rs.ko ===
+[18:33:01] load /home/dino/restack2-build/pr2049-on-G/kernel-open/nvidia_rs.ko  rc=0
+loaded: 3392437501b67669bbb57215064b2e287b455627 srcversion=31FB90373A1A9FAA342DF3F
+0000:01:00.0
+0000:02:00.0
+=== 1. nvidia-smi ===
+index, name, pci.bus_id, clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu, power.limit [W]
+0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 607 MHz, 405 MHz, 48, 250.00 W
+1, NVIDIA GeForce GTX 1080 Ti, 00000000:02:00.0, 1480 MHz, 1251 MHz, 43, 250.00 W
+=== 2. Normal CUDA smoke + P2P ===
+torch 2.6.0+cu126 devices 2
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.87e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.52e-07 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 1.54 GB/s byte_exact=True PASS
+SMOKE PASS
+=== 3. Managed memory + revoke probe (no-regression check) ===
+52. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+53. [planned] exec: execvp env LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64 timeout -k 5 180 /home/dino/nvdriver-logs/prtests/managed 192 200
+  managed rc=137
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+52. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+53. [planned] exec: execvp env LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64 timeout -k 5 180 /home/dino/restack2-hw/revoke-probe 64 8
+CUDA error 46 (CUDA-capable device(s) is/are busy or unavailable) at line 14
+  revoke-probe rc=3
+=== 4. Control valid store on card 0 and card 1 ===
+Mode: real
+Staging directory: /tmp/rmapi-ns-igzpau82
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-igzpau82/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-igzpau82/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-igzpau82/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-igzpau82/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-igzpau82/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-igzpau82/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-igzpau82/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-igzpau82/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-igzpau82/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-igzpau82/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-igzpau82/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-igzpau82/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-igzpau82/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-igzpau82/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-igzpau82/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-igzpau82/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-igzpau82/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-igzpau82/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-igzpau82/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-igzpau82/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-igzpau82/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-igzpau82/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-igzpau82/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-igzpau82/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-igzpau82/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-igzpau82/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-igzpau82/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-igzpau82/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-igzpau82/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-igzpau82/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-igzpau82/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-igzpau82/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-igzpau82/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-igzpau82/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-igzpau82/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-igzpau82/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-igzpau82/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-igzpau82/proc-driver-nvidia/params mode 0444 content 42 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-igzpau82/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-igzpau82/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-igzpau82/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+45. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+46. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-igzpau82/nvidia-modprobe-mask mode 0644 content ''
+47. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-igzpau82/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+48. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-igzpau82/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+49. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-igzpau82/dev, target=/dev, fstype=None, flags=move, data=None)
+50. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+51. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+52. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+53. [planned] exec: execvp timeout -k 5 30 python3 /home/dino/pr2049-hw/cuda_fault_2049.py control 0
+CUDA_RC cuCtxCreate_v2=999
+  control0 rc=12
+Mode: real
+Staging directory: /tmp/rmapi-ns-tn67beuf
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-tn67beuf/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-tn67beuf/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-tn67beuf/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-tn67beuf/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-tn67beuf/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-tn67beuf/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-tn67beuf/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-tn67beuf/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-tn67beuf/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-tn67beuf/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-tn67beuf/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-tn67beuf/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-tn67beuf/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-tn67beuf/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-tn67beuf/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-tn67beuf/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-tn67beuf/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-tn67beuf/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-tn67beuf/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-tn67beuf/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-tn67beuf/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-tn67beuf/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-tn67beuf/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-tn67beuf/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-tn67beuf/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-tn67beuf/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-tn67beuf/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-tn67beuf/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-tn67beuf/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-tn67beuf/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-tn67beuf/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-tn67beuf/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-tn67beuf/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-tn67beuf/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-tn67beuf/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-tn67beuf/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-tn67beuf/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-tn67beuf/proc-driver-nvidia/params mode 0444 content 42 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-tn67beuf/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-tn67beuf/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-tn67beuf/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+45. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+46. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-tn67beuf/nvidia-modprobe-mask mode 0644 content ''
+47. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-tn67beuf/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+48. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-tn67beuf/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+49. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-tn67beuf/dev, target=/dev, fstype=None, flags=move, data=None)
+50. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+51. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+52. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+53. [planned] exec: execvp timeout -k 5 30 python3 /home/dino/pr2049-hw/cuda_fault_2049.py control 1
+CONTROL dev=1 val=0x13572468 ok=True dt=0.116s
+  control1 rc=0
+=== 5. Illegal-address store to 0xdead0000 on card 0 ===
+Mode: real
+Staging directory: /tmp/rmapi-ns-pvep0f3_
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-pvep0f3_/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-pvep0f3_/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-pvep0f3_/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-pvep0f3_/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-pvep0f3_/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-pvep0f3_/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-pvep0f3_/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-pvep0f3_/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-pvep0f3_/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-pvep0f3_/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-pvep0f3_/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-pvep0f3_/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-pvep0f3_/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-pvep0f3_/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-pvep0f3_/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-pvep0f3_/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-pvep0f3_/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-pvep0f3_/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-pvep0f3_/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-pvep0f3_/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-pvep0f3_/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-pvep0f3_/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-pvep0f3_/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-pvep0f3_/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-pvep0f3_/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-pvep0f3_/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-pvep0f3_/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-pvep0f3_/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-pvep0f3_/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-pvep0f3_/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-pvep0f3_/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-pvep0f3_/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-pvep0f3_/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-pvep0f3_/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-pvep0f3_/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-pvep0f3_/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-pvep0f3_/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-pvep0f3_/proc-driver-nvidia/params mode 0444 content 42 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-pvep0f3_/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-pvep0f3_/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-pvep0f3_/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+45. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+46. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-pvep0f3_/nvidia-modprobe-mask mode 0644 content ''
+47. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-pvep0f3_/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+48. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-pvep0f3_/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+49. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-pvep0f3_/dev, target=/dev, fstype=None, flags=move, data=None)
+50. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+51. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+52. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+53. [planned] exec: execvp timeout -k 5 30 python3 /home/dino/pr2049-hw/cuda_fault_2049.py fault 0 0xdead0000
+CUDA_RC cuCtxCreate_v2=999
+  fault0 rc=12
+=== 6. Kernel log around fault ===
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c4700de 00000005
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c4700df 00100000
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c4700de 00000006
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c4700df 00100000
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470201 00000001
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470202 c1d0000b
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470203 5c000008
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470204 00000000
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470268 0037fff0
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470269 000dbba0
+Dec 19 18:36:55 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c47026a 000148a8
+Dec 19 18:36:56 cha0tikbench kernel: nvidia_rs: rt RM_CONTROL cmd=0x2080012f status=0x56 size=1464
+Dec 19 18:36:56 cha0tikbench kernel: nvidia_rs: rt RM_CONTROL cmd=0x2080012f status=0x56 size=1464
+Dec 19 18:36:56 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c4700de 00000000
+Dec 19 18:36:56 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c4700df 00100000
+Dec 19 18:36:56 cha0tikbench kernel: nvidia_rs: rt RM_CONTROL cmd=0xa06c0101 status=0x65 size=3
+Dec 19 18:36:59 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c4700de 00000000
+Dec 19 18:36:59 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c4700df 00100000
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470201 00000001
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470202 c1d0000d
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470203 5c000008
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470204 00000000
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470268 003ab358
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470269 000eafc4
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c47026a 000168c3
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470205 00030564
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470206 00030000
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701dc 05640600
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d0 00000303
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d1 000c5414
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d2 00023b01
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d4 98010002
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d5 00011401
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d6 11110001
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d7 03030001
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d8 00007000
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701ea 00000000
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470205 000403a8
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470206 00040000
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701dc 03a80600
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d0 00000304
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d1 00062a04
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d2 00043b01
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d4 98010002
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d5 00011401
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d6 11110001
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d7 03030001
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701d8 00007000
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701ea 00000000
+Dec 19 18:37:00 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c4701ae 00000001
+=== 7. Card 1 isolation check (after card 0 faulted) ===
+Mode: real
+Staging directory: /tmp/rmapi-ns-5dkptkfe
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-5dkptkfe/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-5dkptkfe/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-5dkptkfe/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-5dkptkfe/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-5dkptkfe/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-5dkptkfe/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-5dkptkfe/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-5dkptkfe/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-5dkptkfe/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-5dkptkfe/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-5dkptkfe/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-5dkptkfe/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-5dkptkfe/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-5dkptkfe/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-5dkptkfe/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-5dkptkfe/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-5dkptkfe/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-5dkptkfe/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-5dkptkfe/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-5dkptkfe/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-5dkptkfe/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-5dkptkfe/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-5dkptkfe/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-5dkptkfe/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-5dkptkfe/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-5dkptkfe/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-5dkptkfe/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-5dkptkfe/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-5dkptkfe/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-5dkptkfe/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-5dkptkfe/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-5dkptkfe/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-5dkptkfe/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-5dkptkfe/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-5dkptkfe/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-5dkptkfe/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-5dkptkfe/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-5dkptkfe/proc-driver-nvidia/params mode 0444 content 42 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-5dkptkfe/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-5dkptkfe/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-5dkptkfe/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+45. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+46. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-5dkptkfe/nvidia-modprobe-mask mode 0644 content ''
+47. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-5dkptkfe/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+48. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-5dkptkfe/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+49. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-5dkptkfe/dev, target=/dev, fstype=None, flags=move, data=None)
+50. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+51. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+52. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+53. [planned] exec: execvp timeout -k 5 30 python3 /home/dino/pr2049-hw/cuda_fault_2049.py control 1
+CONTROL dev=1 val=0x13572468 ok=True dt=0.080s
+  card1-after-card0-fault rc=0
+=== 8. New context on card 0 (expected 999 until step-3 GR reset) ===
+Mode: real
+Staging directory: /tmp/rmapi-ns-sbh9_8ow
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-sbh9_8ow/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-sbh9_8ow/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-sbh9_8ow/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-sbh9_8ow/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-sbh9_8ow/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-sbh9_8ow/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-sbh9_8ow/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-sbh9_8ow/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-sbh9_8ow/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-sbh9_8ow/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-sbh9_8ow/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-sbh9_8ow/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-sbh9_8ow/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-sbh9_8ow/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-sbh9_8ow/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-sbh9_8ow/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-sbh9_8ow/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-sbh9_8ow/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-sbh9_8ow/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-sbh9_8ow/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-sbh9_8ow/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-sbh9_8ow/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-sbh9_8ow/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-sbh9_8ow/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-sbh9_8ow/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-sbh9_8ow/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-sbh9_8ow/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-sbh9_8ow/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-sbh9_8ow/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-sbh9_8ow/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-sbh9_8ow/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-sbh9_8ow/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-sbh9_8ow/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-sbh9_8ow/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-sbh9_8ow/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-sbh9_8ow/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-sbh9_8ow/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-sbh9_8ow/proc-driver-nvidia/params mode 0444 content 42 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-sbh9_8ow/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-sbh9_8ow/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-sbh9_8ow/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+45. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+46. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-sbh9_8ow/nvidia-modprobe-mask mode 0644 content ''
+47. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-sbh9_8ow/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+48. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-sbh9_8ow/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+49. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-sbh9_8ow/dev, target=/dev, fstype=None, flags=move, data=None)
+50. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+51. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+52. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+53. [planned] exec: execvp timeout -k 5 30 python3 /home/dino/pr2049-hw/cuda_fault_2049.py control 0
+CUDA_RC cuCtxCreate_v2=999
+  card0-new-ctx-after-fault rc=12
+=== 9. Kernel log since load (full summary) ===
+946 /home/dino/pr2049-hw/dmesg-2049.log
+=== DONE (2026-12-19T18:37:08-08:00) ===

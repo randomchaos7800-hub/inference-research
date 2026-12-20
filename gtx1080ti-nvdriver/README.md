@@ -325,8 +325,7 @@ without a cool-down, so its idle figure is not comparable.
 - `mistral5-nano-strata-20261217/` — Mistral 5 Nano (NemoChonk Nano 95B-A7B) Pascal sm_61 port on Strata PR #10138: patch diff, unit test and parity receipts vs llama.cpp, 3x3 interleaved 4K Nauta runs, 32K cold-cache needle fill, server logs, downtime log, harness.
 - `mistral5-nano-context-20261217/` — Mistral 5 Nano context ladder to 1M (allocation logs), needle fills to 256K (JSONL + server logs), RAM sampler, harness.
 - `mistral5-nano-20261217/` — Mistral 5 Nano (NemoChonk Nano 95B-A7B) on llama.cpp PR #35028: fit probes, 3x3 interleaved runs (Nauta's kit), sanity prompts, checksums, every server log, harness.
-
-
 - `restack-545-20261219/` — 2026-12-19 GP102 PR stack restack (`#545`/`#476`/`#483`/`#530`/`#1655` onto `master` `16895dc2c`, folding in `@hardi-ux` GP107 PMU bootstrap): OLD (`49a62e90`) vs NEW A/B hardware battery on 2x GTX 1080 Ti, thermal curve PNG + CSVs, run logs, pre-existing post-workload `rmmod` wedge logs.
+- `pr2049-mmu-fault-20261219/` — 2026-12-19 bare-metal test of [nvdriver#2049](https://github.com/nvdriver/nvdriver/pull/2049) (`e89ecfd46`, `@AILIFE4798`, Pascal MMU fault capture + Xid 31 RC + disabling unserviced replayable-fault channel bits) on `restack2/G` (`af1cdd078`), 2x GTX 1080 Ti: normal CUDA matmul + P2P (`1.54 GB/s` byte-exact) PASS, explicit `0xdead0000` PTX store on card 1 returns `CUDA_ERROR_ILLEGAL_ADDRESS` (`700`) in `0.439 s` with exact `Xid 31` (`ExDetail 0xdead0000`, `notified=8`), multi-GPU isolation holds, mid-flight `SIGKILL` of `managed 192 200` at `180 s` (harness timeout too short for `~277 s` run) captures a second real `Xid 31` (`0x7fd63e000000`), post-fault `Xid 48` + IRQ quarantine persist until reboot (GR reset separate); Qwen4 down 8 min 36 s.
 
 Paths and the hostname (`cha0tikbench`) are left as they were on the box.
