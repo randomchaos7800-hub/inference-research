@@ -326,6 +326,7 @@ without a cool-down, so its idle figure is not comparable.
 - `mistral5-nano-context-20261217/` — Mistral 5 Nano context ladder to 1M (allocation logs), needle fills to 256K (JSONL + server logs), RAM sampler, harness.
 - `mistral5-nano-20261217/` — Mistral 5 Nano (NemoChonk Nano 95B-A7B) on llama.cpp PR #35028: fit probes, 3x3 interleaved runs (Nauta's kit), sanity prompts, checksums, every server log, harness.
 
--  — 2026-12-19 GP102 PR stack restack (//// onto  , folding in  GP107 PMU bootstrap): OLD () vs NEW A/B hardware battery on 2x GTX 1080 Ti, thermal curve PNG + CSVs, run logs, pre-existing post-workload  wedge logs.
+
+- `restack-545-20261219/` — 2026-12-19 GP102 PR stack restack (`#545`/`#476`/`#483`/`#530`/`#1655` onto `master` `16895dc2c`, folding in `@hardi-ux` GP107 PMU bootstrap): OLD (`49a62e90`) vs NEW A/B hardware battery on 2x GTX 1080 Ti, thermal curve PNG + CSVs, run logs, pre-existing post-workload `rmmod` wedge logs.
 
 Paths and the hostname (`cha0tikbench`) are left as they were on the box.

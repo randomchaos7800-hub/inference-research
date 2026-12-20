@@ -78,14 +78,14 @@ PNG: thermal.png. CSVs: thermal-OLD-segment.csv and thermal-NEW-segment.csv, sam
 
 ## Pushed PR Stack & CI (2026-12-19)
 
-All five PR branches were pushed () to  on top of   after independent  verdicts across Gemini, Qwen, and Grok:
+All five PR branches were pushed (`--force-with-lease`) to `randomchaos7800-hub/nvdriver` on top of `master` `16895dc2c` after independent `SAFE` verdicts across Gemini, Qwen, and Grok:
 
-| PR | Branch | Pushed Head | GitHub CI (, , , , ) |
+| PR | Branch | Pushed Head | GitHub CI (`build-gate`, `dco`, `cargo`, `nvidia_rs.ko`, `offline python`) |
 |---|---|---|---|
-|  |  |  | PASS () |
-|  |  |  | PASS () |
-|  |  |  | PASS () |
-|  |  |  | PASS () |
-|  |  |  | PASS () |
+| `#545` | `gp102-on-332` | `f7726bf67` | PASS (`MERGEABLE`) |
+| `#476` | `gp102-mclk` | `315b9c01a` | PASS (`MERGEABLE`) |
+| `#483` | `gp102-fan` | `cceb631de` | PASS (`MERGEABLE`) |
+| `#530` | `gp102-boost3` | `94931164d` | PASS (`MERGEABLE`) |
+| `#1655` | `gp102-nvenc` | `af1cdd078` | PASS (`MERGEABLE`) |
 
-(The  dependency-review check fails repo-wide with  due to GitHub Dependency Graph settings, .)
+(The `security-scan` dependency-review check fails repo-wide with `403 Forbidden` due to GitHub Dependency Graph settings, `#1956`.)
