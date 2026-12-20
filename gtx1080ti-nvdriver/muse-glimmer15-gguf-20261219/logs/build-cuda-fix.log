@@ -1,0 +1,147 @@
+-- llama.cpp version: 1.2.0-dev
+CMAKE_BUILD_TYPE=Release
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: x86_64
+-- GGML_SYSTEM_ARCH: x86
+-- Including CPU backend
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: -march=native 
+-- CUDA Toolkit found
+-- Using CMAKE_CUDA_ARCHITECTURES=61 CMAKE_CUDA_ARCHITECTURES_NATIVE=No CUDA devices found.-real
+-- FlashAttention K-V type combinations: f16-f16;bf16-bf16;q4_0-q4_0;q8_0-q8_0;q4_1-q4_1
+-- Could NOT find NCCL (missing: NCCL_LIBRARY NCCL_INCLUDE_DIR) 
+-- Warning: NCCL not found, performance for multiple CUDA GPUs will be suboptimal
+-- CUDA host compiler is GNU 14.4.0
+-- Including CUDA backend
+-- ggml version: 1.3.0
+-- ggml commit:  eb5ae10
+-- OpenSSL found: 3.5.3
+-- UI: shallow clone, prebuilt UI version: latest
+-- Generating embedded license file for target: llama-app
+-- Configuring done (0.3s)
+-- Generating done (0.3s)
+-- Build files have been written to: /home/dino/llama.cpp-muse/build-cuda
+[  0%] Provisioning UI assets
+[  0%] Built target llama-common-base
+[  1%] Built target vendor-wuffs
+[  3%] Built target vendor-hash
+[  3%] Built target cpp-httplib
+[  7%] Built target ggml-base
+-- UI: HF stamp matches 'ggml-org/llama-ui|latest', skipping HF fetch
+-- UI: assets unchanged, skipping embedding
+[  7%] Built target llama-ui-assets
+[ 12%] Built target ggml-cpu
+[ 12%] Built target llama-ui
+[ 12%] Linking CUDA shared library ../../../bin/libggml-cuda.so
+[ 59%] Built target ggml-cuda
+[ 59%] Linking CXX shared library ../../bin/libggml.so
+[ 59%] Built target ggml
+[ 59%] Linking CXX shared library ../bin/libllama.so
+[ 71%] Built target llama
+[ 71%] Linking CXX shared library ../../bin/libmtmd.so
+[ 73%] Linking CXX shared library ../bin/libllama-common.so
+[ 77%] Built target mtmd
+[ 92%] Built target llama-common
+[ 96%] Built target server-context
+[ 96%] Linking CXX shared library ../../bin/libllama-server-impl.so
+[ 98%] Built target llama-server-impl
+[ 98%] Linking CXX executable ../../bin/llama-server
+/usr/bin/ld.bfd: warning: libcudart.so.12, needed by ../../bin/libggml-cuda.so.1.3.0, not found (try using -rpath or -rpath-link)
+/usr/bin/ld.bfd: warning: libcublas.so.12, needed by ../../bin/libggml-cuda.so.1.3.0, not found (try using -rpath or -rpath-link)
+/usr/bin/ld.bfd: warning: libcublasLt.so.12, needed by ../../bin/libggml-cuda.so.1.3.0, not found (try using -rpath or -rpath-link)
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaMemcpyPeerAsync@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaEventSynchronize@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `__cudaUnregisterFatBinary@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaRuntimeGetVersion@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaDeviceGetPCIBusId@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtMatmulDescDestroy@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGraphExecUpdate@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaFree@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `__cudaRegisterFatBinaryEnd@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasSetStream_v2@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasSgemmStridedBatched@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaMemsetAsync@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasCreate_v2@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaStreamBeginCapture@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtMatmulPreferenceCreate@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaLaunchHostFunc@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaStreamCreateWithFlags@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtMatmul@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGraphDestroy@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaLaunchCooperativeKernel@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaDeviceCanAccessPeer@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtMatmulAlgoGetHeuristic@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaStreamEndCapture@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasSgemmBatched@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaFreeHost@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGraphGetNodes@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaMallocManaged@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasSgemm_v2@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `__cudaRegisterFatBinary@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGetDeviceCount@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtMatrixLayoutSetAttribute@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaSetDeviceFlags@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `__cudaRegisterFunction@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasGemmStridedBatchedEx@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtMatmulDescCreate@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `__cudaPopCallConfiguration@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaMalloc@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGetDevice@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaMemcpyAsync@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtMatrixLayoutDestroy@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaHostUnregister@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaMemcpy2DAsync@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaLaunchKernelExC@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasGemmBatchedEx@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtMatmulDescSetAttribute@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtMatrixLayoutCreate@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGraphExecDestroy@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaEventCreateWithFlags@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaStreamQuery@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `__cudaPushCallConfiguration@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGraphInstantiate@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaHostAlloc@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaDeviceSynchronize@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaPeekAtLastError@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaPointerGetAttributes@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGetErrorString@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGetDeviceProperties_v2@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaHostGetDevicePointer@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaHostRegister@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGraphNodeGetType@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaDeviceEnablePeerAccess@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaMemGetInfo@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaStreamDestroy@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaMemset@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasSetPointerMode_v2@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGraphLaunch@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaStreamIsCapturing@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtMatmulPreferenceDestroy@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaLaunchKernel@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaStreamSynchronize@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasGetStatusString@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaDeviceGetAttribute@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGetLastError@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaEventRecord@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasGemmEx@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasSetMathMode@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaGraphKernelNodeGetAttribute@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasStrsmBatched@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaMallocHost@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaStreamWaitEvent@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtCreate@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `__cudaRegisterVar@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasSetWorkspace_v2@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasDestroy_v2@libcublas.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaFuncSetAttribute@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaEventDestroy@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cublasLtDestroy@libcublasLt.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaFuncGetAttributes@libcudart.so.12'
+/usr/bin/ld.bfd: ../../bin/libggml-cuda.so.1.3.0: undefined reference to `cudaSetDevice@libcudart.so.12'
+collect2: error: ld returned 1 exit status
+gmake[3]: *** [tools/server/CMakeFiles/llama-server.dir/build.make:117: bin/llama-server] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:6855: tools/server/CMakeFiles/llama-server.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:6862: tools/server/CMakeFiles/llama-server.dir/rule] Error 2
+gmake: *** [Makefile:2051: llama-server] Error 2
+EXIT 2

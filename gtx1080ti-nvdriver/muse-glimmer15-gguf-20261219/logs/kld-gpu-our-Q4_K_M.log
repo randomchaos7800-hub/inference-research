@@ -1,0 +1,188 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-a3jo1lfw
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-a3jo1lfw/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-a3jo1lfw/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-a3jo1lfw/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-a3jo1lfw/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-a3jo1lfw/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-a3jo1lfw/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-a3jo1lfw/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-a3jo1lfw/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-a3jo1lfw/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-a3jo1lfw/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-a3jo1lfw/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-a3jo1lfw/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-a3jo1lfw/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-a3jo1lfw/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-a3jo1lfw/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-a3jo1lfw/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-a3jo1lfw/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-a3jo1lfw/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-a3jo1lfw/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-a3jo1lfw/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-a3jo1lfw/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-a3jo1lfw/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-a3jo1lfw/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-a3jo1lfw/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-a3jo1lfw/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-a3jo1lfw/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-a3jo1lfw/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-a3jo1lfw/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-a3jo1lfw/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-a3jo1lfw/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-a3jo1lfw/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-a3jo1lfw/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-a3jo1lfw/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-a3jo1lfw/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-a3jo1lfw/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-a3jo1lfw/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-a3jo1lfw/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-a3jo1lfw/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-a3jo1lfw/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-a3jo1lfw/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-a3jo1lfw/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [planned] mkdir: create directory /tmp/rmapi-ns-a3jo1lfw/sys-module
+45. [planned] mkdir: create directory /tmp/rmapi-ns-a3jo1lfw/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-a3jo1lfw/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 280 symlinks /tmp/rmapi-ns-a3jo1lfw/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-a3jo1lfw/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-a3jo1lfw/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-a3jo1lfw/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-a3jo1lfw/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-a3jo1lfw/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-a3jo1lfw/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-a3jo1lfw/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-a3jo1lfw/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-a3jo1lfw/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/llama.cpp-muse/build-cuda/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64
+59. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+60. [planned] exec: execvp /home/dino/llama.cpp-muse/build-cuda/bin/llama-perplexity -m /home/dino/models/muse-glimmer15/gguf/Muse-Glimmer-1.5-30B-Q4_K_M.gguf -f /home/dino/models/cascade3/wt/wikitext-2-raw/wiki.test.raw -c 512 --chunks 40 -ngl 99 -fa on -t 7 -ts 1,1 --kl-divergence-base /home/dino/models/muse-glimmer15/base40.kld --kl-divergence
+0.00.582.227 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.00.584.968 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.08.922.158 I cmn          init: llama threadpool init, n_threads = 7
+0.09.013.677 I 
+0.09.013.742 I system_info: n_threads = 7 (n_threads_batch = 7) / 8 | CUDA : ARCHS = 610 | USE_GRAPHS = 1 | FA_QUANTS = f16-f16,bf16-bf16,q4_0-q4_0,q8_0-q8_0,q4_1-q4_1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.09.021.067 I kl_divergence: computing over 40 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.13.960.297 I kl_divergence: 4.94 seconds per pass - ETA 0.82 minutes
+
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+   1       4.6355 ±    0.7266       0.03483 ±    0.01385       0.02443 ±    0.00423     3.936 ±  0.478 %    95.294 ±  1.329 %
+   2       5.4960 ±    0.6442       0.03541 ±    0.01365       0.02573 ±    0.00494     3.831 ±  0.327 %    93.922 ±  1.059 %
+   3       5.4896 ±    0.5202       0.04173 ±    0.01227       0.02975 ±    0.00363     4.472 ±  0.405 %    93.464 ±  0.894 %
+   4       6.1568 ±    0.5150       0.03960 ±    0.01026       0.02734 ±    0.00277     4.411 ±  0.327 %    93.137 ±  0.792 %
+   5       6.4324 ±    0.4729       0.02634 ±    0.00895       0.02849 ±    0.00235     4.369 ±  0.287 %    93.333 ±  0.699 %
+   6       6.7163 ±    0.4485       0.02566 ±    0.00793       0.02937 ±    0.00208     4.319 ±  0.251 %    93.072 ±  0.649 %
+   7       7.0027 ±    0.4357       0.02595 ±    0.00730       0.03013 ±    0.00186     4.523 ±  0.228 %    92.773 ±  0.613 %
+   8       7.5369 ±    0.4482       0.02479 ±    0.00666       0.02894 ±    0.00164     4.380 ±  0.207 %    92.990 ±  0.565 %
+   9       7.9200 ±    0.4436       0.02440 ±    0.00620       0.02809 ±    0.00148     4.299 ±  0.194 %    93.159 ±  0.527 %
+  10       8.1329 ±    0.4308       0.02419 ±    0.00572       0.02692 ±    0.00134     4.178 ±  0.181 %    93.333 ±  0.494 %
+  11       8.1191 ±    0.4093       0.02141 ±    0.00538       0.02663 ±    0.00124     4.190 ±  0.172 %    93.084 ±  0.479 %
+  12       8.2625 ±    0.4029       0.02347 ±    0.00522       0.02670 ±    0.00116     4.269 ±  0.170 %    93.007 ±  0.461 %
+  13       8.5834 ±    0.4090       0.02347 ±    0.00505       0.02655 ±    0.00109     4.195 ±  0.161 %    93.092 ±  0.441 %
+  14       8.3369 ±    0.3806       0.02284 ±    0.00488       0.02669 ±    0.00110     4.217 ±  0.155 %    93.221 ±  0.421 %
+  15       8.3027 ±    0.3662       0.02414 ±    0.00479       0.02663 ±    0.00104     4.248 ±  0.149 %    93.307 ±  0.404 %
+  16       7.9314 ±    0.3354       0.02447 ±    0.00456       0.02603 ±    0.00099     4.292 ±  0.147 %    93.186 ±  0.395 %
+  17       7.9336 ±    0.3265       0.02308 ±    0.00444       0.02561 ±    0.00094     4.248 ±  0.142 %    93.403 ±  0.377 %
+  18       7.9335 ±    0.3171       0.02338 ±    0.00429       0.02564 ±    0.00094     4.421 ±  0.188 %    93.464 ±  0.365 %
+  19       7.6617 ±    0.2983       0.02106 ±    0.00423       0.02666 ±    0.00094     4.496 ±  0.178 %    93.416 ±  0.356 %
+  20       7.4983 ±    0.2826       0.02016 ±    0.00411       0.02665 ±    0.00090     4.535 ±  0.175 %    93.392 ±  0.348 %
+  21       7.4668 ±    0.2746       0.01818 ±    0.00401       0.02680 ±    0.00087     4.577 ±  0.168 %    93.408 ±  0.339 %
+  22       7.1676 ±    0.2551       0.01876 ±    0.00404       0.02893 ±    0.00124     4.785 ±  0.187 %    93.209 ±  0.336 %
+  23       6.8218 ±    0.2361       0.01950 ±    0.00392       0.02913 ±    0.00122     4.850 ±  0.188 %    93.299 ±  0.327 %
+  24       6.7012 ±    0.2258       0.01871 ±    0.00385       0.02924 ±    0.00118     4.885 ±  0.182 %    93.366 ±  0.318 %
+  25       6.4546 ±    0.2109       0.01718 ±    0.00376       0.02947 ±    0.00116     4.936 ±  0.182 %    93.396 ±  0.311 %
+  26       6.3824 ±    0.2038       0.01706 ±    0.00371       0.02988 ±    0.00113     5.031 ±  0.183 %    93.303 ±  0.307 %
+  27       6.3735 ±    0.2001       0.01764 ±    0.00366       0.03028 ±    0.00116     5.134 ±  0.201 %    93.348 ±  0.300 %
+  28       6.2751 ±    0.1924       0.01732 ±    0.00358       0.03043 ±    0.00113     5.184 ±  0.196 %    93.333 ±  0.295 %
+  29       6.3255 ±    0.1905       0.01673 ±    0.00353       0.03079 ±    0.00112     5.238 ±  0.198 %    93.333 ±  0.290 %
+  30       6.2533 ±    0.1847       0.01620 ±    0.00346       0.03063 ±    0.00108     5.212 ±  0.193 %    93.346 ±  0.285 %
+  31       6.2126 ±    0.1807       0.01660 ±    0.00339       0.03054 ±    0.00105     5.203 ±  0.188 %    93.295 ±  0.281 %
+  32       6.1769 ±    0.1764       0.01592 ±    0.00335       0.03038 ±    0.00102     5.191 ±  0.183 %    93.260 ±  0.278 %
+  33       6.2620 ±    0.1763       0.01603 ±    0.00332       0.03074 ±    0.00101     5.245 ±  0.184 %    93.179 ±  0.275 %
+  34       6.3268 ±    0.1758       0.01577 ±    0.00328       0.03102 ±    0.00098     5.267 ±  0.179 %    93.033 ±  0.273 %
+  35       6.4106 ±    0.1760       0.01581 ±    0.00324       0.03124 ±    0.00096     5.252 ±  0.175 %    92.975 ±  0.271 %
+  36       6.4558 ±    0.1749       0.01534 ±    0.00319       0.03112 ±    0.00094     5.225 ±  0.172 %    92.941 ±  0.267 %
+  37       6.4157 ±    0.1709       0.01502 ±    0.00313       0.03090 ±    0.00092     5.183 ±  0.169 %    92.994 ±  0.263 %
+  38       6.4299 ±    0.1694       0.01502 ±    0.00308       0.03076 ±    0.00090     5.181 ±  0.165 %    93.024 ±  0.259 %
+  39       6.4247 ±    0.1668       0.01492 ±    0.00303       0.03066 ±    0.00088     5.181 ±  0.165 %    93.072 ±  0.255 %
+  40       6.4411 ±    0.1648       0.01446 ±    0.00297       0.03042 ±    0.00086     5.137 ±  0.162 %    93.078 ±  0.251 %
+
+====== Perplexity statistics ======
+Mean PPL(Q)                   :   6.441050 ±   0.164792
+Mean PPL(base)                :   6.348586 ±   0.162349
+Cor(ln(PPL(Q)), ln(PPL(base))):  99.32%
+Mean ln(PPL(Q)/PPL(base))     :   0.014459 ±   0.002975
+Mean PPL(Q)/PPL(base)         :   1.014564 ±   0.003018
+Mean PPL(Q)-PPL(base)         :   0.092464 ±   0.019178
+
+====== KL divergence statistics ======
+Mean    KLD:   0.030418 ±   0.000864
+Maximum KLD:   4.175165
+99.9%   KLD:   0.974773
+99.0%   KLD:   0.316544
+95.0%   KLD:   0.111083
+90.0%   KLD:   0.067710
+Median  KLD:   0.011140
+10.0%   KLD:   0.000160
+ 5.0%   KLD:   0.000051
+ 1.0%   KLD:   0.000008
+ 0.1%   KLD:   0.000000
+Minimum KLD:  -0.000005
+
+====== Token probability statistics ======
+Mean    Δp: -0.550 ± 0.051 %
+Maximum Δp: 84.775%
+99.9%   Δp: 31.664%
+99.0%   Δp: 13.567%
+95.0%   Δp:  5.338%
+90.0%   Δp:  2.741%
+75.0%   Δp:  0.277%
+Median  Δp: -0.024%
+25.0%   Δp: -1.103%
+10.0%   Δp: -4.599%
+ 5.0%   Δp: -7.566%
+ 1.0%   Δp: -17.539%
+ 0.1%   Δp: -43.861%
+Minimum Δp: -69.543%
+RMS Δp    :  5.137 ± 0.162 %
+Same top p: 93.078 ± 0.251 %
+
