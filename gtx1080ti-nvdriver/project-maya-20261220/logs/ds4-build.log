@@ -1,0 +1,23 @@
+START 2026-12-20T11:25:37-08:00
+cmake=/home/dino/maya/.venv/bin/cmake
+cmake version 4.5.1
+ninja=/home/dino/maya/.venv/bin/ninja
+cmd: cmake --build /home/dino/maya/build --target maya-ds4 --parallel 4
+[0/2] Re-checking globbed directories...
+[1/8] cd /home/dino/maya/build && /home/dino/maya/.venv/lib/python3.13/site-packages/cmake/data/bin/cmake -DSRC=/home/dino/maya -DOUT=/home/dino/maya/build/generated/maya_build_id.h -DID= -P /home/dino/maya/cmake/build_id.cmake
+[2/7] Linking CXX static library libmaya_spec.a
+[3/7] Linking CXX static library libmaya_kernels_cpu.a
+[4/7] Building CUDA object CMakeFiles/maya-ds4.dir/src/ds4/ds4_fitq.cu.o
+FAILED: [code=1] CMakeFiles/maya-ds4.dir/src/ds4/ds4_fitq.cu.o 
+/home/dino/cuda-12.9/bin/nvcc -forward-unknown-to-host-compiler -ccbin=/usr/bin/g++-14 -DDS4_CUDA_PEER_AR=1 -DMAYA_NATIVE_EXPERTS=1 -DMAYA_VERSION=\"0.1.27\" -I/home/dino/maya/third_party/ggml -I/home/dino/maya/build/generated -I/home/dino/maya/include -I/home/dino/maya/third_party/llama.cpp/ggml/src/../include -isystem /home/dino/cuda-12.9/targets/x86_64-linux/include -Xptxas -dlcm=ca -O3 -DNDEBUG -std=c++20 "--generate-code=arch=compute_61,code=[compute_61,sm_61]" -MD -MT CMakeFiles/maya-ds4.dir/src/ds4/ds4_fitq.cu.o -MF CMakeFiles/maya-ds4.dir/src/ds4/ds4_fitq.cu.o.d -x cu -c /home/dino/maya/src/ds4/ds4_fitq.cu -o CMakeFiles/maya-ds4.dir/src/ds4/ds4_fitq.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+/home/dino/maya/src/ds4/ds4_fitq.cu(2390): error: identifier "__nanosleep" is undefined
+              __nanosleep(100);
+              ^
+
+1 error detected in the compilation of "/home/dino/maya/src/ds4/ds4_fitq.cu".
+[5/7] Building CUDA object CMakeFiles/maya-ds4.dir/src/ds4/ds4_peer_calibrate.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+ninja: build stopped: subcommand failed.
+EXIT 1 2026-12-20T11:25:41-08:00
+ls: cannot access '/home/dino/maya/build/maya-ds4': No such file or directory

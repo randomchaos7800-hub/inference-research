@@ -8,7 +8,7 @@ The Qwen4 and Mistral 5 Nano engines are under the Project Maya Attribution Lice
 
 ## Short answer
 
-Maya v1.2.33 (`dce6cdc8f0edbfd2caaf15b43bb9ac2ab5343f40`) runs on this box (2x EVGA GTX 1080 Ti, nvdriver, CUDA 12.9). On the same two cards it is slower than the Strata Qwen4 server we already run, and it is a plausible second engine for Mistral 5 Nano. DeepSeek V4.1 Flash was not downloaded.
+Maya v1.2.33 (`dce6cdc8f0edbfd2caaf15b43bb9ac2ab5343f40`) runs on this box (2x EVGA GTX 1080 Ti, nvdriver, CUDA 12.9). On the same two cards it is slower than the Strata Qwen4 server we already run, and it is a plausible second engine for Mistral 5 Nano. DeepSeek V4.1 Flash was not downloaded. A follow-up to mmap the existing pruned-192 GGUF never reached a load: `maya-ds4` does not compile for sm_61. The GPU was not taken.
 
 Maya's own `--bench` (greedy, thinking off, three 256-token answers, cold prompts, two repeats). Our older numbers are different benches on this same machine; they are in the table so the gap is visible, and they are not a paired A/B.
 
@@ -40,7 +40,7 @@ Checked on the pinned tree before the GPU window, and again against `serve/updat
 
 ## What failed, and what was skipped
 
-- **DeepSeek V4.1 Flash was skipped.** In `docs/MEMORY.md` at this tag, the smallest pack for both the 1017 and the 1214 is Maya-XS: **121 GB** resident, **128 GB** recommended, download **277 GB** (1017) or **283 GB** (1214). This box has 22 GB of VRAM and 62 GB of RAM, and the trial cap was about 200 GB of new disk. A 46 GB GPU pool does not change the 121 GB resident number.
+- **DeepSeek V4.1 Flash was skipped on the first pass.** In `docs/MEMORY.md` at this tag, the smallest pack for both the 1017 and the 1214 is Maya-XS: **121 GB** resident, **128 GB** recommended, download **277 GB** (1017) or **283 GB** (1214). This box has 22 GB of VRAM and 62 GB of RAM, and the trial cap was about 200 GB of new disk. A 46 GB GPU pool does not change the 121 GB resident number. The follow-up below tried the GGUF already on disk, and the engine did not build.
 - **Qwen4 drafting disabled itself** on both benches, so this receipt has no Maya MTP decode number for Qwen4.
 - **No per-PC Qwen calibration was stored.** Setup said: `calibration: nothing measured for this PC and build yet: the engine's defaults`. The bench's own drafting measurement is what turned drafting off.
 - **Nemo context stayed at 32K**, the setup's recommended choice. The menu goes to 1M. We did not run a needle or a quality set on either model.
@@ -106,6 +106,52 @@ The hwmon log has no GPU power channel. nvidia-smi temperature samples were spar
 
 Take to free is **29 min 46 s**. Health was back **18 s** after the free, **30 min 4 s** after the take. Rechecked from home at 2026-12-20T10:22:59-08:00: `http://10.0.0.20:8040/health` still `loaded: true`, and `bench-gpu status` still `serving qwen4 on strata (card 1, port 8040)` with that same 10:15:34 owner line. `llama-qwen4.service` active.
 
+## DeepSeek V4.1 Flash 1214 from NVMe
+
+No speed number. `maya-ds4` failed to compile for these cards, so the existing GGUF was never loaded. Production Qwen4 was not stopped.
+
+The file is already on the bench: `~/models/dsv41-1214/pruned-192`, AtomicChat 1214 IQ2_XXS pruned to ISTA's 192 kept experts, 182.8 GB across seven shards. Strata on this same pair of 1080 Tis ran that pack at 6.03 tok/s, and 6.92 tok/s with DSpark, by streaming experts from NVMe (`~/engines/dsv41-1214-results/RESULTS.md`). No new weights were downloaded. A Maya pack stub is at `~/models/maya/dsv41-1214-pack` (`ds4.txt`, `tensors.txt`, `engram.bin`, tokenizer). It was not used, because there is no engine binary.
+
+The earlier `maya-ds4` build process was gone and had left no log and no binary. Rebuilt in the foreground at 2026-12-20T11:25:37-08:00:
+
+```
+PATH includes ~/maya/.venv/bin (cmake 4.5.1, ninja)
+cmake --build /home/dino/maya/build --target maya-ds4 --parallel 4
+```
+
+The tree was already configured for this box: `CMAKE_CUDA_ARCHITECTURES=61`, nvcc `/home/dino/cuda-12.9/bin/nvcc`, host compiler `/usr/bin/g++-14`. `--parallel 4` matches the job cap Maya's own setup uses. Ninja stopped on the first new CUDA file, four seconds later, exit 1. `~/maya/build/maya-ds4` still does not exist.
+
+Exact error, from [logs/ds4-build.log](logs/ds4-build.log):
+
+```
+/home/dino/maya/src/ds4/ds4_fitq.cu(2390): error: identifier "__nanosleep" is undefined
+              __nanosleep(100);
+              ^
+
+1 error detected in the compilation of "/home/dino/maya/src/ds4/ds4_fitq.cu".
+ninja: build stopped: subcommand failed.
+```
+
+The call is in device code, kernel `fitq_wait_kernel`:
+
+```cuda
+__global__ void fitq_wait_kernel(const unsigned* __restrict__ wait_ptr, unsigned wait_val) {
+    if (threadIdx.x == 0 && blockIdx.x == 0) {
+        while (true) {
+            unsigned v;
+            asm volatile("ld.global.acquire.sys.b32 %0, [%1];" : "=r"(v) : "l"(wait_ptr));
+            if (v == wait_val) break;
+            __nanosleep(100);
+        }
+        fitq_pdl_trigger();
+    }
+}
+```
+
+CUDA 12.9 declares `__nanosleep` only in `crt/sm_70_rt.hpp` (and the sm_80, sm_90, and sm_100 headers). There is no sm_61 runtime header. nvcc was generating `arch=compute_61,code=[compute_61,sm_61]`, so the identifier is not in scope. That intrinsic is the `nanosleep.u32` PTX instruction, which starts at compute capability 7.0. Pascal cannot compile this kernel as written. The bench was not started, and the GPU was not taken.
+
+Health after the failed build, still from before any take: `http://10.0.0.20:8040/health` returned `"loaded": true`, service `strata`, model `qwen4-35b-a3b`. `GPU_OWNER` stayed `serving qwen4 on strata (card 1, port 8040) 2026-12-20T10:15:34-08:00`.
+
 ## Files
 
-Raw logs from `~/models/maya/trial-logs/` on the bench are in [logs/](logs/): both bench repeats, engine logs, setup logs, configs, sha256 files, hwmon, nvidia-smi, dmesg before/after, the network grep, milestones, and driver.log.
+Raw logs from `~/models/maya/trial-logs/` on the bench are in [logs/](logs/): both bench repeats, engine logs, setup logs, configs, sha256 files, hwmon, nvidia-smi, dmesg before/after, the network grep, milestones, driver.log, and `ds4-build.log` from the failed `maya-ds4` compile.
