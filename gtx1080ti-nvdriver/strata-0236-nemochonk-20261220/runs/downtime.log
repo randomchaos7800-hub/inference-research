@@ -1,0 +1,250 @@
+2026-12-20T16:32:28-08:00 PRE {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+2026-12-20T16:32:28-08:00 TAKE
+PLANNER 2026-12-20T16:32:29-08:00
+{
+  "total_gib": 62.63,
+  "avail_gib": 61.46,
+  "one": {
+    "Compact": {
+      "ctx": 131072,
+      "mode": "single_gpu",
+      "tier": "hybrid",
+      "fits": true,
+      "note": "Single-GPU + Host RAM MoE overlap",
+      "warnings": [],
+      "args": [
+        "--ctx",
+        "131072"
+      ],
+      "memory_args": [
+        "--ram-gib",
+        "30.48"
+      ],
+      "resident_pct": 13.3,
+      "experts_vram_gib": 4.06,
+      "experts_ram_gib": 27.52,
+      "ram_budget_gib": 30.48,
+      "ssd_gib": 0.0,
+      "elastic": true,
+      "kv": "bf16"
+    },
+    "Ultra": {
+      "ctx": 131072,
+      "mode": "single_gpu",
+      "tier": "hybrid",
+      "fits": true,
+      "note": "Single-GPU + Host RAM MoE overlap",
+      "warnings": [],
+      "args": [
+        "--ctx",
+        "131072"
+      ],
+      "memory_args": [
+        "--ram-gib",
+        "42.17"
+      ],
+      "resident_pct": 9.6,
+      "experts_vram_gib": 4.06,
+      "experts_ram_gib": 39.2,
+      "ram_budget_gib": 42.17,
+      "ssd_gib": 0.0,
+      "elastic": true,
+      "kv": "bf16"
+    }
+  },
+  "two": {
+    "Compact": {
+      "ctx": 131072,
+      "mode": "single_gpu",
+      "tier": "hybrid",
+      "fits": true,
+      "note": "Single-GPU + Host RAM MoE overlap",
+      "warnings": [
+        "Multi-GPU peer mode requires both cards to hold all experts in video memory; using the lead card with RAM offload instead."
+      ],
+      "args": [
+        "--ctx",
+        "131072"
+      ],
+      "memory_args": [
+        "--ram-gib",
+        "30.48"
+      ],
+      "resident_pct": 13.3,
+      "experts_vram_gib": 4.06,
+      "experts_ram_gib": 27.52,
+      "ram_budget_gib": 30.48,
+      "ssd_gib": 0.0,
+      "elastic": true,
+      "kv": "bf16"
+    },
+    "Ultra": {
+      "ctx": 131072,
+      "mode": "single_gpu",
+      "tier": "hybrid",
+      "fits": true,
+      "note": "Single-GPU + Host RAM MoE overlap",
+      "warnings": [
+        "Multi-GPU peer mode requires both cards to hold all experts in video memory; using the lead card with RAM offload instead."
+      ],
+      "args": [
+        "--ctx",
+        "131072"
+      ],
+      "memory_args": [
+        "--ram-gib",
+        "42.17"
+      ],
+      "resident_pct": 9.6,
+      "experts_vram_gib": 4.06,
+      "experts_ram_gib": 39.2,
+      "ram_budget_gib": 42.17,
+      "ssd_gib": 0.0,
+      "elastic": true,
+      "kv": "bf16"
+    }
+  }
+}
+RAM compact=30.48 ultra=42.17
+=== peer-device-compact ctx=131072 extra=--ram-gib 30.48 --peer-device 1 stages=probe 2026-12-20T16:32:29-08:00
+=== peer-pool-compact ctx=131072 extra=--ram-gib 30.48 --peer-device 1 --peer-pool stages=probe 2026-12-20T16:32:29-08:00
+PEER_POOL does not use GPU1
+=== compact ctx=131072 extra=--ram-gib 30.48 stages=nauta,depth,fill16k,fill32k,parity 2026-12-20T16:32:29-08:00
+=== compact-cpu7 ctx=131072 extra=--ram-gib 30.48 --cpu-experts 7 stages=nauta,depth,fill16k,fill32k,parity 2026-12-20T16:32:29-08:00
+=== compact-cpu7-ctx32k ctx=32768 extra=--ram-gib 30.48 --cpu-experts 7 stages=nauta,depth,fill16k,fill32k,parity 2026-12-20T16:32:29-08:00
+=== ultra ctx=131072 extra=--ram-gib 42.17 stages=nauta,depth,fill16k,fill32k,parity 2026-12-20T16:32:29-08:00
+=== ultra-cpu7 ctx=131072 extra=--ram-gib 42.17 --cpu-experts 7 stages=nauta,depth,fill16k,parity 2026-12-20T16:32:30-08:00
+2026-12-20T16:32:30-08:00 WINDOW_BODY_DONE
+2026-12-20T16:32:30-08:00 CLEANUP
+owner-before-free grok strata-0236 2026-12-20T16:32:29-08:00
+bench fan: OFF
+GPU_OWNER: free 2026-12-20T16:32:30-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+2026-12-20T16:32:48-08:00 HEALTH {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+2026-12-20T16:35:07-08:00 PRE {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+PREFLIGHT 2026-12-20T16:35:07-08:00
+TOKENIZER_OK 5
+2026-12-20T16:35:08-08:00 TAKE
+PLANNER 2026-12-20T16:35:09-08:00
+{
+  "total_gib": 62.63,
+  "avail_gib": 61.43,
+  "one": {
+    "Compact": {
+      "ctx": 131072,
+      "mode": "single_gpu",
+      "tier": "hybrid",
+      "fits": true,
+      "note": "Single-GPU + Host RAM MoE overlap",
+      "warnings": [],
+      "args": [
+        "--ctx",
+        "131072"
+      ],
+      "memory_args": [
+        "--ram-gib",
+        "30.48"
+      ],
+      "resident_pct": 13.3,
+      "experts_vram_gib": 4.06,
+      "experts_ram_gib": 27.52,
+      "ram_budget_gib": 30.48,
+      "ssd_gib": 0.0,
+      "elastic": true,
+      "kv": "bf16"
+    },
+    "Ultra": {
+      "ctx": 131072,
+      "mode": "single_gpu",
+      "tier": "hybrid",
+      "fits": true,
+      "note": "Single-GPU + Host RAM MoE overlap",
+      "warnings": [],
+      "args": [
+        "--ctx",
+        "131072"
+      ],
+      "memory_args": [
+        "--ram-gib",
+        "42.17"
+      ],
+      "resident_pct": 9.6,
+      "experts_vram_gib": 4.06,
+      "experts_ram_gib": 39.2,
+      "ram_budget_gib": 42.17,
+      "ssd_gib": 0.0,
+      "elastic": true,
+      "kv": "bf16"
+    }
+  },
+  "two": {
+    "Compact": {
+      "ctx": 131072,
+      "mode": "single_gpu",
+      "tier": "hybrid",
+      "fits": true,
+      "note": "Single-GPU + Host RAM MoE overlap",
+      "warnings": [
+        "Multi-GPU peer mode requires both cards to hold all experts in video memory; using the lead card with RAM offload instead."
+      ],
+      "args": [
+        "--ctx",
+        "131072"
+      ],
+      "memory_args": [
+        "--ram-gib",
+        "30.48"
+      ],
+      "resident_pct": 13.3,
+      "experts_vram_gib": 4.06,
+      "experts_ram_gib": 27.52,
+      "ram_budget_gib": 30.48,
+      "ssd_gib": 0.0,
+      "elastic": true,
+      "kv": "bf16"
+    },
+    "Ultra": {
+      "ctx": 131072,
+      "mode": "single_gpu",
+      "tier": "hybrid",
+      "fits": true,
+      "note": "Single-GPU + Host RAM MoE overlap",
+      "warnings": [
+        "Multi-GPU peer mode requires both cards to hold all experts in video memory; using the lead card with RAM offload instead."
+      ],
+      "args": [
+        "--ctx",
+        "131072"
+      ],
+      "memory_args": [
+        "--ram-gib",
+        "42.17"
+      ],
+      "resident_pct": 9.6,
+      "experts_vram_gib": 4.06,
+      "experts_ram_gib": 39.2,
+      "ram_budget_gib": 42.17,
+      "ssd_gib": 0.0,
+      "elastic": true,
+      "kv": "bf16"
+    }
+  }
+}
+RAM compact=30.48 ultra=42.17
+=== peer-device-compact ctx=131072 extra=--ram-gib 30.48 --peer-device 1 stages=probe 2026-12-20T16:35:09-08:00
+=== peer-pool-compact ctx=131072 extra=--ram-gib 30.48 --peer-device 1 --peer-pool stages=probe 2026-12-20T16:35:36-08:00
+PEER_POOL uses GPU1
+=== compact ctx=131072 extra=--ram-gib 30.48 stages=nauta,depth,fill16k,fill32k,parity 2026-12-20T16:35:57-08:00
+=== compact-cpu7 ctx=131072 extra=--ram-gib 30.48 --cpu-experts 7 stages=nauta,depth,fill16k,fill32k,parity 2026-12-20T16:41:48-08:00
+=== compact-cpu7-ctx32k ctx=32768 extra=--ram-gib 30.48 --cpu-experts 7 stages=nauta,depth,fill16k,fill32k,parity 2026-12-20T16:47:34-08:00
+=== compact-peer-pool ctx=131072 extra=--ram-gib 30.48 --peer-device 1 --peer-pool stages=nauta,depth,fill16k,fill32k,parity 2026-12-20T16:53:20-08:00
+=== ultra ctx=131072 extra=--ram-gib 42.17 stages=nauta,depth,fill16k,fill32k,parity 2026-12-20T16:57:50-08:00
+=== ultra-cpu7 ctx=131072 extra=--ram-gib 42.17 --cpu-experts 7 stages=nauta,depth,fill16k,parity 2026-12-20T17:05:13-08:00
+=== ultra-peer-pool ctx=131072 extra=--ram-gib 42.17 --peer-device 1 --peer-pool stages=nauta,depth,fill16k,parity 2026-12-20T17:09:03-08:00
+2026-12-20T17:12:19-08:00 WINDOW_BODY_DONE
+2026-12-20T17:12:19-08:00 CLEANUP
+owner-before-free grok strata-0236 2026-12-20T16:35:09-08:00
+bench fan: OFF
+GPU_OWNER: free 2026-12-20T17:12:19-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+2026-12-20T17:12:41-08:00 HEALTH {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
