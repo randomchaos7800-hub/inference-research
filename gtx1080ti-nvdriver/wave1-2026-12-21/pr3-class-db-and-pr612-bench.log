@@ -1,0 +1,109 @@
+=== [08:42:18] Taking GPUs ===
+Stopping llama-qwen4.service...
+bench fan: ON
+GPU_OWNER: agy Wave 1 PR 3 (class_db 9b678ebb7) + #612 (2693b1f50) bench verify 2026-12-21T08:42:19-08:00
+kernel=7.3.6-2-default tainted=12288
+01:00.0 VGA compatible controller [0300]: NVIDIA Corporation GP102 [GeForce GTX 1080 Ti] [10de:1b06] (rev a1)
+01:00.1 Audio device [0403]: NVIDIA Corporation GP102 HDMI Audio Controller [10de:10ef] (rev a1)
+02:00.0 VGA compatible controller [0300]: NVIDIA Corporation GP102 [GeForce GTX 1080 Ti] [10de:1b06] (rev a1)
+02:00.1 Audio device [0403]: NVIDIA Corporation GP102 HDMI Audio Controller [10de:10ef] (rev a1)
+=== [08:42:19] Unloading production nvidia_rs ===
+[08:42:19] unload: bind-dev-nodes --unbind
+[08:42:24] unbind 0000:01:00.0 rc=0
+[08:42:29] unbind 0000:02:00.0 rc=0
+[08:42:29] rmmod rc=0
+========================================
+=== TEST 1: Wave 1 PR 3 w1-gp102-class-db-nvenc (9b678ebb7) ===
+========================================
+bound devices: 0000:01:00.0 0000:02:00.0 
+--- nvidia-smi -L & query ---
+
+index, name, pci.bus_id, vbios_version, driver_version
+0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 86.02.39.00.90, 580.178.04
+1, NVIDIA GeForce GTX 1080 Ti, 00000000:02:00.0, 86.02.39.00.90, 580.178.04
+--- dmesg check (TEST 1) ---
+Dec 21 08:42:29 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470251 00030108
+Dec 21 08:42:29 cha0tikbench kernel: nvidia_rs 0000:01:00.0: Rust PCI/DMA preparation complete; runtime engines armed for first open
+Dec 21 08:42:29 cha0tikbench kernel: nvidia_rs 0000:02:00.0: Rust PCI/DMA preparation complete; runtime engines armed for first open
+Dec 21 08:42:29 cha0tikbench kernel: nvidia_rs: /dev/nvidia-rsctl protocol 2 (runtime_engines=1)
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:01:00.0: DMA ownership pins nvidia_rs; unbind this GPU before unloading
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470001 0000001e
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470002 00000001
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470005 0000000a
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470003 00087000
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470006 00000000
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470004 00180000
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470002 00000002
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs: UVM bridge PMA window is disabled by default (fail-closed); pass nvidia_rs.uvm_pma_window=1 to carve PMA frames for nvidia_rs_uvm_bridge
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470024 02400433
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470002 00000003
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: DMA ownership pins nvidia_rs; unbind this GPU before unloading
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470001 0000001e
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470002 00000001
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470005 0000000a
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470003 00087000
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470006 00000000
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470004 00180000
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470002 00000002
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470024 02400433
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470002 00000003
+[08:42:32] unload: bind-dev-nodes --unbind
+[08:42:32] unbind 0000:01:00.0 rc=0
+[08:42:32] unbind 0000:02:00.0 rc=0
+[08:42:32] rmmod rc=0
+========================================
+=== TEST 2: #612 fix/gpu-nice-hog (2693b1f50) ===
+========================================
+bound devices: 0000:01:00.0 0000:02:00.0 
+--- nvidia-smi -L & exercise gpu_nice worker + param toggle ---
+
+GPU 0: NVIDIA GeForce GTX 1080 Ti (UUID: GPU-981de39c-44b4-ada7-a8a8-80d4babbf4e9)
+GPU 1: NVIDIA GeForce GTX 1080 Ti (UUID: GPU-c3aaa4f4-1ff7-cab1-1c16-7032139ec343)
+gpu_nice_auto=1
+
+index, name, temperature.gpu, power.limit [W]
+0, NVIDIA GeForce GTX 1080 Ti, 41, 250.00 W
+1, NVIDIA GeForce GTX 1080 Ti, 49, 250.00 W
+--- dmesg check (TEST 2) ---
+Dec 21 08:42:32 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 49570002 00001604
+Dec 21 08:42:33 cha0tikbench kernel: nvidia_rs 0000:01:00.0: Rust PCI/DMA preparation complete; runtime engines armed for first open
+Dec 21 08:42:33 cha0tikbench kernel: nvidia_rs 0000:02:00.0: Rust PCI/DMA preparation complete; runtime engines armed for first open
+Dec 21 08:42:33 cha0tikbench kernel: nvidia_rs: /dev/nvidia-rsctl protocol 2 (runtime_engines=1)
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:01:00.0: DMA ownership pins nvidia_rs; unbind this GPU before unloading
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470001 0000001e
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470002 00000001
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470005 0000000a
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470003 00087000
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470006 00000000
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470004 00180000
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470002 00000002
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs: UVM bridge PMA window is disabled by default (fail-closed); pass nvidia_rs.uvm_pma_window=1 to carve PMA frames for nvidia_rs_uvm_bridge
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470024 02400433
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:01:00.0: bringup note 4c470002 00000003
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:02:00.0: DMA ownership pins nvidia_rs; unbind this GPU before unloading
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470001 0000001e
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470002 00000001
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470005 0000000a
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470003 00087000
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470006 00000000
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470004 00180000
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470002 00000002
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470024 02400433
+Dec 21 08:42:36 cha0tikbench kernel: nvidia_rs 0000:02:00.0: bringup note 4c470002 00000003
+[08:42:37] unload: bind-dev-nodes --unbind
+[08:42:37] unbind 0000:01:00.0 rc=0
+[08:42:37] unbind 0000:02:00.0 rc=0
+[08:42:38] rmmod rc=0
+=== [08:42:38] BOTH TESTS PASSED ===
+=== [08:42:38] RESTORE PRODUCTION ===
+bench fan: OFF
+GPU_OWNER: free 2026-12-21T08:42:42-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+=== [08:43:06] Waiting for Qwen4 /health on 10.0.0.20:8040 ===
+{"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+bench-gpu status:
+GPU_OWNER: serving qwen4 on strata (card 1, port 8040) 2026-12-21T08:42:42-08:00
+Unit:      llama-qwen4.service (active)
+bench-fan-auto.timer:
+enabled
+tainted=12288
