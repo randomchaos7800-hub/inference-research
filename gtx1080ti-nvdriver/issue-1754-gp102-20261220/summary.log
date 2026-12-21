@@ -1,0 +1,63 @@
+=== env ===
+Linux cha0tikbench 7.3.6-2-default #1 SMP PREEMPT_DYNAMIC Fri Nov 27 01:12:15 UTC 2026 (d312084) x86_64 x86_64 x86_64 GNU/Linux
+01:00.0 VGA compatible controller [0300]: NVIDIA Corporation GP102 [GeForce GTX 1080 Ti] [10de:1b06] (rev a1)
+01:00.1 Audio device [0403]: NVIDIA Corporation GP102 HDMI Audio Controller [10de:10ef] (rev a1)
+02:00.0 VGA compatible controller [0300]: NVIDIA Corporation GP102 [GeForce GTX 1080 Ti] [10de:1b06] (rev a1)
+02:00.1 Audio device [0403]: NVIDIA Corporation GP102 HDMI Audio Controller [10de:10ef] (rev a1)
+ko_sha=2f402fbc3f4f4010
+=== unload prod & load restack3/G ===
+[23:43:43] load /home/dino/restack3-build/G/kernel-open/nvidia_rs.ko  rc=0
+loaded: 95e0d4ec1c309dae3d22318262d372baf2885221 srcversion=743B62FFB32D0012F6C9209
+0000:01:00.0
+0000:02:00.0
+=== pre-test interrupts & nvidia-smi ===
+index, name, pci.bus_id, vbios_version, temperature.gpu
+0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 86.02.39.00.90, 52
+=== running cuda_rc_recovery_parity on 0000:01:00.0 ===
+PARITY_RC=1
+--- parity.out ---
+{"passed":false,"phase1_ok":true,"phase1_digest":"0xd35fddc5","fault_launch_rc":0,"fault_sync_rc":700,"destroy_ctx1_rc":0,"same_proc_create_rc":700,"same_proc_run_rc":0,"same_proc_ok":false,"fresh_proc_ok":false,"phase3_ok":false,"phase3_digest":"0x00000000"}
+--- parity.err (tail 20) ---
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-73pnmmuv/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-73pnmmuv/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-73pnmmuv/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-73pnmmuv/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-73pnmmuv/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-73pnmmuv/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-73pnmmuv/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp timeout -k 5 60 /home/dino/restack3-hw/cuda_rc_recovery_parity
+child cuCtxCreate failed: 999
+=== post-test interrupts & fresh cuCtx check ===
+ 158:          0          0          0          0          0          0          9          0  IR-PCI-MSI-0000:01:00.0     0-edge      nvidia_rs
+RuntimeError: CUDA error: CUDA-capable device(s) is/are busy or unavailable
+CUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.
+For debugging consider passing CUDA_LAUNCH_BLOCKING=1
+Compile with `TORCH_USE_CUDA_DSA` to enable device-side assertions.
+
+FRESH_CUDA_RC=1
+49. [planned] exec: execvp timeout -k 5 15 nvidia-smi --query-gpu=index,utilization.gpu,memory.used,temperature.gpu --format=csv
+index, utilization.gpu [%], memory.used [MiB], temperature.gpu
+0, 0 %, 0 MiB, 53
+=== capture dmesg since load ===
+  487 /home/dino/restack3-hw/1754/dmesg-full.log
+  329 /home/dino/restack3-hw/1754/dmesg-run.log
+  816 total
+=== attempting clean unload ===
+[23:44:26] unload: bind-dev-nodes --unbind
+[23:44:29] unbind 0000:01:00.0 rc=0
+[23:44:29] unbind 0000:02:00.0 rc=0
+rmmod: ERROR: Module nvidia_rs is in use
+[23:44:29] rmmod rc=1
+UNLOAD_RC=1 tainted=12288
+nvidia_rs           12636160  2
