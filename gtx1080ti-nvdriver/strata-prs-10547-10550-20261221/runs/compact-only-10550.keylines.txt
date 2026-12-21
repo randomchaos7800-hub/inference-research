@@ -1,0 +1,9 @@
+[ncx] elastic KV ON (granule 2.0 MiB, ctx=131072, kv=bf16)
+[ncx] ARCH NVIDIA GeForce GTX 1080 Ti: sm_61, 28 SMs, L2 3 MiB, VRAM 10.9 GiB (discrete) -> class Pascal, table: Tesla P40 24 GB / GTX 1080 Ti / TITAN Xp (sm_61): Pascal DP4A prefill+decode stack (trunk_dp + expert_i8=2 + pp_dp4a + grouped_dp4a X16 + bf16_f32) | w1 rows/warp 2, w2 passes 4, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default off, tmax 1024, experts int8 dp4a, 16-bit activations
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 0.04 (kv_max 1.25 elastic) + scratch 0.82 + experts 4.57 (pool 1468) = 10.53 GiB of budget 10.91 GiB
+[ncx] trunk uploaded: 4.33 GiB in 1.4s
+[ncx] host link 5.9 GB/s (pinned H2D): CPU experts on (off at >= 18 GB/s)
+[ncx] CPU experts: 4 threads (avx2), misses of decode steps are computed in place from RAM; promotion after 2 misses
+[ncx] READY: trunk 4.33 GiB + experts 5.05 GiB (pool) + state 0.03 GiB; GPU used 10.52 GiB of 10.91 GiB (plan 10.53 GiB, delta -8 MiB); load 10.2s
+[ncx] serve: speculative decode on (experts in VRAM 46%)
+[ncx] grouped prefill experts active (DP4A X16)

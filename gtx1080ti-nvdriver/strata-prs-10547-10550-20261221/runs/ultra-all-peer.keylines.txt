@@ -1,0 +1,33 @@
+[ncx] elastic KV ON (granule 2.0 MiB, ctx=131072, kv=bf16)
+[ncx] ARCH NVIDIA GeForce GTX 1080 Ti: sm_61, 28 SMs, L2 3 MiB, VRAM 10.9 GiB (discrete) -> class Pascal, table: Tesla P40 24 GB / GTX 1080 Ti / TITAN Xp (sm_61): Pascal DP4A prefill+decode stack (trunk_dp + expert_i8=2 + pp_dp4a + grouped_dp4a X16 + bf16_f32) | w1 rows/warp 2, w2 passes 4, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default off, tmax 1024, experts int8 dp4a, 16-bit activations
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 0.04 (kv_max 1.25 elastic) + scratch 0.82 + experts 4.57 (pool 1467) = 10.53 GiB of budget 10.91 GiB
+[ncx] trunk uploaded: 4.33 GiB in 2.7s
+[ncx] host link 6.1 GB/s (pinned H2D): CPU experts on (off at >= 18 GB/s)
+[ncx] CPU experts: 4 threads (avx2), misses of decode steps are computed in place from RAM; promotion after 2 misses
+[ncx] READY: trunk 4.33 GiB + experts 5.05 GiB (pool) + state 0.03 GiB; GPU used 10.52 GiB of 10.91 GiB (plan 10.53 GiB, delta -8 MiB); load 27.9s
+[ncx] serve: speculative decode off (experts in VRAM 33%)
+[pp-pool] prefill chunk 1024 (super 2441, S=3, decode 1024): 0.46 GiB borrowed from 215 hot slots (215 evicted, 14%), 114 stg groups, 0 ms
+[pp-pool] + 64 staging slots (0.20 GiB), scratch region now 192 slots (96/half)
+[ncx] grouped prefill experts active (DP4A X16)
+[pp-pool] restored 215 experts (0 reused untouched, zero copy), 0 ms issue (prefill 8.39s since begin)
+[pp-pool] PCIe during the prefill: 28.22 GiB of expert slabs uploaded in 8.39s = 3.36 GiB/s (3.61 GB/s) average, 9487 expert copies
+[pp-pool] prefill chunk 1024 (super 2441, S=3, decode 1024): 0.46 GiB borrowed from 215 hot slots (215 evicted, 14%), 114 stg groups, 1 ms
+[pp-pool] + 64 staging slots (0.20 GiB), scratch region now 192 slots (96/half)
+[pp-pool] restored 215 experts (0 reused untouched, zero copy), 0 ms issue (prefill 8.31s since begin)
+[pp-pool] PCIe during the prefill: 28.22 GiB of expert slabs uploaded in 8.31s = 3.40 GiB/s (3.65 GB/s) average, 9487 expert copies
+[pp-pool] prefill chunk 1024 (super 2441, S=3, decode 1024): 0.46 GiB borrowed from 215 hot slots (215 evicted, 14%), 113 stg groups, 0 ms
+[pp-pool] + 64 staging slots (0.20 GiB), scratch region now 192 slots (96/half)
+[pp-pool] restored 215 experts (0 reused untouched, zero copy), 0 ms issue (prefill 7.75s since begin)
+[pp-pool] PCIe during the prefill: 26.52 GiB of expert slabs uploaded in 7.75s = 3.42 GiB/s (3.67 GB/s) average, 8915 expert copies
+[pp-pool] prefill chunk 1024 (super 2441, S=3, decode 1024): 0.46 GiB borrowed from 215 hot slots (215 evicted, 14%), 113 stg groups, 0 ms
+[pp-pool] + 64 staging slots (0.20 GiB), scratch region now 192 slots (96/half)
+[pp-pool] restored 215 experts (0 reused untouched, zero copy), 0 ms issue (prefill 7.77s since begin)
+[pp-pool] PCIe during the prefill: 26.74 GiB of expert slabs uploaded in 7.77s = 3.44 GiB/s (3.70 GB/s) average, 8984 expert copies
+[pp-pool] prefill chunk 1024 (super 15872, S=16, decode 1024): 0.98 GiB borrowed from 383 hot slots (383 evicted, 26%), 113 stg groups, 0 ms
+[pp-pool] + 64 staging slots (0.20 GiB), scratch region now 192 slots (96/half)
+[pp-pool] restored 382 experts (1 reused untouched, zero copy), 0 ms issue (prefill 78.47s since begin)
+[pp-pool] PCIe during the prefill: 327.26 GiB of expert slabs uploaded in 78.47s = 4.17 GiB/s (4.48 GB/s) average, 110847 expert copies
+[pp-pool] prefill chunk 1024 (super 16384, S=16, decode 1024): 1.00 GiB borrowed from 389 hot slots (389 evicted, 26%), 114 stg groups, 0 ms
+[pp-pool] + 64 staging slots (0.20 GiB), scratch region now 192 slots (96/half)
+[pp-pool] restored 389 experts (0 reused untouched, zero copy), 0 ms issue (prefill 158.12s since begin)
+[pp-pool] PCIe during the prefill: 647.03 GiB of expert slabs uploaded in 158.12s = 4.09 GiB/s (4.39 GB/s) average, 220468 expert copies
