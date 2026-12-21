@@ -1,0 +1,106 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-2xadolqd
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-2xadolqd/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-2xadolqd/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-2xadolqd/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-2xadolqd/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-2xadolqd/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-2xadolqd/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-2xadolqd/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-2xadolqd/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-2xadolqd/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-2xadolqd/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-2xadolqd/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-2xadolqd/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-2xadolqd/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-2xadolqd/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-2xadolqd/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-2xadolqd/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-2xadolqd/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-2xadolqd/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-2xadolqd/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-2xadolqd/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-2xadolqd/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-2xadolqd/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-2xadolqd/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-2xadolqd/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-2xadolqd/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-2xadolqd/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-2xadolqd/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-2xadolqd/dev/nvidia1 mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-2xadolqd/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-2xadolqd/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-2xadolqd/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-2xadolqd/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-2xadolqd/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-2xadolqd/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-2xadolqd/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-2xadolqd/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-2xadolqd/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-2xadolqd/proc-driver-nvidia/params mode 0444 content 42 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-2xadolqd/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-2xadolqd/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-2xadolqd/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+45. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+46. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-2xadolqd/nvidia-modprobe-mask mode 0644 content ''
+47. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-2xadolqd/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+48. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-2xadolqd/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+49. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-2xadolqd/dev, target=/dev, fstype=None, flags=move, data=None)
+50. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+51. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/lib64
+52. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+53. [planned] exec: execvp timeout -k 5 60 /home/dino/restack3-hw/attr_sweep_631
+device_count=2
+=== dev 0: name="NVIDIA GeForce GTX 1080 Ti" total_mem=11274289152 ===
+  KEY CLOCK_RATE               ( 13): rc=0 val=1670500
+  KEY MEMORY_CLOCK_RATE        ( 36): rc=0 val=5508000
+  KEY GLOBAL_MEMORY_BUS_WIDTH  ( 37): rc=0 val=352
+  KEY L2_CACHE_SIZE            ( 38): rc=0 val=2883584
+  KEY MULTIPROCESSOR_COUNT     ( 16): rc=0 val=28
+  KEY CC_MAJOR                 ( 75): rc=0 val=6
+  KEY CC_MINOR                 ( 76): rc=0 val=1
+  SWEEP 1..145: 1=1024 2=1024 3=1024 4=64 5=2147483647 6=65535 7=65535 8=49152 9=65536 10=32 11=2147483647 12=65536 13=1670500 14=512 15=1 16=28 17=0 18=0 19=1 20=0 21=131072 22=131072 23=65536 24=16384 25=16384 26=16384 27=32768 28=32768 29=2048 30=512 31=1 32=0 33=1 34=0 35=0 36=5508000 37=352 38=2883584 39=2048 40=2 41=1 42=32768 43=2048 44=1 45=32768 46=32768 47=8192 48=8192 49=32768 50=0 51=32 52=32768 53=32768 54=2046 55=32768 56=131072 57=65536 58=16384 59=16384 60=16384 61=32768 62=2048 63=32768 64=32768 65=2048 66=32768 67=32768 68=2046 69=268435456 70=131072 71=65000 72=2097120 73=32768 74=32768 75=6 76=1 77=16384 78=1 79=1 80=1 81=98304 82=65536 83=1 84=0 85=0 86=0 87=32 88=0 89=1 90=1 91=1 92=0 93=0 94=0 95=1 96=1 97=49152 98=0 99=1 100=0 101=0 102=1 103=1 104=0 105=0 106=32 107=0 108=0 109=0 110=0 111=0 112=1 113=1 114=1 115=1 116=0 117=1 118=0 119=9 120=0 121=1 122=0 123=0 124=0 125=1 126=1 127=0 128=1 129=0 130=0 131=-1 132=0 133=0 134=0 135=0 136=0 137=0 138=0 139=453382366 140=1704147010 141=1 142=1 143=0 144=1 145=1
+=== dev 1: name="NVIDIA GeForce GTX 1080 Ti" total_mem=11274289152 ===
+  KEY CLOCK_RATE               ( 13): rc=0 val=1670500
+  KEY MEMORY_CLOCK_RATE        ( 36): rc=0 val=5508000
+  KEY GLOBAL_MEMORY_BUS_WIDTH  ( 37): rc=0 val=352
+  KEY L2_CACHE_SIZE            ( 38): rc=0 val=2883584
+  KEY MULTIPROCESSOR_COUNT     ( 16): rc=0 val=28
+  KEY CC_MAJOR                 ( 75): rc=0 val=6
+  KEY CC_MINOR                 ( 76): rc=0 val=1
+  SWEEP 1..145: 1=1024 2=1024 3=1024 4=64 5=2147483647 6=65535 7=65535 8=49152 9=65536 10=32 11=2147483647 12=65536 13=1670500 14=512 15=1 16=28 17=0 18=0 19=1 20=0 21=131072 22=131072 23=65536 24=16384 25=16384 26=16384 27=32768 28=32768 29=2048 30=512 31=1 32=0 33=2 34=0 35=0 36=5508000 37=352 38=2883584 39=2048 40=2 41=1 42=32768 43=2048 44=1 45=32768 46=32768 47=8192 48=8192 49=32768 50=0 51=32 52=32768 53=32768 54=2046 55=32768 56=131072 57=65536 58=16384 59=16384 60=16384 61=32768 62=2048 63=32768 64=32768 65=2048 66=32768 67=32768 68=2046 69=268435456 70=131072 71=65000 72=2097120 73=32768 74=32768 75=6 76=1 77=16384 78=1 79=1 80=1 81=98304 82=65536 83=1 84=0 85=1 86=0 87=32 88=0 89=1 90=1 91=1 92=0 93=0 94=0 95=1 96=1 97=49152 98=0 99=1 100=0 101=0 102=1 103=1 104=0 105=0 106=32 107=0 108=0 109=0 110=0 111=0 112=1 113=1 114=1 115=1 116=0 117=1 118=0 119=9 120=0 121=1 122=0 123=0 124=0 125=1 126=1 127=0 128=1 129=0 130=0 131=-1 132=0 133=0 134=0 135=0 136=0 137=0 138=0 139=453382366 140=1670592578 141=1 142=1 143=0 144=1 145=1

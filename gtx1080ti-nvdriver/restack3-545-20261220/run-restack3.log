@@ -1,0 +1,144 @@
+Stopping llama-qwen4.service...
+bench fan: ON
+GPU_OWNER: agy restack3 1080 Ti regression + #631 2026-12-20T17:13:37-08:00
+== module before: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60 kernel 7.3.6-2-default boot 734e86b6-fe5c-45d5-9e95-31785ce52dbc
+01:00.0 VGA compatible controller [0300]: NVIDIA Corporation GP102 [GeForce GTX 1080 Ti] [10de:1b06] (rev a1)
+01:00.1 Audio device [0403]: NVIDIA Corporation GP102 HDMI Audio Controller [10de:10ef] (rev a1)
+02:00.0 VGA compatible controller [0300]: NVIDIA Corporation GP102 [GeForce GTX 1080 Ti] [10de:1b06] (rev a1)
+02:00.1 Audio device [0403]: NVIDIA Corporation GP102 HDMI Audio Controller [10de:10ef] (rev a1)
+######## RESTACK3 2f402fbc3f4f4010 2026-12-20T17:13:37-08:00
+[17:13:37] PHASE: unload prod + load restack3
+[17:13:37] unload: bind-dev-nodes --unbind
+[17:13:42] unbind 0000:01:00.0 rc=0
+[17:13:46] unbind 0000:02:00.0 rc=0
+[17:13:46] rmmod rc=0
+[17:13:47] load /home/dino/restack3-build/G/kernel-open/nvidia_rs.ko  rc=0
+loaded: 95e0d4ec1c309dae3d22318262d372baf2885221 srcversion=743B62FFB32D0012F6C9209
+0000:01:00.0
+0000:02:00.0
+== load-time kernel log:
+== idle: 01 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 02 gpc=NA mem=NA mV=NA P=NAW T=NAC pwm=NA util=NA | 
+== nvidia-smi
+index, name, pci.bus_id, clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu, fan.speed [%], power.limit [W]
+0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 607 MHz, 405 MHz, 52, 0 %, 250.00 W
+1, NVIDIA GeForce GTX 1080 Ti, 00000000:02:00.0, 1480 MHz, 1251 MHz, 45, [N/A], 250.00 W
+[17:14:14] PHASE: cuda smoke+peer
+== CUDA smoke + peer
+torch 2.6.0+cu126 devices 2
+card0 NVIDIA GeForce GTX 1080 Ti matmul rel_err=7.18e-07 PASS
+card1 NVIDIA GeForce GTX 1080 Ti matmul rel_err=1.08e-06 PASS
+can_access_peer 0->1: True 1->0: True
+peer copy card0->card1 256 MiB x5: 1.59 GB/s byte_exact=True PASS
+SMOKE PASS
+card 0: context ok
+card 1: context ok
+check: PASS
+[17:14:18] PHASE: ctxtime
+== ctxtime x6
+cuInit 3.9 ms  cuCtxCreate 123.0 ms  destroy 6.6 ms  total 134.2 ms
+cuInit 3.8 ms  cuCtxCreate 39.9 ms  destroy 10.8 ms  total 55.2 ms
+cuInit 3.7 ms  cuCtxCreate 39.7 ms  destroy 6.5 ms  total 50.7 ms
+cuInit 3.7 ms  cuCtxCreate 44.4 ms  destroy 6.7 ms  total 55.5 ms
+cuInit 3.7 ms  cuCtxCreate 39.9 ms  destroy 6.6 ms  total 50.9 ms
+cuInit 3.7 ms  cuCtxCreate 44.1 ms  destroy 6.7 ms  total 55.2 ms
+[17:14:19] PHASE: cudnn
+== cudnn
+      1 FAIL conv2d fwd+bwd fp16: rel_err=4.42e-02 0.07s
+      1 PASS conv2d fwd+bwd fp32 benchmark=True (algo search): rel_err=5.56e-06 0.06s
+      1 PASS conv2d fwd+bwd fp32: rel_err=5.36e-06 0.31s
+      1 PASS conv_transpose/depthwise/batchnorm/pool: rel_err=3.74e-07 0.02s
+      1 PASS LSTM (cuDNN RNN): rel_err=3.39e-07 0.05s
+      1 PASS train CNN: 123.3 ms/step (519 img/s), loss 1.113
+      1 RESULT 1 FAIL(S)
+[17:14:28] PHASE: managed
+== managed (prtests 192 200)
+elapsed 277.2 s
+MANAGED RESULT: PASS (0 failing checks)
+  rc=0
+== gdev_managed
+cuCtxDestroy_v2 rc=0 90.2ms
+{"concurrent_managed_access": 1, "cpu_read_prefetched_ok": true, "gpu_read_mismatches": 0, "passed": true}
+  rc=0
+[17:19:06] PHASE: uvm revoke probe
+== UVM revoke probe (64 MiB x 8)
+  after GPU write, preferred=CPU, CPU read         mismatched words 0
+  GPU write to CPU-preferred range                 mismatched words 0
+  prefetch GPU, GPU write, prefetch CPU            mismatched words 0
+{"passed":true,"rounds":8,"mib":64,"fails":0}
+  rc=0
+[17:19:08] PHASE: load (boost/mclk)
+== boost / memory clock / power / fan under load
+  load sample 1: 01 gpc=1683 mem=5508 mV=862 P=244W T=65C pwm=50 util=99 | 02 gpc=1797 mem=5508 mV=881 P=243W T=46C pwm=7 util=99 | 
+  load sample 2: 01 gpc=1683 mem=5508 mV=862 P=245W T=66C pwm=53 util=99 | 02 gpc=1797 mem=5508 mV=881 P=244W T=47C pwm=7 util=98 | 
+  load sample 3: 01 gpc=1683 mem=5508 mV=862 P=246W T=67C pwm=57 util=99 | 02 gpc=1797 mem=5508 mV=881 P=244W T=49C pwm=7 util=87 | 
+  load rc=0
+  smi: index, clocks.current.sm [MHz], clocks.current.memory [MHz], clocks.max.sm [MHz], power.draw [W], power.limit [W], temperature.gpu, fan.speed [%]
+  smi: 0, 1683 MHz, 5508 MHz, 1911 MHz, 248.51 W, 250.00 W, 67, 0 %
+  smi: 1, 1797 MHz, 5508 MHz, 1911 MHz, 248.49 W, 250.00 W, 49, 0 %
+[17:19:29] PHASE: nvenc
+== NVENC
+  nvenc card0 rc=0 NVENC H.264 PASS: 5 frames, 2966 bytes written to /home/dino/restack3-hw/RESTACK3-enc-card0.h264
+  nvenc card1 rc=0 NVENC H.264 PASS: 5 frames, 2966 bytes written to /home/dino/restack3-hw/RESTACK3-enc-card1.h264
+  nvenc c0x2 rc=0,0
+  nvenc x01 rc=0,0
+  engine lists:      18 GET_ENGINES_V2 rc=0 status=0x0 count=10: 0x1 0x9 0xa 0xb 0xc 0x13 0x1b 0x1c 0x22 0x26 
+== CUDA after encode
+torch 2.6.0+cu126 devices 2
+SMOKE PASS
+[17:19:34] PHASE: #631 attr sweep
+== #631 cuDeviceGetAttribute sweep
+device_count=2
+=== dev 0: name="NVIDIA GeForce GTX 1080 Ti" total_mem=11274289152 ===
+  KEY CLOCK_RATE               ( 13): rc=0 val=1670500
+  KEY MEMORY_CLOCK_RATE        ( 36): rc=0 val=5508000
+  KEY GLOBAL_MEMORY_BUS_WIDTH  ( 37): rc=0 val=352
+  KEY L2_CACHE_SIZE            ( 38): rc=0 val=2883584
+  KEY MULTIPROCESSOR_COUNT     ( 16): rc=0 val=28
+  KEY CC_MAJOR                 ( 75): rc=0 val=6
+  KEY CC_MINOR                 ( 76): rc=0 val=1
+=== dev 1: name="NVIDIA GeForce GTX 1080 Ti" total_mem=11274289152 ===
+  KEY CLOCK_RATE               ( 13): rc=0 val=1670500
+  KEY MEMORY_CLOCK_RATE        ( 36): rc=0 val=5508000
+  KEY GLOBAL_MEMORY_BUS_WIDTH  ( 37): rc=0 val=352
+  KEY L2_CACHE_SIZE            ( 38): rc=0 val=2883584
+  KEY MULTIPROCESSOR_COUNT     ( 16): rc=0 val=28
+  KEY CC_MAJOR                 ( 75): rc=0 val=6
+  KEY CC_MINOR                 ( 76): rc=0 val=1
+[17:19:34] PHASE: kill stress
+== kill stress x10
+RESTACK3 round 7: wait=4s started=3 D=0 gone_after=0s fresh_ctx=4.0 kernel_errlines=0 taint=12288
+/home/dino/restack3-hw/killstress.sh: line 22: 367074 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack3-hw/killstress.sh: line 22: 367075 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack3-hw/killstress.sh: line 22: 367076 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+RESTACK3 round 8: wait=4s started=3 D=0 gone_after=0s fresh_ctx=4.0 kernel_errlines=0 taint=12288
+/home/dino/restack3-hw/killstress.sh: line 22: 367167 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack3-hw/killstress.sh: line 22: 367168 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack3-hw/killstress.sh: line 22: 367169 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+RESTACK3 round 9: wait=3s started=3 D=0 gone_after=0s fresh_ctx=4.0 kernel_errlines=0 taint=12288
+/home/dino/restack3-hw/killstress.sh: line 22: 367269 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack3-hw/killstress.sh: line 22: 367270 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+/home/dino/restack3-hw/killstress.sh: line 22: 367271 Killed                     "${LAUNCH[@]}" $PY $HOME/mm.py > /tmp/rs2mm.$i.log 2>&1
+RESTACK3 round 10: wait=3s started=3 D=0 gone_after=0s fresh_ctx=4.0 kernel_errlines=0 taint=12288
+RESTACK3 TOTAL: D=1 fresh_ctx_failures=0 taint 12288->12288
+== kernel log since load:
+[17:21:02] PHASE: unload
+== unload
+[17:21:02] unload: bind-dev-nodes --unbind
+[17:21:09] unbind 0000:01:00.0 rc=0
+[17:21:15] unbind 0000:02:00.0 rc=0
+[17:21:15] rmmod rc=0
+unload rc=0 tainted=12288
+== reload installed production
+[17:21:15] load prod  rc=0
+loaded: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+0000:01:00.0
+0000:02:00.0
+bench fan: OFF
+GPU_OWNER: free 2026-12-20T17:21:23-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+RESTACK3 FAIL=0 UNLOAD_RC=0
+== final module: 3cc7b59e2148b303a0916675ad0eb4ac8737725b srcversion=56C69D1AD6A2808576C1C60
+GPU_OWNER: serving qwen4 on strata (card 1, port 8040) 2026-12-20T17:21:23-08:00
+Unit:      llama-qwen4.service (active)
+{"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+active
