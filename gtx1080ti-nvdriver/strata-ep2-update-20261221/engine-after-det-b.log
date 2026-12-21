@@ -1,0 +1,112 @@
+[strata] 2026-12-21 06:32:13 engine started: /home/dino/engines/strata-ep2-update-20261221/build-q4lite/strata --serve --pack /home/dino/engines/strata-data/iqnl/pack-trunk40 --native /home/dino/engines/strata-data/iqnl/trunk40.gguf --native-dense-gguf /home/dino/engines/strata-data/iqnl/trunk40.gguf --ple-gguf /home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf --expert-profile /home/dino/engines/strata-data/iqnl/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --max-context 32768 --kv int8 --spec 2 --vram-reserve-mib 512 --mtp /home/dino/engines/strata-data/iqnl/mtp-rt --batch 1 --deterministic --suffix-draft 0 --conversation-cache-mib 14336
+strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and the prompt does not use CPU experts (STRATA_PREFILL_CPU_SHARE=0) and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+strata generate: memory guard: limit 62.6 GiB (source: meminfo), current 1.6 GiB, reclaimable cache credited 0.0 GiB; available 61.0 GiB (MemAvailable 61.0 GiB), floor 2560 MiB
+strata generate: CPU expert kernels: AVX-2
+strata generate: native pack: /home/dino/engines/strata-data/iqnl/pack-trunk40 experts (largest blob 1.90 MB), token embedding IQ4_NL in mapped host memory (273 MiB, 0.3 s)
+strata generate: 132 MiB of weights loaded from /home/dino/engines/strata-data/iqnl/pack-trunk40 in 0.0 s (412 canonical tensors skipped: served natively)
+strata: STRATA_HC_Q8=1: 0.34 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 492 native projection matrices, 1770.66 MiB of weights, in 0.4 s
+strata generate: PLE direct read probe: 72688 rows/s (fine)
+strata generate: the SSD is kept awake while rows are read: one page of the table after 100 ms without a read, until 60 s after the last request (STRATA_SSD_KEEPALIVE=0 turns it off)
+strata generate: profile /home/dino/engines/strata-data/iqnl/expert-profile-40x256.bin: 10240 ranked pairs, built for 10240 slots
+strata generate: STRATA_EP2=1 (split-KV): conversation cache parking off (prompt checkpoints remain active)
+strata generate: PLE on, table 160003584 rows of /home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf
+strata generate: WARNING: --batch 1 is off: it needs 2 or more slots
+strata mtp: draft layer loaded (native Q8_0/Q8_0), 927 MiB of VRAM (experts 816, dense 65), files read in 0.28 s (3094 MiB/s)
+strata generate: STRATA_EP2=1: split output head (Q6_K) across GPU 0 (124160 rows, 198.9 MiB) and peer GPU 1 (124160 rows, 198.9 MiB) over P2P
+strata generate: experimental native Q6_K head, 417177600 bytes, in 0.2 s
+strata generate: GPU 0: NVIDIA GeForce GTX 1080 Ti, compute capability 6.1
+strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU 0 in 2620 ms (STRATA_PREFILL_WARM=0 skips)
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert arena: cudaHostRegister PORTABLE ok; MAP_HUGETLB unavailable (needed 8705 2 MiB pages, vm.nr_hugepages=0); transparent huge pages skipped (STRATA_NO_ARENA_THP)
+strata generate: loaded 17.00 GiB at 6.24 GiB/s
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 24 (automatic), participating threads: 8
+strata generate: CPU pool: 7 workers by default (8 physical cores, 8 logical processors; bounded by every physical core but the host's)
+strata generate: 7 pool workers on logical processors 1,2,3,4,5,6,7, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 1-7 (7 workers, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (off at start; a request's aux_cpus=1 turns it on)
+strata generate: expert cache auto: 6.97 GiB free, 512 MiB reserved (+1 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 3745 slots
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata hc: CUDA1: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata ep2: P2P allreduce probe OK (CUDA0 <-> CUDA1, 8192 B, 7.3 us/AR, bit-exact)
+strata ep2: released 250 1-card native dense matrices on CUDA0 (payload 1423.8 MiB, VRAM freed 1692 MiB)
+strata ep2: TP=2 + EP=2 active on CUDA0 + CUDA1 (q4_lite 40L, GDN tiled 8K/16V, QSA 8Q/1KV, shexp 256, hc=Q8_0, head 124160+124160 rows (split), wt_arena 717+1172 MiB [1-card dense dropped], transport=P2P 7.3 us/AR, experts GPU0=4304 GPU1=5094 union=9398/10240 adapt=off in 2.8 s)
+strata ep2: placement (source=deterministic, cost=1.00,1.00, target_hits=50.0%/50.0%, expected_hits=50.0%/50.0%, expected_time_ratio=1.00, GPU0=4304 GPU1=5094 union=9398/10240 dup=0)
+strata ep2: VRAM (init, ctx=32768 kv=int8 split-kv) GPU0: total=11168 MiB pre=2338 (ss0_qsa=48) ep2_wt=717 state=197 (gdn=31 ep2_kv=165) kv_total=213 ws=18 cache=7315 (4304 slots) free=578 (keep=577) | GPU1: total=11168 MiB pre=490 ep2_wt=1172 state=245 (gdn=31 ep2_kv=213) kv_total=213 ws=18 cache=8661 (5094 slots) free=576 (keep=576) | union=9398/10240 dup=0 [1-card dense dropped]
+strata generate: 7 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.88)
+strata generate: token graph hit path: 4304 resident experts, decided on the device
+strata: prompt kernels: every chunk runs 40 of 40 layers on the int8 kernels.
+strata serve: the prompt path borrows 1066 CUDA0 cache slots (1.89 GiB)
+strata serve: adaptive overlap: off: the adaptive tier is off
+strata serve: 568 MiB of VRAM free with everything loaded
+strata ep2: VRAM (serve-ready, ctx=32768 kv=int8 split-kv) GPU0: total=11168 MiB pre=2338 (ss0_qsa=48) ep2_wt=717 state=197 (gdn=31 ep2_kv=165) kv_total=213 ws=18 cache=7315 (4304 slots) free=568 (keep=577) | GPU1: total=11168 MiB pre=490 ep2_wt=1172 state=245 (gdn=31 ep2_kv=213) kv_total=213 ws=18 cache=8661 (5094 slots) free=576 (keep=576) | union=9398/10240 dup=0 [1-card dense dropped]
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+strata ep2: captured T=1 decode graphs: GPU0=891 nodes, GPU1=891 nodes
+strata ep2: captured T=2 decode graphs: GPU0=875 nodes, GPU1=875 nodes
+strata ep2 stats (serve): windows=3 tokens=4 GPU0_expert_hits=699 (groups=535) GPU1_expert_hits=758 (groups=587) cpu_miss_layers=69 adapt_swaps=0 allreduces=240 (transport=P2P)
+strata decode timing: 3 windows, avg T 1.67, 1.33 tokens/window, 22.77 ms/window = adapt wait 0.00 + verify 17.68 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.05 jobs 0.01 CPU 2.22] + stage 0.00) + commit/emit 0.05 + draft 1.03 + adapt join 0.00 + other 4.01; per layer-window: CPU experts 0.92 (1.19 entries), VRAM hits 6.67, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 26 tokens = 0 reused + 26 read in 972 ms (26.8 tok/s), 4 generated in 68 ms (58.6 tok/s), drafts accepted 1 of 2, 1 checkpoints
+strata serve: decode expert cache hit rate: 84.9% (801 hits / 944 lookups)
+strata serve: 490 MiB of the card's memory are free at the start of this request. The model and its cache use most of the card on purpose, and the display and other programs use some. Below 512 MiB the driver can move GPU memory to system RAM, and decode can then fall to a few tokens a second. If decode speed is normal, nothing needs to be done. If it drops: add --vram-reserve-mib 576 to the config's args, or lower --max-context.
+strata ep2 stats (serve): windows=242 tokens=388 GPU0_expert_hits=62128 (groups=47619) GPU1_expert_hits=77547 (groups=59775) cpu_miss_layers=6856 adapt_swaps=0 allreduces=19360 (transport=P2P)
+strata decode timing: 239 windows, avg T 2.00, 1.61 tokens/window, 16.83 ms/window = adapt wait 0.00 + verify 15.31 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.06 jobs 0.01 CPU 2.89] + stage 0.00) + commit/emit 0.09 + draft 1.38 + adapt join 0.00 + other 0.05; per layer-window: CPU experts 1.13 (1.51 entries), VRAM hits 9.83, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 43 tokens = 0 reused + 43 read in 1212 ms (35.5 tok/s), 384 generated in 4022 ms (95.5 tok/s), drafts accepted 145 of 238, 1 checkpoints
+strata serve: decode expert cache hit rate: 86.7% (94010 hits / 108432 lookups)
+strata ep2 stats (serve): windows=443 tokens=772 GPU0_expert_hits=116354 (groups=90898) GPU1_expert_hits=142422 (groups=111685) cpu_miss_layers=11976 adapt_swaps=0 allreduces=35440 (transport=P2P)
+strata decode timing: 201 windows, avg T 2.00, 1.91 tokens/window, 16.69 ms/window = adapt wait 0.00 + verify 15.12 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.06 jobs 0.01 CPU 2.43] + stage 0.00) + commit/emit 0.10 + draft 1.40 + adapt join 0.00 + other 0.06; per layer-window: CPU experts 0.93 (1.15 entries), VRAM hits 9.02, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 58 tokens = 0 reused + 58 read in 1322 ms (43.9 tok/s), 384 generated in 3354 ms (114.5 tok/s), drafts accepted 183 of 200, 1 checkpoints
+strata serve: decode expert cache hit rate: 88.7% (72541 hits / 81760 lookups)
+strata ep2 stats (serve): windows=650 tokens=1156 GPU0_expert_hits=172071 (groups=135969) GPU1_expert_hits=208337 (groups=165462) cpu_miss_layers=17437 adapt_swaps=0 allreduces=52000 (transport=P2P)
+strata decode timing: 207 windows, avg T 2.00, 1.86 tokens/window, 17.06 ms/window = adapt wait 0.00 + verify 15.49 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.05 jobs 0.01 CPU 2.65] + stage 0.00) + commit/emit 0.12 + draft 1.39 + adapt join 0.00 + other 0.06; per layer-window: CPU experts 1.05 (1.27 entries), VRAM hits 9.27, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 58 tokens = 0 reused + 58 read in 1348 ms (43.0 tok/s), 384 generated in 3530 ms (108.8 tok/s), drafts accepted 177 of 206, 1 checkpoints
+strata serve: decode expert cache hit rate: 87.9% (76720 hits / 87248 lookups)
+strata ep2 stats (serve): windows=889 tokens=1540 GPU0_expert_hits=233500 (groups=183053) GPU1_expert_hits=285126 (groups=224650) cpu_miss_layers=24224 adapt_swaps=0 allreduces=71120 (transport=P2P)
+strata decode timing: 239 windows, avg T 2.00, 1.61 tokens/window, 16.08 ms/window = adapt wait 0.00 + verify 14.63 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.06 jobs 0.01 CPU 2.82] + stage 0.00) + commit/emit 0.10 + draft 1.30 + adapt join 0.00 + other 0.05; per layer-window: CPU experts 1.13 (1.51 entries), VRAM hits 9.83, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 43 tokens = 0 reused + 43 read in 1212 ms (35.5 tok/s), 384 generated in 3844 ms (99.9 tok/s), drafts accepted 145 of 238, 1 checkpoints
+strata serve: decode expert cache hit rate: 86.7% (94010 hits / 108432 lookups)
+strata ep2 stats (serve): windows=1090 tokens=1924 GPU0_expert_hits=287726 (groups=226332) GPU1_expert_hits=350001 (groups=276560) cpu_miss_layers=29344 adapt_swaps=0 allreduces=87200 (transport=P2P)
+strata decode timing: 201 windows, avg T 2.00, 1.91 tokens/window, 16.10 ms/window = adapt wait 0.00 + verify 14.61 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.05 jobs 0.01 CPU 2.38] + stage 0.00) + commit/emit 0.12 + draft 1.31 + adapt join 0.00 + other 0.06; per layer-window: CPU experts 0.93 (1.15 entries), VRAM hits 9.02, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 58 tokens = 0 reused + 58 read in 1322 ms (43.9 tok/s), 384 generated in 3237 ms (118.6 tok/s), drafts accepted 183 of 200, 1 checkpoints
+strata serve: decode expert cache hit rate: 88.7% (72541 hits / 81760 lookups)
+strata ep2 stats (serve): windows=1297 tokens=2308 GPU0_expert_hits=343443 (groups=271403) GPU1_expert_hits=415916 (groups=330337) cpu_miss_layers=34805 adapt_swaps=0 allreduces=103760 (transport=P2P)
+strata decode timing: 207 windows, avg T 2.00, 1.86 tokens/window, 16.20 ms/window = adapt wait 0.00 + verify 14.73 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.05 jobs 0.01 CPU 2.71] + stage 0.00) + commit/emit 0.11 + draft 1.31 + adapt join 0.00 + other 0.06; per layer-window: CPU experts 1.05 (1.27 entries), VRAM hits 9.27, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 58 tokens = 0 reused + 58 read in 1350 ms (43.0 tok/s), 384 generated in 3354 ms (114.5 tok/s), drafts accepted 177 of 206, 1 checkpoints
+strata serve: decode expert cache hit rate: 87.9% (76720 hits / 87248 lookups)
+strata ep2 stats (serve): windows=1536 tokens=2692 GPU0_expert_hits=404872 (groups=318487) GPU1_expert_hits=492705 (groups=389525) cpu_miss_layers=41592 adapt_swaps=0 allreduces=122880 (transport=P2P)
+strata decode timing: 239 windows, avg T 2.00, 1.61 tokens/window, 16.10 ms/window = adapt wait 0.00 + verify 14.65 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.06 jobs 0.01 CPU 2.84] + stage 0.00) + commit/emit 0.10 + draft 1.30 + adapt join 0.00 + other 0.05; per layer-window: CPU experts 1.13 (1.51 entries), VRAM hits 9.83, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 43 tokens = 0 reused + 43 read in 1212 ms (35.5 tok/s), 384 generated in 3847 ms (99.8 tok/s), drafts accepted 145 of 238, 1 checkpoints
+strata serve: decode expert cache hit rate: 86.7% (94010 hits / 108432 lookups)
+strata ep2 stats (serve): windows=1737 tokens=3076 GPU0_expert_hits=459098 (groups=361766) GPU1_expert_hits=557580 (groups=441435) cpu_miss_layers=46712 adapt_swaps=0 allreduces=138960 (transport=P2P)
+strata decode timing: 201 windows, avg T 2.00, 1.91 tokens/window, 15.95 ms/window = adapt wait 0.00 + verify 14.48 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.05 jobs 0.01 CPU 2.39] + stage 0.00) + commit/emit 0.10 + draft 1.31 + adapt join 0.00 + other 0.06; per layer-window: CPU experts 0.93 (1.15 entries), VRAM hits 9.02, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 58 tokens = 0 reused + 58 read in 1323 ms (43.8 tok/s), 384 generated in 3206 ms (119.8 tok/s), drafts accepted 183 of 200, 1 checkpoints
+strata serve: decode expert cache hit rate: 88.7% (72541 hits / 81760 lookups)
+strata ep2 stats (serve): windows=1944 tokens=3460 GPU0_expert_hits=514815 (groups=406837) GPU1_expert_hits=623495 (groups=495212) cpu_miss_layers=52173 adapt_swaps=0 allreduces=155520 (transport=P2P)
+strata decode timing: 207 windows, avg T 2.00, 1.86 tokens/window, 16.12 ms/window = adapt wait 0.00 + verify 14.65 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.05 jobs 0.01 CPU 2.64] + stage 0.00) + commit/emit 0.10 + draft 1.31 + adapt join 0.00 + other 0.06; per layer-window: CPU experts 1.05 (1.27 entries), VRAM hits 9.27, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 58 tokens = 0 reused + 58 read in 1351 ms (42.9 tok/s), 384 generated in 3337 ms (115.1 tok/s), drafts accepted 177 of 206, 1 checkpoints
+strata serve: decode expert cache hit rate: 87.9% (76720 hits / 87248 lookups)
+strata ep2 stats (serve): windows=2183 tokens=3844 GPU0_expert_hits=576244 (groups=453921) GPU1_expert_hits=700284 (groups=554400) cpu_miss_layers=58960 adapt_swaps=0 allreduces=174640 (transport=P2P)
+strata decode timing: 239 windows, avg T 2.00, 1.61 tokens/window, 16.07 ms/window = adapt wait 0.00 + verify 14.62 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.06 jobs 0.01 CPU 2.80] + stage 0.00) + commit/emit 0.10 + draft 1.30 + adapt join 0.00 + other 0.05; per layer-window: CPU experts 1.13 (1.51 entries), VRAM hits 9.83, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 43 tokens = 0 reused + 43 read in 1212 ms (35.5 tok/s), 384 generated in 3840 ms (100.0 tok/s), drafts accepted 145 of 238, 1 checkpoints
+strata serve: decode expert cache hit rate: 86.7% (94010 hits / 108432 lookups)
+strata ep2 stats (serve): windows=2384 tokens=4228 GPU0_expert_hits=630470 (groups=497200) GPU1_expert_hits=765159 (groups=606310) cpu_miss_layers=64080 adapt_swaps=0 allreduces=190720 (transport=P2P)
+strata decode timing: 201 windows, avg T 2.00, 1.91 tokens/window, 16.02 ms/window = adapt wait 0.00 + verify 14.54 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.05 jobs 0.01 CPU 2.46] + stage 0.00) + commit/emit 0.10 + draft 1.31 + adapt join 0.00 + other 0.06; per layer-window: CPU experts 0.93 (1.15 entries), VRAM hits 9.02, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 58 tokens = 0 reused + 58 read in 1323 ms (43.8 tok/s), 384 generated in 3219 ms (119.3 tok/s), drafts accepted 183 of 200, 1 checkpoints
+strata serve: decode expert cache hit rate: 88.7% (72541 hits / 81760 lookups)
+strata ep2 stats (serve): windows=2591 tokens=4612 GPU0_expert_hits=686187 (groups=542271) GPU1_expert_hits=831074 (groups=660087) cpu_miss_layers=69541 adapt_swaps=0 allreduces=207280 (transport=P2P)
+strata decode timing: 207 windows, avg T 2.00, 1.86 tokens/window, 16.11 ms/window = adapt wait 0.00 + verify 14.63 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.05 jobs 0.01 CPU 2.60] + stage 0.00) + commit/emit 0.09 + draft 1.32 + adapt join 0.00 + other 0.06; per layer-window: CPU experts 1.05 (1.27 entries), VRAM hits 9.27, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 58 tokens = 0 reused + 58 read in 1350 ms (43.0 tok/s), 384 generated in 3334 ms (115.2 tok/s), drafts accepted 177 of 206, 1 checkpoints
+strata serve: decode expert cache hit rate: 87.9% (76720 hits / 87248 lookups)
+strata ep2 stats (serve): windows=2830 tokens=4996 GPU0_expert_hits=747616 (groups=589355) GPU1_expert_hits=907863 (groups=719275) cpu_miss_layers=76328 adapt_swaps=0 allreduces=226400 (transport=P2P)
+strata decode timing: 239 windows, avg T 2.00, 1.61 tokens/window, 16.11 ms/window = adapt wait 0.00 + verify 14.66 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.06 jobs 0.01 CPU 2.83] + stage 0.00) + commit/emit 0.10 + draft 1.30 + adapt join 0.00 + other 0.05; per layer-window: CPU experts 1.13 (1.51 entries), VRAM hits 9.83, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 43 tokens = 0 reused + 43 read in 1213 ms (35.4 tok/s), 384 generated in 3850 ms (99.7 tok/s), drafts accepted 145 of 238, 1 checkpoints
+strata serve: decode expert cache hit rate: 86.7% (94010 hits / 108432 lookups)
+strata ep2 stats (serve): windows=3031 tokens=5380 GPU0_expert_hits=801842 (groups=632634) GPU1_expert_hits=972738 (groups=771185) cpu_miss_layers=81448 adapt_swaps=0 allreduces=242480 (transport=P2P)
+strata decode timing: 201 windows, avg T 2.00, 1.91 tokens/window, 15.96 ms/window = adapt wait 0.00 + verify 14.48 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.05 jobs 0.01 CPU 2.40] + stage 0.00) + commit/emit 0.10 + draft 1.31 + adapt join 0.00 + other 0.06; per layer-window: CPU experts 0.93 (1.15 entries), VRAM hits 9.02, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 58 tokens = 0 reused + 58 read in 1323 ms (43.8 tok/s), 384 generated in 3207 ms (119.7 tok/s), drafts accepted 183 of 200, 1 checkpoints
+strata serve: decode expert cache hit rate: 88.7% (72541 hits / 81760 lookups)
+strata ep2 stats (serve): windows=3238 tokens=5764 GPU0_expert_hits=857559 (groups=677705) GPU1_expert_hits=1038653 (groups=824962) cpu_miss_layers=86909 adapt_swaps=0 allreduces=259040 (transport=P2P)
+strata decode timing: 207 windows, avg T 2.00, 1.86 tokens/window, 16.03 ms/window = adapt wait 0.00 + verify 14.57 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.01 actq 0.05 jobs 0.01 CPU 2.56] + stage 0.00) + commit/emit 0.10 + draft 1.31 + adapt join 0.00 + other 0.06; per layer-window: CPU experts 1.05 (1.27 entries), VRAM hits 9.27, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 58 tokens = 0 reused + 58 read in 1360 ms (42.6 tok/s), 384 generated in 3319 ms (115.7 tok/s), drafts accepted 177 of 206, 1 checkpoints
+strata serve: decode expert cache hit rate: 87.9% (76720 hits / 87248 lookups)

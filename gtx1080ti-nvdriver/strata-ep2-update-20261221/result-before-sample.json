@@ -1,0 +1,66 @@
+{
+ "tag": "before-sample",
+ "mode": "sample",
+ "exe": "/home/dino/engines/strata-2card/build-ep2/strata",
+ "exe_sha256": "bce71e96c691c42946fd5998fffbb780c02e103139bd0ba897d6b67cf6c8226a",
+ "server_root": "/home/dino/engines/strata-2card/baseline-terminal",
+ "reps": 1,
+ "xargs": "",
+ "env_extra": {
+  "STRATA_EP2": "1"
+ },
+ "mtp_in_cfg": true,
+ "runs": [
+  {
+   "kind": "sample",
+   "sha": "a67740cff1e857c2f7376f683fdd5303528108bddcd6c4ef3a8f453d05f1ecff",
+   "n": 128,
+   "tg": 107.9,
+   "draft_n": 72,
+   "acc": 55,
+   "cache_n": 0,
+   "prompt_n": 38,
+   "wall": 1.85,
+   "temps": [
+    66,
+    61
+   ],
+   "text": "A bicycle gear system is really just a clever way to transfer power from your legs to the wheels. You have two main components: the chainrings (the big sprockets attached to the pedals) and the cassette or freewheel (the stack of smaller sprockets on the rear wheel). A chain connects them, and by shifting the chain onto different-sized sprockets in front and behind, you change how much force it takes to turn the wheel and how far the wheel spins with each pedal stroke.\n\nThink of it like this: a small chainring paired with a large rear sprocket gives you easy ped",
+   "rep": 0
+  }
+ ],
+ "hwmon": [
+  "/sys/class/hwmon/hwmon2",
+  "/sys/class/hwmon/hwmon3"
+ ],
+ "startup_s": 12.2,
+ "status": "ok",
+ "server_exited": 0,
+ "dmesg_xid": "",
+ "engine_marks": [
+  "strata ep2: P2P allreduce probe OK (CUDA0 <-> CUDA1, 8192 B, 7.3 us/AR, bit-exact)",
+  "strata ep2: released 250 1-card native dense matrices on CUDA0 (payload 1423.8 MiB, VRAM freed 1692 MiB)",
+  "strata ep2: card speed probe (64 scattered slots, layer 0, 128 evals): CUDA0=1.23 ms CUDA1=1.21 ms -> cost=1.01,1.00 (target hits 49.7%/50.3%)",
+  "strata ep2: TP=2 + EP=2 active on CUDA0 + CUDA1 (q4_lite 40L, GDN tiled 8K/16V, QSA 8Q/1KV, shexp 256, hc=Q8_0, head 124160+124160 rows (split), wt_arena 717+1172 MiB [1-card dense dropped], transport=P2P 7.3 us/AR, experts GPU0=4301 GPU1=5096 union=9397/10240 adapt=on in 2.8 s)",
+  "strata ep2: placement (source=probe, cost=1.01,1.00, target_hits=49.7%/50.3%, expected_hits=49.7%/50.3%, expected_time_ratio=1.00, GPU0=4301 GPU1=5096 union=9397/10240 dup=0)",
+  "strata ep2: VRAM (init, ctx=32768 kv=int8 split-kv) GPU0: total=11168 MiB pre=2338 (ss0_qsa=48) ep2_wt=717 state=197 (gdn=31 ep2_kv=165) kv_total=213 ws=18 cache=7310 (4301 slots) free=582 (keep=583) | GPU1: total=11168 MiB pre=486 ep2_wt=1172 state=245 (gdn=31 ep2_kv=213) kv_total=213 ws=18 cache=8664 (5096 slots) free=576 (keep=576) | union=9397/10240 dup=0 [1-card dense dropped]",
+  "strata ep2: VRAM (serve-ready, ctx=32768 kv=int8 split-kv) GPU0: total=11168 MiB pre=2338 (ss0_qsa=48) ep2_wt=717 state=197 (gdn=31 ep2_kv=165) kv_total=213 ws=18 cache=7310 (4301 slots) free=566 (keep=583) | GPU1: total=11168 MiB pre=486 ep2_wt=1172 state=245 (gdn=31 ep2_kv=213) kv_total=213 ws=18 cache=8664 (5096 slots) free=576 (keep=576) | union=9397/10240 dup=0 [1-card dense dropped]",
+  "strata ep2: captured T=1 decode graphs: GPU0=891 nodes, GPU1=891 nodes",
+  "strata ep2: captured T=2 decode graphs: GPU0=875 nodes, GPU1=875 nodes",
+  "strata ep2 stats (serve): windows=5 tokens=8 GPU0_expert_hits=1246 (groups=903) GPU1_expert_hits=1436 (groups=1039) cpu_miss_layers=105 adapt_swaps=34 allreduces=400 (transport=P2P)",
+  "strata ep2 stats (serve): windows=78 tokens=136 GPU0_expert_hits=21479 (groups=16420) GPU1_expert_hits=26380 (groups=19910) cpu_miss_layers=973 adapt_swaps=186 allreduces=6240 (transport=P2P)"
+ ],
+ "summary": {
+  "sample": {
+   "unique": 1,
+   "n": 1,
+   "shas": [
+    "a67740cff1e857c2f7376f683fdd5303528108bddcd6c4ef3a8f453d05f1ecff"
+   ]
+  }
+ },
+ "tg_median": 107.9,
+ "tg_min": 107.9,
+ "tg_max": 107.9,
+ "tg_n": 1
+}

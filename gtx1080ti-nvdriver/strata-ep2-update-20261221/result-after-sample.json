@@ -1,0 +1,66 @@
+{
+ "tag": "after-sample",
+ "mode": "sample",
+ "exe": "/home/dino/engines/strata-ep2-update-20261221/build-q4lite/strata",
+ "exe_sha256": "083f9e5cc681685c2b5dadd89e37cf0aefddb1b3b4c1253a9358cee374f0f5ea",
+ "server_root": "/home/dino/engines/strata-ep2-update-20261221/src/terminal",
+ "reps": 1,
+ "xargs": "",
+ "env_extra": {
+  "STRATA_EP2": "1"
+ },
+ "mtp_in_cfg": true,
+ "runs": [
+  {
+   "kind": "sample",
+   "sha": "d71ab560a16b6c14086ff5e635765025b7868374752474ec575873df0f33e994",
+   "n": 128,
+   "tg": 102.8,
+   "draft_n": 77,
+   "acc": 50,
+   "cache_n": 0,
+   "prompt_n": 38,
+   "wall": 1.91,
+   "temps": [
+    68,
+    62
+   ],
+   "text": "A bicycle gear system uses a chain to connect the pedals to one or more rear wheels. When you push the pedals, you spin a large toothed disc called the chainring in front. The chain carries that spinning motion back to a set of smaller toothed discs\u2014called a cassette\u2014mounted on the rear wheel. Choosing which teeth on each end the chain connects to determines how hard or easy it is to pedal.\n\nShifting gears means moving the chain from one-sized tooth to another, usually by pressing a lever on the handlebars. If you shift the chain onto a smaller rear cog, the wheel spins more times for each turn",
+   "rep": 0
+  }
+ ],
+ "hwmon": [
+  "/sys/class/hwmon/hwmon2",
+  "/sys/class/hwmon/hwmon3"
+ ],
+ "startup_s": 14.0,
+ "status": "ok",
+ "server_exited": 0,
+ "dmesg_xid": "",
+ "engine_marks": [
+  "strata ep2: P2P allreduce probe OK (CUDA0 <-> CUDA1, 8192 B, 7.2 us/AR, bit-exact)",
+  "strata ep2: released 250 1-card native dense matrices on CUDA0 (payload 1423.8 MiB, VRAM freed 1692 MiB)",
+  "strata ep2: card speed probe (64 scattered slots, layer 0, 128 evals): CUDA0=1.23 ms CUDA1=1.21 ms -> cost=1.02,1.00 (target hits 49.6%/50.4%)",
+  "strata ep2: TP=2 + EP=2 active on CUDA0 + CUDA1 (q4_lite 40L, GDN tiled 8K/16V, QSA 8Q/1KV, shexp 256, hc=Q8_0, head 124160+124160 rows (split), wt_arena 717+1172 MiB [1-card dense dropped], transport=P2P 7.2 us/AR, experts GPU0=4298 GPU1=5095 union=9393/10240 adapt=on in 2.8 s)",
+  "strata ep2: placement (source=probe, cost=1.02,1.00, target_hits=49.6%/50.4%, expected_hits=49.6%/50.4%, expected_time_ratio=1.00, GPU0=4298 GPU1=5095 union=9393/10240 dup=0)",
+  "strata ep2: VRAM (init, ctx=32768 kv=int8 split-kv) GPU0: total=11168 MiB pre=2342 (ss0_qsa=48) ep2_wt=717 state=197 (gdn=31 ep2_kv=165) kv_total=213 ws=18 cache=7305 (4298 slots) free=584 (keep=583) | GPU1: total=11168 MiB pre=490 ep2_wt=1172 state=245 (gdn=31 ep2_kv=213) kv_total=213 ws=18 cache=8661 (5095 slots) free=576 (keep=576) | union=9393/10240 dup=0 [1-card dense dropped]",
+  "strata ep2: VRAM (serve-ready, ctx=32768 kv=int8 split-kv) GPU0: total=11168 MiB pre=2342 (ss0_qsa=48) ep2_wt=717 state=197 (gdn=31 ep2_kv=165) kv_total=213 ws=18 cache=7305 (4298 slots) free=568 (keep=583) | GPU1: total=11168 MiB pre=490 ep2_wt=1172 state=245 (gdn=31 ep2_kv=213) kv_total=213 ws=18 cache=8661 (5095 slots) free=576 (keep=576) | union=9393/10240 dup=0 [1-card dense dropped]",
+  "strata ep2: captured T=1 decode graphs: GPU0=891 nodes, GPU1=891 nodes",
+  "strata ep2: captured T=2 decode graphs: GPU0=875 nodes, GPU1=875 nodes",
+  "strata ep2 stats (serve): windows=5 tokens=8 GPU0_expert_hits=1196 (groups=871) GPU1_expert_hits=1486 (groups=1071) cpu_miss_layers=108 adapt_swaps=34 allreduces=400 (transport=P2P)",
+  "strata ep2 stats (serve): windows=83 tokens=136 GPU0_expert_hits=23323 (groups=17608) GPU1_expert_hits=27784 (groups=21043) cpu_miss_layers=966 adapt_swaps=191 allreduces=6640 (transport=P2P)"
+ ],
+ "summary": {
+  "sample": {
+   "unique": 1,
+   "n": 1,
+   "shas": [
+    "d71ab560a16b6c14086ff5e635765025b7868374752474ec575873df0f33e994"
+   ]
+  }
+ },
+ "tg_median": 102.8,
+ "tg_min": 102.8,
+ "tg_max": 102.8,
+ "tg_n": 1
+}

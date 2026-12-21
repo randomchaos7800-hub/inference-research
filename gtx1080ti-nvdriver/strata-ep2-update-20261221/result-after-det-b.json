@@ -1,0 +1,344 @@
+{
+ "tag": "after-det-b",
+ "mode": "det",
+ "exe": "/home/dino/engines/strata-ep2-update-20261221/build-q4lite/strata",
+ "exe_sha256": "083f9e5cc681685c2b5dadd89e37cf0aefddb1b3b4c1253a9358cee374f0f5ea",
+ "server_root": "/home/dino/engines/strata-ep2-update-20261221/src/terminal",
+ "reps": 5,
+ "xargs": "--deterministic+--suffix-draft+0",
+ "env_extra": {
+  "STRATA_EP2": "1"
+ },
+ "mtp_in_cfg": true,
+ "runs": [
+  {
+   "kind": "prose",
+   "sha": "e8dc8ec10e57fca4e757b9aa4ab9fd068b9379e424074b50eeca141454e474a9",
+   "n": 384,
+   "tg": 95.5,
+   "draft_n": 238,
+   "acc": 145,
+   "cache_n": 0,
+   "prompt_n": 43,
+   "wall": 5.24,
+   "temps": [
+    66,
+    61
+   ],
+   "text": "# How the Printing Press Changed European Society\n\nBefore Johannes Gutenberg assembled his first movable-type press around 1440, knowledge in Europe traveled through the slow corridors of scriptoria, copied by hand at the pace of a patient monk. Within a single generation, that world collapsed and a new one emerged\u2014one in which ideas could multiply faster than anyone had imagined possible.\n\nThe most immediate consequence was the democratization of information. Books that once cost a laborer several months' wages became affordable to merchants, scholars, and the rising middle class. The printing press broke the Church and aristocracy's monopoly on written knowledge, placing texts directly into the hands of ordinary people. Literacy rates climbed steadily across the continent as reading shifted from an elite skill to a practical necessity.\n\nReligion felt perhaps the most seismic transformation. Martin Luther's Ninety-Five Theses, posted in 1517, might have been dismissed as another academic quarrel had it been hand-copied and confined to university walls. Instead, printing presses churned out thousands of copies within weeks, carrying Luther's arguments across borders and social classes. The Protestant Reformation succeeded partly because print made scripture accessible to laypeople who could now interpret God's word without priestly mediation. Religious authority fractured permanently.\n\nPolitical life changed as well. Vernacular pamphlets and broadsheets fostered public opinion\u2014the radical notion that ordinary subjects could debate governance. National identities strengthened as standardized printed languages replaced regional dialects, helping forge a sense of shared culture among people who had never met.\n\nScience advanced with unprecedented speed. Astronomers, anatomists, and engineers could publish their findings and see corrections from peers across Europe, accelerating a cycle of inquiry that fed into the Scientific Revolution.\n\nThe printing press did not single-handedly transform Europe, but it made every other transformation possible. It turned scattered sparks of dissent, discovery, and ambition",
+   "rep": 0
+  },
+  {
+   "kind": "code",
+   "sha": "3c58f24596a8d2bece2a855d025a8e3f431f11e47fd5081b76cb58933ac60ba4",
+   "n": 384,
+   "tg": 114.5,
+   "draft_n": 200,
+   "acc": 183,
+   "cache_n": 0,
+   "prompt_n": 58,
+   "wall": 4.68,
+   "temps": [
+    66,
+    61
+   ],
+   "text": "```python\n\"\"\"LRU Cache Module.\n\nImplements a Least Recently Used (LRU) cache with O(1) time complexity\nfor get, put, and delete operations using an ordered dictionary.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport unittest\nfrom collections import OrderedDict\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"A Least Recently Used (LRU) cache that evicts the least recently\n    accessed entry when it exceeds its maximum capacity.\n\n    All core operations \u2014 ``get``, ``put``, and ``delete`` \u2014 run in O(1)\n    time thanks to the underlying :class:`collections.OrderedDict`.\n\n    Attributes:\n        capacity: The maximum number of entries the cache can hold.\n\n    Raises:\n        ValueError: If *capacity* is not a positive integer.\n\n    Example::\n\n        cache: LRUCache[str, int] = LRUCache(capacity=2)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.get(\"a\")   # returns 1, marks \"a\" as most recently used\n        cache.put(\"c\", 3)  # evicts \"b\" (least recently used)\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        \"\"\"Initialize the LRU cache with the given *capacity*.\n\n        Args:\n            capacity: Maximum number of items the cache may hold.\n                Must be a positive integer.\n\n        Raises:\n            ValueError: If *capacity* is less than 1.\n        \"\"\"\n        if capacity < 1:\n            raise ValueError",
+   "rep": 0
+  },
+  {
+   "kind": "count",
+   "sha": "997f4139420fe680e82cbd80282e75b24a521cbb77e4331c3b1fbde486b1ab67",
+   "n": 384,
+   "tg": 108.8,
+   "draft_n": 206,
+   "acc": 177,
+   "cache_n": 0,
+   "prompt_n": 58,
+   "wall": 4.88,
+   "temps": [
+    67,
+    62
+   ],
+   "text": "1. 2 \u2014 The only even prime; the smallest prime number.\n2. 3 \u2014 A twin prime with 5; the first odd prime.\n3. 5 \u2014 A twin prime with 3 and 7; a primality-preserving prime.\n4. 7 \u2014 A twin prime with 5; a super prime.\n5. 11 \u2014 A palindromic prime; the first repunit prime in base 10.\n6. 13 \u2014 A prime whose reciprocal has a repeating period of 6 digits.\n7. 17 \u2014 A prime; the sum of two squares (1\u00b2 + 4\u00b2).\n8. 19 \u2014 A prime; the atomic number of fluorine.\n9. 23 \u2014 A prime; the first Chen prime after 13.\n10. 29 \u2014 A twin prime with 31.\n11. 31 \u2014 A twin prime with 29; a Mersenne prime (2\u2075 \u2212 1).\n12. 37 \u2014 A prime; the sum of three consecutive squares (4\u00b2 + 3\u00b2 + \u2026 no, but 1\u00b2 + 6\u00b2 = 37).\n13. 41 \u2014 A prime; a Cunningham chain of the first kind.\n14. 43 \u2014 A prime; a Sophie Germain prime (2\u00d743 + 1 = 87, not prime \u2014 actually 43 is not Sophie Germain; 43 is a prime whose reverse, 34, is composite).\n15. 47 \u2014 A prime; a Sophie Germain prime (2\u00d747 + 1 = 95, not prime \u2014 but 47 is a safe prime predecessor candidate).\n",
+   "rep": 0
+  },
+  {
+   "kind": "prose",
+   "sha": "e8dc8ec10e57fca4e757b9aa4ab9fd068b9379e424074b50eeca141454e474a9",
+   "n": 384,
+   "tg": 99.9,
+   "draft_n": 238,
+   "acc": 145,
+   "cache_n": 0,
+   "prompt_n": 43,
+   "wall": 5.06,
+   "temps": [
+    67,
+    62
+   ],
+   "text": "# How the Printing Press Changed European Society\n\nBefore Johannes Gutenberg assembled his first movable-type press around 1440, knowledge in Europe traveled through the slow corridors of scriptoria, copied by hand at the pace of a patient monk. Within a single generation, that world collapsed and a new one emerged\u2014one in which ideas could multiply faster than anyone had imagined possible.\n\nThe most immediate consequence was the democratization of information. Books that once cost a laborer several months' wages became affordable to merchants, scholars, and the rising middle class. The printing press broke the Church and aristocracy's monopoly on written knowledge, placing texts directly into the hands of ordinary people. Literacy rates climbed steadily across the continent as reading shifted from an elite skill to a practical necessity.\n\nReligion felt perhaps the most seismic transformation. Martin Luther's Ninety-Five Theses, posted in 1517, might have been dismissed as another academic quarrel had it been hand-copied and confined to university walls. Instead, printing presses churned out thousands of copies within weeks, carrying Luther's arguments across borders and social classes. The Protestant Reformation succeeded partly because print made scripture accessible to laypeople who could now interpret God's word without priestly mediation. Religious authority fractured permanently.\n\nPolitical life changed as well. Vernacular pamphlets and broadsheets fostered public opinion\u2014the radical notion that ordinary subjects could debate governance. National identities strengthened as standardized printed languages replaced regional dialects, helping forge a sense of shared culture among people who had never met.\n\nScience advanced with unprecedented speed. Astronomers, anatomists, and engineers could publish their findings and see corrections from peers across Europe, accelerating a cycle of inquiry that fed into the Scientific Revolution.\n\nThe printing press did not single-handedly transform Europe, but it made every other transformation possible. It turned scattered sparks of dissent, discovery, and ambition",
+   "rep": 1
+  },
+  {
+   "kind": "code",
+   "sha": "3c58f24596a8d2bece2a855d025a8e3f431f11e47fd5081b76cb58933ac60ba4",
+   "n": 384,
+   "tg": 118.6,
+   "draft_n": 200,
+   "acc": 183,
+   "cache_n": 0,
+   "prompt_n": 58,
+   "wall": 4.56,
+   "temps": [
+    68,
+    62
+   ],
+   "text": "```python\n\"\"\"LRU Cache Module.\n\nImplements a Least Recently Used (LRU) cache with O(1) time complexity\nfor get, put, and delete operations using an ordered dictionary.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport unittest\nfrom collections import OrderedDict\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"A Least Recently Used (LRU) cache that evicts the least recently\n    accessed entry when it exceeds its maximum capacity.\n\n    All core operations \u2014 ``get``, ``put``, and ``delete`` \u2014 run in O(1)\n    time thanks to the underlying :class:`collections.OrderedDict`.\n\n    Attributes:\n        capacity: The maximum number of entries the cache can hold.\n\n    Raises:\n        ValueError: If *capacity* is not a positive integer.\n\n    Example::\n\n        cache: LRUCache[str, int] = LRUCache(capacity=2)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.get(\"a\")   # returns 1, marks \"a\" as most recently used\n        cache.put(\"c\", 3)  # evicts \"b\" (least recently used)\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        \"\"\"Initialize the LRU cache with the given *capacity*.\n\n        Args:\n            capacity: Maximum number of items the cache may hold.\n                Must be a positive integer.\n\n        Raises:\n            ValueError: If *capacity* is less than 1.\n        \"\"\"\n        if capacity < 1:\n            raise ValueError",
+   "rep": 1
+  },
+  {
+   "kind": "count",
+   "sha": "997f4139420fe680e82cbd80282e75b24a521cbb77e4331c3b1fbde486b1ab67",
+   "n": 384,
+   "tg": 114.5,
+   "draft_n": 206,
+   "acc": 177,
+   "cache_n": 0,
+   "prompt_n": 58,
+   "wall": 4.71,
+   "temps": [
+    68,
+    63
+   ],
+   "text": "1. 2 \u2014 The only even prime; the smallest prime number.\n2. 3 \u2014 A twin prime with 5; the first odd prime.\n3. 5 \u2014 A twin prime with 3 and 7; a primality-preserving prime.\n4. 7 \u2014 A twin prime with 5; a super prime.\n5. 11 \u2014 A palindromic prime; the first repunit prime in base 10.\n6. 13 \u2014 A prime whose reciprocal has a repeating period of 6 digits.\n7. 17 \u2014 A prime; the sum of two squares (1\u00b2 + 4\u00b2).\n8. 19 \u2014 A prime; the atomic number of fluorine.\n9. 23 \u2014 A prime; the first Chen prime after 13.\n10. 29 \u2014 A twin prime with 31.\n11. 31 \u2014 A twin prime with 29; a Mersenne prime (2\u2075 \u2212 1).\n12. 37 \u2014 A prime; the sum of three consecutive squares (4\u00b2 + 3\u00b2 + \u2026 no, but 1\u00b2 + 6\u00b2 = 37).\n13. 41 \u2014 A prime; a Cunningham chain of the first kind.\n14. 43 \u2014 A prime; a Sophie Germain prime (2\u00d743 + 1 = 87, not prime \u2014 actually 43 is not Sophie Germain; 43 is a prime whose reverse, 34, is composite).\n15. 47 \u2014 A prime; a Sophie Germain prime (2\u00d747 + 1 = 95, not prime \u2014 but 47 is a safe prime predecessor candidate).\n",
+   "rep": 1
+  },
+  {
+   "kind": "prose",
+   "sha": "e8dc8ec10e57fca4e757b9aa4ab9fd068b9379e424074b50eeca141454e474a9",
+   "n": 384,
+   "tg": 99.8,
+   "draft_n": 238,
+   "acc": 145,
+   "cache_n": 0,
+   "prompt_n": 43,
+   "wall": 5.06,
+   "temps": [
+    68,
+    63
+   ],
+   "text": "# How the Printing Press Changed European Society\n\nBefore Johannes Gutenberg assembled his first movable-type press around 1440, knowledge in Europe traveled through the slow corridors of scriptoria, copied by hand at the pace of a patient monk. Within a single generation, that world collapsed and a new one emerged\u2014one in which ideas could multiply faster than anyone had imagined possible.\n\nThe most immediate consequence was the democratization of information. Books that once cost a laborer several months' wages became affordable to merchants, scholars, and the rising middle class. The printing press broke the Church and aristocracy's monopoly on written knowledge, placing texts directly into the hands of ordinary people. Literacy rates climbed steadily across the continent as reading shifted from an elite skill to a practical necessity.\n\nReligion felt perhaps the most seismic transformation. Martin Luther's Ninety-Five Theses, posted in 1517, might have been dismissed as another academic quarrel had it been hand-copied and confined to university walls. Instead, printing presses churned out thousands of copies within weeks, carrying Luther's arguments across borders and social classes. The Protestant Reformation succeeded partly because print made scripture accessible to laypeople who could now interpret God's word without priestly mediation. Religious authority fractured permanently.\n\nPolitical life changed as well. Vernacular pamphlets and broadsheets fostered public opinion\u2014the radical notion that ordinary subjects could debate governance. National identities strengthened as standardized printed languages replaced regional dialects, helping forge a sense of shared culture among people who had never met.\n\nScience advanced with unprecedented speed. Astronomers, anatomists, and engineers could publish their findings and see corrections from peers across Europe, accelerating a cycle of inquiry that fed into the Scientific Revolution.\n\nThe printing press did not single-handedly transform Europe, but it made every other transformation possible. It turned scattered sparks of dissent, discovery, and ambition",
+   "rep": 2
+  },
+  {
+   "kind": "code",
+   "sha": "3c58f24596a8d2bece2a855d025a8e3f431f11e47fd5081b76cb58933ac60ba4",
+   "n": 384,
+   "tg": 119.8,
+   "draft_n": 200,
+   "acc": 183,
+   "cache_n": 0,
+   "prompt_n": 58,
+   "wall": 4.53,
+   "temps": [
+    68,
+    63
+   ],
+   "text": "```python\n\"\"\"LRU Cache Module.\n\nImplements a Least Recently Used (LRU) cache with O(1) time complexity\nfor get, put, and delete operations using an ordered dictionary.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport unittest\nfrom collections import OrderedDict\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"A Least Recently Used (LRU) cache that evicts the least recently\n    accessed entry when it exceeds its maximum capacity.\n\n    All core operations \u2014 ``get``, ``put``, and ``delete`` \u2014 run in O(1)\n    time thanks to the underlying :class:`collections.OrderedDict`.\n\n    Attributes:\n        capacity: The maximum number of entries the cache can hold.\n\n    Raises:\n        ValueError: If *capacity* is not a positive integer.\n\n    Example::\n\n        cache: LRUCache[str, int] = LRUCache(capacity=2)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.get(\"a\")   # returns 1, marks \"a\" as most recently used\n        cache.put(\"c\", 3)  # evicts \"b\" (least recently used)\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        \"\"\"Initialize the LRU cache with the given *capacity*.\n\n        Args:\n            capacity: Maximum number of items the cache may hold.\n                Must be a positive integer.\n\n        Raises:\n            ValueError: If *capacity* is less than 1.\n        \"\"\"\n        if capacity < 1:\n            raise ValueError",
+   "rep": 2
+  },
+  {
+   "kind": "count",
+   "sha": "997f4139420fe680e82cbd80282e75b24a521cbb77e4331c3b1fbde486b1ab67",
+   "n": 384,
+   "tg": 115.1,
+   "draft_n": 206,
+   "acc": 177,
+   "cache_n": 0,
+   "prompt_n": 58,
+   "wall": 4.69,
+   "temps": [
+    68,
+    63
+   ],
+   "text": "1. 2 \u2014 The only even prime; the smallest prime number.\n2. 3 \u2014 A twin prime with 5; the first odd prime.\n3. 5 \u2014 A twin prime with 3 and 7; a primality-preserving prime.\n4. 7 \u2014 A twin prime with 5; a super prime.\n5. 11 \u2014 A palindromic prime; the first repunit prime in base 10.\n6. 13 \u2014 A prime whose reciprocal has a repeating period of 6 digits.\n7. 17 \u2014 A prime; the sum of two squares (1\u00b2 + 4\u00b2).\n8. 19 \u2014 A prime; the atomic number of fluorine.\n9. 23 \u2014 A prime; the first Chen prime after 13.\n10. 29 \u2014 A twin prime with 31.\n11. 31 \u2014 A twin prime with 29; a Mersenne prime (2\u2075 \u2212 1).\n12. 37 \u2014 A prime; the sum of three consecutive squares (4\u00b2 + 3\u00b2 + \u2026 no, but 1\u00b2 + 6\u00b2 = 37).\n13. 41 \u2014 A prime; a Cunningham chain of the first kind.\n14. 43 \u2014 A prime; a Sophie Germain prime (2\u00d743 + 1 = 87, not prime \u2014 actually 43 is not Sophie Germain; 43 is a prime whose reverse, 34, is composite).\n15. 47 \u2014 A prime; a Sophie Germain prime (2\u00d747 + 1 = 95, not prime \u2014 but 47 is a safe prime predecessor candidate).\n",
+   "rep": 2
+  },
+  {
+   "kind": "prose",
+   "sha": "e8dc8ec10e57fca4e757b9aa4ab9fd068b9379e424074b50eeca141454e474a9",
+   "n": 384,
+   "tg": 100.0,
+   "draft_n": 238,
+   "acc": 145,
+   "cache_n": 0,
+   "prompt_n": 43,
+   "wall": 5.05,
+   "temps": [
+    68,
+    64
+   ],
+   "text": "# How the Printing Press Changed European Society\n\nBefore Johannes Gutenberg assembled his first movable-type press around 1440, knowledge in Europe traveled through the slow corridors of scriptoria, copied by hand at the pace of a patient monk. Within a single generation, that world collapsed and a new one emerged\u2014one in which ideas could multiply faster than anyone had imagined possible.\n\nThe most immediate consequence was the democratization of information. Books that once cost a laborer several months' wages became affordable to merchants, scholars, and the rising middle class. The printing press broke the Church and aristocracy's monopoly on written knowledge, placing texts directly into the hands of ordinary people. Literacy rates climbed steadily across the continent as reading shifted from an elite skill to a practical necessity.\n\nReligion felt perhaps the most seismic transformation. Martin Luther's Ninety-Five Theses, posted in 1517, might have been dismissed as another academic quarrel had it been hand-copied and confined to university walls. Instead, printing presses churned out thousands of copies within weeks, carrying Luther's arguments across borders and social classes. The Protestant Reformation succeeded partly because print made scripture accessible to laypeople who could now interpret God's word without priestly mediation. Religious authority fractured permanently.\n\nPolitical life changed as well. Vernacular pamphlets and broadsheets fostered public opinion\u2014the radical notion that ordinary subjects could debate governance. National identities strengthened as standardized printed languages replaced regional dialects, helping forge a sense of shared culture among people who had never met.\n\nScience advanced with unprecedented speed. Astronomers, anatomists, and engineers could publish their findings and see corrections from peers across Europe, accelerating a cycle of inquiry that fed into the Scientific Revolution.\n\nThe printing press did not single-handedly transform Europe, but it made every other transformation possible. It turned scattered sparks of dissent, discovery, and ambition",
+   "rep": 3
+  },
+  {
+   "kind": "code",
+   "sha": "3c58f24596a8d2bece2a855d025a8e3f431f11e47fd5081b76cb58933ac60ba4",
+   "n": 384,
+   "tg": 119.3,
+   "draft_n": 200,
+   "acc": 183,
+   "cache_n": 0,
+   "prompt_n": 58,
+   "wall": 4.54,
+   "temps": [
+    69,
+    64
+   ],
+   "text": "```python\n\"\"\"LRU Cache Module.\n\nImplements a Least Recently Used (LRU) cache with O(1) time complexity\nfor get, put, and delete operations using an ordered dictionary.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport unittest\nfrom collections import OrderedDict\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"A Least Recently Used (LRU) cache that evicts the least recently\n    accessed entry when it exceeds its maximum capacity.\n\n    All core operations \u2014 ``get``, ``put``, and ``delete`` \u2014 run in O(1)\n    time thanks to the underlying :class:`collections.OrderedDict`.\n\n    Attributes:\n        capacity: The maximum number of entries the cache can hold.\n\n    Raises:\n        ValueError: If *capacity* is not a positive integer.\n\n    Example::\n\n        cache: LRUCache[str, int] = LRUCache(capacity=2)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.get(\"a\")   # returns 1, marks \"a\" as most recently used\n        cache.put(\"c\", 3)  # evicts \"b\" (least recently used)\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        \"\"\"Initialize the LRU cache with the given *capacity*.\n\n        Args:\n            capacity: Maximum number of items the cache may hold.\n                Must be a positive integer.\n\n        Raises:\n            ValueError: If *capacity* is less than 1.\n        \"\"\"\n        if capacity < 1:\n            raise ValueError",
+   "rep": 3
+  },
+  {
+   "kind": "count",
+   "sha": "997f4139420fe680e82cbd80282e75b24a521cbb77e4331c3b1fbde486b1ab67",
+   "n": 384,
+   "tg": 115.2,
+   "draft_n": 206,
+   "acc": 177,
+   "cache_n": 0,
+   "prompt_n": 58,
+   "wall": 4.69,
+   "temps": [
+    69,
+    64
+   ],
+   "text": "1. 2 \u2014 The only even prime; the smallest prime number.\n2. 3 \u2014 A twin prime with 5; the first odd prime.\n3. 5 \u2014 A twin prime with 3 and 7; a primality-preserving prime.\n4. 7 \u2014 A twin prime with 5; a super prime.\n5. 11 \u2014 A palindromic prime; the first repunit prime in base 10.\n6. 13 \u2014 A prime whose reciprocal has a repeating period of 6 digits.\n7. 17 \u2014 A prime; the sum of two squares (1\u00b2 + 4\u00b2).\n8. 19 \u2014 A prime; the atomic number of fluorine.\n9. 23 \u2014 A prime; the first Chen prime after 13.\n10. 29 \u2014 A twin prime with 31.\n11. 31 \u2014 A twin prime with 29; a Mersenne prime (2\u2075 \u2212 1).\n12. 37 \u2014 A prime; the sum of three consecutive squares (4\u00b2 + 3\u00b2 + \u2026 no, but 1\u00b2 + 6\u00b2 = 37).\n13. 41 \u2014 A prime; a Cunningham chain of the first kind.\n14. 43 \u2014 A prime; a Sophie Germain prime (2\u00d743 + 1 = 87, not prime \u2014 actually 43 is not Sophie Germain; 43 is a prime whose reverse, 34, is composite).\n15. 47 \u2014 A prime; a Sophie Germain prime (2\u00d747 + 1 = 95, not prime \u2014 but 47 is a safe prime predecessor candidate).\n",
+   "rep": 3
+  },
+  {
+   "kind": "prose",
+   "sha": "e8dc8ec10e57fca4e757b9aa4ab9fd068b9379e424074b50eeca141454e474a9",
+   "n": 384,
+   "tg": 99.7,
+   "draft_n": 238,
+   "acc": 145,
+   "cache_n": 0,
+   "prompt_n": 43,
+   "wall": 5.07,
+   "temps": [
+    69,
+    64
+   ],
+   "text": "# How the Printing Press Changed European Society\n\nBefore Johannes Gutenberg assembled his first movable-type press around 1440, knowledge in Europe traveled through the slow corridors of scriptoria, copied by hand at the pace of a patient monk. Within a single generation, that world collapsed and a new one emerged\u2014one in which ideas could multiply faster than anyone had imagined possible.\n\nThe most immediate consequence was the democratization of information. Books that once cost a laborer several months' wages became affordable to merchants, scholars, and the rising middle class. The printing press broke the Church and aristocracy's monopoly on written knowledge, placing texts directly into the hands of ordinary people. Literacy rates climbed steadily across the continent as reading shifted from an elite skill to a practical necessity.\n\nReligion felt perhaps the most seismic transformation. Martin Luther's Ninety-Five Theses, posted in 1517, might have been dismissed as another academic quarrel had it been hand-copied and confined to university walls. Instead, printing presses churned out thousands of copies within weeks, carrying Luther's arguments across borders and social classes. The Protestant Reformation succeeded partly because print made scripture accessible to laypeople who could now interpret God's word without priestly mediation. Religious authority fractured permanently.\n\nPolitical life changed as well. Vernacular pamphlets and broadsheets fostered public opinion\u2014the radical notion that ordinary subjects could debate governance. National identities strengthened as standardized printed languages replaced regional dialects, helping forge a sense of shared culture among people who had never met.\n\nScience advanced with unprecedented speed. Astronomers, anatomists, and engineers could publish their findings and see corrections from peers across Europe, accelerating a cycle of inquiry that fed into the Scientific Revolution.\n\nThe printing press did not single-handedly transform Europe, but it made every other transformation possible. It turned scattered sparks of dissent, discovery, and ambition",
+   "rep": 4
+  },
+  {
+   "kind": "code",
+   "sha": "3c58f24596a8d2bece2a855d025a8e3f431f11e47fd5081b76cb58933ac60ba4",
+   "n": 384,
+   "tg": 119.7,
+   "draft_n": 200,
+   "acc": 183,
+   "cache_n": 0,
+   "prompt_n": 58,
+   "wall": 4.53,
+   "temps": [
+    69,
+    64
+   ],
+   "text": "```python\n\"\"\"LRU Cache Module.\n\nImplements a Least Recently Used (LRU) cache with O(1) time complexity\nfor get, put, and delete operations using an ordered dictionary.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport unittest\nfrom collections import OrderedDict\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"A Least Recently Used (LRU) cache that evicts the least recently\n    accessed entry when it exceeds its maximum capacity.\n\n    All core operations \u2014 ``get``, ``put``, and ``delete`` \u2014 run in O(1)\n    time thanks to the underlying :class:`collections.OrderedDict`.\n\n    Attributes:\n        capacity: The maximum number of entries the cache can hold.\n\n    Raises:\n        ValueError: If *capacity* is not a positive integer.\n\n    Example::\n\n        cache: LRUCache[str, int] = LRUCache(capacity=2)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.get(\"a\")   # returns 1, marks \"a\" as most recently used\n        cache.put(\"c\", 3)  # evicts \"b\" (least recently used)\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        \"\"\"Initialize the LRU cache with the given *capacity*.\n\n        Args:\n            capacity: Maximum number of items the cache may hold.\n                Must be a positive integer.\n\n        Raises:\n            ValueError: If *capacity* is less than 1.\n        \"\"\"\n        if capacity < 1:\n            raise ValueError",
+   "rep": 4
+  },
+  {
+   "kind": "count",
+   "sha": "997f4139420fe680e82cbd80282e75b24a521cbb77e4331c3b1fbde486b1ab67",
+   "n": 384,
+   "tg": 115.7,
+   "draft_n": 206,
+   "acc": 177,
+   "cache_n": 0,
+   "prompt_n": 58,
+   "wall": 4.68,
+   "temps": [
+    69,
+    64
+   ],
+   "text": "1. 2 \u2014 The only even prime; the smallest prime number.\n2. 3 \u2014 A twin prime with 5; the first odd prime.\n3. 5 \u2014 A twin prime with 3 and 7; a primality-preserving prime.\n4. 7 \u2014 A twin prime with 5; a super prime.\n5. 11 \u2014 A palindromic prime; the first repunit prime in base 10.\n6. 13 \u2014 A prime whose reciprocal has a repeating period of 6 digits.\n7. 17 \u2014 A prime; the sum of two squares (1\u00b2 + 4\u00b2).\n8. 19 \u2014 A prime; the atomic number of fluorine.\n9. 23 \u2014 A prime; the first Chen prime after 13.\n10. 29 \u2014 A twin prime with 31.\n11. 31 \u2014 A twin prime with 29; a Mersenne prime (2\u2075 \u2212 1).\n12. 37 \u2014 A prime; the sum of three consecutive squares (4\u00b2 + 3\u00b2 + \u2026 no, but 1\u00b2 + 6\u00b2 = 37).\n13. 41 \u2014 A prime; a Cunningham chain of the first kind.\n14. 43 \u2014 A prime; a Sophie Germain prime (2\u00d743 + 1 = 87, not prime \u2014 actually 43 is not Sophie Germain; 43 is a prime whose reverse, 34, is composite).\n15. 47 \u2014 A prime; a Sophie Germain prime (2\u00d747 + 1 = 95, not prime \u2014 but 47 is a safe prime predecessor candidate).\n",
+   "rep": 4
+  }
+ ],
+ "hwmon": [
+  "/sys/class/hwmon/hwmon2",
+  "/sys/class/hwmon/hwmon3"
+ ],
+ "startup_s": 12.0,
+ "status": "ok",
+ "server_exited": 0,
+ "dmesg_xid": "",
+ "engine_marks": [
+  "strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and the prompt does not use CPU experts (STRATA_PREFILL_CPU_SHARE=0) and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet",
+  "strata ep2: P2P allreduce probe OK (CUDA0 <-> CUDA1, 8192 B, 7.3 us/AR, bit-exact)",
+  "strata ep2: released 250 1-card native dense matrices on CUDA0 (payload 1423.8 MiB, VRAM freed 1692 MiB)",
+  "strata ep2: TP=2 + EP=2 active on CUDA0 + CUDA1 (q4_lite 40L, GDN tiled 8K/16V, QSA 8Q/1KV, shexp 256, hc=Q8_0, head 124160+124160 rows (split), wt_arena 717+1172 MiB [1-card dense dropped], transport=P2P 7.3 us/AR, experts GPU0=4304 GPU1=5094 union=9398/10240 adapt=off in 2.8 s)",
+  "strata ep2: placement (source=deterministic, cost=1.00,1.00, target_hits=50.0%/50.0%, expected_hits=50.0%/50.0%, expected_time_ratio=1.00, GPU0=4304 GPU1=5094 union=9398/10240 dup=0)",
+  "strata ep2: VRAM (init, ctx=32768 kv=int8 split-kv) GPU0: total=11168 MiB pre=2338 (ss0_qsa=48) ep2_wt=717 state=197 (gdn=31 ep2_kv=165) kv_total=213 ws=18 cache=7315 (4304 slots) free=578 (keep=577) | GPU1: total=11168 MiB pre=490 ep2_wt=1172 state=245 (gdn=31 ep2_kv=213) kv_total=213 ws=18 cache=8661 (5094 slots) free=576 (keep=576) | union=9398/10240 dup=0 [1-card dense dropped]",
+  "strata ep2: VRAM (serve-ready, ctx=32768 kv=int8 split-kv) GPU0: total=11168 MiB pre=2338 (ss0_qsa=48) ep2_wt=717 state=197 (gdn=31 ep2_kv=165) kv_total=213 ws=18 cache=7315 (4304 slots) free=568 (keep=577) | GPU1: total=11168 MiB pre=490 ep2_wt=1172 state=245 (gdn=31 ep2_kv=213) kv_total=213 ws=18 cache=8661 (5094 slots) free=576 (keep=576) | union=9398/10240 dup=0 [1-card dense dropped]",
+  "strata ep2: captured T=1 decode graphs: GPU0=891 nodes, GPU1=891 nodes",
+  "strata ep2: captured T=2 decode graphs: GPU0=875 nodes, GPU1=875 nodes",
+  "strata ep2 stats (serve): windows=3 tokens=4 GPU0_expert_hits=699 (groups=535) GPU1_expert_hits=758 (groups=587) cpu_miss_layers=69 adapt_swaps=0 allreduces=240 (transport=P2P)",
+  "strata ep2 stats (serve): windows=242 tokens=388 GPU0_expert_hits=62128 (groups=47619) GPU1_expert_hits=77547 (groups=59775) cpu_miss_layers=6856 adapt_swaps=0 allreduces=19360 (transport=P2P)",
+  "strata ep2 stats (serve): windows=443 tokens=772 GPU0_expert_hits=116354 (groups=90898) GPU1_expert_hits=142422 (groups=111685) cpu_miss_layers=11976 adapt_swaps=0 allreduces=35440 (transport=P2P)",
+  "strata ep2 stats (serve): windows=650 tokens=1156 GPU0_expert_hits=172071 (groups=135969) GPU1_expert_hits=208337 (groups=165462) cpu_miss_layers=17437 adapt_swaps=0 allreduces=52000 (transport=P2P)",
+  "strata ep2 stats (serve): windows=889 tokens=1540 GPU0_expert_hits=233500 (groups=183053) GPU1_expert_hits=285126 (groups=224650) cpu_miss_layers=24224 adapt_swaps=0 allreduces=71120 (transport=P2P)",
+  "strata ep2 stats (serve): windows=1090 tokens=1924 GPU0_expert_hits=287726 (groups=226332) GPU1_expert_hits=350001 (groups=276560) cpu_miss_layers=29344 adapt_swaps=0 allreduces=87200 (transport=P2P)",
+  "strata ep2 stats (serve): windows=1297 tokens=2308 GPU0_expert_hits=343443 (groups=271403) GPU1_expert_hits=415916 (groups=330337) cpu_miss_layers=34805 adapt_swaps=0 allreduces=103760 (transport=P2P)",
+  "strata ep2 stats (serve): windows=1536 tokens=2692 GPU0_expert_hits=404872 (groups=318487) GPU1_expert_hits=492705 (groups=389525) cpu_miss_layers=41592 adapt_swaps=0 allreduces=122880 (transport=P2P)",
+  "strata ep2 stats (serve): windows=1737 tokens=3076 GPU0_expert_hits=459098 (groups=361766) GPU1_expert_hits=557580 (groups=441435) cpu_miss_layers=46712 adapt_swaps=0 allreduces=138960 (transport=P2P)",
+  "strata ep2 stats (serve): windows=1944 tokens=3460 GPU0_expert_hits=514815 (groups=406837) GPU1_expert_hits=623495 (groups=495212) cpu_miss_layers=52173 adapt_swaps=0 allreduces=155520 (transport=P2P)",
+  "strata ep2 stats (serve): windows=2183 tokens=3844 GPU0_expert_hits=576244 (groups=453921) GPU1_expert_hits=700284 (groups=554400) cpu_miss_layers=58960 adapt_swaps=0 allreduces=174640 (transport=P2P)",
+  "strata ep2 stats (serve): windows=2384 tokens=4228 GPU0_expert_hits=630470 (groups=497200) GPU1_expert_hits=765159 (groups=606310) cpu_miss_layers=64080 adapt_swaps=0 allreduces=190720 (transport=P2P)",
+  "strata ep2 stats (serve): windows=2591 tokens=4612 GPU0_expert_hits=686187 (groups=542271) GPU1_expert_hits=831074 (groups=660087) cpu_miss_layers=69541 adapt_swaps=0 allreduces=207280 (transport=P2P)",
+  "strata ep2 stats (serve): windows=2830 tokens=4996 GPU0_expert_hits=747616 (groups=589355) GPU1_expert_hits=907863 (groups=719275) cpu_miss_layers=76328 adapt_swaps=0 allreduces=226400 (transport=P2P)",
+  "strata ep2 stats (serve): windows=3031 tokens=5380 GPU0_expert_hits=801842 (groups=632634) GPU1_expert_hits=972738 (groups=771185) cpu_miss_layers=81448 adapt_swaps=0 allreduces=242480 (transport=P2P)",
+  "strata ep2 stats (serve): windows=3238 tokens=5764 GPU0_expert_hits=857559 (groups=677705) GPU1_expert_hits=1038653 (groups=824962) cpu_miss_layers=86909 adapt_swaps=0 allreduces=259040 (transport=P2P)"
+ ],
+ "summary": {
+  "prose": {
+   "unique": 1,
+   "n": 5,
+   "shas": [
+    "e8dc8ec10e57fca4e757b9aa4ab9fd068b9379e424074b50eeca141454e474a9",
+    "e8dc8ec10e57fca4e757b9aa4ab9fd068b9379e424074b50eeca141454e474a9",
+    "e8dc8ec10e57fca4e757b9aa4ab9fd068b9379e424074b50eeca141454e474a9",
+    "e8dc8ec10e57fca4e757b9aa4ab9fd068b9379e424074b50eeca141454e474a9",
+    "e8dc8ec10e57fca4e757b9aa4ab9fd068b9379e424074b50eeca141454e474a9"
+   ]
+  },
+  "code": {
+   "unique": 1,
+   "n": 5,
+   "shas": [
+    "3c58f24596a8d2bece2a855d025a8e3f431f11e47fd5081b76cb58933ac60ba4",
+    "3c58f24596a8d2bece2a855d025a8e3f431f11e47fd5081b76cb58933ac60ba4",
+    "3c58f24596a8d2bece2a855d025a8e3f431f11e47fd5081b76cb58933ac60ba4",
+    "3c58f24596a8d2bece2a855d025a8e3f431f11e47fd5081b76cb58933ac60ba4",
+    "3c58f24596a8d2bece2a855d025a8e3f431f11e47fd5081b76cb58933ac60ba4"
+   ]
+  },
+  "count": {
+   "unique": 1,
+   "n": 5,
+   "shas": [
+    "997f4139420fe680e82cbd80282e75b24a521cbb77e4331c3b1fbde486b1ab67",
+    "997f4139420fe680e82cbd80282e75b24a521cbb77e4331c3b1fbde486b1ab67",
+    "997f4139420fe680e82cbd80282e75b24a521cbb77e4331c3b1fbde486b1ab67",
+    "997f4139420fe680e82cbd80282e75b24a521cbb77e4331c3b1fbde486b1ab67",
+    "997f4139420fe680e82cbd80282e75b24a521cbb77e4331c3b1fbde486b1ab67"
+   ]
+  }
+ },
+ "tg_median": 114.5,
+ "tg_min": 95.5,
+ "tg_max": 119.8,
+ "tg_n": 15
+}
