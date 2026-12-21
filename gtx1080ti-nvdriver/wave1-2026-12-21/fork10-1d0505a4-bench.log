@@ -1,0 +1,46 @@
+=== Fork #10 (1d0505a4) Bare-Metal GTX 1080 Ti (GP102) Verification ===
+2026-12-21T14:23:32-08:00
+Linux cha0tikbench 7.3.6-2-default #1 SMP PREEMPT_DYNAMIC Fri Nov 27 01:12:15 UTC 2026 (d312084) x86_64 x86_64 x86_64 GNU/Linux
+9114d90ffd8facf2c2f3a416ad813f3a82412243bfe7933edd4dc99906a1f01c  /tmp/nvidia_rs_fork10_1d0505a4.ko
+Stopping llama-qwen4.service...
+bench fan: ON
+GPU_OWNER: agy fork10-1d0505a4 2026-12-21T14:23:34-08:00
+=== UNLOAD PRODUCTION nvidia_rs ===
+=== INSMOD /tmp/nvidia_rs_fork10_1d0505a4.ko ===
+nvidia_rs 12472320 0 - Live 0x0000000000000000 (OE)
+=== 1. NVIDIA-SMI (GPU 0) ===
+index, name, pci.bus_id, driver_version, memory.total [MiB], temperature.gpu, clocks.current.graphics [MHz], clocks.current.memory [MHz]
+0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 580.178.04, 11264 MiB, 53, 1480 MHz, 1251 MHz
+=== 2. CUDA SMOKE ===
+DEVICE: NVIDIA GeForce GTX 1080 Ti (cuDeviceGet rc=0)
+SMOKE[standalone]: rc=0 result=4950 (expected 4950) -> PASS
+=== 3. CU_CTX_SCHED_BLOCKING_SYNC vs CU_CTX_SCHED_AUTO (wakeup fix cc628907) ===
+DEVICE: NVIDIA GeForce GTX 1080 Ti (cuDeviceGet rc=0)
+BENCH[BLOCKING_SYNC loops=2000]: iters=16493 in 2.000s (0.121 ms/iter) rc=0
+BENCH[BLOCKING_SYNC loops=20000]: iters=3117 in 2.000s (0.642 ms/iter) rc=0
+BENCH[SCHED_AUTO loops=2000]: iters=19836 in 2.000s (0.101 ms/iter) rc=0
+BENCH[SCHED_AUTO loops=20000]: iters=4049 in 2.000s (0.494 ms/iter) rc=0
+=== 4. MISALIGNED GLOBAL STORE -> Xid 13 / CUDA 716 -> GR RESET -> FRESH CONTEXT ===
+DEVICE: NVIDIA GeForce GTX 1080 Ti (cuDeviceGet rc=0)
+FAULT[misaligned]: sync_rc=716 in 0.109s
+SMOKE[misaligned]: cuCtxCreate rc=716
+=== 5. MMU FAULT -> Xid 31 / CUDA 700 -> GR RESET -> FRESH CONTEXT ===
+DEVICE: NVIDIA GeForce GTX 1080 Ti (cuDeviceGet rc=0)
+FAULT[mmu]: sync_rc=700 in 0.108s
+SMOKE[mmu]: cuCtxCreate rc=700
+=== 6. PTX TRAP -> CUDA 719 (NO HANG) -> GR RESET -> FRESH CONTEXT ===
+DEVICE: NVIDIA GeForce GTX 1080 Ti (cuDeviceGet rc=0)
+FAULT[trap]: sync_rc=719 in 0.105s
+SMOKE[trap]: cuCtxCreate rc=719
+=== 7. UNBIND & CLEAN RMMOD ===
+rmmod nvidia_rs: CLEAN
+=== 8. DMESG DELTA (Xid / GR reset / bringup notes / warnings) ===
+DMESG_CLEAN: 0 kernel warnings/BUGs/lockups
+=== RESTORE PRODUCTION ===
+nvidia_rs 7282688 0 - Live 0x0000000000000000 (OE)
+bench fan: OFF
+GPU_OWNER: free 2026-12-21T14:24:12-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+=== POST-RESTORE CHECKS ===
+enabled
+{"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
