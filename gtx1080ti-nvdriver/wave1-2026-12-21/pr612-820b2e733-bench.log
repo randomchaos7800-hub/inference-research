@@ -1,0 +1,36 @@
+=== PR #612 Final Bare-Metal Verification (head 820b2e733) ===
+2026-12-21T13:07:14-08:00
+Linux cha0tikbench 7.3.6-2-default #1 SMP PREEMPT_DYNAMIC Fri Nov 27 01:12:15 UTC 2026 (d312084) x86_64 x86_64 x86_64 GNU/Linux
+-rw-r--r-- 1 dino dino 22M Dec 21 13:02 /tmp/nvidia_rs_pr612_v24.ko
+9259757729a57a986ca08ae867553d7b9ae55dac49460d2827ef7a27d7d1868e  /tmp/nvidia_rs_pr612_v24.ko
+bench fan: ON
+GPU_OWNER: agy pr612-820b2e733 2026-12-21T13:07:14-08:00
+=== UNLOAD CURRENT nvidia_rs ===
+Unloaded cleanly
+=== INSMOD /tmp/nvidia_rs_pr612_v24.ko ===
+nvidia_rs 12148736 0 - Live 0x0000000000000000 (OE)
+=== VERIFY PARAMS & KERNEL THREADS ===
+gpu_nice_auto=1 gpu_desktop_boost=1
+ 253073 I<   kworker/R-nvidia_rs_file_cleanup
+ 253074 I<   kworker/R-nvidia_rs_events
+ 253075 I<   kworker/R-nvidia_rs_cleanup
+=== LIVE NVIDIA-SMI (VIA rmapi_namespace_launcher.py ON GPU0) ===
+index, name, pci.bus_id, driver_version, memory.total [MiB], temperature.gpu
+0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 580.178.04, 11264 MiB, 38
+=== LIVE TOGGLE gpu_nice_auto (1 -> 0 -> 1) AND gpu_desktop_boost (1 -> 0 -> 1) ===
+gpu_nice_auto=1 gpu_desktop_boost=1
+=== SECOND LIVE NVIDIA-SMI AFTER PARAM TOGGLES ===
+index, name, pci.bus_id, driver_version, memory.total [MiB], temperature.gpu
+0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 580.178.04, 11264 MiB, 37
+=== UNBIND & CLEAN RMMOD (EXERCISES nv_rs_gpu_nice_shutdown_workqueue()) ===
+rmmod nvidia_rs: CLEAN
+=== DMESG DELTA CHECK ===
+DMESG_CLEAN: 0 kernel warnings/BUGs/lockups
+=== RESTORE PRODUCTION ===
+nvidia_rs 7282688 0 - Live 0x0000000000000000 (OE)
+bench fan: OFF
+GPU_OWNER: free 2026-12-21T13:07:23-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+=== POST-RESTORE CHECKS ===
+enabled
+{"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
