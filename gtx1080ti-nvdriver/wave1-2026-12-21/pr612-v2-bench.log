@@ -1,0 +1,45 @@
+=== PR #612 v2 LIVE BENCH VERIFY ===
+2026-12-21T11:27:56-08:00
+COMMIT: bf60d7ee3
+KERNEL: 7.3.6-2-default
+MODULE: 53bba8445ce19fd98c02936f4c489b9f6dff5bc7d55de8b299ad0f47de8f3a65  /tmp/nvidia_rs_pr612_v2.ko
+Stopping llama-qwen4.service...
+bench fan: ON
+GPU_OWNER: agy #612 v2 bench verify 2026-12-21T11:27:57-08:00
+[11:27:57] unload: bind-dev-nodes --unbind
+[11:28:02] unbind 0000:01:00.0 rc=0
+[11:28:07] unbind 0000:02:00.0 rc=0
+[11:28:07] rmmod rc=0
+=== INSMOD ===
+=== NVIDIA-SMI -L ===
+GPU 0: NVIDIA GeForce GTX 1080 Ti (UUID: GPU-981de39c-44b4-ada7-a8a8-80d4babbf4e9)
+GPU 1: NVIDIA GeForce GTX 1080 Ti (UUID: GPU-c3aaa4f4-1ff7-cab1-1c16-7032139ec343)
+=== NVIDIA-SMI TELEMETRY ===
+0, NVIDIA GeForce GTX 1080 Ti, 56, 0 %, [N/A], 607 MHz, 405 MHz
+1, NVIDIA GeForce GTX 1080 Ti, 50, 0 %, [N/A], 607 MHz, 405 MHz
+=== GPU_NICE PARAM TOGGLE & PROC ===
+gpu_nice_auto initial: 1
+gpu_nice_auto after 0: 0
+gpu_nice_auto after 1: 1
+--- nvidia-smi query loop (5x) ---
+0, 55, [N/A];1, 49, [N/A];
+0, 55, [N/A];1, 49, [N/A];
+0, 55, [N/A];1, 49, [N/A];
+0, 55, [N/A];1, 49, [N/A];
+0, 55, [N/A];1, 49, [N/A];
+=== RMMOD (exercises cancel_delayed_work_sync + destroy_workqueue) ===
+[11:28:12] unload: bind-dev-nodes --unbind
+[11:28:13] unbind 0000:01:00.0 rc=0
+[11:28:13] unbind 0000:02:00.0 rc=0
+[11:28:13] rmmod rc=0
+=== DMESG WARNINGS/ERRORS DELTA ===
+(no warnings/errors)
+=== DMESG NVIDIA_RS SUMMARY ===
+=== CLEANUP: RESTORING PRODUCTION ===
+[11:28:14] unload: bind-dev-nodes --unbind
+[11:28:14] rmmod rc=1
+bench fan: OFF
+GPU_OWNER: free 2026-12-21T11:28:18-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+=== HEALTH CHECK ===
+FAN_TIMER=enabled
