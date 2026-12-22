@@ -104,3 +104,36 @@ Card 0 only (GTX 1080 Ti, PCI 0000:01:00.0). Production on card 1 stayed loaded 
 The four ABBA arms produced the same text on all seven requests. The first PR-package run (`runs/pr-1card/`) did not: 5 of its 8 requests diverge from the ABBA text partway through. Same binary. That load repacked 35 IQ matrices into the R4 shadow (1.11 GiB). The ABBA loads repacked 36 (1.23 GiB). The amount depends on free VRAM at load, and the greedy output moves with it.
 
 The unit-test stop is an assertion on the activation buffer label. On sm_61 the engine's DP4A branch for Q4_K leaves that label `Invalid`, which the assertion does not list. With the branch off, every test passes on this card. It is not touched by this branch.
+
+## Follow-up, same day: why decode is slow on Pascal, and a suffix-lookahead fix
+
+Folder `pascal-perf/`. Everything here is card 0 only (one GTX 1080 Ti), one process per run through `run_exp.sh`, `strata-glimmer --model ... --ids PROMPT.ids --max-tokens N --temp 0 --ctx 32768`. Plans are `exp/plan*.txt`, prompts are `exp/*.ids`, each run has `exp/NAME/{cmd.txt,stdout.txt,stderr.txt}`.
+
+Correction to the section above: the run that repacked 35 matrices instead of 36 and gave different text was disturbed. `qwen4-play-watch.timer` on the bench retried starting the play service on card 0 every 15 to 30 s during the window. From 12:00 the harness holds that service off with its `.disabled` flag. In the 80 controlled runs after that, every load repacked 36 matrices and the same binary and prompt always gave the same tokens. Runs before 12:00 (`p1` to `p5`) stand for their speed numbers but not for text comparisons. `p5-c3-*` failed with out of memory at load because the play service had taken the card.
+
+Where the time goes at one token per step (`p1-prof`, `--profile-ops`): 66.8 ms per token. FFN gate and up 33.4 ms, FFN down 16.9, q/kv/gate 7.8, attention out 3.5, LM head 3.4, attention 1.9. The GEMVs read 8.28 GB of weights per token at 89 to 230 GB/s by quant type. IQ2_S is the slowest (89 GB/s) and 22 percent of the time. hwmon during decode (`p3-clocks.txt`): core about 1800 MHz, memory 5508 MHz, 99 percent utilisation, 240 to 257 W at a 250 W cap. The card is flat out.
+
+What did not matter for one-token decode: the R4 repack on or off (14.89 against 14.94 tok/s), more of it at ctx 4096 (14.87), `GLIMMER_SM61_DP4A=0` (14.87), `-maxrregcount` 32, 48 or 64 (14.76, 14.84, 14.78).
+
+What did: the suffix lookahead. It is on by default. One forward at verify width 1, 2, 4, 8, 16 costs 68, 108, 184, 336, 656 ms on this card (`p4`, `p5`, timer in a test build). The standalone loop opens 16 wide on any 4-gram hit, and on prose most of those rounds accept 0 to 2 tokens.
+
+Fix tried: on Pascal, under `--suffix auto`, open a suffix run 4 wide and go wide only right after a fully accepted round. Branch `glimmer-pascal-suffix-probe` of randomchaos7800-hub/Strata. Same-day ABBA, A = upstream main `dcdffb052`, B = the branch at `36e549948`, both built for sm_61, greedy, 256 tokens (`plan9.txt`, `p9-*`):
+
+| prompt | A1 | B1 | B2 | A2 | B over A |
+| --- | --- | --- | --- | --- | --- |
+| d0 prose | 12.77 | 14.41 | 14.38 | 12.77 | +12.7% |
+| d1 prose | 11.68 | 14.69 | 14.68 | 11.62 | +26.1% |
+| d2 prose | 12.17 | 14.00 | 14.03 | 12.24 | +14.8% |
+| d3 prose | 12.07 | 14.09 | 14.09 | 12.11 | +16.5% |
+| d4 prose | 14.49 | 14.88 | 14.89 | 14.49 | +2.7% |
+| copy (code edit, repeat the function) | 16.15 | 18.11 | 17.91 | 16.24 | +11.2% |
+| c1 (list to JSON) | 9.67 | 13.85 | 13.81 | 9.74 | +42.5% |
+| c2 (repeat a paragraph) | 18.22 | 18.14 | 18.07 | 18.36 | -1.0% |
+
+Geometric mean +15.0 percent. Token ids identical between A and B and between repeats on every prompt. Cold 4,096-token prefill, A B B A: 90.10, 90.01, 90.04, 90.11 tok/s. The 64 tokens after that long repetitive prompt: 11.66 and 11.59 on A, 11.44 and 11.30 on B (2.4 percent slower). At temperature 0.7 both arms ran 12.86 to 12.95 with identical tokens (the suffix loop does not run there by default). On B, `--suffix 1` gives A's speed and tokens (9.67 on c1, 11.68 on d1) and `--suffix 0` gives 14.81. An earlier ABBA of the first commit `7413e6d91` is `plan6.txt` (+15.3 percent, same pattern). `plan10.txt` reran the eight prompts on the final commit `651aff983` (same tokens, 14.39, 14.71, 14.03, 14.07, 14.86, 18.03 on the first six) plus the unit tests (15 passes with `GLIMMER_SM61_DP4A=0`).
+
+Prefill was checked and left alone: `gemmbench.cu` times the two cuBLAS calls a tiled prefill could make. At T=256 the FP16-input `cublasGemmEx` the engine uses runs at 6.3 to 6.9 TFLOP/s, `cublasSgemm` at 5.1 to 6.7 (`p7-gemm-*`).
+
+DFlash-2 was 3x slower this morning for the same reason the lookahead hurts: a 16-wide verify costs 9.7 single steps and a round yields about 2.7 tokens.
+
+Against the RTX 2080 Ti's 28 tok/s in the release table: same T=1 kernels, 4352 cores against 3584, and Turing's per-core integer rate is roughly 1.5 times Pascal's. 14.9 x 1.21 x 1.5 is 27. With the lookahead out of the way the 1080 Ti is about where these kernels should put it. That last step is an estimate, not a measurement.
