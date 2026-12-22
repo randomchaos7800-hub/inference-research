@@ -17,12 +17,17 @@ def text_sections(path):
             out[n[6:]] = hashlib.sha256(d[off:off + size]).hexdigest()
     return out
 base, new = sys.argv[1], sys.argv[2]
-tot = same = changed = newonly = missing = 0
+tot = same = changed = newonly = missing = renamed = 0
 for f in sorted(os.listdir(base)):
     if not f.endswith(".cubin") or not os.path.exists(os.path.join(new, f)): continue
     a, b = text_sections(os.path.join(base, f)), text_sections(os.path.join(new, f))
     s = sum(1 for k in a if b.get(k) == a[k]); c = [k for k in a if k in b and b[k] != a[k]]; m = [k for k in a if k not in b]; n = [k for k in b if k not in a]
-    tot += len(a); same += s; changed += len(c); missing += len(m); newonly += len(n)
-    print(f"{f}: base kernels {len(a)}, identical {s}, changed {len(c)}, missing {len(m)}, new {len(n)}")
+    # kernels whose symbol name changed (names of internal-linkage kernels carry a build-path hash): match by content
+    from collections import Counter
+    hm, hn = Counter(a[k] for k in m), Counter(b[k] for k in n)
+    ren = sum((hm & hn).values()); renamed += ren
+    tot += len(a); same += s; changed += len(c); missing += len(m) - ren; newonly += len(n) - ren
+    m_real = len(m) - ren; n_real = len(n) - ren
+    print(f"{f}: base kernels {len(a)}, identical {s}, same code under a new name {ren}, changed {len(c)}, gone {m_real}, new {n_real}")
     for k in c[:6]: print("   changed:", k[:110])
-print(f"TOTAL base kernels {tot}, identical {same}, changed {changed}, missing {missing}, only in new {newonly}")
+print(f"TOTAL base kernels {tot}, identical {same}, same code under a new name {renamed}, changed {changed}, gone {missing}, only in new {newonly}")
