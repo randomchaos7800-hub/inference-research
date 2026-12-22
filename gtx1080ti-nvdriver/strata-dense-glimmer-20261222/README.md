@@ -81,3 +81,26 @@ Production binary before and after: `/home/dino/engines/strata/build-q4lite/stra
 ## Not posted
 
 Draft reply to David is in the job report. It was not posted on X or GitHub.
+
+## Follow-up, same day: sm_61 in the CUDA 12 arch list (upstream PR branch)
+
+Folder `pr-sm61-arch-list/`. Branch `glimmer-cuda12-sm61` of randomchaos7800-hub/Strata, commit `c3c63875a3cf379bc357585ae3069314c7c688ed`, on upstream main `dcdffb052`. The change adds `61` to the CUDA 12 architecture list of `strata-glimmer` (standalone CMake default and `tools/packaging/glimmer/build.py`). Nothing else.
+
+Built on cha0tikbench with the project's own packager, CUDA 12.9.86, g++ 14.4.0: `python tools/packaging/glimmer/build.py --backend cuda --variant cuda12` (`build-all.sh`, `build-all.log`). `verify_pkg.py` reported "glimmer package ok". Binary sha256 `f5c7293900f2e42d1328a69da50c1418bf98609cff21367999154c71413c6928`, 291,918,384 bytes. The shipped 0.1.90 binary is 265,760,376 bytes.
+
+The same tree built with the old list (`--cuda-archs "70;75;80;86;89;90"`) gives 18 cubins. All 18 are byte-identical in the new build. The new build adds three sm_61 cubins and nothing else (`cubins/base.sha`, `cubins/pr.sha`).
+
+Card 0 only (GTX 1080 Ti, PCI 0000:01:00.0). Production on card 1 stayed loaded the whole time. `qwen4-play` was stopped for 448 s, 14 s and 601 s and came back `{"status":"ok"}` each time (`harness/milestones.log`).
+
+| check | result |
+| --- | --- |
+| shipped 0.1.90 binary, `--ctx 4096 --max-tokens 1 --ids 200000 --no-tc16` | rc 1, `FAIL glimmer_gemv_q8_1 failed for qtype=42 K=6656 N=4096 T=1` (`runs/A-shipped/`) |
+| PR package, same command | rc 0, one token (`runs/B-pr/`) |
+| PR package, ctx 32768, greedy, 5 x 256 | median 12.239 tok/s (12.466, 12.005, 12.239, 10.649, 14.022), prefill 90.20 tok/s at 4K and 82.83 at 16K, needle recalled both times, 68 C peak (`runs/pr-1card/`) |
+| same-day ABBA decode, A = this morning's sm_61-only build, B = PR package | A1 12.249, B1 12.266, B2 12.244, A2 12.308 (`runs/abba-*`) |
+| `glimmer_unit_tests`, sm_61 build of the branch, default | rc 1, stops at `glimmer_unit_tests.cu:2158` ("Expected ActBufFormat::MxFp8, NvFp4Lt, Fp8, Bf16, or Fp16 after Q4_K T=32") after 8 passes (`runs/unit-tests/`) |
+| same with `GLIMMER_SM61_DP4A=0` | rc 0, "ALL TESTS PASSED" (`runs/unit-tests-dp4a-off/`) |
+
+The four ABBA arms produced the same text on all seven requests. The first PR-package run (`runs/pr-1card/`) did not: 5 of its 8 requests diverge from the ABBA text partway through. Same binary. That load repacked 35 IQ matrices into the R4 shadow (1.11 GiB). The ABBA loads repacked 36 (1.23 GiB). The amount depends on free VRAM at load, and the greedy output moves with it.
+
+The unit-test stop is an assertion on the activation buffer label. On sm_61 the engine's DP4A branch for Q4_K leaves that label `Invalid`, which the assertion does not list. With the branch off, every test passes on this card. It is not touched by this branch.

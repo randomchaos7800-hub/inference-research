@@ -1,0 +1,129 @@
+PR_START 2026-12-22T10:22:46-08:00 c3c63875a3cf379bc357585ae3069314c7c688ed
++ cmake -G Ninja -S /home/dino/engines/strata-glimmer-pr/src/engine/src/glimmer -B /home/dino/engines/strata-glimmer-pr/build-pr -DCMAKE_BUILD_TYPE=Release -DCMAKE_BUILD_RPATH=$ORIGIN -DCMAKE_INSTALL_RPATH=$ORIGIN -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DCMAKE_SKIP_BUILD_RPATH=OFF -DGLIMMER_VERSION=0.1.90 -DSTRATA_BUILD_TESTS=OFF -DCMAKE_CUDA_ARCHITECTURES=61;70;75;80;86;89;90 -DCMAKE_CXX_COMPILER=/usr/bin/g++-14 -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-14 -DCMAKE_CUDA_COMPILER=/home/dino/cuda-12.9/bin/nvcc
+-- The CXX compiler identification is GNU 14.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-14 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The CUDA compiler identification is NVIDIA 12.9.86 with host compiler GNU 14.4.0
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /home/dino/cuda-12.9/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /home/dino/cuda-12.9/targets/x86_64-linux/include (found version "12.9.86")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (3.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/dino/engines/strata-glimmer-pr/build-pr
++ cmake --build /home/dino/engines/strata-glimmer-pr/build-pr --target strata-glimmer -j 6
+[1/9] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_cpu_ffn_base.cpp.o
+[2/9] Building CUDA object CMakeFiles/strata-glimmer.dir/glimmer_vision_cuda.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[3/9] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_main.cpp.o
+[4/9] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_cpu_ffn_avx2.cpp.o
+[5/9] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_vision.cpp.o
+[6/9] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_cpu_ffn_avx512.cpp.o
+[7/9] Building CUDA object CMakeFiles/strata-glimmer.dir/glimmer_engine.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[8/9] Building CUDA object CMakeFiles/strata-glimmer.dir/nc_kquant_kernels.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[9/9] Linking CXX executable strata-glimmer
++ /home/dino/engines/strata-glimmer-pr/venv/bin/python /home/dino/engines/strata-glimmer-pr/src/tools/packaging/collect_libs.py --binary /home/dino/engines/strata-glimmer-pr/build-pr/strata-glimmer --out /tmp/strata-glimmer-stage-sw34hdla --search /home/dino/cuda-12.9/lib64 --also libcublasLt.so*
+copied 3 libraries (1093.9 MiB incl. data) to /tmp/strata-glimmer-stage-sw34hdla; 7 system libraries left to the OS
+  libcublas.so.12 <- /home/dino/cuda-12.9/targets/x86_64-linux/lib/libcublas.so.12.9.1.4
+  libcublasLt.so.12 <- /home/dino/cuda-12.9/targets/x86_64-linux/lib/libcublasLt.so.12.9.1.4
+  libcudart.so.12 <- /home/dino/cuda-12.9/targets/x86_64-linux/lib/libcudart.so.12.9.79
+build.py: strata-glimmer 0.1.90 (muse-glimmer)
++ /home/dino/engines/strata-glimmer-pr/venv/bin/python /home/dino/engines/strata-glimmer-pr/src/tools/packaging/package_engine.py --src /tmp/strata-glimmer-stage-sw34hdla --backend cuda --version 0.1.90 --out /home/dino/engines/strata-glimmer-pr/out-pr --arch sm_61 --arch sm_70 --arch sm_75 --arch sm_80 --arch sm_86 --arch sm_89 --arch sm_90 --arch compute_90 --min-driver nvidia=575.51 --variant cuda12 --platform linux-x86_64 --build-id c3c63875a3cf+cuda12.9-x86_64 --shape glimmer --entrypoint strata-glimmer --include licenses/*
+/home/dino/engines/strata-glimmer-pr/out-pr/0.1.90-linux-x86_64-cuda-cuda12  (1094.0 MiB, 10 files, manifest sha256 dfc91a3205a32ad6c89c3f40d026173f889eafd8be8f7cf66e1b4e71b8ce0ce9)
++ /home/dino/engines/strata-glimmer-pr/venv/bin/python /home/dino/engines/strata-glimmer-pr/src/tools/packaging/glimmer/verify_pkg.py /home/dino/engines/strata-glimmer-pr/out-pr/0.1.90-linux-x86_64-cuda-cuda12
+/home/dino/engines/strata-glimmer-pr/out-pr/0.1.90-linux-x86_64-cuda-cuda12: --version: strata-glimmer 0.1.90 (muse-glimmer)
+/home/dino/engines/strata-glimmer-pr/out-pr/0.1.90-linux-x86_64-cuda-cuda12: --help: ok
+/home/dino/engines/strata-glimmer-pr/out-pr/0.1.90-linux-x86_64-cuda-cuda12: glimmer package ok
+built: /home/dino/engines/strata-glimmer-pr/out-pr
+PR_RC 0 2026-12-22T10:33:48-08:00
+BASE_START 2026-12-22T10:33:48-08:00
++ cmake -G Ninja -S /home/dino/engines/strata-glimmer-pr/src/engine/src/glimmer -B /home/dino/engines/strata-glimmer-pr/build-base -DCMAKE_BUILD_TYPE=Release -DCMAKE_BUILD_RPATH=$ORIGIN -DCMAKE_INSTALL_RPATH=$ORIGIN -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DCMAKE_SKIP_BUILD_RPATH=OFF -DGLIMMER_VERSION=0.1.90 -DSTRATA_BUILD_TESTS=OFF -DCMAKE_CUDA_ARCHITECTURES=70;75;80;86;89;90 -DCMAKE_CXX_COMPILER=/usr/bin/g++-14 -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-14 -DCMAKE_CUDA_COMPILER=/home/dino/cuda-12.9/bin/nvcc
+-- The CXX compiler identification is GNU 14.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-14 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The CUDA compiler identification is NVIDIA 12.9.86 with host compiler GNU 14.4.0
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /home/dino/cuda-12.9/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /home/dino/cuda-12.9/targets/x86_64-linux/include (found version "12.9.86")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (3.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/dino/engines/strata-glimmer-pr/build-base
++ cmake --build /home/dino/engines/strata-glimmer-pr/build-base --target strata-glimmer -j 6
+[1/9] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_cpu_ffn_base.cpp.o
+[2/9] Building CUDA object CMakeFiles/strata-glimmer.dir/glimmer_vision_cuda.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[3/9] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_main.cpp.o
+[4/9] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_cpu_ffn_avx2.cpp.o
+[5/9] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_vision.cpp.o
+[6/9] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_cpu_ffn_avx512.cpp.o
+[7/9] Building CUDA object CMakeFiles/strata-glimmer.dir/glimmer_engine.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[8/9] Building CUDA object CMakeFiles/strata-glimmer.dir/nc_kquant_kernels.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[9/9] Linking CXX executable strata-glimmer
++ /home/dino/engines/strata-glimmer-pr/venv/bin/python /home/dino/engines/strata-glimmer-pr/src/tools/packaging/collect_libs.py --binary /home/dino/engines/strata-glimmer-pr/build-base/strata-glimmer --out /tmp/strata-glimmer-stage-k64lk5to --search /home/dino/cuda-12.9/lib64 --also libcublasLt.so*
+copied 3 libraries (1068.9 MiB incl. data) to /tmp/strata-glimmer-stage-k64lk5to; 7 system libraries left to the OS
+  libcublas.so.12 <- /home/dino/cuda-12.9/targets/x86_64-linux/lib/libcublas.so.12.9.1.4
+  libcublasLt.so.12 <- /home/dino/cuda-12.9/targets/x86_64-linux/lib/libcublasLt.so.12.9.1.4
+  libcudart.so.12 <- /home/dino/cuda-12.9/targets/x86_64-linux/lib/libcudart.so.12.9.79
+build.py: strata-glimmer 0.1.90 (muse-glimmer)
++ /home/dino/engines/strata-glimmer-pr/venv/bin/python /home/dino/engines/strata-glimmer-pr/src/tools/packaging/package_engine.py --src /tmp/strata-glimmer-stage-k64lk5to --backend cuda --version 0.1.90 --out /home/dino/engines/strata-glimmer-pr/out-base --arch sm_70 --arch sm_75 --arch sm_80 --arch sm_86 --arch sm_89 --arch sm_90 --arch compute_90 --min-driver nvidia=575.51 --variant cuda12 --platform linux-x86_64 --build-id c3c63875a3cf+cuda12.9-x86_64 --shape glimmer --entrypoint strata-glimmer --include licenses/*
+/home/dino/engines/strata-glimmer-pr/out-base/0.1.90-linux-x86_64-cuda-cuda12  (1069.0 MiB, 10 files, manifest sha256 94e924c0badae388b57aef129c9d0101d594d126f9e1fe1cc74672f64fa89304)
++ /home/dino/engines/strata-glimmer-pr/venv/bin/python /home/dino/engines/strata-glimmer-pr/src/tools/packaging/glimmer/verify_pkg.py /home/dino/engines/strata-glimmer-pr/out-base/0.1.90-linux-x86_64-cuda-cuda12
+/home/dino/engines/strata-glimmer-pr/out-base/0.1.90-linux-x86_64-cuda-cuda12: --version: strata-glimmer 0.1.90 (muse-glimmer)
+/home/dino/engines/strata-glimmer-pr/out-base/0.1.90-linux-x86_64-cuda-cuda12: --help: ok
+/home/dino/engines/strata-glimmer-pr/out-base/0.1.90-linux-x86_64-cuda-cuda12: glimmer package ok
+built: /home/dino/engines/strata-glimmer-pr/out-base
+BASE_RC 0 2026-12-22T10:43:30-08:00
+UT_START 2026-12-22T10:43:30-08:00
+-- The CXX compiler identification is GNU 14.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-14 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The CUDA compiler identification is NVIDIA 12.9.86 with host compiler GNU 14.4.0
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /home/dino/cuda-12.9/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /home/dino/cuda-12.9/targets/x86_64-linux/include (found version "12.9.86")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (1.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/dino/engines/strata-glimmer-pr/build-ut61
+[1/8] Building CUDA object CMakeFiles/glimmer_unit_tests.dir/glimmer_vision_cuda.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[2/8] Building CXX object CMakeFiles/glimmer_unit_tests.dir/glimmer_cpu_ffn_base.cpp.o
+[3/8] Building CXX object CMakeFiles/glimmer_unit_tests.dir/glimmer_cpu_ffn_avx2.cpp.o
+[4/8] Building CXX object CMakeFiles/glimmer_unit_tests.dir/glimmer_cpu_ffn_avx512.cpp.o
+[5/8] Building CXX object CMakeFiles/glimmer_unit_tests.dir/glimmer_vision.cpp.o
+[6/8] Building CUDA object CMakeFiles/glimmer_unit_tests.dir/tests/glimmer_unit_tests.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[7/8] Building CUDA object CMakeFiles/glimmer_unit_tests.dir/nc_kquant_kernels.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[8/8] Linking CXX executable glimmer_unit_tests
+UT_RC 0 2026-12-22T10:44:57-08:00
+ALL_DONE

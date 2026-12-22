@@ -1,0 +1,163 @@
+PHASE0 2026-12-22T10:46:21-08:00 pkg=/home/dino/engines/strata-glimmer-pr/out-pr/0.1.90-linux-x86_64-cuda-cuda12
+PLAY_STOP 2026-12-22T10:46:24-08:00
+PROBE A-shipped 2026-12-22T10:46:27-08:00
+PROBE_RC A-shipped 1 2026-12-22T10:46:34-08:00
+/home/dino/engines/strata-glimmer-pr/runs/A-shipped/stderr.txt:[glimmer] ready: arch=pascal kv_global=fp16(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=4096 parallel=1 chunk=256 swa_ring=2304 draft=0(host_sel=0,ring=0) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=32 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+/home/dino/engines/strata-glimmer-pr/runs/A-shipped/stderr.txt:rank 0 device bytes 8576607052 (7.99 GiB)
+/home/dino/engines/strata-glimmer-pr/runs/A-shipped/stderr.txt:FAIL glimmer_gemv_q8_1 failed for qtype=42 K=6656 N=4096 T=1
+PROBE B-pr 2026-12-22T10:46:34-08:00
+PROBE_RC B-pr 0 2026-12-22T10:46:39-08:00
+/home/dino/engines/strata-glimmer-pr/runs/B-pr/stderr.txt:[glimmer] ready: arch=pascal kv_global=fp16(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=4096 parallel=1 chunk=256 swa_ring=2304 draft=0(host_sel=0,ring=0) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=32 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+/home/dino/engines/strata-glimmer-pr/runs/B-pr/stderr.txt:rank 0 device bytes 10294174540 (9.59 GiB)
+UNIT 2026-12-22T10:46:39-08:00
+UNIT_RC 1 2026-12-22T10:46:44-08:00
+[PASS] test_vision_cuda_parity (bf16_gemm_tiled + attn_heads_kernel max_err=7.45e-08)
+[PASS] test_dp4a_t16_and_pp_parity
+[PASS] test_kv_flash_fp32_prefill_causal_isolation
+[PASS] test_swa_causal_leak_and_wraparound
+[PASS] test_prefix_eviction_and_loader
+[PASS] test_selector_and_topk16_edges
+[PASS] test_verify_parity_with_and_without_drafts
+[SKIP] tc16 kernel subtests require sm_80+ (got sm_61)
+SMOKE 2026-12-22T10:46:44-08:00
+2026-12-22T10:46:50-0800 READY gpus=1 draft=0 load_s=4.4 rss=2990.4
+2026-12-22T10:46:50-0800 GEN smoke n=24 prompt=159
+2026-12-22T10:46:54-0800 DONE smoke gen=24 dec=13.343711775825643 pp=77.58368302917927 finish=length acc=4/11 cached=0 coherent=True
+2026-12-22T10:46:55-0800 WROTE /home/dino/engines/strata-glimmer-pr/runs/smoke/result.json median=None err=None
+MEASURE 2026-12-22T10:46:55-08:00
+2026-12-22T10:47:02-0800 READY gpus=1 draft=0 load_s=5.2 rss=2990.5
+2026-12-22T10:47:02-0800 GEN warmup n=32 prompt=158
+2026-12-22T10:47:07-0800 DONE warmup gen=32 dec=8.955056808641631 pp=77.05813499804916 finish=length acc=3/36 cached=0 coherent=True
+2026-12-22T10:47:07-0800 GEN decode0 n=256 prompt=172
+2026-12-22T10:47:30-0800 DONE decode0 gen=256 dec=12.466095628588262 pp=85.1063829787234 finish=length acc=3/82 cached=0 coherent=True
+2026-12-22T10:47:30-0800 GEN decode1 n=256 prompt=174
+2026-12-22T10:47:53-0800 DONE decode1 gen=256 dec=12.004689331770223 pp=85.38620080478948 finish=length acc=37/152 cached=0 coherent=True
+2026-12-22T10:47:53-0800 GEN decode2 n=256 prompt=172
+2026-12-22T10:48:16-0800 DONE decode2 gen=256 dec=12.239082833730148 pp=84.62484624846248 finish=length acc=8/104 cached=0 coherent=True
+2026-12-22T10:48:16-0800 GEN decode3 n=256 prompt=172
+2026-12-22T10:48:43-0800 DONE decode3 gen=256 dec=10.649095658829598 pp=84.32612639113596 finish=length acc=12/170 cached=0 coherent=True
+2026-12-22T10:48:43-0800 GEN decode4 n=256 prompt=169
+2026-12-22T10:49:03-0800 DONE decode4 gen=256 dec=14.021865346274346 pp=81.38694919335421 finish=length acc=3/30 cached=0 coherent=True
+2026-12-22T10:49:03-0800 GEN sample n=256 prompt=171
+2026-12-22T10:49:25-0800 DONE sample gen=256 dec=12.63529887911079 pp=84.0666633892139 finish=length acc=5/82 cached=0 coherent=True
+2026-12-22T10:49:25-0800 GEN prefill4k n=64 prompt=4096
+2026-12-22T10:50:16-0800 DONE prefill4k gen=64 dec=11.81749358347028 pp=90.20099229900221 finish=length acc=22/54 cached=0 coherent=True
+2026-12-22T10:50:16-0800 GEN prefill16k n=64 prompt=16384
+2026-12-22T10:53:39-0800 DONE prefill16k gen=64 dec=12.354496843812134 pp=82.8267039278987 finish=length acc=12/23 cached=0 coherent=True
+2026-12-22T10:53:40-0800 WROTE /home/dino/engines/strata-glimmer-pr/runs/pr-1card/result.json median=12.239082833730148 err=None
+END health={"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+DONE 2026-12-22T10:53:40-08:00
+2026-12-22T10:53:40-08:00 RESTORE begin
+2026-12-22T10:53:49-08:00 RESTORE 8040={"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"} 8041={"status":"ok"} play_down_s=448
+2026-12-22T10:55:22-08:00 UNIT_DP4A_OFF
+UNIT_DP4A_OFF_RC 0 2026-12-22T10:55:28-08:00
+2026-12-22T10:55:34-08:00 UT_RESTORE 8041={"status":"ok"} 8040={"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"} play_down_s=14
+2026-12-22T10:56:28-08:00 ABBA_START
+2026-12-22T10:56:31-08:00 ARM A1
+2026-12-22T10:56:38-0800 READY gpus=1 draft=0 load_s=5.2 rss=2990.8
+2026-12-22T10:56:38-0800 GEN warmup n=32 prompt=158
+2026-12-22T10:56:43-0800 DONE warmup gen=32 dec=9.010023651312084 pp=76.58378168775144 finish=length acc=3/36 cached=0 coherent=True
+2026-12-22T10:56:43-0800 GEN decode0 n=256 prompt=172
+2026-12-22T10:57:05-0800 DONE decode0 gen=256 dec=12.94374023531315 pp=84.33853094047268 finish=length acc=3/74 cached=0 coherent=True
+2026-12-22T10:57:05-0800 GEN decode1 n=256 prompt=174
+2026-12-22T10:57:29-0800 DONE decode1 gen=256 dec=11.682189680428223 pp=85.3024806353564 finish=length acc=36/173 cached=0 coherent=True
+2026-12-22T10:57:29-0800 GEN decode2 n=256 prompt=172
+2026-12-22T10:57:52-0800 DONE decode2 gen=256 dec=12.248745221314731 pp=83.47083373774629 finish=length acc=8/104 cached=0 coherent=True
+2026-12-22T10:57:52-0800 GEN decode3 n=256 prompt=172
+2026-12-22T10:58:15-0800 DONE decode3 gen=256 dec=12.160076000475003 pp=84.40475022082639 finish=length acc=12/108 cached=0 coherent=True
+2026-12-22T10:58:15-0800 GEN decode4 n=256 prompt=169
+2026-12-22T10:58:35-0800 DONE decode4 gen=256 dec=14.543471344816613 pp=82.69720101781171 finish=length acc=3/15 cached=0 coherent=True
+2026-12-22T10:58:35-0800 GEN sample n=256 prompt=171
+2026-12-22T10:58:57-0800 DONE sample gen=256 dec=12.709129722484237 pp=83.85230226057962 finish=length acc=5/82 cached=0 coherent=True
+2026-12-22T10:58:58-0800 WROTE /home/dino/engines/strata-glimmer-pr/runs/abba-A1/result.json median=12.248745221314731 err=None
+2026-12-22T10:58:58-08:00 ARM B1
+2026-12-22T10:59:05-0800 READY gpus=1 draft=0 load_s=5.1 rss=2990.6
+2026-12-22T10:59:05-0800 GEN warmup n=32 prompt=158
+2026-12-22T10:59:10-0800 DONE warmup gen=32 dec=8.806450725156177 pp=77.27294957695504 finish=length acc=3/36 cached=0 coherent=True
+2026-12-22T10:59:11-0800 GEN decode0 n=256 prompt=172
+2026-12-22T10:59:32-0800 DONE decode0 gen=256 dec=12.923288169133533 pp=84.48352080161106 finish=length acc=3/74 cached=0 coherent=True
+2026-12-22T10:59:32-0800 GEN decode1 n=256 prompt=174
+2026-12-22T10:59:56-0800 DONE decode1 gen=256 dec=11.64509745945823 pp=85.51629232810734 finish=length acc=36/173 cached=0 coherent=True
+2026-12-22T10:59:56-0800 GEN decode2 n=256 prompt=172
+2026-12-22T11:00:19-0800 DONE decode2 gen=256 dec=12.266117246831653 pp=84.6873461349089 finish=length acc=8/104 cached=0 coherent=True
+2026-12-22T11:00:19-0800 GEN decode3 n=256 prompt=172
+2026-12-22T11:00:43-0800 DONE decode3 gen=256 dec=12.147381907044057 pp=82.80776082037457 finish=length acc=12/108 cached=0 coherent=True
+2026-12-22T11:00:43-0800 GEN decode4 n=256 prompt=169
+2026-12-22T11:01:02-0800 DONE decode4 gen=256 dec=14.520209181763526 pp=81.42616237051314 finish=length acc=3/15 cached=0 coherent=True
+2026-12-22T11:01:02-0800 GEN sample n=256 prompt=171
+2026-12-22T11:01:24-0800 DONE sample gen=256 dec=12.75440300924196 pp=84.1452612931798 finish=length acc=5/82 cached=0 coherent=True
+2026-12-22T11:01:25-0800 WROTE /home/dino/engines/strata-glimmer-pr/runs/abba-B1/result.json median=12.266117246831653 err=None
+2026-12-22T11:01:25-08:00 ARM B2
+2026-12-22T11:01:32-0800 READY gpus=1 draft=0 load_s=5.1 rss=2990.4
+2026-12-22T11:01:32-0800 GEN warmup n=32 prompt=158
+2026-12-22T11:01:38-0800 DONE warmup gen=32 dec=8.917871972800489 pp=76.92682214323969 finish=length acc=3/36 cached=0 coherent=True
+2026-12-22T11:01:38-0800 GEN decode0 n=256 prompt=172
+2026-12-22T11:02:00-0800 DONE decode0 gen=256 dec=12.843346293741376 pp=84.32199235219139 finish=length acc=3/74 cached=0 coherent=True
+2026-12-22T11:02:00-0800 GEN decode1 n=256 prompt=174
+2026-12-22T11:02:24-0800 DONE decode1 gen=256 dec=11.725692090654258 pp=85.29829893622235 finish=length acc=36/173 cached=0 coherent=True
+2026-12-22T11:02:24-0800 GEN decode2 n=256 prompt=172
+2026-12-22T11:02:47-0800 DONE decode2 gen=256 dec=12.24370716496004 pp=82.7559661277906 finish=length acc=8/104 cached=0 coherent=True
+2026-12-22T11:02:47-0800 GEN decode3 n=256 prompt=172
+2026-12-22T11:03:10-0800 DONE decode3 gen=256 dec=12.096526501315969 pp=84.58323088271453 finish=length acc=12/108 cached=0 coherent=True
+2026-12-22T11:03:10-0800 GEN decode4 n=256 prompt=169
+2026-12-22T11:03:30-0800 DONE decode4 gen=256 dec=14.537690097334378 pp=82.47925817471938 finish=length acc=3/15 cached=0 coherent=True
+2026-12-22T11:03:30-0800 GEN sample n=256 prompt=171
+2026-12-22T11:03:52-0800 DONE sample gen=256 dec=12.660168439584785 pp=83.64312267657992 finish=length acc=5/82 cached=0 coherent=True
+2026-12-22T11:03:52-0800 WROTE /home/dino/engines/strata-glimmer-pr/runs/abba-B2/result.json median=12.24370716496004 err=None
+2026-12-22T11:03:52-08:00 ARM A2
+2026-12-22T11:03:59-0800 READY gpus=1 draft=0 load_s=5.1 rss=2990.0
+2026-12-22T11:03:59-0800 GEN warmup n=32 prompt=158
+2026-12-22T11:04:05-0800 DONE warmup gen=32 dec=8.79120879120879 pp=76.76983625674166 finish=length acc=3/36 cached=0 coherent=True
+2026-12-22T11:04:05-0800 GEN decode0 n=256 prompt=172
+2026-12-22T11:04:27-0800 DONE decode0 gen=256 dec=12.891919385216593 pp=84.69151607661628 finish=length acc=3/74 cached=0 coherent=True
+2026-12-22T11:04:27-0800 GEN decode1 n=256 prompt=174
+2026-12-22T11:04:51-0800 DONE decode1 gen=256 dec=11.616246409626964 pp=85.09389671361502 finish=length acc=36/173 cached=0 coherent=True
+2026-12-22T11:04:51-0800 GEN decode2 n=256 prompt=172
+2026-12-22T11:05:14-0800 DONE decode2 gen=256 dec=12.308461586541467 pp=83.3777691599205 finish=length acc=8/104 cached=0 coherent=True
+2026-12-22T11:05:14-0800 GEN decode3 n=256 prompt=172
+2026-12-22T11:05:37-0800 DONE decode3 gen=256 dec=12.08385059451601 pp=82.50587614524872 finish=length acc=12/108 cached=0 coherent=True
+2026-12-22T11:05:38-0800 GEN decode4 n=256 prompt=169
+2026-12-22T11:05:57-0800 DONE decode4 gen=256 dec=14.533150912011989 pp=82.70529509640794 finish=length acc=3/15 cached=0 coherent=True
+2026-12-22T11:05:57-0800 GEN sample n=256 prompt=171
+2026-12-22T11:06:19-0800 DONE sample gen=256 dec=12.719232871267453 pp=83.52464221169346 finish=length acc=5/82 cached=0 coherent=True
+2026-12-22T11:06:20-0800 WROTE /home/dino/engines/strata-glimmer-pr/runs/abba-A2/result.json median=12.308461586541467 err=None
+2026-12-22T11:06:20-08:00 ABBA_DONE
+2026-12-22T11:06:29-08:00 ABBA_RESTORE 8041={"status":"ok"} 8040={"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"} play_down_s=601
+2026-12-22T11:08:37-08:00 EXP_START plan1.txt
+2026-12-22T11:08:55-08:00 EXP p1-base rc=0 prompt=172 generated=128 pp_s=2.1146 decode_s=8.4996 tok_s=14.94 wall_s=10.6142
+2026-12-22T11:09:13-08:00 EXP p1-base-suffix rc=0 prompt=172 generated=128 pp_s=2.1128 decode_s=10.4683 tok_s=12.13 wall_s=12.5811
+2026-12-22T11:09:29-08:00 EXP p1-prof rc=0 prompt=172 generated=128 pp_s=2.1217 decode_s=8.7630 tok_s=14.49 wall_s=10.8848
+2026-12-22T11:09:46-08:00 EXP p1-norepack rc=0 prompt=172 generated=128 pp_s=2.1517 decode_s=8.5284 tok_s=14.89 wall_s=10.6801
+2026-12-22T11:10:02-08:00 EXP p1-norepack-prof rc=0 prompt=172 generated=128 pp_s=2.1483 decode_s=8.7751 tok_s=14.47 wall_s=10.9234
+2026-12-22T11:10:18-08:00 EXP p1-nodp4a rc=0 prompt=172 generated=128 pp_s=2.1140 decode_s=8.5380 tok_s=14.87 wall_s=10.6519
+2026-12-22T11:10:34-08:00 EXP p1-ctx4k rc=0 prompt=172 generated=128 pp_s=2.0995 decode_s=8.5418 tok_s=14.87 wall_s=10.6414
+2026-12-22T11:10:50-08:00 EXP p1-ctx4k-prof rc=0 prompt=172 generated=128 pp_s=2.1035 decode_s=8.8268 tok_s=14.39 wall_s=10.9303
+2026-12-22T11:10:58-08:00 EXP_RESTORE plan1.txt 8041={"status":"ok"} 8040={"status": "ok", "max_context": 131072, "model": "qwen4-35b- sha=a981ab20644b play_down_s=142
+2026-12-22T11:17:44-08:00 EXP_START plan2.txt
+2026-12-22T11:18:02-08:00 EXP p2-base rc=0 prompt=172 generated=128 pp_s=2.1128 decode_s=8.5312 tok_s=14.89 wall_s=10.6440
+2026-12-22T11:18:18-08:00 EXP p2-reg32 rc=0 prompt=172 generated=128 pp_s=2.1073 decode_s=8.6065 tok_s=14.76 wall_s=10.7138
+2026-12-22T11:18:34-08:00 EXP p2-reg32-prof rc=0 prompt=172 generated=128 pp_s=2.1170 decode_s=8.8701 tok_s=14.32 wall_s=10.9871
+2026-12-22T11:18:50-08:00 EXP p2-reg48 rc=0 prompt=172 generated=128 pp_s=2.1165 decode_s=8.5591 tok_s=14.84 wall_s=10.6756
+2026-12-22T11:19:06-08:00 EXP p2-reg48-prof rc=0 prompt=172 generated=128 pp_s=2.1104 decode_s=8.8015 tok_s=14.43 wall_s=10.9118
+2026-12-22T11:19:22-08:00 EXP p2-reg64 rc=0 prompt=172 generated=128 pp_s=2.1084 decode_s=8.5900 tok_s=14.78 wall_s=10.6984
+2026-12-22T11:19:38-08:00 EXP p2-reg64-prof rc=0 prompt=172 generated=128 pp_s=2.1112 decode_s=8.8303 tok_s=14.38 wall_s=10.9414
+2026-12-22T11:19:54-08:00 EXP p2-base2 rc=0 prompt=172 generated=128 pp_s=2.1112 decode_s=8.5271 tok_s=14.89 wall_s=10.6383
+2026-12-22T11:20:02-08:00 EXP_RESTORE plan2.txt 8041={"status":"ok"} 8040={"status": "ok", "max_context": 131072, "model": "qwen4-35b- sha=a981ab20644b play_down_s=138
+2026-12-22T11:20:22-08:00 EXP_START plan3.txt
+2026-12-22T11:20:45-08:00 EXP p3-clk rc=0 prompt=172 generated=192 pp_s=2.1019 decode_s=12.8066 tok_s=14.91 wall_s=14.9085
+2026-12-22T11:20:52-08:00 EXP_RESTORE plan3.txt 8041={"status":"ok"} 8040={"status": "ok", "max_context": 131072, "model": "qwen4-35b- sha=a981ab20644b play_down_s=31
+2026-12-22T11:23:36-08:00 EXP_START plan4.txt
+2026-12-22T11:24:05-08:00 EXP p4-d0-suf rc=0 prompt=172 generated=256 pp_s=2.1127 decode_s=19.9493 tok_s=12.78 wall_s=22.0620
+2026-12-22T11:24:35-08:00 EXP p4-d1-suf rc=0 prompt=174 generated=256 pp_s=2.1106 decode_s=21.9355 tok_s=11.62 wall_s=24.0461
+2026-12-22T11:25:03-08:00 EXP p4-d2-suf rc=0 prompt=172 generated=256 pp_s=2.1100 decode_s=20.7721 tok_s=12.28 wall_s=22.8821
+2026-12-22T11:25:31-08:00 EXP p4-d3-suf rc=0 prompt=172 generated=256 pp_s=2.1200 decode_s=21.0675 tok_s=12.10 wall_s=23.1874
+2026-12-22T11:25:56-08:00 EXP p4-d4-suf rc=0 prompt=169 generated=256 pp_s=2.1090 decode_s=17.5825 tok_s=14.50 wall_s=19.6915
+2026-12-22T11:26:19-08:00 EXP p4-copy-suf rc=0 prompt=249 generated=256 pp_s=2.7030 decode_s=15.5913 tok_s=16.36 wall_s=18.2943
+2026-12-22T11:26:44-08:00 EXP p4-copy-nosuf rc=0 prompt=249 generated=256 pp_s=2.7051 decode_s=17.2840 tok_s=14.75 wall_s=19.9891
+2026-12-22T11:26:49-08:00 EXP_RESTORE plan4.txt 8041={"status":"ok"} 8040={"status": "ok", "max_context": 131072, "model": "qwen4-35b- sha=a981ab20644b play_down_s=193
+2026-12-22T11:31:17-08:00 EXP_START plan5.txt
+2026-12-22T11:31:44-08:00 EXP p5-d0-nosuf rc=0 prompt=172 generated=256 pp_s=2.1144 decode_s=17.2118 tok_s=14.82 wall_s=19.3262
+2026-12-22T11:32:12-08:00 EXP p5-d0-probe0 rc=0 prompt=172 generated=256 pp_s=2.1137 decode_s=20.5605 tok_s=12.40 wall_s=22.6742
+2026-12-22T11:32:37-08:00 EXP p5-d0-probe2 rc=0 prompt=172 generated=256 pp_s=2.1262 decode_s=17.8692 tok_s=14.27 wall_s=19.9954
+2026-12-22T11:33:02-08:00 EXP p5-d0-probe4 rc=0 prompt=172 generated=256 pp_s=2.1252 decode_s=17.6815 tok_s=14.42 wall_s=19.8068
+2026-12-22T11:33:26-08:00 EXP p5-d1-nosuf rc=0 prompt=174 generated=256 pp_s=2.1147 decode_s=17.2208 tok_s=14.81 wall_s=19.3355
