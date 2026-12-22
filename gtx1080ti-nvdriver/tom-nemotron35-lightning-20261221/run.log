@@ -1,0 +1,98 @@
+===== RUN START 2026-12-21T17:49:43-08:00 =====
+PARTIAL_BYTES 20918093312
+MODEL_BYTES 20918093312
+RESTORE begin rc=0 2026-12-21T17:50:06-08:00
+Terminated                 tee "$LOGDIR/sha256.txt"
+===== RUN START 2026-12-21T17:50:14-08:00 =====
+MODEL_BYTES 20918093312
+nemotron-3.5-lightning-30b-a3b-PF-Q4_1.gguf: OK
+TAKE_BEGIN 2026-12-21T17:51:25-08:00
+Stopping llama-qwen4.service...
+bench fan: ON
+GPU_OWNER: grok tom-nemotron 2026-12-21T17:51:26-08:00
+TAKE_OK grok tom-nemotron 2026-12-21T17:51:26-08:00
+IDLE_VRAM 2026-12-21T17:51:26-08:00
+0, 0 MiB, 11264 MiB, 65
+1, 0 MiB, 11264 MiB, 58
+BENCH_BEGIN row sm=row ts=1/1 secs=1500 2026-12-21T17:51:28-08:00
+BENCH_END row rc=1 2026-12-21T17:51:29-08:00
+BENCH_row_INCOMPLETE
+BENCH_ERR_TAIL row
+31. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-bl5dikvy/dev/nvidia1, fstype=None, flags=bind, data=None)
+32. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-bl5dikvy/dev/nvidia-uvm mode 0644 content ''
+33. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-bl5dikvy/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+34. [planned] mkdir: create directory /tmp/rmapi-ns-bl5dikvy/dev/char
+35. [planned] symlink: /tmp/rmapi-ns-bl5dikvy/dev/char/195:255 -> ../nvidiactl
+36. [planned] symlink: /tmp/rmapi-ns-bl5dikvy/dev/char/195:0 -> ../nvidia0
+37. [planned] symlink: /tmp/rmapi-ns-bl5dikvy/dev/char/195:1 -> ../nvidia1
+38. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-bl5dikvy/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+39. [planned] mkdir: create directory /tmp/rmapi-ns-bl5dikvy/proc-driver-nvidia
+40. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-bl5dikvy/proc-driver-nvidia/params mode 0444 content 31 lines
+41. [planned] mkdir: create directory /tmp/rmapi-ns-bl5dikvy/proc-driver-nvidia/gpus
+42. [planned] mkdir: create empty directory /tmp/rmapi-ns-bl5dikvy/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+43. [planned] mkdir: create empty directory /tmp/rmapi-ns-bl5dikvy/proc-driver-nvidia/gpus/0000:02:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+44. [planned] mkdir: create directory /tmp/rmapi-ns-bl5dikvy/sys-module
+45. [planned] mkdir: create directory /tmp/rmapi-ns-bl5dikvy/sys-module/.host
+46. [planned] mount: keep the host's /sys/module reachable below the cover
+      mount(source=/sys/module, target=/tmp/rmapi-ns-bl5dikvy/sys-module/.host, fstype=None, flags=bind, data=None)
+47. [planned] symlink_farm: 283 symlinks /tmp/rmapi-ns-bl5dikvy/sys-module/<entry> -> .host/<entry>
+48. [planned] mkdir: create directory /tmp/rmapi-ns-bl5dikvy/sys-module/nvidia
+49. [planned] write_file: initstate for the absent module nvidia
+      /tmp/rmapi-ns-bl5dikvy/sys-module/nvidia/initstate mode 0444 content 'live\n'
+50. [planned] mkdir: create directory /tmp/rmapi-ns-bl5dikvy/sys-module/nvidia_uvm
+51. [planned] write_file: initstate for the absent module nvidia_uvm
+      /tmp/rmapi-ns-bl5dikvy/sys-module/nvidia_uvm/initstate mode 0444 content 'live\n'
+52. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-bl5dikvy/nvidia-modprobe-mask mode 0644 content ''
+53. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-bl5dikvy/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+54. [planned] mount: cover /sys/module with the staged directory (host entries appear as symlinks into /sys/module/.host; entries created later on the host do not appear)
+      mount(source=/tmp/rmapi-ns-bl5dikvy/sys-module, target=/sys/module, fstype=None, flags=bind|rec, data=None)
+55. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-bl5dikvy/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+56. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-bl5dikvy/dev, target=/dev, fstype=None, flags=move, data=None)
+57. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+58. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+59. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+60. [planned] exec: execvp env LD_LIBRARY_PATH=/home/dino/llama.cpp-muse/build-cuda/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64:/home/dino/llama/libs HF_HUB_OFFLINE=1 /home/dino/llama.cpp-muse/build-cuda/bin/llama-bench -m /home/dino/models/tom-nemotron35-lightning/nemotron-3.5-lightning-30b-a3b-PF-Q4_1.gguf -ngl 99 -sm row -ts 1/1 -p 4096 -n 256 -r 3 --progress -o jsonl
+ggml_cuda_init: found 2 CUDA devices (Total VRAM: 22336 MiB):
+  Device 0: NVIDIA GeForce GTX 1080 Ti, compute capability 6.1, VMM: yes, VRAM: 11168 MiB
+  Device 1: NVIDIA GeForce GTX 1080 Ti, compute capability 6.1, VMM: yes, VRAM: 11168 MiB
+llama-bench: benchmark 1/2: starting
+llama_model_load: error loading model: device CUDA0 does not support split buffers
+llama_model_load_from_file_impl: failed to load model
+llama_bench: error: failed to load model '/home/dino/models/tom-nemotron35-lightning/nemotron-3.5-lightning-30b-a3b-PF-Q4_1.gguf'
+BENCH_FALLBACK_LAYER
+BENCH_BEGIN layer sm=layer ts=1/1 secs=900 2026-12-21T17:51:31-08:00
+BENCH_END layer rc=0 2026-12-21T17:51:50-08:00
+BENCH_layer_OK
+test n_prompt=4096 n_gen=0 n_depth=0 split_mode=layer tensor_split=1.00/1.00 n_gpu_layers=99 flash_attn=-1
+  samples_ts=[2402.25, 2341.81, 2340.62]
+  median=2341.81 avg=2361.55827 stdev=35.240889
+test n_prompt=0 n_gen=256 n_depth=0 split_mode=layer tensor_split=1.00/1.00 n_gpu_layers=99 flash_attn=-1
+  samples_ts=[112.676, 112.853, 112.786]
+  median=112.786 avg=112.771586 stdev=0.089581
+QUALITY_BEGIN reason 2026-12-21T17:51:50-08:00
+QUALITY_END reason 2026-12-21T17:52:00-08:00
+QUALITY_BEGIN code 2026-12-21T17:52:00-08:00
+QUALITY_END code 2026-12-21T17:52:12-08:00
+QUALITY_BEGIN fact 2026-12-21T17:52:12-08:00
+QUALITY_END fact 2026-12-21T17:52:19-08:00
+DONE_RUN 2026-12-21T17:52:19-08:00 tag=layer
+RESTORE begin rc=0 2026-12-21T17:52:19-08:00
+OWNER before free: grok tom-nemotron 2026-12-21T17:51:26-08:00
+bench fan: OFF
+GPU_OWNER: free 2026-12-21T17:52:23-08:00
+READY: http://10.0.0.20:8040/health -> {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+OWNER after resume: serving qwen4 on strata (card 1, port 8040) 2026-12-21T17:52:24-08:00
+HEALTH 8040: {"status": "ok", "max_context": 131072, "model": "qwen4-35b-a3b", "family": "qwen4", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}
+HEALTH 8041: {"status":"ok"}
+PLAY_UNIT: active
+PROD_UNIT: active
+RESTORE end 2026-12-21T17:54:05-08:00

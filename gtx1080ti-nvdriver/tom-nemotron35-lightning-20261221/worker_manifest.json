@@ -1,0 +1,60 @@
+{
+  "schema": "pascal_factory.vertex_adapt_manifest.v2",
+  "slug": "nemotron-3.5-lightning-30b-a3b",
+  "upstream_repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+  "mode": "adapt_model",
+  "target_quants": [
+    "Q4_1",
+    "Q8_0"
+  ],
+  "quant_policy": "",
+  "z420_execution_engine": "IN_VRAM_LE_44P5_GIB",
+  "exported_ggufs": [
+    "nemotron-3.5-lightning-30b-a3b-PF-Q4_1.gguf",
+    "nemotron-3.5-lightning-30b-a3b-PF-Q8_0.gguf"
+  ],
+  "dequant": {
+    "status": "gguf_source"
+  },
+  "memory_plan": {
+    "strategy": "1x_gpu_sharded_qlora_4bit",
+    "accel_count": 1,
+    "total_vram_gb": 0.0,
+    "needs_multi_gpu_sharding": true,
+    "load_in_4bit": true,
+    "gradient_checkpointing": true,
+    "optim": "paged_adamw_8bit",
+    "device_map": "auto",
+    "max_memory": {
+      "0": "10GiB",
+      "cpu": "64GiB"
+    },
+    "note": "BF16 weights (63.2 GB) >= 75% of 1-GPU 0 GB VRAM envelope; using device_map='auto' + NF4 4-bit QLoRA + gradient checkpointing."
+  },
+  "cloud_hardware": {
+    "cpu_model": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "cpu_extensions": [
+      "AVX2"
+    ],
+    "cpu_isa_tag": "avx2",
+    "cmake_cpu_flags": [
+      "-DGGML_AVX2=ON",
+      "-DGGML_FMA=ON",
+      "-DGGML_F16C=ON",
+      "-DGGML_BMI2=ON"
+    ],
+    "cuda_arches": "none",
+    "gpu_instruction_sets": [],
+    "cache_tag": "v6_smcpu_avx2",
+    "accuracy_fp64_merge": true,
+    "disallow_tf32": true,
+    "ollama_llamacpp_compatible_gguf": true
+  },
+  "ollama_llamacpp_compatible": true,
+  "accuracy_fp64_merge": true,
+  "disallow_tf32": true,
+  "gcs_final_uri": "gs://pf-blitz-7d05c3a0-stage/nemotron-3.5-lightning-30b-a3b/final",
+  "zero_write_token_cloud_safe": true,
+  "auto_publish": false,
+  "completed_utc": "2026-12-21T05:35:00Z"
+}
