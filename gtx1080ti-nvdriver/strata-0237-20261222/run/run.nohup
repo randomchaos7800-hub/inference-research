@@ -1,0 +1,54 @@
+Stopping llama-qwen4.service...
+bench fan: ON
+GPU_OWNER: grok strata237 2026-12-21T22:05:28-08:00
+2026-12-21T22:05:28-0800 DEADLINE_MARGIN 1797923847 now 1797919528
+2026-12-21T22:05:29-0800 TOKENIZER_RELOAD_OK 22:05:29
+2026-12-21T22:05:29-0800 CONFIG_START one-mtp
+2026-12-21T22:05:40-0800 READY one-mtp load_s=11.0 info=INFO logit_bias=1 context=131072 kv=int8 kv_resident=16384 expert_slots=2809 experts=10240 expert_cache_mib=4774 expert_slots_primary=2809 expert_cache_primary_mib=4774 spec=4 mtp_max=2 lookup=3 vram_free_mib=730 cvec=0 arena_mib=17408 pool_workers=7 pcie_frac=0.10 spec_min_p=0.00 conversation_cache_mib=8192 conversation_cache_slots=4 conversation_cache_min_free_mib=2560 conversation_cache_min_tokens=0 tail_role_token=-1 vram_elastic=0 token_mask=2 prefill_cap=8192 prefill_stages=1 stream_all_min=3072 prefill_pipe=0 engine=0.1.89
+2026-12-21T22:05:40-0800 SMI one-mtp 0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 0 MiB, 11264 MiB, 56, 0 % | 1, NVIDIA GeForce GTX 1080 Ti, 00000000:02:00.0, 10496 MiB, 11264 MiB, 59, 12 %
+2026-12-21T22:05:45-0800 DECODE_ONE one-mtp i=1 tg=71.961 drafts=112/148 coherent=True
+2026-12-21T22:05:49-0800 DECODE_ONE one-mtp i=2 tg=76.888 drafts=114/146 coherent=True
+2026-12-21T22:05:53-0800 DECODE_ONE one-mtp i=3 tg=69.703 drafts=97/158 coherent=True
+2026-12-21T22:05:57-0800 DECODE_ONE one-mtp i=4 tg=73.487 drafts=110/149 coherent=True
+2026-12-21T22:06:01-0800 DECODE_ONE one-mtp i=5 tg=71.399 drafts=105/152 coherent=True
+2026-12-21T22:06:01-0800 DECODE_DONE one-mtp n=5 median_tg=71.961 accept=0.7145 coherent=5/5
+2026-12-21T22:06:01-0800 PREFILL_START one-mtp p4k tokens=4096
+2026-12-21T22:06:06-0800 PREFILL_DONE one-mtp p4k pp=898.99 tg=46.608 read=4096 reused=0 needle=True coherent=False drafts=4/5
+2026-12-21T22:06:06-0800 PREFILL_START one-mtp p16k tokens=16384
+2026-12-21T22:06:23-0800 PREFILL_DONE one-mtp p16k pp=974.51 tg=53.349 read=16384 reused=0 needle=True coherent=False drafts=4/5
+2026-12-21T22:06:23-0800 PREFILL_START one-mtp p32k tokens=32768
+2026-12-21T22:06:58-0800 PREFILL_DONE one-mtp p32k pp=959.13 tg=57.435 read=32768 reused=0 needle=True coherent=False drafts=4/5
+2026-12-21T22:06:58-0800 WROTE one-mtp exit=0 error=None
+2026-12-21T22:06:58-0800 CONFIG_START one-nomtp
+2026-12-21T22:07:09-0800 READY one-nomtp load_s=10.4 info=INFO logit_bias=1 context=131072 kv=int8 kv_resident=16384 expert_slots=3963 experts=10240 expert_cache_mib=6736 expert_slots_primary=3963 expert_cache_primary_mib=6736 spec=4 mtp_max=2 lookup=3 vram_free_mib=732 cvec=0 arena_mib=17408 pool_workers=7 pcie_frac=0.10 spec_min_p=0.00 conversation_cache_mib=8192 conversation_cache_slots=4 conversation_cache_min_free_mib=2560 conversation_cache_min_tokens=0 tail_role_token=-1 vram_elastic=0 token_mask=2 prefill_cap=8192 prefill_stages=1 stream_all_min=3072 prefill_pipe=0 engine=0.1.89
+2026-12-21T22:07:09-0800 SMI one-nomtp 0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 0 MiB, 11264 MiB, 44, 0 % | 1, NVIDIA GeForce GTX 1080 Ti, 00000000:02:00.0, 10496 MiB, 11264 MiB, 60, 50 %
+2026-12-21T22:07:17-0800 DECODE_ONE one-nomtp i=1 tg=40.408 drafts=7/27 coherent=True
+2026-12-21T22:07:23-0800 DECODE_ONE one-nomtp i=2 tg=55.191 drafts=6/21 coherent=True
+2026-12-21T22:07:28-0800 DECODE_ONE one-nomtp i=3 tg=55.578 drafts=2/16 coherent=True
+2026-12-21T22:07:33-0800 DECODE_ONE one-nomtp i=4 tg=56.913 drafts=12/15 coherent=True
+2026-12-21T22:07:38-0800 DECODE_ONE one-nomtp i=5 tg=55.428 drafts=7/10 coherent=True
+2026-12-21T22:07:38-0800 DECODE_DONE one-nomtp n=5 median_tg=55.428 accept=0.382 coherent=5/5
+2026-12-21T22:07:38-0800 PREFILL_START one-nomtp p4k tokens=4096
+2026-12-21T22:07:43-0800 PREFILL_DONE one-nomtp p4k pp=892.43 tg=26.087 read=4096 reused=0 needle=True coherent=False drafts=2/4
+2026-12-21T22:07:43-0800 PREFILL_START one-nomtp p16k tokens=16384
+2026-12-21T22:08:00-0800 PREFILL_DONE one-nomtp p16k pp=979.67 tg=53.667 read=16384 reused=0 needle=True coherent=False drafts=2/4
+2026-12-21T22:08:00-0800 PREFILL_START one-nomtp p32k tokens=32768
+2026-12-21T22:08:34-0800 PREFILL_DONE one-nomtp p32k pp=966.25 tg=63.069 read=32768 reused=0 needle=True coherent=False drafts=3/4
+2026-12-21T22:08:35-0800 WROTE one-nomtp exit=0 error=None
+2026-12-21T22:08:35-0800 CONFIG_START two-split-mtp
+2026-12-21T22:08:47-0800 READY two-split-mtp load_s=12.7 info=INFO logit_bias=1 context=131072 kv=int8 kv_resident=0 expert_slots=7547 experts=10240 expert_cache_mib=12752 expert_slots_primary=4616 expert_cache_primary_mib=7501 spec=4 mtp_max=2 lookup=3 vram_free_mib=730 cvec=0 arena_mib=17408 pool_workers=7 pcie_frac=0.10 spec_min_p=0.00 conversation_cache_mib=8192 conversation_cache_slots=4 conversation_cache_min_free_mib=2560 conversation_cache_min_tokens=0 tail_role_token=-1 vram_elastic=0 token_mask=2 prefill_cap=8192 prefill_stages=2 stream_all_min=3072 prefill_pipe=0 engine=0.1.89
+2026-12-21T22:08:47-0800 SMI two-split-mtp 0, NVIDIA GeForce GTX 1080 Ti, 00000000:01:00.0, 10438 MiB, 11264 MiB, 48, 25 % | 1, NVIDIA GeForce GTX 1080 Ti, 00000000:02:00.0, 10342 MiB, 11264 MiB, 59, 0 %
+2026-12-21T22:08:52-0800 DECODE_ONE two-split-mtp i=1 tg=82.299 drafts=109/153 coherent=True
+2026-12-21T22:08:55-0800 DECODE_ONE two-split-mtp i=2 tg=82.877 drafts=106/152 coherent=True
+2026-12-21T22:08:59-0800 DECODE_ONE two-split-mtp i=3 tg=78.475 drafts=98/159 coherent=True
+2026-12-21T22:09:02-0800 DECODE_ONE two-split-mtp i=4 tg=85.296 drafts=111/150 coherent=True
+2026-12-21T22:09:06-0800 DECODE_ONE two-split-mtp i=5 tg=82.267 drafts=105/152 coherent=True
+2026-12-21T22:09:06-0800 DECODE_DONE two-split-mtp n=5 median_tg=82.299 accept=0.6906 coherent=5/5
+2026-12-21T22:09:06-0800 PREFILL_START two-split-mtp p4k tokens=4096
+2026-12-21T22:09:10-0800 PREFILL_DONE two-split-mtp p4k pp=866.86 tg=82.721 read=4096 reused=0 needle=True coherent=False drafts=4/5
+2026-12-21T22:09:10-0800 PREFILL_START two-split-mtp p16k tokens=16384
+2026-12-21T22:09:24-0800 PREFILL_DONE two-split-mtp p16k pp=1179.45 tg=83.333 read=16384 reused=0 needle=True coherent=False drafts=4/5
+2026-12-21T22:09:24-0800 PREFILL_START two-split-mtp p32k tokens=32768
+2026-12-21T22:09:48-0800 PREFILL_DONE two-split-mtp p32k pp=1387.46 tg=82.949 read=32768 reused=0 needle=True coherent=False drafts=4/5
+2026-12-21T22:09:49-0800 WROTE two-split-mtp exit=0 error=None
+2026-12-21T22:09:49-0800 SUMMARY {"tags": ["one-mtp", "one-nomtp", "two-split-mtp"], "decode_median": {"one-mtp": 71.961, "one-nomtp": 55.428, "two-split-mtp": 82.299}, "coherent": {"one-mtp": "5/5", "one-nomtp": "5/5", "two-split-mtp": "5/5"}, "errors": {}, "temp_max_mC": 66000}
