@@ -137,3 +137,44 @@ Prefill was checked and left alone: `gemmbench.cu` times the two cuBLAS calls a 
 DFlash-2 was 3x slower this morning for the same reason the lookahead hurts: a 16-wide verify costs 9.7 single steps and a round yields about 2.7 tokens.
 
 Against the RTX 2080 Ti's 28 tok/s in the release table: same T=1 kernels, 4352 cores against 3584, and Turing's per-core integer rate is roughly 1.5 times Pascal's. 14.9 x 1.21 x 1.5 is 27. With the lookahead out of the way the 1080 Ti is about where these kernels should put it. That last step is an estimate, not a measurement.
+
+## Follow-up, same day: sm_61 kernel work, rerun independently
+
+The kernel changes are by Neon (Gemini), working from the profile above. Its notes and patches are in `pascal-perf/neon/`. Everything below is my own rerun, not Neon's numbers.
+
+Branches on randomchaos7800-hub/Strata, all on upstream main `dcdffb052`:
+- `glimmer-sm61-iq2-t1` (T): faster IQ2_S and IQ2_XS single-token GEMV on sm_61. 2 files, +185 -7.
+- `glimmer-sm61-wide-verify-v2` (W): T plus a shared-memory wide verify for T = 2 to 16. 6 files, +590 -8 on top of T.
+- `pascal-combined` (K): W plus the suffix probe.
+- `glimmer-ut-pascal-actbuf`: one assertion in `glimmer_unit_tests.cu`.
+
+Why wide verify was slow, from Neon's notes: the 3-column GEMV has every warp read each activation column from global memory with a 22.5 KiB stride, which does not fit GP102's 24 KiB L1. The new kernel stages the activations in shared memory, decodes each weight block once and dots it against up to 8 columns.
+
+Four arms, one GTX 1080 Ti, greedy, 256 tokens, ctx 32768, defaults, order A T W K K W T A (`exp/plan13.txt`, `p13-*`). A = main. Decode tok/s, both repeats:
+
+| prompt | A main | T | W | K |
+| --- | --- | --- | --- | --- |
+| d0 prose | 12.88 12.81 | 15.76 15.70 | 18.27 18.20 | 19.09 19.09 |
+| d1 prose | 11.61 11.62 | 13.71 13.72 | 18.90 18.90 | 20.96 20.91 |
+| d2 prose | 12.28 12.25 | 14.88 14.84 | 18.06 18.07 | 19.11 19.11 |
+| d3 prose | 12.07 12.10 | 14.63 14.51 | 18.22 18.22 | 19.31 19.28 |
+| d4 prose | 14.48 14.50 | 18.50 18.34 | 19.07 19.10 | 19.19 19.20 |
+| copy (code edit) | 16.28 16.43 | 17.51 17.78 | 36.01 36.13 | 37.45 37.45 |
+| c1 (list to JSON) | 9.71 9.68 | 10.54 10.56 | 20.55 20.56 | 24.48 24.44 |
+| c2 (repeat paragraph) | 18.31 18.27 | 19.93 20.10 | 37.97 38.03 | 37.41 37.20 |
+
+Geometric mean over A: T +16.7 percent, W +68.7, K +78.7. K over W +5.9. **The token ids are identical in all four arms on all eight prompts**, and between repeats.
+
+`--suffix 0` (one token per step), d0 and c1: A 14.8, T 19.0 to 19.1, W 19.0 to 19.1, same tokens. Cold 4,096-token prefill: 89.8 to 90.0 tok/s in every arm. The 64 tokens after that prompt: A 11.3 and 11.6, T 12.9 and 13.1, W 20.4 and 20.4, K 19.5 and 19.6, same tokens.
+
+Still true in every arm, main included: with the lookahead on, the tokens are not the same as with `--suffix 0` on prose (first difference at token 49 on d0, 68 on c1). A wide verify is not bit-identical to a single step. The four arms agree with each other because they share that behaviour. Neon is looking at where the two paths part.
+
+An earlier rerun of Neon's first, unsplit patch is `plan11.txt` (`p11-*`): default geomean +67 percent, `--suffix 0` +28.7 percent with identical tokens, but with the lookahead on its tokens differed from main on 6 of 8 prompts. The split v2 above does not have that difference. DFlash-2 on that build, d0: `--draft-k 15` 3.56 on main and 11.70 patched, `--draft-k 8` 6.25 and 14.19, `--draft-k 4` 8.38 and 18.96. No drafter (18.05) is as fast as the best of those, and the drafter forces the KV cache to q8_0 on one card.
+
+Unit tests on the card (`p13-ut-*`, `p14-*`): with `GLIMMER_SM61_DP4A=0`, T passes 16, W and K pass 17 (Neon's new parity tests included). In default mode all of them, and main, stop at the old assertion at `glimmer_unit_tests.cu:2158`. The branch `glimmer-ut-pascal-actbuf` allows the Pascal DP4A path there, and with it main's suite passes all 15 in default mode and with the switch off (`p14-utfix-*`; `p14-utmain-default` is main failing in the same window).
+
+Other architectures: `cubincmp.py` compares extracted cubins kernel by kernel. For Neon's first patch, built for sm_70 to sm_90, 12 existing `k_r4_dp4a_gemv` kernels per architecture changed and some kernels were renamed. So that patch was not a no-op off Pascal. The same check on the split branches is pending.
+
+### The before/after video run
+
+`pascal-perf/video/`. Same prompt, greedy, 500 tokens, engine in `--serve` mode, one warmup first. A = main for sm_61: 11.40 tok/s. K = `pascal-combined` `9b6cb3f7d`: 19.19 tok/s. The 500 token ids are identical (`before.json`, `after.json`). The casts are the raw terminal recordings.
