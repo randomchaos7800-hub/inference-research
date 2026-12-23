@@ -97,7 +97,7 @@ Card 0 needs a bench reboot first. Then, in this order ([harness/sequence.sh](ha
 2. Drafter off: median of 5 x 256 greedy tokens on five short prompts, the 12-16 prompt (389 tokens, 200 out), cold prefill at 4,096 and 16,384 tokens with a needle to recall.
 3. Drafter on (`--dspark auto`, the planner's default): the same, plus the same five prompts with `spec=0` on that load.
 4. Both decode sets once more in reverse order, so cache warm-up does not favour one arm.
-5. Two cards, production stopped for under 15 minutes ([harness/twocard.sh](harness/twocard.sh)).
+5. Two cards, production stopped for under 15 minutes ([harness/run2.sh](harness/run2.sh), [harness/twocard.sh](harness/twocard.sh)).
 
 ## Files
 - [build/](build/): `cuobjdump` listing of the shipped binary, its `BUILD.json` and component manifest, our two build scripts.
