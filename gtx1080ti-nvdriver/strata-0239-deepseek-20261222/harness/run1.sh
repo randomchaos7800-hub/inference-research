@@ -8,4 +8,4 @@ if [[ $KIND == shipped ]]; then BIN=$B/pkg-dsv41/strata-dsv41; LIB=$B/pkg-dsv41;
 A="--model $M --max-context 131072 --eos 1 --engram $G/DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf"
 if [[ $DS == on ]]; then A="$A --dspark-gguf $G/dspark-DeepSeek-V4.1-Flash-1214-MXFP4.gguf --dspark auto"; else A="$A --dspark off"; fi
 A="$A --mmproj $G/mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf --vision-mode cpu"
-exec $B/pkg-control/python/bin/python3 $B/harness/bench.py --bin $BIN --libdir $LIB --gpus 1 --out $B/runs/$NAME --model $M --steps "$STEPS" -- $A "$@"
+exec $B/pkg-control/python/bin/python3 $B/harness/bench.py --bin $BIN --libdir $LIB --env "${DSV41_ENV:-}" --gpus 1 --out $B/runs/$NAME --model $M --steps "$STEPS" -- $A "$@"

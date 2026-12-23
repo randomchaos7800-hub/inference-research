@@ -1,0 +1,29 @@
+eu-stack of strata-dsv41 (pid 3678) at 22:23 PT, 3 minutes into the first request, engine alone on a freshly rebooted card 0.
+Main thread (the only running thread; 184 s user CPU at that point):
+#0  0x00007fd46aa60921
+#1  0x00007fd46a81f6c3
+#2  0x00007fd46a85e1bb
+#3  0x00007fd46b59e0d7
+#4  0x00007fd46b59e525
+#5  0x00007fd46a82be24
+#6  0x00007fd46b59c749
+#7  0x00007fd46a8fbcd8
+#8  0x00007fd46a8c04a8
+#9  0x00007fd46a8c08b5
+#10 0x00007fd46a93f5ef
+#11 0x00007fd46a92b0a0 cuLibraryGetModule            (libcuda.so 580.178.04; frames 0-11 are inside it)
+#12 0x00007fd4aa23b31a
+#13 0x00007fd4aa23bab8
+#14 0x00007fd4aa23bb46
+#15 0x00007fd4aa23ea69
+#16 0x00007fd4aa213e31
+#17 0x00007fd4aa27a02b cudaLaunchKernel               (libcudart.so.12, from the package)
+#18 0x0000563377e2f196 strata::ds4::embed(unsigned short const*, int, float*, int, int, CUstream_st*)
+#19 0x0000563377ddbfab strata::ds4::Model::Impl::forward_serial(long, int, std::string&)
+#20 0x0000563377e06774 strata::ds4::Model::Impl::forward(int const*, int, int, std::string&, int)
+#21 0x0000563377d2b5b0 strata::ds4::Model::feed_mark(int const*, int, int, int, std::string&)
+#22 0x0000563377cfd456 (anonymous namespace)::serve(...)
+#23 0x0000563377d03b35 (anonymous namespace)::serve(...)
+#24 0x0000563377cd7682 main
+Other threads: libcuda poll threads in poll(), EgReader::loop and the CPU-lane workers in pthread_cond_wait.
+hwmon at the same time: gpu_util_pct 99, mem_util_pct 0, 125 W. No disk reads by the process.
