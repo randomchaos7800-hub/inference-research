@@ -1,0 +1,17 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-umhbn412
+
+exl3: CUDA0 decodes with v1.1.8's kernels
+exl3: CUDA0 gives a block 49152 bytes of shared memory, the several-activation kernels need 59392 - a verify window's tokens run one at a time there
+ds4: tensor parallel 2 -> 1: the experts' 256-value blocks split n_ff 2304 no other way (each GPU its own layers)
+ds4: the one-GPU decode path (in-place pulls, windows streamed, landings): off (v1.1.27's path: DS4_STREAM=0, nothing streams)
+ds4: tight-VRAM profile: PASCAL_11G_C1 (c1_only=1, chunk_cap=4096, ring=128 MB, ix_mb=16, recent=4, cache_inf=16/2T, dspark_hot=4, suffix=1)
+ds4: vision tower (32 blocks) on CPU: 0 MiB (0 VRAM), up to 9189 patches, 0.7 s
+ds4: experts per word: 5 (faster mode; full quality: --experts 6)
+ds4: the experts VRAM leaves over (~94.1 GB) are read in place from the model's files (--mmap-experts off copies them into RAM) (39.5 GB of RAM free to keep them: the most-routed 0.0 GB read ahead; prompts in chunks of 4096)
+ds4: RAM store: 38.9 GB of RAM free after the GPU's weights: store sized 26.9 GB, not 30.1
+ds4: RAM store: up to 2620 slots of 10.3 MB (26.9 GB), policy 0, 8 reader threads, unbuffered reads
+ds4: prompt path: the chunked pass from 96 tokens, windows of 16 below
+ds4: CUDA0 layers [0, 39] + head: weights 5.86 GB, experts 3.93 GB (458 of 15360 in VRAM), caches 0.12 GB, 562 MiB free
+ds4: 14902 routed experts on the CPU lane (95.2 GB, in place in the model's files), 6 threads
+maya ds4 serve: GEN <max_new> [keys] <ids>; GENI <max_new> [keys] <pictures> <ids>; STOP, QUIT
