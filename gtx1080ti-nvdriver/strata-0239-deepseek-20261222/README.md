@@ -1,6 +1,6 @@
 # DeepSeek-V4.1-Flash-1214 on Strata v0.2.39, GTX 1080 Ti: loads, then hangs on the first request (2026-12-22)
 
-**Status: no tok/s number. The shipped engine loads on a GTX 1080 Ti and then hangs on the first request.** Two attempts, the second with nothing else on a freshly rebooted card. Both times the engine reached READY, took a short prompt and never returned a token. The main thread sits inside `cudaLaunchKernel` on the first kernel of the forward pass. Killing the engine leaves the card unusable until the bench is rebooted. We have not yet found out why, and we have not yet run our own sm_61 build of the same tag on the model. Details under [What failed](#what-failed), what we try next under [Next](#next).
+**Status: no tok/s number. The shipped engine loads on a GTX 1080 Ti and then hangs on the first request.** Three attempts: the shipped binary twice (the second time with nothing else on a freshly rebooted card) and our own sm_61 build of the same tag once. Each time the engine reached READY in about 7 s, took a short prompt and never returned a token. The process waits inside libcuda for the GPU, in the first kernel launch (shipped binary) or in the first layer's event wait (our build). Killing the engine leaves the card unusable until the bench is rebooted. We have not found out why. Details under [What failed](#what-failed), what we try next under [Next](#next).
 
 **Question:** Strata v0.2.39 says DeepSeek-V4.1-Flash-1214 runs out of the box on NVIDIA Pascal, "GTX 1080 Ti ... via the CUDA 12 package". Does it, and how fast, on our two 2017 GTX 1080 Ti cards? Our last number for this model was 9.34 tok/s on 12-16 ([../dspark-mre-20261216/](../dspark-mre-20261216/)).
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | The shipped CUDA 12 DeepSeek engine has Pascal (sm_61) code | **Yes.** 9 sm_61 cubins, the same count as every other architecture in the file | [build/cuobjdump-shipped.txt](build/cuobjdump-shipped.txt), [build/BUILD.json](build/BUILD.json) |
 | It starts on a GTX 1080 Ti on nvdriver | **Yes, it loads.** READY in 7.3 s. It picks its own Pascal profile (`PASCAL_11G_C1`) | [logs/smoke0-engine.log](logs/smoke0-engine.log) |
-| It generates text on a GTX 1080 Ti on nvdriver | **No.** Hangs on the first request, 2 of 2 attempts, stuck in the first kernel launch | [logs/s1-alone-stack.txt](logs/s1-alone-stack.txt), [logs/s1-alone-result.json](logs/s1-alone-result.json) |
+| It generates text on a GTX 1080 Ti on nvdriver | **No.** Hangs on the first request, 3 of 3 (shipped binary twice, our sm_61 build once) | [logs/s1-alone-stack.txt](logs/s1-alone-stack.txt), [logs/f1-src61-stack.txt](logs/f1-src61-stack.txt) |
 | The engine's GPU unit test passes on the card (tag built from source for sm_61) | **Yes**, all checks, including the "Q5_K + Pascal FP32" one | [logs/ds4_q10_cuda_test.txt](logs/ds4_q10_cuda_test.txt) |
 | The tag builds from source for sm_61 | **Yes**, CUDA 12.9, g++ 14.4, no patch | [build/build-sm61.sh](build/build-sm61.sh) |
 | v0.2.39 can download the model by itself | **No, fixed in v0.2.40.** Its catalog asked Hugging Face for file names that are not there (HTTP 404) | below |
@@ -69,7 +69,7 @@ Times are Pacific, 2026-12-22. Milestones: [harness/milestones.log](harness/mile
 2. **20:26:21.** Our harness then started a second, tiny CUDA program on the same card to read free VRAM (`cudaMemGetInfo`). With 562 MiB free on the card, that program never returned. It sat at 100 percent of a CPU core. The card was idle and cooling during this minute (61 C down to 55 C, [logs/smoke0-mon.jsonl](logs/smoke0-mon.jsonl)).
 3. **About 20:27:20.** The harness gave up on the probe after 60 s but did not kill it, and sent the engine its first request: an 11-token prompt, 32 tokens to generate.
 4. **No token came back.** For the next 3.5 minutes the engine's main thread spun on the CPU, the card reported 99 percent utilisation at 123 W with 0 percent memory activity (a busy 1080 Ti here draws about 250 W), and the process read nothing from disk. The CPU expert threads were idle. So the engine was waiting on the GPU in the first layers.
-5. **20:30.** We killed the probe. Nothing changed. **20:31.** We stopped the engine. Card 1 kept serving through all of this; production was only down for the two reboots (about 10 minutes for the first).
+5. **20:30.** We killed the probe. Nothing changed. **20:31.** We stopped the engine. Card 1 kept serving through all of this; production was only down for the reboots (about 10 minutes for the first, about 6 for the second).
 6. **After that card 0 is wedged.** Every new CUDA program on it fails with "CUDA-capable device(s) is/are busy or unavailable" (error 46), utilisation reads a stuck 99 percent, and the driver logs `bringup note 53430001 dead0002` on each attempt ([logs/dmesg-wedge-excerpt.txt](logs/dmesg-wedge-excerpt.txt)). A second start of the engine at 20:34 failed the same way ([logs/smoke1-engine.log](logs/smoke1-engine.log)). There is no Xid line. Card 1 and production were not affected.
 
 ### Second attempt, engine alone (22:20)
@@ -81,12 +81,22 @@ The first attempt could not tell a Strata problem from our probe, so after the b
 9. **22:23.** Stack of the running process ([logs/s1-alone-stack.txt](logs/s1-alone-stack.txt)): the main thread is in `strata::ds4::embed` -> `cudaLaunchKernel` -> libcuda (`cuLibraryGetModule` and below). `embed` is the first kernel the forward pass launches. It never gets past the launch call.
 10. **22:25.** The harness gave up and stopped the engine. Card 0 was wedged again in the same way (error 46, `dead0002`). The bench was rebooted a second time at 22:30.
 
-**What this shows.** On this box the shipped v0.2.39 CUDA 12 DeepSeek engine does not generate. It hangs at its first kernel launch with the model loaded, on its own, twice out of two.
+
+### Third attempt, our sm_61 build of the tag (22:36)
+
+After the second reboot, same flags, the binary from [build/build-sm61.sh](build/build-sm61.sh), alone on the card.
+
+11. READY after about 7 s with the same load lines, 562 MiB free ([logs/f1-src61-engine.log](logs/f1-src61-engine.log)).
+12. The same request. **No token in 300 s.** Same 99 percent utilisation, 0 percent memory activity, 125 W, no disk reads.
+13. Stack ([logs/f1-src61-stack.txt](logs/f1-src61-stack.txt)): this build gets past the embedding kernel. The main thread waits in `Model::Impl::layer` -> `cudaEventSynchronize`, three samples in a row. The libcuda frames under it are the same wait loop as in the shipped binary's stack.
+14. 22:42 stopped by the harness. Card 0 wedged a third time.
+
+**What this shows.** On this box the v0.2.39 DeepSeek engine does not generate, shipped or built from source for sm_61. The model loads, the first forward pass starts, and the GPU never finishes its first piece of work. Three out of three. So the single-architecture build is not a fix here, unlike the Muse-Glimmer case this morning.
 
 **What it does not show.**
-- Whether the cause is Strata, the driver stack here, or the two together. This bench runs nvdriver, an open-source kernel driver, under NVIDIA's 580.178.04 libcuda. We have no run on NVIDIA's own driver. The hang is inside libcuda, at the point where CUDA loads a kernel module on first use, and the engine had left 562 MiB of VRAM free at that point. A small second CUDA program hung on the same card in the first attempt, before any request. So "first-use module load with almost no VRAM left, on this driver" is our leading guess. It is a guess.
+- Whether the cause is Strata, the driver stack here, or the two together. This bench runs nvdriver, an open-source kernel driver, under NVIDIA's 580.178.04 libcuda. We have no run on NVIDIA's own driver. Both stacks end in the same libcuda wait loop, with 562 MiB of VRAM left free. A small second CUDA program also hung on the same card in the first attempt, before any request. "Something this engine does with the card nearly full, on this driver" is as far as the evidence goes.
 - Whether a GTX 1080 Ti on NVIDIA's driver has the problem.
-- Whether our sm_61-only build of the tag (a 35 MB binary against the shipped 268 MB) behaves differently. Not run yet.
+- Which part of the first forward pass stalls the card. The engine's unit test and Strata's other engines (Qwen4, Muse-Glimmer, the v0.2.13 DeepSeek engine) all run on this driver.
 
 **Our mistakes, for the record.**
 - The VRAM probe. A second CUDA context on a card with 562 MiB free was a bad idea, and the harness left it running when it timed out. Removed ([harness/bench.py](harness/bench.py) no longer calls it; the health probe in [harness/window.sh](harness/window.sh) runs only while the card is empty).
@@ -97,7 +107,7 @@ The first attempt could not tell a Strata problem from our probe, so after the b
 | | Model build | Hardware | Decode, no drafter | Decode, DSpark | Prompt reading |
 |---|---|---|---:|---:|---:|
 | Ours, 12-16, Strata v0.2.13 engine, our sm_61 build | IQ2_XXS pruned to 192 experts a layer, 72 GB | 2x GTX 1080 Ti, 64 GB RAM | 9.34 tok/s | 7.00 tok/s | 42 tok/s at 389 tokens |
-| **Ours, tonight, Strata v0.2.39 shipped engine** | IQ1_S, 1.50 bpw, full 384 experts, 96.7 GiB | 1x GTX 1080 Ti, about 39 GB RAM free | **hangs on the first request** | not reached | not reached |
+| **Ours, tonight, Strata v0.2.39 shipped engine** | IQ1_S, 1.50 bpw, full 384 experts, 96.7 GiB | 1x GTX 1080 Ti, about 39 GB RAM free | **hangs on the first request (source build too)** | not reached | not reached |
 | Strata v0.2.39 notes | 1.25 bpw (not public) | RTX 3060 12 GB | 24 to 32 tok/s | 31 tok/s | 236 / 310 tok/s at 4K / 8K |
 | Strata v0.2.39 notes | 1.25 bpw (not public) | Tesla V100 32 GB | 20 to 23 tok/s | 19 to 29 tok/s | 433 / 633 / 845 tok/s |
 | Strata v0.2.39 notes, old 1017 engine | | RTX 3060 12 GB | 4.1 tok/s | 4.2 to 4.8 tok/s | 201 / 273 tok/s at 4K / 8K |
@@ -106,17 +116,18 @@ The published rows are copied from the v0.2.39 release notes; we did not check t
 
 ## Next
 
-Every failed try costs a bench reboot, so one change at a time, cheapest first. All on card 0 with the same one short request ([harness/run1.sh](harness/run1.sh)):
-1. Our sm_61-only source build of the tag, same flags ([harness/sequence-src61.sh](harness/sequence-src61.sh)).
-2. Shipped binary with `--reserve-mib 1024`, so the engine leaves more VRAM free.
-3. Shipped binary with `CUDA_MODULE_LOADING=EAGER`, so CUDA loads its kernels before the engine fills the card.
+Every failed try wedges the card and costs a bench reboot, which also takes our production model down for some minutes. So no more tries tonight. In order, when we pick it up:
+1. Shipped binary with `--reserve-mib 1024` or more, so the engine leaves real VRAM headroom.
+2. The Tesla P40 (24 GB, same GP102 chip, same driver) arrives tomorrow. If the same engine generates there, the 1080 Ti problem is about the nearly full card. If it hangs there too, it is Pascal on this driver.
+3. `CUDA_MODULE_LOADING=EAGER`, and the engine's zero-copy and RAM-store switches one at a time.
+4. A report to Strata with these logs, and to nvdriver if it points there.
 
-If one of them generates, the full list runs on it: median of 5 x 256 greedy tokens, the 12-16 prompt, prefill at 4,096 and 16,384 tokens, drafter on and off, then two cards with production stopped for under 15 minutes ([harness/sequence.sh](harness/sequence.sh), [harness/run2.sh](harness/run2.sh)). Whatever the answer, it goes to Strata as an issue with these logs.
+If one of them generates, the full list is scripted: median of 5 x 256 greedy tokens, the 12-16 prompt, prefill at 4,096 and 16,384 tokens, drafter on and off, then two cards ([harness/sequence.sh](harness/sequence.sh), [harness/run2.sh](harness/run2.sh)).
 
 ## Files
 - [build/](build/): `cuobjdump` listing of the shipped binary, its `BUILD.json` and component manifest, our two build scripts.
 - [harness/](harness/): prompt builder, the serve-mode driver, the card 0 window script (holds our second Qwen4 on card 0 off for the window, never touches card 1), the two-card script, the run order, the milestone log.
-- [logs/](logs/): engine logs and results of the attempts (`smoke0` first, `smoke1` on the wedged card, `s1-alone` after the reboot), the stack of the hung process, the temperature and memory trace, the unit test outputs, the driver log excerpt.
+- [logs/](logs/): engine logs and results of the attempts (`smoke0` first, `smoke1` on the wedged card, `s1-alone` after the first reboot, `f1-src61` our source build after the second), the stacks of the hung processes, the temperature and memory trace, the unit test outputs, the driver log excerpt.
 - [model/](model/): download scripts and logs (both passes), the sha256 check.
 
 Paths are the bench's own (`/home/dino/...`). The LAN address in health-check lines is replaced with `<lan-ip>`. Launcher step lines are stripped from the logs. The model files are not included; get them from the ISTA-DASLab repo.

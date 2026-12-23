@@ -1,0 +1,25 @@
+eu-stack of our sm_61 source build of v0.2.39 (strata-dsv41, sha256 4000be38...), about 2 minutes into the first request, alone on card 0 after the second reboot. Three samples 3 s apart showed the same frames; the process read 0 bytes from disk in between.
+PID 2548 - process
+TID 2548:
+#0  0x00007f8ca74053b0
+#1  0x00007f8ca7f9e200
+#2  0x00007f8ca722be24
+#3  0x00007f8ca7281942
+#4  0x00007f8ca7363c7c
+#5  0x00007f8ca7351130 cuEventSynchronize
+#6  0x00007f8ce62132d2
+#7  0x00007f8ce6255a38 cudaEventSynchronize
+#8  0x00000000004d9ea7 strata::ds4::Model::Impl::layer(strata::ds4::(anonymous namespace)::Layer&, int, long, int, strata::ds4::(anonymous namespace)::WinPlan const&, std::__cxx11::basic_string<char, 
+#9  0x00000000004e519a strata::ds4::Model::Impl::forward_serial(long, int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)
+#10 0x000000000051f233 strata::ds4::Model::Impl::forward(int const*, int, int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&, int)
+#11 0x0000000000465d02 strata::ds4::Model::feed_mark(int const*, int, int, int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&)
+#12 0x000000000042ca4a (anonymous namespace)::serve(strata::ds4::Model&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool, float, std::__cxx11::basic_string
+#13 0x000000000043ff60 (anonymous namespace)::serve(strata::ds4::Model&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, bool, float, std::__cxx11::basic_string
+#14 0x0000000000412d2f main
+#15 0x00007f8cace2b53e __libc_start_call_main
+#16 0x00007f8cace2b66b __libc_start_main@@GLIBC_2.34
+#17 0x0000000000421045 _start
+TID 2549:
+#0  0x00007f8cacea79d2 __syscall_cancel_arch
+#1  0x00007f8cace9ab98 __internal_syscall_cancel
+#2  0x00007f8cace9abf1 __syscall_cancel
