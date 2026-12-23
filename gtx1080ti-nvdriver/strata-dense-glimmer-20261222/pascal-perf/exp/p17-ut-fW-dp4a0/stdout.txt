@@ -1,0 +1,21 @@
+[glimmer_unit_tests] GPU: NVIDIA GeForce GTX 1080 Ti (sm_61)
+[PASS] test_image_placeholder_policy
+[PASS] test_vision_cuda_parity (bf16_gemm_tiled + attn_heads_kernel max_err=7.45e-08)
+[PASS] test_dp4a_t16_and_pp_parity
+[PASS] test_sm61_iq2_t1_parity (sm_61 GPU K=1024/1280/2048 odd-N + exhaustive 5-grid sign check)
+[PASS] test_sm61_wide_verify_parity (10 qtypes K=1280/6656 nc=4/8 T=2..16 + all 6 R4 modes NR4=523)
+[PASS] test_kv_flash_fp32_prefill_causal_isolation
+[PASS] test_swa_causal_leak_and_wraparound
+[PASS] test_prefix_eviction_and_loader
+[PASS] test_selector_and_topk16_edges
+[PASS] test_verify_parity_with_and_without_drafts
+[SKIP] tc16 kernel subtests require sm_80+ (got sm_61)
+[PASS] test_kernel_cpu_reference_parity
+[PASS] test_all24_quants_nan_sentinel
+[PASS] test_qad_kv_q4_1_and_nvfp4
+[PASS] test_host_selector_vs_gpu
+[PASS] test_suffix_peek_commit
+[PASS] test_cpu_ffn_and_shared_kv_pool
+[SKIP] test_ada_sm89_kernels (requires sm_89, got sm_61)
+[PASS] test_iq_repack_r4 (all 7 IQ* types 100% lossless + TC/DP4A/Fused-FFN/FP16/BF16)
+[glimmer_unit_tests] ALL TESTS PASSED

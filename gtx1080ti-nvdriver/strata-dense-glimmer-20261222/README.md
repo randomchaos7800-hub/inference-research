@@ -178,3 +178,55 @@ Other architectures: `cubincmp.py` compares extracted cubins kernel by kernel. F
 ### The before/after video run
 
 `pascal-perf/video/`. Same prompt, greedy, 500 tokens, engine in `--serve` mode, one warmup first. A = main for sm_61: 11.40 tok/s. K = `pascal-combined` `9b6cb3f7d`: 19.19 tok/s. The 500 token ids are identical (`before.json`, `after.json`). The casts are the raw terminal recordings.
+
+## Final stack, rerun independently (15:25 to 16:05, `exp/plan17.txt`, `p17-*`)
+
+Neon's reviewed patches (`neon/neon-A2.patch`, `neon-B2.patch`, `neon-C.patch`), committed on randomchaos7800-hub/Strata:
+- T = `glimmer-sm61-iq2-t1` `bbcc054dd` (IQ2_S / IQ2_XS single-token GEMV, 2 files, +219 -7)
+- W = `glimmer-sm61-wide-verify-v2` `3dac22c1d` (T + shared-memory wide verify, 6 files, +577 -4 on T)
+- C = `glimmer-sm61-lossless-verify` `d8625dbea` (W + wide verify bit-identical to single steps, 2 files, +109 -29 on W)
+- K = `pascal-combined-v2` `18959b9de` (C + the suffix probe)
+- A = upstream main `dcdffb052`
+
+One GTX 1080 Ti, greedy, 256 tokens, ctx 32768, defaults, order A T W C K K C W T A. Decode tok/s, both repeats:
+
+| prompt | A main | T | W | C | K |
+| --- | --- | --- | --- | --- | --- |
+| d0 prose | 12.78 12.77 | 15.53 15.49 | 17.87 17.88 | 17.85 17.85 | 18.74 18.73 |
+| d1 prose | 11.68 11.63 | 13.49 13.55 | 18.59 18.57 | 18.38 18.40 | 20.58 20.56 |
+| d2 prose | 12.25 12.18 | 14.61 14.66 | 17.73 17.72 | 18.13 18.15 | 18.71 18.72 |
+| d3 prose | 12.12 12.06 | 14.33 14.33 | 17.85 17.85 | 18.25 18.27 | 19.27 19.29 |
+| d4 prose | 14.48 14.49 | 18.05 18.06 | 18.70 18.67 | 18.51 18.52 | 18.88 18.88 |
+| copy (code edit) | 16.33 16.39 | 17.63 17.45 | 35.37 35.41 | 36.36 36.50 | 37.61 37.77 |
+| c1 (list to JSON) | 9.68 9.64 | 10.45 10.50 | 20.17 20.16 | 19.94 19.98 | 23.03 23.00 |
+| c2 (repeat paragraph) | 18.46 18.30 | 20.01 19.48 | 37.24 37.34 | 38.24 38.31 | 37.64 37.66 |
+
+Geometric mean over main: T +15.3 percent, W +65.6, C +67.0, K +76.2. Prose mean 12.64 on main, 19.24 on K.
+
+Tokens:
+- A, T and W give identical token ids on all eight prompts (default settings).
+- C and K give identical token ids to each other.
+- C differs from W on 6 of 8 prompts (first difference at token 40 to 177). That is the point of C: with C, the default output equals the same build's `--suffix 0` output on all eight prompts (0 differences in 2,014 tokens, also for K). On main it does not (first difference at token 24 to 208 on every prompt).
+- C's `--suffix 0` output is not main's `--suffix 0` output on 7 of 8 prompts. C stops using the R4-repacked copies on Pascal and changes the attention split layout, so the float sums are taken in a different order. Both are valid evaluations of the same model. So: T and W keep main's tokens exactly; C trades that for a lookahead that cannot change the answer.
+
+`--suffix 0` mean over the eight prompts: main 14.80, C 18.71, K 18.70. Cold 4,096-token prefill: A 90.20, T 90.03, W 90.16, C 88.93, K 89.08 tok/s (C costs about 1.3 percent of prefill, one run each). The 64 tokens after it: 11.57, 12.81, 19.84, 20.53, 19.78, same tokens in all arms. `--profile-ops` at T=1: 67.1 ms per token on main, 53.1 on C; IQ2_S 88.8 to 180.2 GB/s, IQ2_XS 120.7 to 151.7. Device memory 9.58 GiB on main, 8.34 GiB on C (no R4 shadow). DFlash-2 on K: `--draft-k 15` 10.75, `--draft-k 4` 17.34. Still no faster than no drafter.
+
+Unit tests on the card: T 16, W 17, C 18 passes with `GLIMMER_SM61_DP4A=0`. The full stack merged with the assertion fix (`pascal-combined-v2-utfix` `87c3a6e5b`) passes all 18 in the default mode too (`p17-ut-fU-default`).
+
+The before/after video was recorded from the earlier `pascal-combined` `9b6cb3f7d` (T + W + probe, without C), which is why its 500 tokens are identical to main's.
+
+## Upstream PR #10799 on the same card (16:05 to 16:18, `exp/plan18.txt`, `p18-*`)
+
+Niko1221/Strata#10799 head `a05172a538144e5bedb8a6f411796eb07ac24a7b`, built with `-DCMAKE_CUDA_ARCHITECTURES=61`, against main `dcdffb052` built the same way. It builds for sm_61 (its two Volta source files included) and runs.
+
+| check | main | #10799 |
+| --- | --- | --- |
+| `--ctx 4096 --max-tokens 1 --ids 200000 --no-tc16` | exit 0 (sm_61 build) | exit 0, no `glimmer_gemv_q8_1` failure |
+| 5 prose prompts, 256 tokens, greedy, defaults, A B B A | 12.90/12.84, 11.64/11.65, 12.28/12.28, 12.10/12.05, 14.50/14.51 | 12.88/12.81, 11.63/11.64, 12.26/12.25, 12.02/12.11, 14.52/14.50 |
+| median of the five | 12.28 | 12.25 |
+| code-copy prompt | 16.46 | 16.26 |
+| `--suffix 0`, d0 | 14.87 | 14.85 |
+| cold 4,096-token prefill | 90.16 | 90.08 |
+| 64 tokens after it | 11.49 | 11.51 |
+
+Token ids are identical to main on every run. On Pascal #10799 is neutral: same speed, same output. `glimmer_unit_tests` from its head: default mode stops at the same assertion as main (`glimmer_unit_tests.cu:2158`, 8 passes before it); with `GLIMMER_SM61_DP4A=0`, "ALL 19 SELECTED TESTS PASSED" (16 pass, 4 skip). The shipped-package qtype-42 failure is a missing sm_61 cubin and is not something #10799 changes: its CUDA 12 architecture list is still `70;75;80;86;89;90`.

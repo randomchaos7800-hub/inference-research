@@ -209,3 +209,97 @@ Built with `-DSTRATA_BUILD_TESTS=ON -DCMAKE_CUDA_ARCHITECTURES=61` and run in `e
     2. For `512 < N <= 1024` projections during `T >= 2` verify, 1-warp SMEM vs 4-warp `ksplit` `T=1` differs by FP32 reassociation.
     3. Multi-token attention (`T > 1`) and LayerNorm/RMSNorm kernels are shared with upstream and can themselves differ by 1 ULP from `T=1` on near-tied argmax logits (as seen in baseline `p4-d0-suf` vs `n1-base-w` at token #59, and in `n7-dflash-k8` `W=9` vs `k=4`/`k=15`).
   - **Observed parity on our card 0 runs:** 256/256 exact on `copy.ids`, 64/64 exact on `d0.ids` `T=1`, 64/64 exact prefix on `d0.ids` suffix vs `T=1` ground truth, 16/16 exact on `[BENCH_W] W=1..16`, 64/64 exact between `DFlash-2 DP4A=1` and `DP4A=0`, and 128/128 exact between `DFlash-2 k=4` and `k=15`.
+
+---
+
+## Patch C (`neon-C.patch` on top of A+B): Lossless Bit-Exact `T > 1` Speculative Verify Parity on `sm_61` (2026-12-22)
+
+### Root Cause Analysis (Per-Layer/Per-Op Probe `var/neon-probeC`, `GLIMMER_DIFF_PROBE=11`, `W=16` vs `16 x T=1` at `pos=183`)
+Comparing all 52 layers (`q`, `k`, `g`, `attn`, `wo`, `res` — >20M floats across 16 verify slots) + 16 argmax IDs between one `W=16` forward pass and 16 sequential `T=1` steps isolated **two exact root causes** (plus a `T=2..3` `qkvg` hygiene fix), both present on `main` as well as on A+B:
+
+1. **R4-repacked shadow matrices (`36/265 IQ* mats`, prioritizing `ffn_gate`, `ffn_up`, `ffn_down`, `wq`, `wgate`):**
+   - `repack_model_iq_headroom` already skipped `Gb10` and `Volta` (no INT8 Tensor Cores), but did not skip `Pascal` (`sm_61`).
+   - On `sm_61`, `T=1` fused paths (`glimmer_gemv_qkvg_q8_1`, `glimmer_gemv_ffn_swiglu_to_q8_1`, and `direct_q8_dn`) read raw GGUF weights, whereas `T >= 2`/`4` calls `project()` -> `r4::launch_r4_dp4a` on those 36 matrices (different lane mapping & FP32 accumulation order).
+   - Skipping R4 headroom repack on `GlimmerArchClass::Pascal` eliminates all R4 weight-path divergence, frees **1.23 GiB VRAM** (`9.58 GiB -> 8.34 GiB`), and is slightly **faster** because 2.1–2.5 bpw native `IQ*` via our SMEM kernel reads ~45% less DRAM than 4.5 bpw R4 tiles.
+2. **Attention split-KV `kRowTile = 2` (`k_gqa_attention_*_split_s1<2>`):**
+   - In `glimmer_kernels.cuh:1527-1533`, `max_end_p = pos0 + row0 + tile_r`, `min_p0 = max(0, pos0 + row0 + 1 - sw_win)`, and `chunk_sz = (n_pos_tile + num_splits - 1) / num_splits` depend on `tile_r`.
+   - At `T=1`, `tile_r = 1`; at `T > 1` with `kRowTile = 2`, paired rows `(row0, row0+1)` share `min_p0`, `max_end_p`, and `chunk_sz`, shifting KV split boundaries whenever `(pos + 1) % splits == 0` (every 8 tokens on SWA, every 32 on global) and shifting `min_p0` for odd rows past `sw_win`.
+   - Switching `run_solo_attention` on `sm_61` to `kRowTile = 1` (`dim3(cfg.n_kv, T, splits)` and `k_gqa_attention_*_split_s1<1, ...>` across all 6 `KvMode` formats) + matching `T=1` and `T>1` `splits` (`eff_t1_splits = kv_splits_t16`) makes every verify slot `t = 0..T-1` execute the bit-exact same KV split boundaries, online softmax, and `launch_gqa_split_reduce` as `T=1` at `pos0 + t`.
+3. **`glimmer_gemv_qkvg_q8_1` at `T = 2..3`:**
+   - Restricted to `T == 1` on `sm_61` (matching `can_fused_swiglu_gemv`), so `T = 2..3` Q/gate also use the bit-exact SMEM wide kernel.
+
+#### Probe Isolation Summary (`W=16` vs `16 x T=1`, `d0.ids` at `pos=183`, all 52 layers)
+| Probe Run | Toggles | Layer 0 First Diffs | All 52 Layers `total_float_diffs` | Argmax Diffs |
+|:---|:---|:---|---:|---:|
+| `pc4-base` | A+B default | `L00 g`: 31,760 (R4 `wgate`), `L00 attn`: 5,595 (`kRowTile=2`), `L00 res`: 65,175 (R4 `ffn`) | >1M | — |
+| `pc4-nor4` | `GLIMMER_DISABLE_IQ_REPACK=1` | `L00 g`: **0**; `L00 attn`: 5,595 (`kRowTile=2`) | >1M | — |
+| `pc4-rt1` | `GLIMMER_SM61_ATTN_RT1=1` | `L00 attn`: **0**; `L00 g`: 31,760 (R4 `wgate`) | >1M | — |
+| **`pc4-all`** | **All 3 fixes ON** | **NONE (0 diffs at L00..L51!)** | **`0`** | **`0/16`** |
+
+---
+
+### Patch C Deliverable (`~/engines/strata-glimmer-pr/neon-C.patch`, on top of `neon-A.patch` + `neon-B.patch`)
+- **Diffstat:** `2 files changed, 109 insertions(+), 29 deletions(-)` (**138 changed lines**, verified sequential `git apply --check` for `A -> B -> C` onto `src/`):
+  - `engine/src/glimmer/glimmer_engine.cu` (+56 / -29): skip R4 headroom repack on `GlimmerArchClass::Pascal`; `sm_61` `kRowTile=1` + matching `splits` in `run_solo_attention`; `T == 1` guard on `glimmer_gemv_qkvg_q8_1` on `sm_61`.
+  - `engine/src/glimmer/tests/glimmer_unit_tests.cu` (+53): `test_sm61_attention_rt1_parity` verifying `k_gqa_attention_fp16_split_s1<1, false>` + `launch_gqa_split_reduce` at `T = 2, 4, 5, 8, 16` across both global (`sw_win=0, splits=32`) and SWA (`sw_win=64, splits=8`) starting at split-boundary `pos0=94` is **bitwise equal (`std::memcmp == 0`)** to `T=1`.
+
+### Clean Binary Verification (`build-ut61-neon-C`, card 0 under `flock ~/engines/card0.flock`, `exp/plan_neon_C.txt`)
+- **Unit tests (`build-ut61-neon-C/glimmer_unit_tests`):**
+  - `nc-ut-dp4a0` (`GLIMMER_SM61_DP4A=0`): **`rc=0` — `[glimmer_unit_tests] ALL TESTS PASSED`** (including `test_sm61_iq2_t1_parity`, `test_sm61_wide_verify_parity`, and `test_sm61_attention_rt1_parity`).
+  - `nc-ut-default` (default): all 3 new `sm_61` tests ran and printed `[PASS]` **before** the pre-existing `main` line 2158 assertion.
+- **4-Prompt 256-Token Lossless Suffix Parity (same binary `build-ut61-neon-C/strata-glimmer`, `--temp 0 --ctx 32768`):**
+
+| Prompt | `--suffix 0` (`pp_s` / `tok_s`) | Default Suffix (`pp_s` / `tok_s`) | Token Parity (256 tok) | First Diff |
+|:---|---:|---:|:---:|:---|
+| `d0.ids` | 2.146 s / **19.21 tok/s** | 2.167 s / **18.30 tok/s** | **256/256 EXACT** | **None** |
+| `d1.ids` | 2.159 s / **19.16 tok/s** | 2.166 s / **18.77 tok/s** | **256/256 EXACT** | **None** |
+| `copy.ids` | 2.753 s / **19.05 tok/s** | 2.738 s / **36.94 tok/s** | **256/256 EXACT** | **None** |
+| `c1.ids` | 2.764 s / **18.98 tok/s** | 2.743 s / **20.21 tok/s** | **256/256 EXACT** | **None** |
+
+- **Bit-exactness update with A + B + C:** On `Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_XS.gguf` (where all 52 layers have `N > 1024` for the 10 SMEM-supported quant types and `N=512` `Q8_0` for `wkv`, and 0 layers trigger `triple_homo`), **every single op from embedding through all 52 layers to `lm_head` + `k_argmax_s2` is now bit-exact by construction between `W`-wide verify (`T = 2..16`) and `W` sequential `T = 1` steps** (verified 0 float diffs across >20M floats in `pc4-all` and 1024/1024 identical tokens across `d0`, `d1`, `copy`, `c1`). The only remaining caveat for arbitrary other GGUF models is `512 < N <= 1024 && K >= 1024` matrices (where `T=1` uses 4-warp `ksplit` vs 1-warp `smem_sm61`, bounded within `1e-4 + 1e-5*|r|`).
+
+---
+
+## Astra Follow-Up: `neon-A2.patch` + `neon-B2.patch` (Zero Off-`sm_61` Cubin Diffs) (2026-12-22)
+
+### 1. `neon-A2.patch` (replaces `neon-A.patch`, against `src/`)
+- **Diffstat:** `2 files changed, 219 insertions(+), 7 deletions(-)` (**226 changed lines**)
+- **Astra findings addressed:**
+  1. **UB pointer induction fixed (`q81_dot_iq2xs`, `q81_dot_iq2s`):** Replaced `row_p[r] += step_b` with a single unsigned integer byte offset `size_t off` (`const uint8_t* p = wr[r] + (ok ? off : 0u); ... off += step_b;`) so no out-of-range pointer is ever formed. **Bonus win:** dropped `IQ2_S` `T=1` from 68 -> **64 regs** (3 -> 4 CTAs/SM = 50% occupancy!), `ffn_swiglu_homo_q81<IQ2_XS>` from 66 -> **64 regs** (4 CTAs/SM), and `ffn_swiglu_homo_q81<IQ2_S>` from 76 -> **68 regs**, pushing `IQ2_S` GPU bandwidth from 185.8 -> **193.4 GB/s** (`6.930 ms/r`, **2.19x** over baseline 88.4 GB/s) and `total_accounted` down to **50.999 ms/r** (`nab2-d0-t1`).
+  2. **Partial superblock group + odd-N test:** `test_sm61_iq2_t1_parity` now tests `{1024, 1040}`, **`{1280, 1031}`** (5 superblocks -> partial final 4-SB group with inactive lanes alongside odd row tail), and `{2048, 1031}`.
+  3. **Exhaustive host-side sign-application check:** Verifies every byte of all 5 real grids (`iq2xxs_grid[256]`, `iq2xs_grid[512]`, `iq2s_grid[1024]`, `iq3xxs_grid[256]`, `iq3s_grid[512]`) is nonzero and that `(g ^ nm) + (nm & 0x01010101u)` equals bytewise `apply_sign_nib4` for all 16 sign nibbles (`0..15`). Runs on all architectures so any future codebook zero byte fails loudly.
+  4. **Explicit `sm_61` execution guard:** On non-`sm_61` GPUs, `test_sm61_iq2_t1_parity` prints `[SKIP]` after the host grid check rather than claiming the `sm_61` GPU path passed.
+- **Standalone build check:** `build-ut61-neon-A2` (`-DSTRATA_BUILD_TESTS=ON -DCMAKE_CUDA_ARCHITECTURES=61`) compiled `glimmer_unit_tests` (`rc=0`).
+
+### 2. Finalized `neon-B2.patch` (all 4 `ASTRA-B.md` code points, `< 600` changed lines, 0 off-`sm_61` cubin diffs)
+- **Diffstat (`neon-B2.patch`, on top of `neon-A2.patch`):** `6 files changed, 577 insertions(+), 4 deletions(-)` (**581 changed lines**, cleanly under the 600-line upstream cap):
+  - `engine/src/glimmer/glimmer_engine.cu` (+17 / -3)
+  - `engine/src/glimmer/glimmer_iq_repack.cuh` (+70 / -1)
+  - `engine/src/glimmer/glimmer_sm61_wide.cuh` (+345 / -0)
+  - `engine/src/glimmer/nc_kernels.cuh` (+5 / -0)
+  - `engine/src/glimmer/nc_kquant_kernels.cu` (+56 / -0)
+  - `engine/src/glimmer/tests/glimmer_unit_tests.cu` (+84 / -0)
+- **All 4 `ASTRA-B.md` / Fable code points addressed:**
+  1. **Runtime image guard (no silent empty-kernel success):** Added `sm61_wide_binary_loaded()` (`nc_kquant_kernels.cu`) and `sm61_r4_t8_loaded()` (`glimmer_iq_repack.cuh`), checking `cudaFuncGetAttributes(&attr, ...)` for `attr.binaryVersion == 61 && attr.sharedSizeBytes > 0` (cached per device). If the `sm_61` image is not loaded (e.g. `sm_60` SASS or `compute_60` PTX JIT on Pascal), both launchers reject and fall back cleanly to `glimmer_gemv_q8_1` / `MAX_T=4` R4 rather than returning success without writing `Y`.
+  2. **Scoped SwiGLU `T = 2..3` bypass:** Added `glimmer_sm61_wide_supports(int qtype, int K, int N)` (declared in `nc_kernels.cuh`, checking qtype in the 10 supported types, `K > 0`, `N > 512`, `(K & 255) == 0`, AND `sm61_wide_binary_loaded()`). `glimmer_engine.cu` now narrows `can_fused_swiglu_gemv` to `T == 1` ONLY when BOTH `wffn_gate` and `wffn_up` pass `glimmer_sm61_wide_supports`; unsupported pairs (e.g. `Q4_K`) keep fused SwiGLU at `T = 2..3`.
+  3. **Zero off-`sm_61` cubin diff in `glimmer_iq_repack.cuh`:** Placed the `sm_61` SMEM `MAX_T >= 4` fast path inside `#if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ == 610)` at the top of `k_r4_dp4a_gemv` (returning early) and kept the original non-`sm_61` `if (row >= n_out) return;` and `row_ptr` body 100% verbatim untouched (`#else if constexpr (MAX_T > 4) return; #endif`).
+  4. **Expanded parity tests (`test_sm61_wide_verify_parity`):**
+     - All 10 supported qtypes at non-aligned `K = 1280` (5 SBs) and production `K = 6656` (26 SBs), odd `N = 1031` (bitwise) and `N = 640` (`K = 1280`, ksplit tolerance).
+     - Both `max_nc = 4` (`T = 2, 3, 5, 9`) and `max_nc = 8` (`T = 2, 3, 4, 5, 8, 9, 15, 16`), plus negative `glimmer_sm61_wide_supports(12 /*Q4_K*/, ...)` assertion.
+     - R4 wide test at `KR4 = 1280`, `NR4 = 523` (not divisible by 8 -> exercises inactive-warp `__syncthreads()`), `max_t = 4, 8`, `T = 2, 3, 5, 9, 15, 16`, asserting `mode_mask == 0x3Fu` across all 6 distinct R4 modes (`0..5`, qtypes `{16, 18, 19, 21, 22, 29}`).
+- **Sequential patch stack verified (`git apply` onto fresh `src/`):**
+  - `neon-A2.patch` (`2 files, +219/-7` = 226 changed lines) -> `neon-B2.patch` (`6 files, +577/-4` = 581 changed lines) -> `neon-C.patch` (rebased onto `A2 + B2`, `2 files, +109/-29` = 138 changed lines) all apply cleanly with zero conflicts.
+- **Full 6-arch fat `cuda12` cubin compare (`python3 cubincmp.py cubins/base cubins/fat-neon-B2`, built via `tools/packaging/glimmer/build.py --backend cuda --variant cuda12` from clean `src/` + `A2` + `B2`):**
+  - `glimmer_engine.sm_{70,75,80,86,89,90}.cubin`: base 833, identical 826, same code under new name 7, **`changed 0, gone 0`**, new 6 (`k_r4_dp4a_gemv<0..5, 8>` empty stubs)
+  - `glimmer_vision_cuda.sm_{70..90}.cubin`: base 2, same code under new name 2, **`changed 0, gone 0`**, new 0
+  - `nc_kquant_kernels.sm_{70..90}.cubin`: base 1336, identical 1322, same code under new name 14, **`changed 0, gone 0`**, new 30 (`smem_sm61` empty stubs)
+  - **TOTAL across all 6 non-`sm_61` archs:** **`base kernels 13026, identical 12888, same code under a new name 138, changed 0, gone 0, only in new 216`**.
+  - Packaging checks (`out-fat-neon-B2/0.1.90-linux-x86_64-cuda-cuda12/strata-glimmer`, sha256 `fa23694b3be49d26a09f50bb32863e9d79575ab7695a63284c6aa1d663b2d49b`):
+    - `check_no_ggml.py`: `bytes CLEAN; nm CLEAN`
+    - `check_no_mmq.py`: `bytes CLEAN; nm CLEAN; cuobjdump (15449 device functions) CLEAN`
+- **Card 0 verification (`build-ut61-neon-B2`, 0 spills in `smem_sm61`/`r4_dp4a`, `exp/plan_neon_B2_final.txt`):**
+  - `nb2f-ut-dp4a0` (`GLIMMER_SM61_DP4A=0`): **`rc=0` — `[glimmer_unit_tests] ALL TESTS PASSED`**
+    - `[PASS] test_sm61_iq2_t1_parity (sm_61 GPU K=1024/1280/2048 odd-N + exhaustive 5-grid sign check)`
+    - `[PASS] test_sm61_wide_verify_parity (10 qtypes K=1280/6656 nc=4/8 T=2..16 + all 6 R4 modes NR4=523)`
+  - `nb2f-ut-default`: both new `sm_61` tests ran and printed `[PASS]` **before** the pre-existing `main` line 2158 assertion.
+  - `nb2f-copy-suf`: **`35.53 tok/s`** (`pp_s=2.6994s`, `decode_s=7.1772s`) vs `main` `p4-copy-suf` `16.36 tok/s`, **256/256 identical token IDs**.
