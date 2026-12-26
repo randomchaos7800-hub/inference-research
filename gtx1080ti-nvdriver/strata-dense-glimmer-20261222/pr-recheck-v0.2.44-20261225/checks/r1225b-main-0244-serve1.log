@@ -1,0 +1,22 @@
+464a7bde8c67caf98a65a971fa8bc9856720941c
+tools/check: 2026-12-25 21:56:17, python 3.13.18, scratch /tmp/strata-check-p3smfbcv
+... py-serve
+    py-serve failed
+
+step      status  passed  failed  skipped   time
+--------  ------  ------  ------  -------  -----
+py-serve  FAILED    1140       2       15  6m42s  shard 1/3: 96 of 287 test files
+
+FAILED in py-serve (2):
+  serve.test_monitor.Monitor::test_page_and_relative_assets_are_served
+  serve.test_web_history.HistoryInNode::test_messages_titles_branches_and_the_browser_store
+  log: /tmp/strata-check-p3smfbcv/py-serve.log
+
+SKIPPED, with the reason:
+  py-serve           7  job objects are Windows-only
+  py-serve           5  no pack tokenizer here
+  py-serve           1  mistral_common is not installed
+  py-serve           1  the schema check needs jsonschema
+  py-serve           1  set WEBTEST_MODULES (a folder with node_modules/puppeteer-core) to run the browser tests
+
+check: 0 passed, 1 failed, 0 not run (of 1 steps)

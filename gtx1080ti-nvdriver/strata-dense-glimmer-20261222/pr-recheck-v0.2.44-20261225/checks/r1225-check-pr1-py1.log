@@ -1,0 +1,39 @@
+6b07f081d865d0bb9737f137a53a3ae0088d21c2
+tools/check: 2026-12-25 20:20:53, python 3.13.18, scratch /tmp/strata-check-ovlsq7bs
+... py-tests
+    py-tests failed
+
+step      status  passed  failed  skipped    time
+--------  ------  ------  ------  -------  ------
+py-tests  FAILED    3210       9       31  31m16s  shard 1/2: 270 of 539 test files
+
+FAILED in py-tests (9):
+  tests.terminal.test_glimmer_family::test_shape_engine_and_serve_adapters
+  tests.terminal.test_intel_app_install.CardList::test_only_linux_and_windows_with_ling_and_only_when_the_engine_is_the_intel_one
+  tests.terminal.test_intel_app_install.WindowsIntel::test_the_windows_intel_routes_follow_each_familys_switch
+  tests.terminal.test_intel_download.CanDownload::test_the_families_and_packs_that_download
+  tests.terminal.test_launch_hy4_flash::test_dfly_selects_external_worker_and_budgets_its_weights
+  tests.terminal.test_ling32_gui.OnAMac::test_the_mac_paths_of_setup_go_to_the_ling_installer
+  tests.terminal.test_mac_pre26_metal_env.EngineReading::test_those_libraries_and_the_probe_are_compiled_at_the_known_sites_only
+  tests.terminal.test_no_debugger_children.EverySpawnSiteIsListed::test_no_process_is_started_that_nobody_has_looked_at
+  tests.terminal.test_unsloth_gpu_fit_0213.TheTerminalMenu::test_the_v100_screenshot
+  log: /tmp/strata-check-ovlsq7bs/py-tests.log
+
+SKIPPED, with the reason:
+  py-tests          13  ACLs are Windows only
+  py-tests           2  the published 0.2.14 files are only on the owner PC (C:\rc214\FINAL4\UPLOAD) or in STRATA_FINAL4_DIR
+  py-tests           2  SDDL aliases exist on Windows only
+  py-tests           2  the Windows installer runs only on Windows
+  py-tests           2  the real _wmi exists on Windows only
+  py-tests           1  no NVIDIA GPU here: setup stops at step 1
+  py-tests           1  Windows: a refused taskkill
+  py-tests           1  Windows: every way of ending it refused
+  py-tests           1  Windows token default DACL
+  py-tests           1  the Mac's preferences file
+  py-tests           1  ctypes calls of Windows
+  py-tests           1  no PowerShell
+  py-tests           1  set STRATA_TEST_OTHER_VOLUME to a folder on another volume (e.g. a subst or USB drive)
+  py-tests           1  real-time trickle: STRATA_SLOW_NET_TESTS=1
+  py-tests           1  Windows readers can temporarily block deletion
+
+check: 0 passed, 1 failed, 0 not run (of 1 steps)

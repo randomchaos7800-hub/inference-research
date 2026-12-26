@@ -1,0 +1,54 @@
+-- The CXX compiler identification is GNU 14.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-14 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The CUDA compiler identification is NVIDIA 12.9.86 with host compiler GNU 14.4.0
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /home/dino/cuda-12.9/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /home/dino/cuda-12.9/targets/x86_64-linux/include (found version "12.9.86")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (2.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/dino/engines/strata-glimmer-pr/build-m44-ut-ut
+[1/12] Building CUDA object CMakeFiles/glimmer_unit_tests.dir/tests/glimmer_unit_tests.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[2/12] Building CXX object CMakeFiles/glimmer_unit_tests.dir/glimmer_vision.cpp.o
+[3/12] Building CUDA object CMakeFiles/glimmer_unit_tests.dir/glimmer_vision_cuda.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[4/12] Building CUDA object CMakeFiles/glimmer_unit_tests.dir/nc_kquant_kernels.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[5/12] Building CUDA object CMakeFiles/glimmer_unit_tests.dir/glimmer_v70.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[6/12] Building CUDA object CMakeFiles/glimmer_unit_tests.dir/glimmer_tiles70.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+/home/dino/engines/strata-glimmer-pr/src-m44-ut/engine/src/glimmer/glimmer_tiles70.cu(45): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ8>::c" was declared but never referenced
+  template <> struct Fmt<kQ8> { static constexpr int hdr = 1, pl = 8, table = 0; static constexpr float c = 1.0f; };
+                                                                                                        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/dino/engines/strata-glimmer-pr/src-m44-ut/engine/src/glimmer/glimmer_tiles70.cu(42): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ2K>::c" was declared but never referenced
+  template <> struct Fmt<kQ2K> { static constexpr int hdr = 2, pl = 2, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-ut/engine/src/glimmer/glimmer_tiles70.cu(41): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ3K>::c" was declared but never referenced
+  template <> struct Fmt<kQ3K> { static constexpr int hdr = 1, pl = 3, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-ut/engine/src/glimmer/glimmer_tiles70.cu(208): warning #177-D: function "strata::glimmer::tiles70::<unnamed>::find_seg" was declared but never referenced
+                            bool find_seg(const Segs& sg, int nseg, int& tile, const uint8_t*& w, float*& y, int& n) {
+                                 ^
+
+[7/12] Building CXX object CMakeFiles/glimmer_unit_tests.dir/glimmer_cpu_ffn_base.cpp.o
+[8/12] Building CXX object CMakeFiles/glimmer_unit_tests.dir/glimmer_cpu_ffn_avx2.cpp.o
+[9/12] Building CXX object CMakeFiles/glimmer_unit_tests.dir/glimmer_cpu_ffn_avx512.cpp.o
+[10/12] Building CXX object CMakeFiles/glimmer_unit_tests.dir/glimmer_vision_avx2.cpp.o
+[11/12] Building CXX object CMakeFiles/glimmer_unit_tests.dir/glimmer_vision_avx512.cpp.o
+[12/12] Linking CXX executable glimmer_unit_tests

@@ -1,0 +1,48 @@
+464a7bde8c67caf98a65a971fa8bc9856720941c
+tools/check: 2026-12-25 20:20:54, python 3.13.18, scratch /tmp/strata-check-z0j6h5zt
+... py-tools
+    py-tools failed
+
+step      status  passed  failed  skipped    time
+--------  ------  ------  ------  -------  ------
+py-tools  FAILED    2995      16       35  16m31s
+
+FAILED in py-tools (16):
+  terminal.tools.test_qwen4_intake.RealSets::test_deepseek_is_case_c_with_its_blockers_named
+  terminal.tools.test_setup_feed_models.TerminalAndApp::test_without_a_list_and_with_ling_unreleased_the_table_is_without_it
+  terminal.tools.test_setup_feed_models.TerminalAndApp::test_without_a_list_the_table_is_the_same
+  terminal.tools.test_setup_model_pins.InstalledModelsNeedNoNetwork::test_the_runtime_has_no_model_host_in_it
+  terminal.tools.test_setup_qwen4.Table::test_the_cli_takes_the_family_and_the_flags
+  terminal.tools.test_strata_mcp.MacCatalog::test_the_model_list_ends_with_qwen4_when_it_is_released
+  terminal.tools.test_strata_mcp.MacCatalog::test_the_model_list_is_the_macs_sizes_with_unified_memory_verdicts
+  terminal.tools.test_strata_mcp.MacCatalog::test_the_model_list_is_without_ling_while_it_is_unreleased
+  terminal.tools.test_strata_tokenizer.PreTokenizerType::test_unknown_types_are_refused_with_the_name
+  terminal.tools.test_windows_intel_arch_0178.Qwen4RouteOnWindows::test_linux_routes_every_card_and_the_other_families_are_unchanged
+  tools.test_capability_table.CapabilityTable::test_pages_and_table_are_what_the_generator_writes
+  tools.test_check_links.LinkCheck::test_current_pages_have_no_broken_local_links
+  tools.test_check_msvc_env.MsvcEnvTests::test_cl_without_sdk_tools_invokes_vcvars_and_normalizes_keys
+  tools.test_release_grid.Pins::test_refresh_writes_only_when_upstream_agrees
+  tools.test_release_grid.Pins::test_the_committed_lock_is_what_the_product_tables_say
+  tools.test_settings_register.SettingsRegister::test_engine_reads_nothing_unregistered
+  log: /tmp/strata-check-z0j6h5zt/py-tools.log
+
+SKIPPED, with the reason:
+  py-tools           7  no tokenizer (set STRATA_TOKENIZER or STRATA_GGUF_PY)
+  py-tools           4  this gcc cannot build a static PIE
+  py-tools           4  STRATA_QWEN4_HF_DIR is not set
+  py-tools           3  the real tokenizer.json of the SQ-96 file is not on this machine (LING32_TOKENIZER_JSON)
+  py-tools           3  could not import 'torch': No module named 'torch'
+  py-tools           2  the vendored converter is not importable here
+  py-tools           2  STRATA_Q4_BRIDGE_TEST_EXE not set to a built test_q4_cache_bridge
+  py-tools           1  ('/home/dino/work/strata-glimmer-pascal/main-0244/terminal/tools/test_nvfp4_verify_gguf_ple.py', 21, 'torch and safetensors are not installe
+  py-tools           1  torch or safetensors is not installed here (the point of the change)
+  py-tools           1  the 0.1.40.2 HIP zip is not here
+  py-tools           1  set LING32_STRATA=<Ling-3.2-Air-SQ-96.strata> to check the embedded template and tokenizer
+  py-tools           1  set STRATA_LIVE_HF=1 to read real headers from Hugging Face
+  py-tools           1  the CPUID stub runs on Windows
+  py-tools           1  needs Windows cmd
+  py-tools           1  Windows process trees
+  py-tools           1  llama.cpp's ggml-vocab-qwen35.gguf test vectors are not here
+  py-tools           1  no PE file here
+
+check: 0 passed, 1 failed, 0 not run (of 1 steps)

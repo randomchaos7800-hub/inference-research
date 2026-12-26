@@ -1,0 +1,53 @@
+........sss.....s........................ [  4%]
+..................................................... [ 10%]
+........................................ [ 15%]
+....................................................................s... [ 23%]
+.................................................................................... [ 33%]
+....................................................................... [ 41%]
+...............................................ss.s....ssss............. [ 50%]
+............................................ [ 55%]
+................................................................ [ 62%]
+........................................................ [ 69%]
+................................................................. [ 76%]
+............s....ss................................................................. [ 86%]
+...................................................................................................................                                             [100%]
+=============================== warnings summary ===============================
+serve/test_serve_robustness.py::BlockedConsole::test_the_console_is_restored_and_drained
+  /home/dino/work/strata-glimmer-pascal/venv/lib64/python3.13/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-833 (spam)
+  
+  Traceback (most recent call last):
+    File "/usr/lib64/python3.13/threading.py", line 1044, in _bootstrap_inner
+      self.run()
+      ~~~~~~~~^^
+    File "/usr/lib64/python3.13/threading.py", line 995, in run
+      self._target(*self._args, **self._kwargs)
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/dino/work/strata-glimmer-pascal/pr1/terminal/serve/test_serve_robustness.py", line 255, in spam
+      w.write(f"[strata] progress line {i} " + "x" * 40 + "\n")
+      ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  BrokenPipeError: [Errno 32] Broken pipe
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+serve/test_serve_robustness.py::BlockedConsole::test_the_console_is_restored_and_drained
+  /home/dino/work/strata-glimmer-pascal/venv/lib64/python3.13/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored in: <_io.TextIOWrapper name=12 mode='w' encoding='utf-8'>
+  
+  BrokenPipeError: [Errno 32] Broken pipe
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "/home/dino/work/strata-glimmer-pascal/venv/lib64/python3.13/site-packages/_pytest/threadexception.py", line 74, in collect_thread_exception
+      del errors, meta, hook_error
+                  ^^^^
+  BrokenPipeError: [Errno 32] Broken pipe
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+846 passed, 15 skipped, 2 warnings, 5863 subtests passed in 241.89s (0:04:01)
+rc=0

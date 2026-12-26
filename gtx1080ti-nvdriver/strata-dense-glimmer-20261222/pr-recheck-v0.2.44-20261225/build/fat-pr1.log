@@ -1,0 +1,174 @@
++ cmake -G Ninja -S /home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer -B /home/dino/engines/strata-glimmer-pr/build-m44-pr1 -DCMAKE_BUILD_TYPE=Release -DCMAKE_BUILD_RPATH=$ORIGIN -DCMAKE_INSTALL_RPATH=$ORIGIN -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DCMAKE_SKIP_BUILD_RPATH=OFF -DGLIMMER_VERSION=0.1.96 -DSTRATA_BUILD_TESTS=OFF -DCMAKE_CUDA_ARCHITECTURES=61;70;75;80;86;89;90 -DCMAKE_CXX_COMPILER=/usr/bin/g++-14 -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-14 -DCMAKE_CUDA_COMPILER=/home/dino/cuda-12.9/bin/nvcc
+-- The CXX compiler identification is GNU 14.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/g++-14 - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The CUDA compiler identification is NVIDIA 12.9.86 with host compiler GNU 14.4.0
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /home/dino/cuda-12.9/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /home/dino/cuda-12.9/targets/x86_64-linux/include (found version "12.9.86")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (3.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/dino/engines/strata-glimmer-pr/build-m44-pr1
++ cmake --build /home/dino/engines/strata-glimmer-pr/build-m44-pr1 --target strata-glimmer -j 2
+[1/13] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_main.cpp.o
+[2/13] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_vision.cpp.o
+[3/13] Building CUDA object CMakeFiles/strata-glimmer.dir/glimmer_engine.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[4/13] Building CUDA object CMakeFiles/strata-glimmer.dir/nc_kquant_kernels.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[5/13] Building CUDA object CMakeFiles/strata-glimmer.dir/glimmer_vision_cuda.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[6/13] Building CUDA object CMakeFiles/strata-glimmer.dir/glimmer_v70.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[7/13] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_cpu_ffn_base.cpp.o
+[8/13] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_cpu_ffn_avx2.cpp.o
+[9/13] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_cpu_ffn_avx512.cpp.o
+[10/13] Building CUDA object CMakeFiles/strata-glimmer.dir/glimmer_tiles70.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(45): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ8>::c" was declared but never referenced
+  template <> struct Fmt<kQ8> { static constexpr int hdr = 1, pl = 8, table = 0; static constexpr float c = 1.0f; };
+                                                                                                        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(42): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ2K>::c" was declared but never referenced
+  template <> struct Fmt<kQ2K> { static constexpr int hdr = 2, pl = 2, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(41): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ3K>::c" was declared but never referenced
+  template <> struct Fmt<kQ3K> { static constexpr int hdr = 1, pl = 3, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(208): warning #177-D: function "strata::glimmer::tiles70::<unnamed>::find_seg" was declared but never referenced
+                            bool find_seg(const Segs& sg, int nseg, int& tile, const uint8_t*& w, float*& y, int& n) {
+                                 ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(45): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ8>::c" was declared but never referenced
+  template <> struct Fmt<kQ8> { static constexpr int hdr = 1, pl = 8, table = 0; static constexpr float c = 1.0f; };
+                                                                                                        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(42): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ2K>::c" was declared but never referenced
+  template <> struct Fmt<kQ2K> { static constexpr int hdr = 2, pl = 2, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(41): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ3K>::c" was declared but never referenced
+  template <> struct Fmt<kQ3K> { static constexpr int hdr = 1, pl = 3, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(45): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ8>::c" was declared but never referenced
+  template <> struct Fmt<kQ8> { static constexpr int hdr = 1, pl = 8, table = 0; static constexpr float c = 1.0f; };
+                                                                                                        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(42): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ2K>::c" was declared but never referenced
+  template <> struct Fmt<kQ2K> { static constexpr int hdr = 2, pl = 2, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(41): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ3K>::c" was declared but never referenced
+  template <> struct Fmt<kQ3K> { static constexpr int hdr = 1, pl = 3, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(208): warning #177-D: function "strata::glimmer::tiles70::<unnamed>::find_seg" was declared but never referenced
+                            bool find_seg(const Segs& sg, int nseg, int& tile, const uint8_t*& w, float*& y, int& n) {
+                                 ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(45): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ8>::c" was declared but never referenced
+  template <> struct Fmt<kQ8> { static constexpr int hdr = 1, pl = 8, table = 0; static constexpr float c = 1.0f; };
+                                                                                                        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(42): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ2K>::c" was declared but never referenced
+  template <> struct Fmt<kQ2K> { static constexpr int hdr = 2, pl = 2, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(41): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ3K>::c" was declared but never referenced
+  template <> struct Fmt<kQ3K> { static constexpr int hdr = 1, pl = 3, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(208): warning #177-D: function "strata::glimmer::tiles70::<unnamed>::find_seg" was declared but never referenced
+                            bool find_seg(const Segs& sg, int nseg, int& tile, const uint8_t*& w, float*& y, int& n) {
+                                 ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(45): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ8>::c" was declared but never referenced
+  template <> struct Fmt<kQ8> { static constexpr int hdr = 1, pl = 8, table = 0; static constexpr float c = 1.0f; };
+                                                                                                        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(42): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ2K>::c" was declared but never referenced
+  template <> struct Fmt<kQ2K> { static constexpr int hdr = 2, pl = 2, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(41): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ3K>::c" was declared but never referenced
+  template <> struct Fmt<kQ3K> { static constexpr int hdr = 1, pl = 3, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(208): warning #177-D: function "strata::glimmer::tiles70::<unnamed>::find_seg" was declared but never referenced
+                            bool find_seg(const Segs& sg, int nseg, int& tile, const uint8_t*& w, float*& y, int& n) {
+                                 ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(45): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ8>::c" was declared but never referenced
+  template <> struct Fmt<kQ8> { static constexpr int hdr = 1, pl = 8, table = 0; static constexpr float c = 1.0f; };
+                                                                                                        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(42): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ2K>::c" was declared but never referenced
+  template <> struct Fmt<kQ2K> { static constexpr int hdr = 2, pl = 2, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(41): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ3K>::c" was declared but never referenced
+  template <> struct Fmt<kQ3K> { static constexpr int hdr = 1, pl = 3, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(208): warning #177-D: function "strata::glimmer::tiles70::<unnamed>::find_seg" was declared but never referenced
+                            bool find_seg(const Segs& sg, int nseg, int& tile, const uint8_t*& w, float*& y, int& n) {
+                                 ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(45): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ8>::c" was declared but never referenced
+  template <> struct Fmt<kQ8> { static constexpr int hdr = 1, pl = 8, table = 0; static constexpr float c = 1.0f; };
+                                                                                                        ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(42): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ2K>::c" was declared but never referenced
+  template <> struct Fmt<kQ2K> { static constexpr int hdr = 2, pl = 2, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(41): warning #177-D: member "strata::glimmer::tiles70::<unnamed>::Fmt<strata::glimmer::tiles70::kQ3K>::c" was declared but never referenced
+  template <> struct Fmt<kQ3K> { static constexpr int hdr = 1, pl = 3, table = 0; static constexpr float c = 1.0f; };
+                                                                                                         ^
+
+/home/dino/engines/strata-glimmer-pr/src-m44-pr1/engine/src/glimmer/glimmer_tiles70.cu(208): warning #177-D: function "strata::glimmer::tiles70::<unnamed>::find_seg" was declared but never referenced
+                            bool find_seg(const Segs& sg, int nseg, int& tile, const uint8_t*& w, float*& y, int& n) {
+                                 ^
+
+[11/13] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_vision_avx2.cpp.o
+[12/13] Building CXX object CMakeFiles/strata-glimmer.dir/glimmer_vision_avx512.cpp.o
+[13/13] Linking CXX executable strata-glimmer
++ /home/dino/engines/strata-glimmer-pr/venv/bin/python /home/dino/engines/strata-glimmer-pr/src-m44-pr1/tools/packaging/collect_libs.py --binary /home/dino/engines/strata-glimmer-pr/build-m44-pr1/strata-glimmer --out /tmp/strata-glimmer-stage-vmjs_zlf --search /home/dino/cuda-12.9/lib64 --also libcublasLt.so*
+copied 3 libraries (1152.0 MiB incl. data) to /tmp/strata-glimmer-stage-vmjs_zlf; 7 system libraries left to the OS
+  libcublas.so.12 <- /home/dino/cuda-12.9/targets/x86_64-linux/lib/libcublas.so.12.9.1.4
+  libcublasLt.so.12 <- /home/dino/cuda-12.9/targets/x86_64-linux/lib/libcublasLt.so.12.9.1.4
+  libcudart.so.12 <- /home/dino/cuda-12.9/targets/x86_64-linux/lib/libcudart.so.12.9.79
+build.py: strata-glimmer 0.1.96 (muse-glimmer)
++ /home/dino/engines/strata-glimmer-pr/venv/bin/python /home/dino/engines/strata-glimmer-pr/src-m44-pr1/tools/packaging/package_engine.py --src /tmp/strata-glimmer-stage-vmjs_zlf --backend cuda --version 0.1.96 --out /home/dino/engines/strata-glimmer-pr/out-m44-pr1 --arch sm_61 --arch sm_70 --arch sm_75 --arch sm_80 --arch sm_86 --arch sm_89 --arch sm_90 --arch compute_90 --min-driver nvidia=575.51 --variant cuda12 --platform linux-x86_64 --build-id 6b07f081d865+cuda12.9-x86_64 --shape glimmer --entrypoint strata-glimmer --include licenses/*
+/home/dino/engines/strata-glimmer-pr/out-m44-pr1/0.1.96-linux-x86_64-cuda-cuda12  (1152.1 MiB, 10 files, manifest sha256 586208add4485f9458c470d2e9d09170301e92f07c7d9d34a0ba55a897607626)
++ /home/dino/engines/strata-glimmer-pr/venv/bin/python /home/dino/engines/strata-glimmer-pr/src-m44-pr1/tools/packaging/glimmer/verify_pkg.py /home/dino/engines/strata-glimmer-pr/out-m44-pr1/0.1.96-linux-x86_64-cuda-cuda12
+/home/dino/engines/strata-glimmer-pr/out-m44-pr1/0.1.96-linux-x86_64-cuda-cuda12: --version: strata-glimmer 0.1.96 (muse-glimmer)
+/home/dino/engines/strata-glimmer-pr/out-m44-pr1/0.1.96-linux-x86_64-cuda-cuda12: --help: ok
+/home/dino/engines/strata-glimmer-pr/out-m44-pr1/0.1.96-linux-x86_64-cuda-cuda12: glimmer package ok
+built: /home/dino/engines/strata-glimmer-pr/out-m44-pr1

@@ -1,0 +1,36 @@
+464a7bde8c67caf98a65a971fa8bc9856720941c
+tools/check: 2026-12-25 21:58:10, python 3.13.18, scratch /tmp/strata-check-fsd0w42w
+... host-typecheck
+    host-typecheck passed
+... host-test
+    host-test failed
+... host-build
+    host-build passed
+
+step            status  passed  failed  skipped   time
+--------------  ------  ------  ------  -------  -----
+host-typecheck  passed       0       0        0  0m20s
+host-test       FAILED    2812       4      152  1m28s
+host-build      passed       0       0        0  0m08s
+
+FAILED in host-test (4):
+  test::the version list builds its Inkling rows in that order, shows the credit and the no-longer-offered tag, and names GSQ-RCO
+  test::every tr("...") literal and every command hint has a key in the English catalog, so no language is stuck in English (#3479)
+  test::a reply that starts later than fetch's header limit (300 s) still reaches the client; a client that leaves before it starts cancels it; a stopped engine is still "fetch failed" (#6756)
+  test::Cargo.toml, tauri.conf.json and the desktop package agree on the app version the host reports
+  log: /tmp/strata-check-fsd0w42w/host-test.log
+
+SKIPPED, with the reason:
+  host-test        138  STRATA_HARNESS_DIR is not set to a built Harness
+  host-test          4  set STRATA_TEST_CHROME to run browser test
+  host-test          2  drive-letter paths: Windows only
+  host-test          1  (skipped in the test file without a reason: the real Harness lands the selected evidence through /compact and reuses it on t)
+  host-test          1  starts a real browser: set STRATA_TEST_BROWSER=1
+  host-test          1  (skipped in the test file without a reason: the packaged Harness recalls work across restarts and requires a fresh Read afte)
+  host-test          1  PowerShell is checked on Windows
+  host-test          1  needs Windows PowerShell to parse the script (Windows only)
+  host-test          1  STRATA_TEST_PI_AI_DIR is not set (the Harness AI package folder)
+  host-test          1  (skipped in the test file without a reason: P1.4: real Harness executes strata-memory & workspace_search MCP tools end-to-en)
+  host-test          1  needs Windows PowerShell (Windows only)
+
+check: 2 passed, 1 failed, 0 not run (of 3 steps)

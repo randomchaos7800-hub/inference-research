@@ -1,0 +1,1 @@
+ /home/dino/engines/strata-glimmer-pr/out-m44-pr1/0.1.96-linux-x86_64-cuda-cuda12/strata-glimmer --model /home/dino/models/muse-glimmer15/gsq/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_XS.gguf --ctx 32768 --max-tokens 256 --temp 0 --ids /home/dino/engines/strata-glimmer-pr/exp/d0.ids

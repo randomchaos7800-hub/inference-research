@@ -1,0 +1,32 @@
+464a7bde8c67caf98a65a971fa8bc9856720941c
+tools/check: 2026-12-25 21:15:20, python 3.13.18, scratch /tmp/strata-check-hi7dkoul
+... cmake-cpu
+    cmake-cpu failed
+... docs
+    docs failed
+... snapshot
+    snapshot passed
+... app-gate
+    app-gate passed
+
+step       status  passed  failed  skipped    time
+---------  ------  ------  ------  -------  ------
+cmake-cpu  FAILED     281       1        5   6m26s  strata tests: ON - cpu (gpu tests not registered: neither STRATA_ENABLE_CUDA nor STRATA_ENABLE_HIP is on) (native-expert tests not registered: STRATA_NATIVE_EXPERTS=OFF)
+docs       FAILED       5       2        0   0m15s   | $ /home/dino/work/strata-glimmer-pascal/venv/bin/python /home/dino/work/strata-glimmer-pascal/main-0244/tools/check_no_ggml.py --sources | note: terminal/tools/strata_tokenizer.py: listed but gone, or no longer carries the wording (delete the entry) | check_no_ggml sources: 73 files carry provena
+snapshot   passed      80       0        0  26m57s
+app-gate   passed       7       0        0   6m24s
+
+FAILED in cmake-cpu (1):
+  arch_defaults_test::arch_defaults_test
+  log: /tmp/strata-check-hi7dkoul/cmake-cpu.log
+
+FAILED in docs (2):
+  capability table (exit 1)
+  settings register (exit 1)
+  log: /tmp/strata-check-hi7dkoul/docs.log
+
+SKIPPED, with the reason:
+  cmake-cpu          3  SKIP_RETURN_CODE=77
+  cmake-cpu          2  SKIP_REGULAR_EXPRESSION_MATCHED
+
+check: 2 passed, 2 failed, 0 not run (of 4 steps)

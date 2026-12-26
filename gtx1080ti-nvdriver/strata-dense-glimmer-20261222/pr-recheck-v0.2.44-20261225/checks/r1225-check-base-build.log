@@ -1,0 +1,26 @@
+a6dd2c517d6e24198d2bdac46fd657aa3afff188
+tools/check: 2026-12-25 21:07:36, python 3.13.18, scratch /tmp/strata-check-xzuspzgo
+... cmake-cpu
+    cmake-cpu failed
+... docs
+    docs failed
+
+step       status  passed  failed  skipped   time
+---------  ------  ------  ------  -------  -----
+cmake-cpu  FAILED     281       1        5  7m33s  strata tests: ON - cpu (gpu tests not registered: neither STRATA_ENABLE_CUDA nor STRATA_ENABLE_HIP is on) (native-expert tests not registered: STRATA_NATIVE_EXPERTS=OFF)
+docs       FAILED       5       2        0  0m11s   | $ /home/dino/work/strata-glimmer-pascal/venv/bin/python /home/dino/work/strata-glimmer-pascal/base/tools/check_no_ggml.py --sources | note: terminal/tools/strata_tokenizer.py: listed but gone, or no longer carries the wording (delete the entry) | check_no_ggml sources: 73 files carry provenance w
+
+FAILED in cmake-cpu (1):
+  arch_defaults_test::arch_defaults_test
+  log: /tmp/strata-check-xzuspzgo/cmake-cpu.log
+
+FAILED in docs (2):
+  capability table (exit 1)
+  settings register (exit 1)
+  log: /tmp/strata-check-xzuspzgo/docs.log
+
+SKIPPED, with the reason:
+  cmake-cpu          3  SKIP_RETURN_CODE=77
+  cmake-cpu          2  SKIP_REGULAR_EXPRESSION_MATCHED
+
+check: 0 passed, 2 failed, 0 not run (of 2 steps)
