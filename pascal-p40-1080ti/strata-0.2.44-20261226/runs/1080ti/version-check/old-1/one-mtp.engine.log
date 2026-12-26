@@ -1,0 +1,202 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-d1otedtf
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-d1otedtf/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-d1otedtf/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-d1otedtf/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-d1otedtf/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-d1otedtf/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-d1otedtf/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-d1otedtf/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-d1otedtf/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-d1otedtf/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-d1otedtf/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-d1otedtf/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-d1otedtf/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-d1otedtf/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-d1otedtf/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-d1otedtf/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-d1otedtf/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-d1otedtf/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-d1otedtf/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-d1otedtf/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-d1otedtf/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-d1otedtf/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-d1otedtf/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-d1otedtf/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-d1otedtf/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-d1otedtf/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-d1otedtf/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-d1otedtf/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-d1otedtf/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-d1otedtf/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-d1otedtf/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-d1otedtf/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-d1otedtf/dev/char/195:0 -> ../nvidia0
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-d1otedtf/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-d1otedtf/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-d1otedtf/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-d1otedtf/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-d1otedtf/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-d1otedtf/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-d1otedtf/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-d1otedtf/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-d1otedtf/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp /home/dino/engines/strata-w0/q4old/engine/strata --serve --pack /home/dino/engines/strata-data/iqnl/pack-trunk40 --native /home/dino/engines/strata-data/iqnl/trunk40.gguf --native-dense-gguf /home/dino/engines/strata-data/iqnl/trunk40.gguf --ple-gguf /home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf --expert-profile /home/dino/engines/strata-data/iqnl/expert-profile-40x256.bin --expert-cache auto --kv int8 --max-context 131072 --spec 2 --prefill auto --gpu 0 --mtp /home/dino/engines/strata-data/iqnl/mtp-rt
+strata: sm_61 PASCAL_GP102: 10 exact speed switches on by default (STRATA_SM61_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept): ADAPT_LAG SIDE_MIXER B6_MMVQ_ROWS GR_UP75 Q80_ROWS1 EXP_MODE LFUSE PLE_COMPACT PASCAL_DP4A DQ_FAST
+strata generate: memory guard: limit 62.6 GiB (source: meminfo), current 23.2 GiB, reclaimable cache credited 0.0 GiB; available 39.4 GiB (MemAvailable 39.4 GiB), floor 2560 MiB
+strata generate: PCIe probe: 1.6 GB/s host->device (best of 1.6 1.6 1.6 1.6) -> pcie_frac 0.04 (default 0.55)
+strata generate: CPU expert kernels: AVX-2
+strata generate: native pack: /home/dino/engines/strata-data/iqnl/pack-trunk40 experts (largest blob 1.90 MB), token embedding IQ4_NL in mapped host memory (273 MiB, 0.2 s)
+strata generate: 132 MiB of weights loaded from /home/dino/engines/strata-data/iqnl/pack-trunk40 in 0.2 s (412 canonical tensors skipped: served natively)
+strata: STRATA_HC_Q8=1: 0.34 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 492 native projection matrices, 1770.66 MiB of weights, in 1.9 s
+strata: the PLE table (10.7 GiB) was not locked in RAM: this program may lock only 0.0 GiB (RLIMIT_MEMLOCK). It still works, with the table's pages faulted in but reclaimable; the lock was measured up to 6% faster in decode (#4671). In a systemd service set LimitMEMLOCK=infinity, elsewhere run `ulimit -l unlimited`
+strata generate: --ple-io ram chosen by the residency policy (the table is 10.7 GiB, the expert arena still to fill 16.1 GiB and 38.8 GiB of RAM is available; STRATA_PLE_AUTO_RAM=0 keeps the direct reads, --ple-io direct forces them)
+strata generate: PLE table loaded (not locked) (--ple-io ram chosen by the residency policy) in 2.9 s
+strata generate: profile /home/dino/engines/strata-data/iqnl/expert-profile-40x256.bin: 10240 ranked pairs, built for 10240 slots
+strata generate: auto KV-spill: --kv-resident 16384 of 131072 cells (hot_expert_floor, 1 session, freed 1.13 GiB VRAM -> est. 2021 -> 2700/10240 experts, 1.29 GiB host RAM; STRATA_KV_AUTO_RESIDENT=0 disables)
+strata generate: KV streaming: 16384 of 131072 cells per QSA layer in VRAM, the K/V in 1.29 GiB of pinned RAM
+strata generate: PLE on, table 160003584 rows of /home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf
+strata mtp: draft layer loaded (native Q8_0/Q8_0), 1955 MiB of VRAM (experts 816, dense 580), files read in 2.39 s (583 MiB/s)
+strata generate: experimental native Q6_K head, 417177600 bytes, in 0.4 s
+strata generate: GPU 0: NVIDIA GeForce GTX 1080 Ti, compute capability 6.1
+strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU 0 in 4946 ms (STRATA_PREFILL_WARM=0 skips)
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert arena: cudaHostRegister PORTABLE ok; MAP_HUGETLB unavailable (needed 8705 2 MiB pages, vm.nr_hugepages=0); transparent huge pages are on for every mapping (THP always): MADV_HUGEPAGE not requested
+strata generate: loaded 17.00 GiB at 2.92 GiB/s
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 24 (automatic), participating threads: 8
+strata generate: CPU pool: 7 workers by default (8 physical cores, 8 logical processors; bounded by every physical core but the host's)
+strata generate: 7 pool workers on logical processors 1,2,3,4,5,6,7, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 1-7 (7 workers, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (off at start; a request's aux_cpus=1 turns it on)
+strata generate: low-VRAM card (10.9 GiB): automatic reserve 550 MiB (was 700 MiB) to expand the expert cache (--vram-reserve-mib N sets it)
+strata generate: expert cache auto: 5.46 GiB free, 550 MiB reserved (+3 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 2809 slots
+strata generate: expert cache 2809 slots, 4.66 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+startup queued=0 blocked=2809 bytes=5006557184 fill_ms=3104.1201 waits=0 pinned=18255511552
+strata generate: pre-filled 2809 of 2809 slots from the profile in 3.1 s (1613 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 7 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.89)
+strata generate: token graph hit path: 2809 resident experts, decided on the device
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata: prompt kernels: every chunk runs 40 of 40 layers on the int8 kernels.
+strata serve: prompt chunk auto: 8192 tokens, a 384-slot ring
+strata serve: the prompt path borrows 1834 CUDA0 cache slots (3.05 GiB)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: window up to 4 tokens, 46.0 MiB of device buffers
+strata mtp: cannot open /home/dino/engines/strata-data/iqnl/mtp-rt/draft_vocab.bin
+strata serve: conversation cache sized from the free RAM: 6912 MiB for up to 4 parked conversations, so an agent's next turn reuses its prompt (--conversation-cache-mib N sets it, 0 turns it off)
+strata serve: conversation cache: no SSD tier: no data folder (--pack is not under <data>/packs; --conversation-spill-dir sets one)
+strata serve: CpuMoeMissPool: active (pool_frac=27.4%, link=1.6 GB/s, workers=8, batch=0, pcie_frac=0.10, calib=on; universal concurrent CPU-miss (slow PCIe link + self-calibration))
+strata serve: #4870 mid-coverage expert cache (2809 of 10240 slots, 27.4%): adaptive defaults every 4 -> 2, swaps 96 -> 192, decay 0.70 -> 0.92
+strata serve: adaptive overlap: off: not with STRATA_ADAPT_LAG / STRATA_ADAPT_NOWAIT
+strata serve: the adaptive tier's evictions reach the device's table before the next window (STRATA_ADAPT_EVICT_SYNC=0: when its copies land)
+strata serve: adaptive tier: blocking, and the asynchronous tier is tried once the session shows the swaps hold the windows up (--adapt-async 0 or STRATA_ADAPT_ASYNC=0: never)
+strata serve: 730 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 810 MiB were free; 80 MiB were taken since (priced: 3 MiB of draft head and buffers + 256 MiB for the rest), 77 MiB of it for the rest
+strata verify: capturing the 1-token window (730 MiB of VRAM free)
+strata verify: captured the 1-token window (upload no error, sync no error) in 13.2 ms
+strata verify: capturing the 2-token window (716 MiB of VRAM free)
+strata verify: captured the 2-token window (upload no error, sync no error) in 20.3 ms
+strata verify: capturing the 3-token window (702 MiB of VRAM free)
+strata verify: captured the 3-token window (upload no error, sync no error) in 17.8 ms
+strata verify: capturing the 4-token window (686 MiB of VRAM free)
+strata verify: captured the 4-token window (upload no error, sync no error) in 11.5 ms
+strata serve: window warm-up: ms per width 1:122 2:57 3:74 4:66, total 382 ms
+strata serve: conversation copy stream ready on GPU 0 before the first request
+strata serve: prompt 36 tokens = 0 reused + 36 read in 752 ms (47.9 tok/s), 16 generated in 529 ms (30.2 tok/s), drafts accepted 7 of 8, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 31.0% (1650 hits / 5317 lookups); 123 more read by the GPU over PCIe or from another GPU (2.3% of all 5440 routed)
+strata serve: KV streaming: 96.42% of 3630 block reads hit VRAM, 0.5 MiB read from RAM
+strata serve: conversation cache: parked 51 tokens in 48.3 ms; parked=1 bytes=133033364 evictions=0 snapshot_bytes=133033364 reused_kv_bytes=0
+strata serve: prompt 48 tokens = 0 reused + 48 read in 963 ms (49.8 tok/s), 256 generated in 5252 ms (48.7 tok/s), drafts accepted 109 of 148, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 73.7% (69341 hits / 94082 lookups); 318 more read by the GPU over PCIe or from another GPU (0.3% of all 94400 routed)
+strata serve: KV streaming: 99.42% of 130820 block reads hit VRAM, 3.1 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 3 of 3 drafts accepted
+strata serve: conversation cache: parked 303 tokens in 50.1 ms; parked=2 bytes=269317576 evictions=0 snapshot_bytes=136284212 reused_kv_bytes=0
+strata serve: prompt 47 tokens = 0 reused + 47 read in 913 ms (51.5 tok/s), 256 generated in 5707 ms (44.9 tok/s), drafts accepted 107 of 150, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 85.3% (81623 hits / 95665 lookups); 15 more read by the GPU over PCIe or from another GPU (0.0% of all 95680 routed)
+strata serve: KV streaming: 99.44% of 136030 block reads hit VRAM, 3.1 MiB read from RAM
+strata serve: suffix drafts: 2 windows, 1 of 4 drafts accepted
+strata serve: conversation cache: parked 302 tokens in 74.6 ms; parked=3 bytes=405601780 evictions=0 snapshot_bytes=136284204 reused_kv_bytes=0
+strata serve: prompt 49 tokens = 0 reused + 49 read in 984 ms (49.8 tok/s), 256 generated in 6850 ms (37.4 tok/s), drafts accepted 99 of 157, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 81.3% (81651 hits / 100397 lookups); 83 more read by the GPU over PCIe or from another GPU (0.1% of all 100480 routed)
+strata serve: KV streaming: 99.47% of 144550 block reads hit VRAM, 3.1 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 2 of 2 drafts accepted
+strata serve: conversation cache: parked 304 tokens in 79.7 ms; parked=4 bytes=541891120 evictions=0 snapshot_bytes=136289340 reused_kv_bytes=0
+strata serve: prompt 49 tokens = 0 reused + 49 read in 893 ms (54.9 tok/s), 256 generated in 4570 ms (56.0 tok/s), drafts accepted 108 of 151, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 83.2% (79528 hits / 95638 lookups); 42 more read by the GPU over PCIe or from another GPU (0.0% of all 95680 routed)
+strata serve: KV streaming: 99.45% of 140580 block reads hit VRAM, 3.1 MiB read from RAM
+strata serve: suffix drafts: 3 windows, 7 of 7 drafts accepted
+strata serve: conversation cache: parked 304 tokens in 71.5 ms; parked=4 bytes=545147096 evictions=1 snapshot_bytes=136289340 reused_kv_bytes=0
+strata serve: prompt 48 tokens = 0 reused + 48 read in 936 ms (51.3 tok/s), 256 generated in 4711 ms (54.3 tok/s), drafts accepted 109 of 149, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 81.9% (77563 hits / 94665 lookups); 55 more read by the GPU over PCIe or from another GPU (0.1% of all 94720 routed)
+strata serve: KV streaming: 99.44% of 134910 block reads hit VRAM, 3.1 MiB read from RAM
+strata serve: suffix drafts: 2 windows, 5 of 5 drafts accepted
+strata serve: conversation cache: parked 303 tokens in 66.0 ms; parked=4 bytes=545147096 evictions=2 snapshot_bytes=136284212 reused_kv_bytes=0
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+strata serve: prompt 4096 tokens = 0 reused + 4096 read in 11071 ms (370.0 tok/s), 9 generated in 362 ms (24.8 tok/s), drafts accepted 4 of 5, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 32.7% (1013 hits / 3098 lookups); 102 more read by the GPU over PCIe or from another GPU (3.2% of all 3200 routed)
+strata serve: KV streaming: 88.74% of 71890 block reads hit VRAM, 32.6 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 2 of 2 drafts accepted
+strata serve: conversation cache: parked 4104 tokens in 64.9 ms; parked=4 bytes=594188416 evictions=3 snapshot_bytes=185325524 reused_kv_bytes=0
+strata serve: prompt 16384 tokens = 0 reused + 16384 read in 24587 ms (666.4 tok/s), 9 generated in 320 ms (28.1 tok/s), drafts accepted 4 of 5, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 41.4% (1300 hits / 3140 lookups); 60 more read by the GPU over PCIe or from another GPU (1.9% of all 3200 routed)
+strata serve: KV streaming: 82.11% of 71890 block reads hit VRAM, 51.8 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 2 of 2 drafts accepted
+strata serve: conversation cache: parked 16392 tokens in 90.5 ms; parked=4 bytes=801788952 evictions=4 snapshot_bytes=343889876 reused_kv_bytes=0
+strata prefill: layer-major pp-pool prefill auto-enabled for spilled experts (each layer's experts stream once per super-chunk of up to 32768 tokens; STRATA_PREFILL_LAYER_MAJOR=0 disables)
+strata prefill: layer-major off for this prompt: no VRAM for a super-chunk on GPU0 (524 MiB free; the smallest, 16382 tokens, needs 772 MiB with the 192 MiB margin)
+strata serve: prompt 32768 tokens = 0 reused + 32768 read in 50065 ms (654.5 tok/s), 9 generated in 304 ms (29.6 tok/s), drafts accepted 4 of 5, 2 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 45.7% (1440 hits / 3154 lookups); 46 more read by the GPU over PCIe or from another GPU (1.4% of all 3200 routed)
+strata serve: KV streaming: 79.08% of 71890 block reads hit VRAM, 60.6 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 2 of 2 drafts accepted

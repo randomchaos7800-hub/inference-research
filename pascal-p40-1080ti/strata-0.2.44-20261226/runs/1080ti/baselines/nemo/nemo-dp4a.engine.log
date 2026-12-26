@@ -1,0 +1,122 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-vh39xoos
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-vh39xoos/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-vh39xoos/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-vh39xoos/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-vh39xoos/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-vh39xoos/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-vh39xoos/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-vh39xoos/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-vh39xoos/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-vh39xoos/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-vh39xoos/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-vh39xoos/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-vh39xoos/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-vh39xoos/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-vh39xoos/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-vh39xoos/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-vh39xoos/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-vh39xoos/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-vh39xoos/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-vh39xoos/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-vh39xoos/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-vh39xoos/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-vh39xoos/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-vh39xoos/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-vh39xoos/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-vh39xoos/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-vh39xoos/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-vh39xoos/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-vh39xoos/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-vh39xoos/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-vh39xoos/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-vh39xoos/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-vh39xoos/dev/char/195:0 -> ../nvidia0
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-vh39xoos/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-vh39xoos/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-vh39xoos/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-vh39xoos/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-vh39xoos/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-vh39xoos/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-vh39xoos/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-vh39xoos/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-vh39xoos/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/engines/strata-w0/nemo/engine
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp /home/dino/engines/strata-w0/nemo/engine/strata-nemochonk --serve --model /home/dino/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-Compact.strata --ctx 131072 --ram-gib 30.48 --prefix-cache 0
+[ncx] elastic KV ON (granule 2.0 MiB, ctx=131072, kv=bf16)
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] Section 1 (4.77 GiB) read sequentially in 1.8s
+[ncx] ARCH NVIDIA GeForce GTX 1080 Ti: sm_61, 28 SMs, L2 3 MiB, VRAM 10.9 GiB (discrete) -> class Pascal, table: Tesla P40 24 GB / GTX 1080 Ti (sm_61): Pascal 4x DP4A prefill stack (pp_dp4a + grouped_dp4a X16 + bf16_f32), W1R=2, int8 decode experts | w1 rows/warp 2, w2 passes 4, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default off, tmax 1024, experts int8 dp4a, 16-bit activations
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 0.04 (kv_max 1.25 elastic) + scratch 0.82 + experts 4.57 (pool 1468) = 10.53 GiB of budget 10.91 GiB
+[ncx] trunk uploaded: 4.33 GiB in 5.1s
+[ncx] host link 1.6 GB/s (pinned H2D): CPU experts on (off at >= 18 GB/s)
+[ncx] CPU experts: 4 threads (avx2), misses of decode steps are computed in place from RAM; promotion after 2 misses
+[ncx] split miss policy: cpu_max_pinned=8 cpu_max_pageable=8 async_promo=on promo_budget=3 admit_margin=1.00
+[ncx] experts: POOL 2002 exact-size hot slots + 128 scratch x 3.19 MiB (5.08 GiB VRAM, elastic VMM), pinned RAM 30.48 GiB, pageable RAM 0.24 GiB, seeded 2002 hot experts in 25.9s
+[ncx] READY: trunk 4.33 GiB + experts 5.08 GiB (pool) + state 0.03 GiB; GPU used 10.52 GiB of 10.91 GiB (plan 10.53 GiB, delta -8 MiB); load 31.0s
+[ncx] serve: auto conversation cache = 2304 MiB (free RAM 7.7 GiB)
+[ncx] serve: speculative decode on (experts in VRAM 14%, expected hit mass 45%)
+[kv] pos 16: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.57 GiB
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 10.52 GiB
+[kv] pos 16: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.57 GiB
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 10.52 GiB
+[kv] pos 16: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.57 GiB
+[ncx] spec: pred 0/0 accepted, lookup 0/1 accepted, 128 tokens in 4292 ms
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 10.52 GiB
+[kv] pos 16: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.57 GiB
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 10.52 GiB
+[kv] pos 16: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.57 GiB
+[ncx] spec: pred 0/0 accepted, lookup 0/1 accepted, 128 tokens in 4332 ms
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 10.52 GiB
+[kv] pos 16: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.57 GiB
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 10.52 GiB
+[kv] pos 2441: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.57 GiB
+[ncx] grouped prefill experts active (DP4A X16)
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 10.52 GiB
+[kv] pos 2441: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.57 GiB
+[ncx] spec: pred 0/0 accepted, lookup 29/29 accepted, 64 tokens in 1434 ms
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 10.52 GiB
+[kv] pos 2441: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.57 GiB
+[ncx] spec: pred 0/0 accepted, lookup 30/30 accepted, 64 tokens in 917 ms
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 10.52 GiB
+[kv] pos 2441: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.57 GiB
+[ncx] spec: pred 0/0 accepted, lookup 30/30 accepted, 64 tokens in 880 ms
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 10.52 GiB
+[kv] pos 15872: mapped 0.156 GiB of 1.25 GiB reserved; device used 10.68 GiB
+[ncx] spec: pred 0/0 accepted, lookup 26/38 accepted, 108 tokens in 6939 ms
