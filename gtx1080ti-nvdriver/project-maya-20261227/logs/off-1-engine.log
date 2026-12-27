@@ -1,0 +1,31 @@
+maya-nemochonk: startup: GGUF header checked at 29 ms
+maya-nemochonk: startup: model file parsed and mapped at 1126 ms
+maya-nemochonk: startup: backend init begins at 1197 ms
+nemochonk: prompt batch 1024 rows, index batch 64 rows (MAYA_NC_BATCH_MAX caps it)
+maya-nemochonk: startup: weights uploaded at 23486 ms
+maya-nemochonk: startup: prompt stage buffers and index pool made at 23486 ms
+maya-nemochonk: startup: backend ready (CUDA init, planner, weight upload, buffers) at 23486 ms
+maya-nemochonk: model /home/dino/models/maya/nemochonk/Maya-S/NemoChonk-Nano-95B-A7B-Preview-Maya-S-IQ2_M.gguf: nemochonk, 40 blocks (32 GDP, 8 sparse-MQA), 4 dense / 28 MoE / 8 none, 512 experts top-10, vocabulary 262144, trained context 1048576, MTP block built into model
+maya-nemochonk: backend cuda: CUDA, 2 GPU(s) (NVIDIA GeForce GTX 1080 Ti, NVIDIA GeForce GTX 1080 Ti), layer split GPU0:18L/14.8GiB GPU1:22L/18.2GiB [experts: 6448 VRAM, 7888 RAM (CPU 18T/1N AVX2+FMA), 0 SSD] [kv: auto]; ready in 23.46 s
+maya-nemochonk: startup: model file unmapped at 23554 ms
+maya-nemochonk: env MAYA_Q4_SNAPSHOTS=8 MAYA_Q4_SNAPSHOT_MIB=351 MAYA_Q4_SNAPSHOT_EVERY=4096; context 32768, kv auto (auto) 0.31 GiB at the full context
+maya-nemochonk: startup: serve options set at 23554 ms
+maya-nemochonk: session is up (serve, context 32768)
+maya-nemochonk: startup: saved conversations restored (slot file) at 23554 ms
+maya-nemochonk: startup: READY at 23554 ms
+INFO engine=0.1.0-dev+v1.2.44-dirty engine_kind=nemochonk arch=nemochonk context=32768 kv=auto cpu_threads=18 backend=cuda
+INFO experts=14336 expert_slots=6448 ram_slots=7888 vram_gb=13.29 ram_gb=16.24 vision=none spec=off mtp=0 lookup=0 logit_bias=1 starts=1 think_soft=1 think_open=1 slot=1 logprobs=20 kv_cap=350.188 watchdog_s=1800 path=map eos=2
+VRAM dev=0 pci=0000:0A:00.0 integrated=0 total=11710496768 free=599785472 weights=3404367772 kv=181620736 kv_ram=0 act=429377620 drafter=0 window=0 pool=6491209728 helper=0 tail=0 borrow=0 vision=0 vision_own=0 prompt=0 tp=0 tp_n=1 slots=2800 ctx=32768 layers=0-18
+VRAM dev=1 pci=0000:41:00.0 integrated=0 total=11710496768 free=520093696 weights=2114745312 kv=185577472 kv_ram=0 act=420962188 drafter=0 window=0 pool=7777419264 helper=0 tail=0 borrow=0 vision=0 vision_own=0 prompt=0 tp=0 tp_n=1 slots=3648 ctx=32768 layers=18-40
+nemochonk: KV_ALLOC dev=0 rank=0 tp_n=1 trunk=4 mtp=0 ctx=32768 resident=32768 ring=0 idx_host=0 k=67108864 v=67108864 index=33554432 fp16=0 mtp_kv=0 gpu=167772160 host=0
+nemochonk: KV_ALLOC dev=1 rank=0 tp_n=1 trunk=4 mtp=0 ctx=32768 resident=32768 ring=0 idx_host=0 k=67108864 v=67108864 index=33554432 fp16=0 mtp_kv=0 gpu=167772160 host=0
+nemochonk serve: prompt 2048 tokens (0 reused) in 12643.2 ms, 162.0 tok/s; decode 32 tokens in 710.9 ms, 45.0 tok/s; length
+nemochonk serve: prompt 41 tokens (0 reused) in 456.9 ms, 89.7 tok/s; decode 256 tokens in 5586.7 ms, 45.8 tok/s; length
+nemochonk serve: prompt 33 tokens (0 reused) in 393.8 ms, 83.8 tok/s; decode 256 tokens in 5642.0 ms, 45.4 tok/s; length
+nemochonk serve: prompt 36 tokens (0 reused) in 416.5 ms, 86.4 tok/s; decode 256 tokens in 5598.1 ms, 45.7 tok/s; length
+nemochonk serve: prompt 2048 tokens (0 reused) in 12302.5 ms, 166.5 tok/s; decode 1 tokens in 0.4 ms, 2843.0 tok/s; length
+nemochonk serve: prompt 8192 tokens (0 reused) in 52664.5 ms, 155.6 tok/s; decode 1 tokens in 0.4 ms, 2823.3 tok/s; length
+nemochonk serve: prompt 2048 tokens (0 reused) in 12936.9 ms, 158.3 tok/s; decode 1 tokens in 0.4 ms, 2843.4 tok/s; length
+nemochonk serve: prompt 8192 tokens (0 reused) in 54064.6 ms, 151.5 tok/s; decode 1 tokens in 0.3 ms, 3082.7 tok/s; length
+nemochonk serve: prompt 2048 tokens (0 reused) in 12965.5 ms, 158.0 tok/s; decode 1 tokens in 0.3 ms, 2878.6 tok/s; length
+nemochonk serve: prompt 8192 tokens (0 reused) in 54070.1 ms, 151.5 tok/s; decode 1 tokens in 0.3 ms, 3162.2 tok/s; length

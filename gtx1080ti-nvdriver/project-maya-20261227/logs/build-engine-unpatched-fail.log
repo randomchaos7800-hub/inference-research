@@ -1,0 +1,105 @@
+> /home/dino/maya-1244/.venv/bin/cmake -G Ninja -DCMAKE_MAKE_PROGRAM=/home/dino/maya-1244/.venv/bin/ninja -S /home/dino/maya-1244 -B /home/dino/maya-1244/build -DCMAKE_BUILD_TYPE=Release -DMAYA_ENABLE_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=61 -DMAYA_NATIVE_EXPERTS=ON -DMAYA_BUILD_TESTS=OFF -DCMAKE_CUDA_COMPILER=/home/dino/cuda-12.9/bin/nvcc -DCUDAToolkit_ROOT=/home/dino/cuda-12.9 -DMAYA_GGML_DIR=/home/dino/maya-1244/third_party/llama.cpp -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-14
+-- The CXX compiler identification is GNU 16.2.1
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- The CUDA compiler identification is NVIDIA 12.9.86 with host compiler GNU 14.4.0
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /home/dino/cuda-12.9/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /home/dino/cuda-12.9/targets/x86_64-linux/include (found version "12.9.86")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Maya: CUDA enabled, arch 61
+-- Maya: Pascal (sm_61): global loads cached in L1 (-Xptxas -dlcm=ca)
+-- maya: pack/full/experts.bin absent - the expert arena load test is NOT registered
+-- Maya: maya-mm3 not built - it needs sm_70 or newer, arch 61
+-- Maya: maya-ik2 not built - it needs sm_70 or newer, arch 61
+-- Maya: maya-ling not built - it needs sm_70 or newer, arch 61
+-- Performing Test MAYA_TOOLCHAIN_AVXVNNI
+-- Performing Test MAYA_TOOLCHAIN_AVXVNNI - Success
+-- Performing Test MAYA_CPU_VNNI_ASM
+-- Performing Test MAYA_CPU_VNNI_ASM - Success
+-- The C compiler identification is GNU 16.2.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- The ASM compiler identification is GNU
+-- Found assembler: /usr/bin/cc
+-- Warning: ccache not found - consider installing it for faster compilation or disable this warning with GGML_CCACHE=OFF
+-- CMAKE_SYSTEM_PROCESSOR: x86_64
+-- GGML_SYSTEM_ARCH: x86
+-- Including CPU backend
+-- x86 detected
+-- Adding CPU backend variant ggml-cpu: -march=native 
+-- ggml version: 0.24.0
+-- ggml commit:  ccad281
+-- Found Git: /usr/bin/git (found version "2.56.1")
+-- Performing Test Q4_CPU_CC_AVXVNNI
+-- Performing Test Q4_CPU_CC_AVXVNNI - Success
+-- Performing Test Q4_CPU_CC_AVX512VNNI
+-- Performing Test Q4_CPU_CC_AVX512VNNI - Success
+-- maya-qwen4moe: CUDA kernels for 61
+-- maya-qwen4moe: Pascal sm_6x dedicated kernels for 61
+-- maya-nemochonk: CUDA kernels for 61
+-- Configuring done (6.2s)
+-- Generating done (0.2s)
+-- Build files have been written to: /home/dino/maya-1244/build
+> /home/dino/maya-1244/.venv/bin/cmake --build /home/dino/maya-1244/build --target maya-nemochonk -j 12
+[0/2] Re-checking globbed directories...
+[1/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_ablate_capture.cpp.o
+[2/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_mmproj.cpp.o
+[3/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_backend_cpu.cpp.o
+[4/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_sampler.cpp.o
+[5/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_quant.cpp.o
+[6/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_steer.cpp.o
+[7/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_gguf.cpp.o
+[8/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_convo.cpp.o
+[9/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_threads.cpp.o
+[10/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_model.cpp.o
+[11/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_ref.cpp.o
+[12/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_vision.cpp.o
+[13/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_draft.cpp.o
+[14/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_cpu_moe.cpp.o
+[15/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_serve.cpp.o
+[16/24] Building CXX object CMakeFiles/maya-nemochonk.dir/src/nemochonk/nc_main.cpp.o
+[17/24] Building CUDA object CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_vision_gpu.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+[18/24] Building CXX object CMakeFiles/nc_core.dir/src/nemochonk/nc_cpu_iq_moe.cpp.o
+[19/24] Linking CXX static library libnc_core.a
+[20/24] Building CUDA object CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_gpu_backend.cu.o
+FAILED: [code=1] CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_gpu_backend.cu.o 
+/home/dino/cuda-12.9/bin/nvcc -forward-unknown-to-host-compiler -ccbin=/usr/bin/g++-14 -DDS4_CUDA_PEER_AR=1 -DMAYA_VERSION=\"0.1.27\" -DNC_VERSION=\"0.1.0-dev+v1.2.44\" -DNC_WITH_CUDA=1 -I/home/dino/maya-1244/src/nemochonk -I/home/dino/maya-1244/src/nemochonk/gpu -I/home/dino/maya-1244/third_party/ggml -isystem /home/dino/cuda-12.9/targets/x86_64-linux/include -Xptxas -dlcm=ca -O3 -DNDEBUG -std=c++20 "--generate-code=arch=compute_61,code=[compute_61,sm_61]" --fmad=false --Werror=all-warnings -Xcompiler=-Wdouble-promotion -MD -MT CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_gpu_backend.cu.o -MF CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_gpu_backend.cu.o.d -x cu -c /home/dino/maya-1244/src/nemochonk/gpu/nc_gpu_backend.cu -o CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_gpu_backend.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+/home/dino/maya-1244/src/nemochonk/gpu/nc_gpu_backend.cu(13522): error #177-D: variable "<unnamed>::kFuseKS" was declared but never referenced
+  static constexpr int kFuseKS = 136;
+                       ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+1 error detected in the compilation of "/home/dino/maya-1244/src/nemochonk/gpu/nc_gpu_backend.cu".
+[21/24] Building CUDA object CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_iq_gpu.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+ninja: build stopped: subcommand failed.
+  (the build stopped - trying it once more: it continues where it stopped)
+> /home/dino/maya-1244/.venv/bin/cmake --build /home/dino/maya-1244/build --target maya-nemochonk -j 12
+[0/2] Re-checking globbed directories...
+[1/4] Building CUDA object CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_gpu_backend.cu.o
+FAILED: [code=1] CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_gpu_backend.cu.o 
+/home/dino/cuda-12.9/bin/nvcc -forward-unknown-to-host-compiler -ccbin=/usr/bin/g++-14 -DDS4_CUDA_PEER_AR=1 -DMAYA_VERSION=\"0.1.27\" -DNC_VERSION=\"0.1.0-dev+v1.2.44\" -DNC_WITH_CUDA=1 -I/home/dino/maya-1244/src/nemochonk -I/home/dino/maya-1244/src/nemochonk/gpu -I/home/dino/maya-1244/third_party/ggml -isystem /home/dino/cuda-12.9/targets/x86_64-linux/include -Xptxas -dlcm=ca -O3 -DNDEBUG -std=c++20 "--generate-code=arch=compute_61,code=[compute_61,sm_61]" --fmad=false --Werror=all-warnings -Xcompiler=-Wdouble-promotion -MD -MT CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_gpu_backend.cu.o -MF CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_gpu_backend.cu.o.d -x cu -c /home/dino/maya-1244/src/nemochonk/gpu/nc_gpu_backend.cu -o CMakeFiles/nc_gpu.dir/src/nemochonk/gpu/nc_gpu_backend.cu.o
+nvcc warning : Support for offline compilation for architectures prior to '<compute/sm/lto>_75' will be removed in a future release (Use -Wno-deprecated-gpu-targets to suppress warning).
+/home/dino/maya-1244/src/nemochonk/gpu/nc_gpu_backend.cu(13522): error #177-D: variable "<unnamed>::kFuseKS" was declared but never referenced
+  static constexpr int kFuseKS = 136;
+                       ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+1 error detected in the compilation of "/home/dino/maya-1244/src/nemochonk/gpu/nc_gpu_backend.cu".
+ninja: build stopped: subcommand failed.

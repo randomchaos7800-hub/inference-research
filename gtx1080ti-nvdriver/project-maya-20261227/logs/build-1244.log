@@ -1,0 +1,137 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-7_fe8jn1
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-7_fe8jn1/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-7_fe8jn1/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-7_fe8jn1/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-7_fe8jn1/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-7_fe8jn1/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-7_fe8jn1/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-7_fe8jn1/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-7_fe8jn1/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-7_fe8jn1/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-7_fe8jn1/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-7_fe8jn1/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-7_fe8jn1/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-7_fe8jn1/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-7_fe8jn1/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-7_fe8jn1/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-7_fe8jn1/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-7_fe8jn1/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-7_fe8jn1/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-7_fe8jn1/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-7_fe8jn1/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-7_fe8jn1/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-7_fe8jn1/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-7_fe8jn1/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-7_fe8jn1/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-7_fe8jn1/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia2
+      /tmp/rmapi-ns-7_fe8jn1/dev/nvidia2 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu2 (Rust GPU node; char 10:268 mode 0666 owner 0:0) as /dev/nvidia2
+      mount(source=/dev/nvidia-rs-rmapi-gpu2, target=/tmp/rmapi-ns-7_fe8jn1/dev/nvidia2, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-7_fe8jn1/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-7_fe8jn1/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-7_fe8jn1/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-7_fe8jn1/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-7_fe8jn1/dev/char/195:2 -> ../nvidia2
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-7_fe8jn1/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-7_fe8jn1/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-7_fe8jn1/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-7_fe8jn1/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-7_fe8jn1/proc-driver-nvidia/gpus/0000:41:00.0 for GPU 2: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-7_fe8jn1/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-7_fe8jn1/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-7_fe8jn1/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-7_fe8jn1/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp /home/dino/maya-1244/maya.sh --setup --yes --plain --no-start --no-vision --ablation off --backend cuda --nvcc /home/dino/cuda-12.9/bin/nvcc --host-compiler g++-14 --model nemochonk-maya-s --model-dir /home/dino/models/maya/nemochonk --gpus 0 --port 8092
+Project Maya v1.2.44 - NemoChonk Nano 95B-A7B, Qwen4-35B-A3B, GLM-5.3-Flash, DeepSeek-V4.1-Flash-1214 and -1017, MiniMax-M3.1-Flash, Hy4-Flash, Inkling 2 or Ling-3.2-air on your own GPU(s).
+
+=== Step 1: checking this PC ===
+  NVIDIA GPUs:
+    GPU 0 (NVIDIA GeForce GTX 1080 Ti, 11 GB) - can be used (Pascal: experimental)
+  [ok] using GPU 0 (NVIDIA GeForce GTX 1080 Ti, 11 GB)
+  [!]  Pascal (compute capability 6.x) is experimental: the engine builds for it with its portable kernels (the prompt attention on the F32 cores) and caches global loads in L1 there, but Maya has not been validated on such a card yet - tell us how it goes in an issue
+  [ok] CUDA toolkit 12.9: /home/dino/cuda-12.9/bin/nvcc
+  [ok] NVIDIA driver 580.178.04
+  [ok] C++ compiler for nvcc: g++-14
+  [ok] CMake 4.5
+  [ok] Python 3.13.18 (/home/dino/maya-1244/.venv)
+  [ok] RAM: 63 GB, 40 GB available now
+  [ok] CPU: AMD Ryzen Threadripper 1920X 12-Core Processor (AVX2, 24 threads)
+
+=== Step 2: your choices ===
+
+  Context length = how much text the model sees at once (the chat, files, tool output). A longer one takes
+  VRAM from the expert cache, so answers get a little slower:
+  1) 8K tokens
+  2) 32K tokens   (recommended)
+  3) 64K tokens
+  4) 128K tokens
+  5) 256K tokens
+  6) 512K tokens
+  7) 1M tokens
+  [ok] model: NemoChonk Nano 95B-A7B · Maya-S (32K, AUTO cache ~0.31 GiB, drafting off)
+  [ok] model folder: /home/dino/models/maya/nemochonk
+
+=== Step 3: Python packages and llama.cpp's source ===
+  [ok] numpy, jinja2, regex, pyyaml, tqdm, requests, cmake, ninja, pillow, psutil, jsonschema>=4.18,<5 already installed
+  [ok] llama.cpp 3cf03257f2: /home/dino/maya-1244/third_party/llama.cpp
+
+=== Step 4: the engine ===
+  Finding a CUDA toolkit and C++ compiler that build the engine here ...
+  [ok] /home/dino/cuda-12.9/bin/nvcc with g++-14
+  Compiling the engine for sm_61 (a few minutes) ...
+  the engine: 20 of 24 files (83%), 1:00 min
+  the engine: 20 of 24 files (83%), 2:00 min
+  [ok] the engine: 24 files, 2:11 min (the compilers' output: /home/dino/maya-1244/build-engine.log)
+  [ok] engine compiled: /home/dino/maya-1244/build/maya-nemochonk
+
+=== Step 5: the model (NemoChonk Nano 95B-A7B · Maya-S) ===
+  NemoChonk Nano 95B-A7B · Maya-S (39 GB): NemoChonk Nano 95B-A7B · Maya-S: Mistral 5 Nano Preview (IQ2 experts + Q8_0 dense (MTP built in)); Mistral 5 Ecosystem Open-Weight License.
+  Source: https://huggingface.co/peasantsmith/NemoChonk-Nano-95B-A7B-Preview-Maya-GGUF (folder Maya-S/); the files' own license applies.
+  The model is 38.6 GB in 1 file; 1 still to download, about 39 GB, into
+    /home/dino/models/maya/nemochonk/Maya-S   (163 GB free there)
+  The exact commands (resumable: running them again continues an interrupted download):
+    mkdir -p /home/dino/models/maya/nemochonk/Maya-S
+    curl -L --fail --retry 5 -C - --speed-limit 1024 --speed-time 60 --connect-timeout 30 -o /home/dino/models/maya/nemochonk/Maya-S/NemoChonk-Nano-95B-A7B-Preview-Maya-S-IQ2_M.gguf https://huggingface.co/peasantsmith/NemoChonk-Nano-95B-A7B-Preview-Maya-GGUF/resolve/111ec930bd54a3c1aaef1352d04a0507b722189d/Maya-S/NemoChonk-Nano-95B-A7B-Preview-Maya-S-IQ2_M.gguf
+  You can also run them yourself (or download the files any other way into that folder), then run ./maya.sh
+  again.
+  Files you downloaded with another program, under any names: ./maya.sh --import-model <their folder> finds them
+  by size and sha256 and moves them into place.
+  Download about 39 GB now with these commands? (y/n; Enter skips) [n]: 
+Nothing was downloaded. When the files are in place, run ./maya.sh again (./maya.sh --download-model downloads them without asking).

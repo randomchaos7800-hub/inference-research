@@ -1,0 +1,35 @@
+Project Maya v1.2.44 benchmark, 2026-12-27 09:44
+GPUs: 2x NVIDIA GeForce GTX 1080 Ti; RAM 63 GB; CPU AMD Ryzen Threadripper 1920X 12-Core Processor
+setup: config-1244-two.json, context 32768, GPUs [0, 1], drafting: drafting off
+decode (writing the answer): median 45.7 (45.4-45.8) tokens/s over 3 answers of 256 tokens (greedy, thinking off)
+prompt reading: 2K tokens, median 158 (158-166) tokens/s
+prompt reading: 8K tokens, median 152 (152-156) tokens/s
+layout: GPUs: dev0,dev1 | engine: engine_kind=nemochonk | drafting: drafting off (engine log kept: /home/dino/maya-1244/.bench-logs/this-r1.log)
+wall time: quiet check 1 s, load 24 s, warm-up 13 s, decode 18 s, prompts 199 s, stop 0 s (total 254 s); all 257 s
+cha0tikbench | 2x NVIDIA GeForce GTX 1080 Ti | 580.178.04 | nemochonk-nano-95b NemoChonk-Nano-95B-A7B-Preview-Maya-S | 32K KV auto drafting off | ccad2815+changes | v1.2.44 | decode 45.7 (45.4-45.8) | prompt 2K 158 / 8K 152 | 2026-12-27
+
+engine lines:
+maya-nemochonk: startup: GGUF header checked at 29 ms
+maya-nemochonk: startup: model file parsed and mapped at 1126 ms
+maya-nemochonk: startup: backend init begins at 1197 ms
+maya-nemochonk: startup: weights uploaded at 23486 ms
+maya-nemochonk: startup: prompt stage buffers and index pool made at 23486 ms
+maya-nemochonk: startup: backend ready (CUDA init, planner, weight upload, buffers) at 23486 ms
+maya-nemochonk: model ~/models/maya/nemochonk/Maya-S/NemoChonk-Nano-95B-A7B-Preview-Maya-S-IQ2_M.gguf: nemochonk, 40 blocks (32 GDP, 8 sparse-MQA), 4 dense / 28 MoE / 8 none, 512 experts top-10, vocabulary 262144, trained context 1048576, MTP block built into model
+maya-nemochonk: backend cuda: CUDA, 2 GPU(s) (NVIDIA GeForce GTX 1080 Ti, NVIDIA GeForce GTX 1080 Ti), layer split GPU0:18L/14.8GiB GPU1:22L/18.2GiB [experts: 6448 VRAM, 7888 RAM (CPU 18T/1N AVX2+FMA), 0 SSD] [kv: auto]; ready in 23.46 s
+maya-nemochonk: startup: model file unmapped at 23554 ms
+maya-nemochonk: env MAYA_Q4_SNAPSHOTS=8 MAYA_Q4_SNAPSHOT_MIB=351 MAYA_Q4_SNAPSHOT_EVERY=4096; context 32768, kv auto (auto) 0.31 GiB at the full context
+maya-nemochonk: startup: serve options set at 23554 ms
+maya-nemochonk: session is up (serve, context 32768)
+maya-nemochonk: startup: saved conversations restored (slot file) at 23554 ms
+maya-nemochonk: startup: READY at 23554 ms
+nemochonk serve: prompt 2048 tokens (0 reused) in 12643.2 ms, 162.0 tok/s; decode 32 tokens in 710.9 ms, 45.0 tok/s; length
+nemochonk serve: prompt 41 tokens (0 reused) in 456.9 ms, 89.7 tok/s; decode 256 tokens in 5586.7 ms, 45.8 tok/s; length
+nemochonk serve: prompt 33 tokens (0 reused) in 393.8 ms, 83.8 tok/s; decode 256 tokens in 5642.0 ms, 45.4 tok/s; length
+nemochonk serve: prompt 36 tokens (0 reused) in 416.5 ms, 86.4 tok/s; decode 256 tokens in 5598.1 ms, 45.7 tok/s; length
+nemochonk serve: prompt 2048 tokens (0 reused) in 12302.5 ms, 166.5 tok/s; decode 1 tokens in 0.4 ms, 2843.0 tok/s; length
+nemochonk serve: prompt 8192 tokens (0 reused) in 52664.5 ms, 155.6 tok/s; decode 1 tokens in 0.4 ms, 2823.3 tok/s; length
+nemochonk serve: prompt 2048 tokens (0 reused) in 12936.9 ms, 158.3 tok/s; decode 1 tokens in 0.4 ms, 2843.4 tok/s; length
+nemochonk serve: prompt 8192 tokens (0 reused) in 54064.6 ms, 151.5 tok/s; decode 1 tokens in 0.3 ms, 3082.7 tok/s; length
+nemochonk serve: prompt 2048 tokens (0 reused) in 12965.5 ms, 158.0 tok/s; decode 1 tokens in 0.3 ms, 2878.6 tok/s; length
+nemochonk serve: prompt 8192 tokens (0 reused) in 54070.1 ms, 151.5 tok/s; decode 1 tokens in 0.3 ms, 3162.2 tok/s; length
