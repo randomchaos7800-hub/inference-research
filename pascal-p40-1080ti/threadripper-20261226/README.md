@@ -49,6 +49,21 @@ With a second Qwen4 loaded but idle on the other card: replies 69.7; prompts 930
 
 93% of the IQ3_XXS experts were in VRAM, not all.
 
+## The other one-card baselines (23:00, production Qwen4 loaded on 0a)
+Same scripts, engines and settings as the [9700K baselines](../strata-0.2.44-gen3-20261226/), which also had production loaded. One run each, median of five replies.
+
+| Model | Reply, 9700K | Reply, Threadripper | 16K prompt, 9700K | 16K prompt, Threadripper |
+|---|--:|--:|--:|--:|
+| Qwen4 UD-IQ4_NL, MTP on | 59.0 | 69.7 | 954 | 974 |
+| Qwen4 UD-IQ4_NL, MTP off | 55.4 | 57.8 | 963 | 981 |
+| Qwen4 GSQ-RCO-IQ3_XXS, MTP on | 79.7 | 76.3 | 938 | 954 |
+| Muse-Glimmer 1.5 30B IQ2_XS | 12.6 | 12.6 | 81 | 80 |
+| NemoChonk Compact, defaults | 30.9 | 31.9 | 211 | 295 |
+| NemoChonk Compact, `NCX_TRUNK_DP=1 NCX_EXP_I8=2` | 39.6 | **46.6** | 211 | 297 |
+
+- NemoChonk, which leans on the CPU and system RAM, gained: prompts about 40% faster, and tuned replies 18% faster. Glimmer fits in the card and did not change.
+- Our engine paused for 5 seconds during the Glimmer 16K prompt because production got a request. That prompt took about 3.5 minutes, so 80 is at most about 3% low.
+
 ## Two Qwen4 servers at once, one per card
 New engine on both, the same prompts sent to both at the same time, one request at a time per card, 25 to 30 seconds. "Delivered" also counts prompt reading and the gaps between requests.
 
@@ -69,12 +84,14 @@ New engine on both, the same prompts sent to both at the same time, one request 
 
 **Beside the real server.** Our production Qwen4 (an older Strata build) stayed up on 0a with cores 0-5, and a second server ran on 41 with cores 6-11. With both busy: production 64.3 (12 replies, 50.7 to 67.8), the second server 59.2 (14 replies, 54.3 to 64.9). **About 123 tok/s together.** The prompts were not the same on both sides.
 
-**Open question:** in that run card 41 dropped from about 1,920 to 1,594 MHz at 71 C after 50 seconds and stayed there to the end. That may cost some speed. It was the only two-server run where we logged clocks.
+**Open question:** in that run card 41 dropped from about 1,920 to 1,594 MHz at 71 C after 50 seconds and stayed there to the end. That may cost some speed. It was the only two-server run where we logged clocks, and the card's power reading was missing for that part.
+
+In the one-card runs the clock also dipped below 1,700 MHz, but only briefly. All 20 readings at 275 W or more were in such a dip, and the card's limit is 250 W, so those dips look like the power limit. Of the readings at 71 C or more, 21% were.
 
 ## What went wrong
 - **Card 41 did not come up at first** ("No devices were found"). It is the BIOS's boot display card, and the kernel's EFI framebuffer held it. Unbinding that fixed it.
 - The first baseline run (`runs/1080ti-tr-void-contended/`) hit the core clash with production: 10 tok/s for ours, and about 6 for a real request. That is how we found it. Void.
-- The full baseline set was cut short for the headline runs (`runs/1080ti-tr-partial-1/`). Glimmer and NemoChonk Compact have not been run on this machine yet.
+- The first baseline set was cut short for the headline runs (`runs/1080ti-tr-partial-1/`, the source of the 69.7 row). The rest ran later (`runs/1080ti-tr-one-card/`).
 - The first Ultra start ran out of VRAM because our own Qwen4 engine had not finished closing. No numbers came from it.
 
 ## Files
