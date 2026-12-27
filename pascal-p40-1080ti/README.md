@@ -5,6 +5,7 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`strata-0.2.44-20261226/`](strata-0.2.44-20261226/): Strata v0.2.44 on one GTX 1080 Ti: baselines, an engine version check, PRs #11385 and #11758, and a 65-minute soak. PCIe was stuck at Gen1.
 - [`strata-0.2.44-gen3-20261226/`](strata-0.2.44-gen3-20261226/): the same day at PCIe Gen3, one and two cards: baselines, nine PR tests, the #11003 rerun, NemoChonk prompt settings, and why Qwen4 gave 72 tok/s one day and 60 another. **Use these numbers over the Gen1 ones.**
 - [`threadripper-20261226/`](threadripper-20261226/): the same 1080 Tis in a Threadripper 1920X: NemoChonk 95B Ultra on one card at 47 tok/s, two Qwen4 servers at 110 to 135 tok/s combined, and why default settings give 10.
+- [`pr11385-retest-20261227/`](pr11385-retest-20261227/): the reworked #11385 on the Threadripper: NemoChonk 95B Ultra replies 3.3% faster, prompts 1.1% slower.
 - Tesla P40: nothing yet.
 
 Earlier 1080 Ti work is in [`../gtx1080ti-nvdriver/`](../gtx1080ti-nvdriver/).

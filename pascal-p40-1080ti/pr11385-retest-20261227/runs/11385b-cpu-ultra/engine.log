@@ -1,0 +1,214 @@
+[ncx] routing prior: Section 2 strp_prior_f32
+pack /home/dino/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-Ultra.strata: 14336 experts, e8p max magnitude 4
+  pair S3K/S3K  c1=3 c2=3: 255 experts
+  pair S3K/MX4  c1=3 c2=9: 1652 experts
+  pair E8P/S3K  c1=7 c2=3: 501 experts
+  pair E8P/E8P  c1=7 c2=7: 628 experts
+  pair E8P/MX4  c1=7 c2=9: 82 experts
+  pair MX4/MX4  c1=9 c2=9: 11218 experts
+bench set: slabs read from the pack mmap
+loaded 60 acc experts (0.141 GiB) + 480 bench experts (1.129 GiB) in 2.0 s
+double reference: 0.3 s
+default ISA: avx2
+
+== accuracy vs double reference (rel L2 = ||y-ref||/||ref|| pooled; max per expert) ==
+isa     pair        n      max_abs   relL2_pool    relL2_max
+scalar  S3K/S3K    10   7.3552e-06   1.2060e-06   1.3388e-06
+scalar  S3K/MX4    10   4.7682e-06   5.7915e-07   8.3819e-07
+scalar  E8P/S3K    10   9.7126e-06   1.1615e-06   1.3752e-06
+scalar  E8P/E8P    10   8.9694e-06   1.0310e-06   1.2606e-06
+scalar  E8P/MX4    10   1.8870e-06   3.8558e-07   5.8905e-07
+scalar  MX4/MX4    10   1.5337e-06   2.0949e-07   2.2437e-07
+scalar  ALL        60   9.7126e-06   7.8396e-07   1.3752e-06  PASS
+scalar  split-layout runs (n=1..7 per call, run + submit/wait) vs one batch: 0 / 46080 floats differ  PASS
+avx1    S3K/S3K    10   6.8497e-07   1.9845e-07   2.2798e-07
+avx1    S3K/MX4    10   1.0314e-06   1.8579e-07   2.3628e-07
+avx1    E8P/S3K    10   7.0399e-07   1.9697e-07   2.3365e-07
+avx1    E8P/E8P    10   1.5210e-06   2.0261e-07   2.7483e-07
+avx1    E8P/MX4    10   1.3315e-06   1.6531e-07   2.3808e-07
+avx1    MX4/MX4    10   1.3983e-06   2.4452e-07   2.7044e-07
+avx1    ALL        60   1.5210e-06   1.9936e-07   2.7483e-07  PASS
+avx1    split-layout runs (n=1..7 per call, run + submit/wait) vs one batch: 0 / 46080 floats differ  PASS
+avx2    S3K/S3K    10   7.8114e-07   2.1167e-07   2.3678e-07
+avx2    S3K/MX4    10   1.0314e-06   2.0734e-07   2.8293e-07
+avx2    E8P/S3K    10   7.4840e-07   2.0279e-07   2.4165e-07
+avx2    E8P/E8P    10   1.5210e-06   2.0188e-07   2.6947e-07
+avx2    E8P/MX4    10   1.0498e-06   1.7779e-07   2.3849e-07
+avx2    MX4/MX4    10   1.3115e-06   2.6539e-07   3.0435e-07
+avx2    ALL        60   1.5210e-06   2.1301e-07   3.0435e-07  PASS
+avx2    split-layout runs (n=1..7 per call, run + submit/wait) vs one batch: 0 / 46080 floats differ  PASS
+avx512  (not supported)
+avx2q   S3K/S3K    10   2.3612e-02   7.2641e-03   8.5063e-03
+avx2q   S3K/MX4    10   2.5455e-02   6.3495e-03   9.6545e-03
+avx2q   E8P/S3K    10   2.1070e-02   6.7342e-03   1.0254e-02
+avx2q   E8P/E8P    10   1.9309e-02   6.6770e-03   9.7755e-03
+avx2q   E8P/MX4    10   1.8539e-02   4.7457e-03   8.0869e-03
+avx2q   MX4/MX4    10   4.6596e-02   8.0754e-03   1.0327e-02
+avx2q   ALL        60   4.6596e-02   6.6338e-03   1.0327e-02  PASS
+avx2q   split-layout runs (n=1..7 per call, run + submit/wait) vs one batch: 0 / 46080 floats differ  PASS
+avx512q (not supported)
+
+== multi-token grouping: 6 experts x 8 tokens (jobs token-major) ==
+avx2    grouping=1  max_abs 3.4092e-06  relL2_pool 1.8815e-07  relL2_max 2.3970e-07  PASS
+avx2    grouping=0  max_abs 3.5823e-06  relL2_pool 2.0590e-07  relL2_max 2.5977e-07  PASS
+avx1    grouping=1  max_abs 3.8311e-06  relL2_pool 1.9070e-07  relL2_max 2.3986e-07  PASS
+avx1    grouping=0  max_abs 3.8311e-06  relL2_pool 1.9788e-07  relL2_max 2.4409e-07  PASS
+scalar  grouping=1  max_abs 8.0563e-06  relL2_pool 7.7114e-07  relL2_max 1.4276e-06  PASS
+scalar  grouping=0  max_abs 8.0563e-06  relL2_pool 7.7114e-07  relL2_max 1.4276e-06  PASS
+
+== col-major MXFP4 W2 zero-skip (flags|=4, 30 experts) ==
+avx2    col-major vs FP64  max_abs 2.8612e-06  relL2_pool 2.5523e-07  relL2_max 3.1741e-07  PASS
+avx2    thr=1  split-layout (n=1..7) vs batch: 0 / 23040 floats differ  PASS
+avx2    thr=6  split-layout (n=1..7) vs batch: 0 / 23040 floats differ  PASS
+avx2    thr=12 split-layout (n=1..7) vs batch: 0 / 23040 floats differ  PASS
+avx2    col-major M=2..8 grouping=1  max_abs 3.6418e-06  relL2_pool 2.3997e-07  relL2_max 3.0925e-07  PASS
+avx2    col-major M=2..8 grouping=0  max_abs 3.8578e-06  relL2_pool 2.4496e-07  relL2_max 3.0925e-07  PASS
+
+== speed (bench set 480 experts, 1.129 GiB; GiB/s = slab bytes read / s) ==
+isa     thr mode           n     ms/run  experts/s      GiB/s
+avx2q     1 first-run    480     335.86       1429       3.36
+avx2q     1 batch-all    480     265.95       1805       4.25
+avx2q     1 S3K/S3K       80      47.52       1684       3.93
+avx2q     1 S3K/MX4       80      42.72       1873       5.12
+avx2q     1 E8P/S3K       80      44.66       1791       3.53
+avx2q     1 E8P/E8P       80      46.71       1713       2.74
+avx2q     1 E8P/MX4       80      43.78       1827       4.32
+avx2q     1 MX4/MX4       80      44.68       1790       5.57
+avx2q     1 lat-n1         1      0.558       1793       4.22
+avx2q     1 lat-n2         2      1.156       1730       4.07
+avx2q     1 lat-n4         4      2.221       1801       4.24
+avx2q     1 lat-n10       10      5.716       1749       4.12
+avx2      1 first-run    480     518.65        925       2.18
+avx2      1 batch-all    480     521.10        921       2.17
+avx2      1 S3K/S3K       80     113.24        706       1.65
+avx2      1 S3K/MX4       80     100.50        796       2.17
+avx2      1 E8P/S3K       80      83.73        955       1.88
+avx2      1 E8P/E8P       80      57.69       1387       2.22
+avx2      1 E8P/MX4       80      71.38       1121       2.65
+avx2      1 MX4/MX4       80      90.41        885       2.75
+avx2      1 lat-n1         1      1.075        930       2.19
+avx2      1 lat-n2         2      2.155        928       2.18
+avx2      1 lat-n4         4      4.327        925       2.17
+avx2      1 lat-n10       10     10.761        929       2.19
+avx2      1 grp-m2       120      72.86       1647       1.94
+avx2      1 nogrp-m2     120     129.12        929       2.19
+avx2      1 grp-m4       240     109.34       2195       1.29
+avx2      1 nogrp-m4     240     262.49        914       2.15
+avx2      1 grp-m8       480     210.20       2284       0.67
+avx2      1 nogrp-m8     480     517.57        927       2.18
+avx1      1 first-run    480     551.89        870       2.05
+avx1      1 batch-all    480     543.25        884       2.08
+avx1      1 S3K/S3K       80      91.10        878       2.05
+avx1      1 S3K/MX4       80      94.59        846       2.31
+avx1      1 E8P/S3K       80      85.55        935       1.84
+avx1      1 E8P/E8P       80      82.29        972       1.56
+avx1      1 E8P/MX4       80      88.73        902       2.13
+avx1      1 MX4/MX4       80      98.65        811       2.52
+avx1      1 lat-n1         1      1.122        891       2.10
+avx1      1 lat-n2         2      2.253        888       2.09
+avx1      1 lat-n4         4      4.588        872       2.05
+avx1      1 lat-n10       10     11.350        881       2.07
+avx1      1 grp-m2       120      89.57       1340       1.58
+avx1      1 nogrp-m2     120     135.33        887       2.09
+avx1      1 grp-m4       240     138.39       1734       1.02
+avx1      1 nogrp-m4     240     271.36        884       2.08
+avx1      1 grp-m8       480     269.77       1779       0.52
+avx1      1 nogrp-m8     480     544.14        882       2.08
+avx2q     6 first-run    480      65.13       7369      17.34
+avx2q     6 batch-all    480      51.80       9266      21.80
+avx2q     6 S3K/S3K       80       8.99       8899      20.78
+avx2q     6 S3K/MX4       80       8.72       9171      25.05
+avx2q     6 E8P/S3K       80       8.94       8950      17.62
+avx2q     6 E8P/E8P       80       8.97       8916      14.28
+avx2q     6 E8P/MX4       80       8.85       9036      21.37
+avx2q     6 MX4/MX4       80       9.25       8652      26.93
+avx2q     6 lat-n1         1      0.131       7606      17.89
+avx2q     6 lat-n2         2      0.246       8124      19.11
+avx2q     6 lat-n4         4      0.476       8403      19.77
+avx2q     6 lat-n10       10      1.155       8660      20.37
+avx2      6 first-run    480      93.57       5130      12.07
+avx2      6 batch-all    480      93.28       5146      12.11
+avx2      6 S3K/S3K       80      20.25       3951       9.22
+avx2      6 S3K/MX4       80      18.61       4298      11.74
+avx2      6 E8P/S3K       80      14.96       5346      10.52
+avx2      6 E8P/E8P       80      10.64       7522      12.05
+avx2      6 E8P/MX4       80      13.35       5992      14.17
+avx2      6 MX4/MX4       80      16.79       4765      14.83
+avx2      6 lat-n1         1      0.220       4545      10.69
+avx2      6 lat-n2         2      0.427       4686      11.02
+avx2      6 lat-n4         4      0.832       4807      11.31
+avx2      6 lat-n10       10      2.052       4873      11.46
+avx2      6 grp-m2       120      13.48       8904      10.47
+avx2      6 nogrp-m2     120      23.66       5072      11.93
+avx2      6 grp-m4       240      19.96      12025       7.07
+avx2      6 nogrp-m4     240      46.77       5131      12.07
+avx2      6 grp-m8       480      39.68      12095       3.56
+avx2      6 nogrp-m8     480      93.97       5108      12.02
+avx1      6 first-run    480      98.27       4884      11.49
+avx1      6 batch-all    480      97.78       4909      11.55
+avx1      6 S3K/S3K       80      16.34       4896      11.43
+avx1      6 S3K/MX4       80      17.20       4651      12.70
+avx1      6 E8P/S3K       80      15.32       5221      10.28
+avx1      6 E8P/E8P       80      14.89       5374       8.61
+avx1      6 E8P/MX4       80      16.14       4957      11.72
+avx1      6 MX4/MX4       80      18.31       4370      13.60
+avx1      6 lat-n1         1      0.236       4239       9.97
+avx1      6 lat-n2         2      0.457       4379      10.30
+avx1      6 lat-n4         4      0.902       4434      10.43
+avx1      6 lat-n10       10      2.140       4672      10.99
+avx1      6 grp-m2       120      16.55       7249       8.53
+avx1      6 nogrp-m2     120      25.25       4753      11.18
+avx1      6 grp-m4       240      26.05       9214       5.42
+avx1      6 nogrp-m4     240      50.93       4712      11.09
+avx1      6 grp-m8       480      50.90       9430       2.77
+avx1      6 nogrp-m8     480     100.76       4764      11.21
+avx2q    12 first-run    480      42.23      11366      26.74
+avx2q    12 batch-all    480      31.33      15319      36.04
+avx2q    12 S3K/S3K       80       5.27      15179      35.44
+avx2q    12 S3K/MX4       80       5.87      13638      37.25
+avx2q    12 E8P/S3K       80       5.19      15408      30.33
+avx2q    12 E8P/E8P       80       5.20      15373      24.63
+avx2q    12 E8P/MX4       80       5.72      13989      33.08
+avx2q    12 MX4/MX4       80       6.38      12542      39.04
+avx2q    12 lat-n1         1      0.088      11360      26.72
+avx2q    12 lat-n2         2      0.157      12719      29.92
+avx2q    12 lat-n4         4      0.302      13239      31.14
+avx2q    12 lat-n10       10      0.722      13842      32.56
+avx2     12 first-run    480      50.29       9544      22.45
+avx2     12 batch-all    480      49.77       9645      22.69
+avx2     12 S3K/S3K       80      10.87       7357      17.18
+avx2     12 S3K/MX4       80      10.30       7768      21.22
+avx2     12 E8P/S3K       80       8.11       9867      19.42
+avx2     12 E8P/E8P       80       5.75      13903      22.28
+avx2     12 E8P/MX4       80       7.48      10693      25.29
+avx2     12 MX4/MX4       80       9.81       8155      25.39
+avx2     12 lat-n1         1      0.128       7793      18.33
+avx2     12 lat-n2         2      0.235       8505      20.01
+avx2     12 lat-n4         4      0.453       8838      20.79
+avx2     12 lat-n10       10      1.119       8938      21.03
+avx2     12 grp-m2       120       7.13      16835      19.80
+avx2     12 nogrp-m2     120      12.73       9427      22.18
+avx2     12 grp-m4       240      10.50      22868      13.45
+avx2     12 nogrp-m4     240      25.23       9514      22.38
+avx2     12 grp-m8       480      20.50      23420       6.89
+avx2     12 nogrp-m8     480      49.40       9717      22.86
+avx1     12 first-run    480      51.21       9373      22.05
+avx1     12 batch-all    480      51.01       9409      22.13
+avx1     12 S3K/S3K       80       8.84       9054      21.14
+avx1     12 S3K/MX4       80       9.28       8623      23.55
+avx1     12 E8P/S3K       80       8.26       9687      19.07
+avx1     12 E8P/E8P       80       8.06       9929      15.91
+avx1     12 E8P/MX4       80       8.66       9237      21.85
+avx1     12 MX4/MX4       80       9.80       8166      25.42
+avx1     12 lat-n1         1      0.130       7676      18.06
+avx1     12 lat-n2         2      0.240       8338      19.61
+avx1     12 lat-n4         4      0.470       8519      20.04
+avx1     12 lat-n10       10      1.128       8869      20.86
+avx1     12 grp-m2       120       9.22      13022      15.32
+avx1     12 nogrp-m2     120      13.73       8742      20.56
+avx1     12 grp-m4       240      13.66      17575      10.34
+avx1     12 nogrp-m4     240      26.24       9145      21.51
+avx1     12 grp-m8       480      26.31      18243       5.36
+avx1     12 nogrp-m8     480      51.42       9335      21.96
+
+RESULT: PASS
