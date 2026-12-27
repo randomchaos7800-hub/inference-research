@@ -1,5 +1,7 @@
 # Strata v0.2.44 on one GTX 1080 Ti, 2026-12-26: baselines before the Tesla P40, two PR tests, and a 65-minute soak
 
+> **Update, same evening:** repeated at PCIe Gen3 in [the Gen3 receipt](../strata-0.2.44-gen3-20261226/). Use those numbers. The 51 against 72 gap below had two causes: the slow link, and a second model being loaded on the machine. With the machine to itself, Qwen4 gave 69 to 75 tok/s again.
+
 **Question:** what does this card do today on the current release, so that the Tesla P40 has something fair to be compared with?
 
 **Short answer:** everything ran without a crash, but **the PCIe link was stuck at Gen1 (2.5 GT/s x8) all day**, so treat these as slow-link numbers. Qwen4 answered at 51 tok/s, where the same model and flags gave 72 on 12-21. The engine version is not the reason: the December 21 engine is just as slow today.

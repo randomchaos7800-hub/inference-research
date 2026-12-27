@@ -1,0 +1,120 @@
+diff --git a/engine/src/glimmer/glimmer_engine.cu b/engine/src/glimmer/glimmer_engine.cu
+index 72c7d8706..cbb095e3c 100644
+--- a/engine/src/glimmer/glimmer_engine.cu
++++ b/engine/src/glimmer/glimmer_engine.cu
+@@ -1969,6 +1969,9 @@ struct GlimmerEngine::Impl {
+         } else {
+             use_suffix = flags.suffix;
+         }
++        // Pascal has no INT8 tensor cores: a 16-wide verify costs about ten decode steps there, so under
++        // `--suffix auto` a suffix run opens 4 wide. `--suffix 1` keeps the plain widths.
++        suffix.set_probe_first(SuffixDrafter::wants_probe_first(opts.suffix_mode, preq.sm_major));
+ 
+         // FP8 / MXFP8 / NVFP4 tiled TC prefill policy (SM89/90/120/121).
+         const bool sm_has_fp8 = (preq.sm_major > 8) || (preq.sm_major == 8 && preq.sm_minor >= 9);
+@@ -9064,7 +9067,9 @@ std::vector<int32_t> GlimmerEngine::generate_with_prefix_cache(
+             } else if (sp.has_draft()) {
+                 W = SuffixDrafter::adaptive_width(1 + sp.draft_len, std::min(max_allowed_width, 16));
+             }
++            W = impl_->suffix.gate_width(W);
+             if (W < 2) {
++                impl_->suffix.note_round(1, 0);
+                 impl_->suffix.tick_dflash_round();
+                 if (!emit_one_width1(/*capture_taps=*/false)) break;
+                 continue;
+@@ -9105,6 +9110,7 @@ std::vector<int32_t> GlimmerEngine::generate_with_prefix_cache(
+             }
+ 
+             stats.suffix_accepted += accepted;
++            impl_->suffix.note_round(W, accepted);
+             const int commit_n = accepted + 1;
+             pos += commit_n;
+ 
+diff --git a/engine/src/glimmer/glimmer_suffix.hpp b/engine/src/glimmer/glimmer_suffix.hpp
+index ae53839c7..68572dda4 100644
+--- a/engine/src/glimmer/glimmer_suffix.hpp
++++ b/engine/src/glimmer/glimmer_suffix.hpp
+@@ -994,6 +994,25 @@ public:
+         if (miss_cooldown_ > 0) --miss_cooldown_;
+     }
+ 
++    // Probe-first gate for cards with no INT8 tensor cores, where a W-wide verify costs close to W single
++    // steps: a suffix run opens 4 wide (3 offered tokens) and goes wide only right after a round that
++    // accepted every offered token. Off by default; the engine turns it on per card.
++    // Which runs get the gate: `--suffix auto` (suffix_mode < 0) on Pascal (compute capability 6.x).
++    static bool wants_probe_first(int suffix_mode, int sm_major) noexcept {
++        return suffix_mode < 0 && sm_major == 6;
++    }
++    void set_probe_first(bool on) noexcept {
++        probe_first_ = on;
++        prev_round_full_ = false;
++    }
++    bool probe_first() const noexcept { return probe_first_; }
++    int gate_width(int w) const noexcept {
++        return (probe_first_ && w > 4 && !prev_round_full_) ? 4 : w;
++    }
++    void note_round(int width, int accepted) noexcept {
++        prev_round_full_ = (width >= 2 && accepted == width - 1);
++    }
++
+     size_t history_size() const noexcept { return hist_.size(); }
+     int cursor_pos() const noexcept { return cursor_pos_; }
+     bool cursor_locked() const noexcept { return cursor_locked_; }
+@@ -1280,6 +1299,7 @@ private:
+         miss_cooldown_ = 0;
+         last_match_ = 0;
+         last_source_ = kSourceNone;
++        prev_round_full_ = false;
+ 
+         // Keep the most recent max_tokens_ tokens if prompt exceeds cap.
+         const size_t extra = has_first ? 1u : 0u;
+@@ -1609,6 +1629,8 @@ private:
+     int miss_cooldown_ = 0;
+     int last_match_ = 0;
+     int last_source_ = kSourceNone;
++    bool probe_first_ = false;
++    bool prev_round_full_ = false;
+ };
+ 
+ } // namespace strata::glimmer
+diff --git a/engine/src/glimmer/tests/glimmer_unit_tests.cu b/engine/src/glimmer/tests/glimmer_unit_tests.cu
+index 8e5acfa1c..fa713668e 100644
+--- a/engine/src/glimmer/tests/glimmer_unit_tests.cu
++++ b/engine/src/glimmer/tests/glimmer_unit_tests.cu
+@@ -3056,6 +3056,36 @@ static void test_suffix_peek_commit() {
+     sd.commit(4, miss, -1);
+     CHECK_TRUE(!csd.peek(16).has_draft(), "Non-matching 4-gram must return no draft");
+ 
++    // Probe-first gate (Pascal): 4 wide until a round accepts every offered token, re-armed by any other round.
++    SuffixDrafter gate;
++    CHECK_EQ(gate.gate_width(16), 16, "gate must be off by default");
++    CHECK_TRUE(SuffixDrafter::wants_probe_first(-1, 6), "--suffix auto on Pascal gets the gate");
++    CHECK_TRUE(!SuffixDrafter::wants_probe_first(1, 6), "--suffix 1 on Pascal keeps the plain widths");
++    CHECK_TRUE(!SuffixDrafter::wants_probe_first(0, 6), "--suffix 0 never gets the gate");
++    CHECK_TRUE(!SuffixDrafter::wants_probe_first(-1, 7) && !SuffixDrafter::wants_probe_first(-1, 8) &&
++                   !SuffixDrafter::wants_probe_first(-1, 12) && !SuffixDrafter::wants_probe_first(-1, 5),
++               "--suffix auto on other architectures keeps the plain widths");
++    gate.set_probe_first(true);
++    CHECK_EQ(gate.gate_width(16), 4, "first wide round must be capped at 4");
++    CHECK_EQ(gate.gate_width(64), 4, "first Wide-64 round must be capped at 4");
++    CHECK_EQ(gate.gate_width(4), 4, "W=4 passes the gate");
++    CHECK_EQ(gate.gate_width(2), 2, "W=2 passes the gate");
++    gate.note_round(4, 3);
++    CHECK_EQ(gate.gate_width(16), 16, "a fully accepted probe must open the wide width");
++    gate.note_round(16, 15);
++    CHECK_EQ(gate.gate_width(64), 64, "a fully accepted wide round keeps the wide width");
++    gate.note_round(16, 7);
++    CHECK_EQ(gate.gate_width(16), 4, "a partly accepted round must re-arm the probe");
++    gate.note_round(4, 3);
++    gate.note_round(1, 0);
++    CHECK_EQ(gate.gate_width(16), 4, "a width-1 step must re-arm the probe");
++    gate.note_round(4, 3);
++    gate.reset(prompt);
++    CHECK_EQ(gate.gate_width(16), 4, "reset() must re-arm the probe and keep the gate on");
++    gate.set_probe_first(false);
++    gate.note_round(16, 0);
++    CHECK_EQ(gate.gate_width(16), 16, "with the gate off every width passes");
++
+     std::printf("[PASS] test_suffix_peek_commit\n");
+ }
+ 

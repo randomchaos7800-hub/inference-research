@@ -1,0 +1,48 @@
+diff --git a/engine/src/glimmer/glimmer_engine.cu b/engine/src/glimmer/glimmer_engine.cu
+index cbb095e3c..c75eb8fdc 100644
+--- a/engine/src/glimmer/glimmer_engine.cu
++++ b/engine/src/glimmer/glimmer_engine.cu
+@@ -8737,7 +8737,10 @@ std::vector<int32_t> GlimmerEngine::generate_with_prefix_cache(
+         impl_->suffix.reset(suf_seed, tok);
+     }
+ 
++    // Measurement only (--profile): wall time and committed tokens by verify width, outside the DFlash loop.
++    double wprof_ms[65] = {}; long wprof_n[65] = {}, wprof_tok[65] = {}, wprof_acc[65] = {};
+     auto emit_one_width1 = [&](bool capture_taps) -> bool {
++        const double wprof_t0 = prof ? now_sec() : 0.0;
+         impl_->ensure_kv_mapped(pos + 1);
+         impl_->forward_target(&tok, 1, pos,
+                               greedy_fast ? LogitMode::LastGreedyArgmax : LogitMode::LastRaw,
+@@ -8765,6 +8768,7 @@ std::vector<int32_t> GlimmerEngine::generate_with_prefix_cache(
+         ++pos;
+         tok = next_tok;
+         generated.push_back(tok);
++        if (prof) { wprof_ms[1] += (now_sec() - wprof_t0) * 1000.0; ++wprof_n[1]; ++wprof_tok[1]; }
+         if (pen_on) pen_hist.push_back(tok);
+         if (suffix_active) impl_->suffix.commit(1, &tok, -1);
+         ++stats.rounds;
+@@ -9085,6 +9089,7 @@ std::vector<int32_t> GlimmerEngine::generate_with_prefix_cache(
+             for (int i = copy_n; i < W - 1; ++i) draft_ids[static_cast<size_t>(1 + i)] = pad_tok;
+ 
+             ++stats.suffix_rounds;
++            const double wprof_t0 = prof ? now_sec() : 0.0;
+             impl_->ensure_kv_mapped(pos + W);
+             impl_->forward_target(draft_ids.data(), W, pos,
+                                   greedy_fast ? LogitMode::AllGreedyArgmax : LogitMode::AllRaw,
+@@ -9109,6 +9114,7 @@ std::vector<int32_t> GlimmerEngine::generate_with_prefix_cache(
+                 }
+             }
+ 
++            if (prof) { wprof_ms[W] += (now_sec() - wprof_t0) * 1000.0; ++wprof_n[W]; wprof_tok[W] += accepted + 1; wprof_acc[W] += accepted; }
+             stats.suffix_accepted += accepted;
+             impl_->suffix.note_round(W, accepted);
+             const int commit_n = accepted + 1;
+@@ -9191,6 +9197,8 @@ std::vector<int32_t> GlimmerEngine::generate_with_prefix_cache(
+         }
+     }
+ 
++    if (prof) for (int w = 1; w <= 64; ++w) if (wprof_n[w] > 0)
++        std::fprintf(stderr, "[WPROF] W=%d rounds=%ld accepted=%ld committed=%ld ms_round=%.2f ms_tok=%.2f\n", w, wprof_n[w], wprof_acc[w], wprof_tok[w], wprof_ms[w] / wprof_n[w], wprof_ms[w] / wprof_tok[w]);
+     if (prof && stats.rounds > 1) {
+         const int r = stats.rounds - 1;
+         std::fprintf(stderr, "[PROFILE] rounds=%d avg_draft=%.2fms avg_target=%.2fms avg_taps=%.2fms\n",

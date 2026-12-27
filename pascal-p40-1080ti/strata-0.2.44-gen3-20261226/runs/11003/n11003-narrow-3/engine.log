@@ -1,0 +1,136 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-miumrrlx
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-miumrrlx/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-miumrrlx/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-miumrrlx/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-miumrrlx/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-miumrrlx/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-miumrrlx/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-miumrrlx/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-miumrrlx/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-miumrrlx/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-miumrrlx/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-miumrrlx/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-miumrrlx/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-miumrrlx/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-miumrrlx/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-miumrrlx/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-miumrrlx/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-miumrrlx/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-miumrrlx/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-miumrrlx/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-miumrrlx/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-miumrrlx/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-miumrrlx/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-miumrrlx/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-miumrrlx/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-miumrrlx/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia0
+      /tmp/rmapi-ns-miumrrlx/dev/nvidia0 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu0 (Rust GPU node; char 10:264 mode 0666 owner 0:0) as /dev/nvidia0
+      mount(source=/dev/nvidia-rs-rmapi-gpu0, target=/tmp/rmapi-ns-miumrrlx/dev/nvidia0, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-miumrrlx/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-miumrrlx/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-miumrrlx/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-miumrrlx/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-miumrrlx/dev/char/195:0 -> ../nvidia0
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-miumrrlx/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-miumrrlx/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-miumrrlx/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-miumrrlx/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-miumrrlx/proc-driver-nvidia/gpus/0000:01:00.0 for GPU 0: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-miumrrlx/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-miumrrlx/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-miumrrlx/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-miumrrlx/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/targets/x86_64-linux/lib
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp /home/dino/engines/strata-t26/glim/narrow/strata-glimmer --model /home/dino/models/muse-glimmer15/gsq/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_XS.gguf --ctx 32768 --jobs /home/dino/engines/strata-t26/runs/n11003-narrow-3/jobs.jsonl --jobs-out /home/dino/engines/strata-t26/runs/n11003-narrow-3/gen --profile
+[glimmer] iq_repack: 36/265 IQ* matrices -> R4 TC tiles (1.23 GiB headroom shadow, 18.7 ms)
+[glimmer] ready: arch=pascal kv_global=fp16(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=32768 parallel=1 chunk=256 swa_ring=2304 draft=0(host_sel=0,ring=0) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=32 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+rank 0 device bytes 10282885964 (9.58 GiB)
+[PROFILE] pp_target=2113.18ms pp_taps=0.00ms pp_total=2113.19ms
+[WPROF] W=1 rounds=246 accepted=0 committed=246 ms_round=67.57 ms_tok=67.57
+[WPROF] W=4 rounds=6 accepted=3 committed=9 ms_round=183.25 ms_tok=122.17
+[PROFILE] rounds=252 avg_draft=0.00ms avg_target=0.00ms avg_taps=0.00ms
+[PROFILE] suffix_rounds=6/252 suffix_accepted=3 avg_suffix_acc=0.50
+[PROFILE] pp_target=2057.36ms pp_taps=0.00ms pp_total=2057.38ms
+[WPROF] W=1 rounds=206 accepted=0 committed=206 ms_round=68.35 ms_tok=68.35
+[WPROF] W=4 rounds=12 accepted=13 committed=25 ms_round=185.51 ms_tok=89.04
+[WPROF] W=16 rounds=2 accepted=22 committed=24 ms_round=663.53 ms_tok=55.29
+[PROFILE] rounds=220 avg_draft=0.00ms avg_target=0.00ms avg_taps=0.00ms
+[PROFILE] suffix_rounds=14/220 suffix_accepted=35 avg_suffix_acc=2.50
+[PROFILE] pp_target=2074.68ms pp_taps=0.00ms pp_total=2074.70ms
+[WPROF] W=1 rounds=246 accepted=0 committed=246 ms_round=69.03 ms_tok=69.03
+[WPROF] W=4 rounds=4 accepted=4 committed=8 ms_round=186.14 ms_tok=93.07
+[WPROF] W=16 rounds=1 accepted=0 committed=1 ms_round=660.55 ms_tok=660.55
+[PROFILE] rounds=251 avg_draft=0.00ms avg_target=0.00ms avg_taps=0.00ms
+[PROFILE] suffix_rounds=5/251 suffix_accepted=4 avg_suffix_acc=0.80
+[PROFILE] pp_target=2062.05ms pp_taps=0.00ms pp_total=2062.06ms
+[WPROF] W=1 rounds=235 accepted=0 committed=235 ms_round=68.76 ms_tok=68.76
+[WPROF] W=4 rounds=9 accepted=7 committed=16 ms_round=185.79 ms_tok=104.50
+[WPROF] W=16 rounds=1 accepted=3 committed=4 ms_round=664.93 ms_tok=166.23
+[PROFILE] rounds=245 avg_draft=0.00ms avg_target=0.00ms avg_taps=0.00ms
+[PROFILE] suffix_rounds=10/245 suffix_accepted=10 avg_suffix_acc=1.00
+[PROFILE] pp_target=2075.33ms pp_taps=0.00ms pp_total=2075.34ms
+[WPROF] W=1 rounds=250 accepted=0 committed=250 ms_round=69.08 ms_tok=69.08
+[WPROF] W=4 rounds=2 accepted=3 committed=5 ms_round=185.47 ms_tok=74.19
+[PROFILE] rounds=252 avg_draft=0.00ms avg_target=0.00ms avg_taps=0.00ms
+[PROFILE] suffix_rounds=2/252 suffix_accepted=3 avg_suffix_acc=1.50
+[PROFILE] pp_target=2683.86ms pp_taps=0.00ms pp_total=2683.88ms
+[WPROF] W=1 rounds=137 accepted=0 committed=137 ms_round=69.61 ms_tok=69.61
+[WPROF] W=4 rounds=26 accepted=56 committed=82 ms_round=187.25 ms_tok=59.37
+[WPROF] W=16 rounds=8 accepted=28 committed=36 ms_round=664.92 ms_tok=147.76
+[PROFILE] rounds=171 avg_draft=0.00ms avg_target=0.00ms avg_taps=0.00ms
+[PROFILE] suffix_rounds=34/171 suffix_accepted=84 avg_suffix_acc=2.47
+[PROFILE] pp_target=2685.13ms pp_taps=0.00ms pp_total=2685.15ms
+[WPROF] W=1 rounds=61 accepted=0 committed=61 ms_round=69.60 ms_tok=69.60
+[WPROF] W=4 rounds=4 accepted=12 committed=16 ms_round=186.80 ms_tok=46.70
+[WPROF] W=16 rounds=11 accepted=133 committed=144 ms_round=669.68 ms_tok=51.16
+[PROFILE] rounds=76 avg_draft=0.00ms avg_target=0.00ms avg_taps=0.00ms
+[PROFILE] suffix_rounds=15/76 suffix_accepted=145 avg_suffix_acc=9.67
+[PROFILE] pp_target=2685.17ms pp_taps=0.00ms pp_total=2685.19ms
+[WPROF] W=1 rounds=66 accepted=0 committed=66 ms_round=68.99 ms_tok=68.99
+[WPROF] W=4 rounds=6 accepted=14 committed=20 ms_round=186.30 ms_tok=55.89
+[WPROF] W=16 rounds=13 accepted=158 committed=171 ms_round=662.76 ms_tok=50.39
+[PROFILE] rounds=85 avg_draft=0.00ms avg_target=0.00ms avg_taps=0.00ms
+[PROFILE] suffix_rounds=19/85 suffix_accepted=172 avg_suffix_acc=9.05
+[PROFILE] pp_target=2697.16ms pp_taps=0.00ms pp_total=2697.17ms
+[WPROF] W=1 rounds=157 accepted=0 committed=157 ms_round=69.12 ms_tok=69.12
+[WPROF] W=4 rounds=2 accepted=6 committed=8 ms_round=187.38 ms_tok=46.84
+[WPROF] W=16 rounds=2 accepted=18 committed=20 ms_round=665.12 ms_tok=66.51
+[PROFILE] rounds=161 avg_draft=0.00ms avg_target=0.00ms avg_taps=0.00ms
+[PROFILE] suffix_rounds=4/161 suffix_accepted=24 avg_suffix_acc=6.00
