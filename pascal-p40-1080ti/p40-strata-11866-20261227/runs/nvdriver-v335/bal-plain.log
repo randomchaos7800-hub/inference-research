@@ -1,0 +1,22 @@
+2026-12-27T21:09:09-0800 DEADLINE_MARGIN 1798435717 now 1798434549
+2026-12-27T21:09:10-0800 TOKENIZER_RELOAD_OK 21:09:10
+2026-12-27T21:09:10-0800 CONFIG_START one-nomtp
+2026-12-27T21:09:28-0800 READY one-nomtp load_s=18.5 info=INFO logit_bias=1 context=131072 kv=int8 kv_resident=32768 expert_slots=9602 experts=10240 expert_cache_mib=19607 expert_slots_primary=9602 expert_cache_primary_mib=19607 spec=12 mtp_max=2 lookup=3 vram_free_mib=836 cvec=0 arena_mib=20772 pool_workers=11 pcie_frac=0.10 spec_min_p=0.00 conversation_cache_mib=8192 conversation_cache_slots=4 conversation_cache_min_free_mib=2560 conversation_cache_min_tokens=0 tail_role_token=-1 vram_elastic=0 token_mask=2 prefill_cap=8192 prefill_stages=1 stream_all_min=3072 prefill_pipe=0 engine=0.1.94
+2026-12-27T21:09:28-0800 SMI one-nomtp 0, Tesla P40, 00000000:0B:00.0, 23734 MiB, 24576 MiB, 40, 94 %
+2026-12-27T21:10:10-0800 DECODE_ONE one-nomtp i=1 tg=8.37 drafts=10/29 coherent=True
+2026-12-27T21:10:43-0800 DECODE_ONE one-nomtp i=2 tg=8.196 drafts=5/29 coherent=True
+2026-12-27T21:11:16-0800 DECODE_ONE one-nomtp i=3 tg=8.237 drafts=2/8 coherent=True
+2026-12-27T21:11:48-0800 DECODE_ONE one-nomtp i=4 tg=8.327 drafts=6/14 coherent=True
+2026-12-27T21:12:21-0800 DECODE_ONE one-nomtp i=5 tg=8.344 drafts=6/10 coherent=True
+2026-12-27T21:12:21-0800 DECODE_DONE one-nomtp n=5 median_tg=8.327 accept=0.3222 coherent=5/5
+2026-12-27T21:12:21-0800 PREFILL_START one-nomtp p4k tokens=4096
+2026-12-27T21:12:50-0800 PREFILL_DONE one-nomtp p4k pp=146.29 tg=11.147 read=4096 reused=0 needle=True coherent=False drafts=3/4
+2026-12-27T21:12:50-0800 PREFILL_START one-nomtp p16k tokens=16384
+2026-12-27T21:14:31-0800 ERROR one-nomtp RuntimeError: engine died mid-request | strata serve: conversation cache: parked 4104 tokens in 68.5 ms; parked=4 bytes=588979800 evictions=3 snapshot_bytes=180991364 reused_kv_bytes=0
+2026-12-27T21:14:31-0800 WROTE one-nomtp exit=-15 error=RuntimeError: engine died mid-request | strata serve: conversation cache: parked 4104 tokens in 68.5 ms; parked=4 bytes=588979800 evictions=3 snapshot_bytes=180991364 reused_kv_bytes=0
+Exception ignored in: <_io.TextIOWrapper name=5 encoding='UTF-8'>
+Traceback (most recent call last):
+  File "/home/dino/engines/strata-w0/q4_bench_p40.py", line 565, in main
+    res = run_config(tok, tag, extra, args.out, deadline)
+BrokenPipeError: [Errno 32] Broken pipe
+2026-12-27T21:14:31-0800 SUMMARY {"tags": ["one-nomtp"], "decode_median": {"one-nomtp": 8.327}, "coherent": {"one-nomtp": "5/5"}, "errors": {"one-nomtp": "RuntimeError: engine died mid-request | strata serve: conversation cache: parked 4104 tokens in 68.5 ms; parked=4 bytes=588979800 evictions=3 snapshot_bytes=180991364 reused_kv_bytes=0"}, "temp_max_mC": 60000}

@@ -7,5 +7,6 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`threadripper-20261226/`](threadripper-20261226/): the same 1080 Tis in a Threadripper 1920X: NemoChonk 95B Ultra on one card at 47 tok/s, two Qwen4 servers at 110 to 135 tok/s combined, and why default settings give 10.
 - [`pr11385-retest-20261227/`](pr11385-retest-20261227/): the reworked #11385 on the Threadripper: NemoChonk 95B Ultra replies 3.3% faster, prompts 1.1% slower.
 - [`p40-nvdriver-vs-stock-20261227/`](p40-nvdriver-vs-stock-20261227/): first Tesla P40 speeds. Qwen4 35B at 70.8 tok/s on NVIDIA's driver and 12.1 on an nvdriver test build whose memory clock is still at 405 MHz.
+- [`p40-strata-11866-20261227/`](p40-strata-11866-20261227/): the Tesla P40 start crash from Strata #11866 does not happen on ours, on nvdriver or on NVIDIA's driver.
 
 Earlier 1080 Ti work is in [`../gtx1080ti-nvdriver/`](../gtx1080ti-nvdriver/).
