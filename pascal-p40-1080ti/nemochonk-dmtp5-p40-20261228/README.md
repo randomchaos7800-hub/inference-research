@@ -38,9 +38,10 @@ Strata drafts in two ways: by looking up repeated text, and with the draft model
 
 - With the draft model on and tuned settings, two fresh starts also differ from each other, at token 81 (forced: 68). The two lookup-only starts gave the same first and second answers, then parted in the last three.
 - Lookup alone brings little speed here: 38.8 and 38.9 tok/s tuned against 38.3 off, and 25.3 against 25.3 default.
-- It does not show whether lookup itself is the cause, or the engine keeping the draft model in step while it reads the prompt.
 - Every run had a warm-up reply of up to 32 tokens before the first question.
 - Production answered one request during the default lookup run, and our script paused the test for it.
+
+**Without any drafts, the text does not change (11:14, nvdriver v3.6.3a).** A second control keeps the drafting code on but never lets it propose a token: tuned settings, `--spec 1 NCX_SPEC_MTP=0 NCX_SPEC_MAXT=1`. Both fresh starts match drafting off word for word in all five answers, and so does a new run with drafting off. So on this card the text changed only when the engine had drafted tokens to check. We have not traced why.
 
 ## Setup
 - Strata engine `strata-nemochonk` 0.1.96, `--ctx 131072 --ram-gib 30.48 --prefix-cache 0`. DMTP5 file SHA-256 `af6e03223b72cf75...`.
