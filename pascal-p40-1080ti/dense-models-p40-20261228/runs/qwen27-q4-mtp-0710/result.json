@@ -1,0 +1,239 @@
+{
+ "cmd": [
+  "sudo",
+  "-n",
+  "python3",
+  "/home/dino/nvdriver/tools/rmapi_namespace_launcher.py",
+  "--gpu-node",
+  "1=/dev/nvidia-rs-rmapi-gpu1",
+  "--bdf",
+  "1=0000:0b:00.0",
+  "--user",
+  "1000:1000",
+  "--",
+  "env",
+  "-u",
+  "GGML_CUDA_P2P",
+  "LD_LIBRARY_PATH=/home/dino/llama.cpp-p40/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib",
+  "/home/dino/llama.cpp-p40/build/bin/llama-server",
+  "-m",
+  "/home/dino/models/dense-p40/qwen38_27b-pascal-Q4_K_M.gguf",
+  "-ngl",
+  "99",
+  "-fa",
+  "on",
+  "-c",
+  "32768",
+  "-np",
+  "1",
+  "-b",
+  "2048",
+  "-ub",
+  "512",
+  "-t",
+  "8",
+  "--jinja",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "8093",
+  "--spec-type",
+  "draft-mtp",
+  "--spec-draft-n-max",
+  "2"
+ ],
+ "answers": [
+  {
+   "name": "capital",
+   "ok": true,
+   "text": "The capital of Australia is Canberra.",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 8,
+    "prompt_tokens": 23,
+    "total_tokens": 31,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 23,
+    "prompt_ms": 522.351,
+    "prompt_per_token_ms": 22.71091304347826,
+    "prompt_per_second": 44.03169516283112,
+    "predicted_n": 8,
+    "predicted_ms": 295.772,
+    "predicted_per_token_ms": 42.253142857142855,
+    "predicted_per_second": 23.666878541579326,
+    "draft_n": 6,
+    "draft_n_accepted": 4
+   }
+  },
+  {
+   "name": "math",
+   "ok": true,
+   "text": "391",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 4,
+    "prompt_tokens": 27,
+    "total_tokens": 31,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 27,
+    "prompt_ms": 318.177,
+    "prompt_per_token_ms": 11.784333333333334,
+    "prompt_per_second": 84.85842785619325,
+    "predicted_n": 4,
+    "predicted_ms": 171.169,
+    "predicted_per_token_ms": 57.056333333333335,
+    "predicted_per_second": 17.52653809977274,
+    "draft_n": 4,
+    "draft_n_accepted": 1
+   }
+  },
+  {
+   "name": "math-think",
+   "ok": true,
+   "text": "18",
+   "reasoning": "We need answer simple arithmetic. Need final only number. Compute: 3 pens for $2. 27 pens = 9 groups of 3, cost 9*2=18. Final only number: 18.",
+   "usage": {
+    "completion_tokens": 55,
+    "prompt_tokens": 82,
+    "total_tokens": 137,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 82,
+    "prompt_ms": 634.552,
+    "prompt_per_token_ms": 7.738439024390244,
+    "prompt_per_second": 129.22502805128656,
+    "predicted_n": 55,
+    "predicted_ms": 1764.147,
+    "predicted_per_token_ms": 32.66938888888889,
+    "predicted_per_second": 30.60969409011834,
+    "draft_n": 42,
+    "draft_n_accepted": 33
+   }
+  },
+  {
+   "name": "code",
+   "ok": true,
+   "text": "```python\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    for i in range(3, int(n**0.5) + 1, 2):\n        if n % i == 0:\n            return False\n    return True\n```",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 91,
+    "prompt_tokens": 23,
+    "total_tokens": 114,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 23,
+    "prompt_ms": 269.856,
+    "prompt_per_token_ms": 11.73286956521739,
+    "prompt_per_second": 85.23064152733309,
+    "predicted_n": 91,
+    "predicted_ms": 2520.341,
+    "predicted_per_token_ms": 28.003788888888888,
+    "predicted_per_second": 35.709453601715005,
+    "draft_n": 60,
+    "draft_n_accepted": 60
+   }
+  },
+  {
+   "name": "logic",
+   "ok": true,
+   "text": "Carl",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 34,
+    "total_tokens": 36,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 34,
+    "prompt_ms": 336.09,
+    "prompt_per_token_ms": 9.885,
+    "prompt_per_second": 101.16337885685383,
+    "predicted_n": 2,
+    "predicted_ms": 87.123,
+    "predicted_per_token_ms": 87.123,
+    "predicted_per_second": 11.478025320523857,
+    "draft_n": 2,
+    "draft_n_accepted": 0
+   }
+  }
+ ],
+ "decode": [
+  {
+   "tps": 25.89,
+   "n": 256,
+   "draft": 232,
+   "acc": 138,
+   "text": "The stability of a bicycle is a fascinating interplay of physics, geometry, and human control, often misunderstood as being solely due to gyroscopic effects. While the spinning wheels do create gyroscopic stability, which resists changes in the orientation of the wheel\u2019s axis, this effect is actually relatively minor at typical riding speeds. If you were to remove the gyroscopic effect entirely, a bicycle would still be able to self-stabilize to some degree, though it would feel different to ride. The primary mechanical factor that allows a bicycle to stay upright is a design feature known as **trail**.\n\nTrail is a geometric property resulting from the angle of the front fork, called the head tube angle. When the front wheel is turned, the contact patch of the tire on the ground is located behind the point where the steering axis intersects the ground. This offset creates a lever arm. When the bicycle begins to lean to one side, gravity acts on the center of mass, causing the bike to tip. This tipping motion naturally causes the front wheel to steer into the lean. For example, if the bike leans to the left, the front wheel automatically turns slightly to the left. This steering action moves the contact patch of the front tire under the center of mass, effectively creating a new base"
+  },
+  {
+   "tps": 27.49,
+   "n": 256,
+   "draft": 219,
+   "acc": 145,
+   "text": "The process of bread rising, known as leavening, is fundamentally a biological interaction between living microorganisms and the ingredients in the dough. When yeast is introduced to a mixture of flour, water, and salt, it begins to feed on the simple sugars present in the flour. As the yeast metabolizes these sugars, it undergoes fermentation, producing carbon dioxide gas and ethanol as byproducts. This initial stage is crucial because it sets the stage for the physical transformation of the dough from a dense, flat mass into a light, airy structure.\n\nAs the fermentation continues, the carbon dioxide gas becomes trapped within the dough. The key to this trapping mechanism lies in gluten, a network of proteins formed when flour is mixed with water and kneaded. Gluten acts like an elastic mesh, creating thousands of tiny pockets that hold the gas bubbles in place. As more gas is produced, these pockets expand, causing the dough to increase in volume. This expansion is what we observe as the dough \"rising.\" The strength and elasticity of the gluten network determine how well the dough can retain the gas; if the gluten is too weak, the gas escapes, and the bread remains dense.\n\nTemperature plays a significant role in the rate of this process. Yeast is most active in warm environments"
+  },
+  {
+   "tps": 29.55,
+   "n": 256,
+   "draft": 203,
+   "acc": 153,
+   "text": "The primary reason the sky appears blue is a physical phenomenon known as Rayleigh scattering. When sunlight enters Earth's atmosphere, it encounters gas molecules and tiny particles. Sunlight, which appears white to our eyes, is actually composed of a spectrum of colors, each with a different wavelength. Red light has a longer wavelength, while blue light has a shorter wavelength. As the light travels through the atmosphere, it collides with the nitrogen and oxygen molecules that make up the air. These collisions cause the light to scatter in all directions.\n\nThe key to understanding the blue color lies in how the intensity of this scattering relates to the wavelength of the light. Rayleigh scattering is inversely proportional to the fourth power of the wavelength. This means that shorter wavelengths are scattered much more efficiently than longer wavelengths. Consequently, blue and violet light, which have the shortest wavelengths in the visible spectrum, are scattered far more strongly than red, orange, or yellow light. This widespread scattering of blue light is what fills the sky with its characteristic hue, making it visible from almost any angle during the day.\n\nYou might wonder why the sky isn't violet, given that violet light has an even shorter wavelength than blue and is therefore scattered even more intensely. There are two main reasons for this. First"
+  },
+  {
+   "tps": 27.42,
+   "n": 256,
+   "draft": 219,
+   "acc": 145,
+   "text": "At its core, a refrigerator operates on the principle of heat transfer, specifically by moving thermal energy from the cold interior to the warmer exterior environment. This process is driven by a mechanical system known as the vapor-compression refrigeration cycle. The cycle relies on a refrigerant, a special fluid that changes state between liquid and gas at relatively low temperatures. By manipulating the pressure of this refrigerant, the system can absorb heat from inside the fridge and release it outside, effectively cooling the interior space without violating the laws of thermodynamics.\n\nThe process begins in the evaporator coils, which are located inside the refrigerator compartment. Here, the refrigerant exists as a low-pressure liquid. As warm air from the interior passes over these coils, the refrigerant absorbs heat and evaporates into a low-pressure gas. This phase change from liquid to gas requires energy, which is drawn from the surrounding air, thereby lowering the temperature inside the fridge. The now-gaseous refrigerant travels to the compressor, which is typically located at the back or bottom of the unit. The compressor acts as the heart of the system, doing work to compress the gas, significantly increasing both its pressure and its temperature.\n\nNext, the hot, high-pressure gas flows into the condenser coils, usually found"
+  },
+  {
+   "tps": 29.03,
+   "n": 256,
+   "draft": 206,
+   "acc": 151,
+   "text": "Tides are primarily caused by the gravitational pull of the Moon on Earth\u2019s oceans, though the Sun also plays a significant, albeit smaller, role. The Moon\u2019s gravity exerts a force on the Earth, pulling the water in the oceans toward it. This creates a \"bulge\" of water on the side of the Earth facing the Moon. However, tides are not simply a result of the Moon pulling water toward it; they are also a result of the Earth and Moon orbiting a common center of mass, known as the barycenter. Because the Earth is rotating around this point, there is an inertial effect that causes water on the side of the Earth opposite the Moon to bulge outward as well. Consequently, there are two high tide bulges at any given time: one facing the Moon and one facing away from it.\n\nAs the Earth rotates on its axis, different parts of the planet pass through these two bulges. This rotation is why most coastal locations experience two high tides and two low tides every 24 hours and 50 minutes. The 50-minute difference from a standard 24-hour day occurs because the Moon is also moving in its orbit around the Earth during that time. As the Earth spins,"
+  }
+ ],
+ "prompts": [
+  {
+   "tag": "4K",
+   "n": 4540,
+   "tps": 271.9,
+   "after": 29.77,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  },
+  {
+   "tag": "16K",
+   "n": 16336,
+   "tps": 237.3,
+   "after": 26.45,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  }
+ ],
+ "load_s": 8.3,
+ "median_tps": 27.49
+}

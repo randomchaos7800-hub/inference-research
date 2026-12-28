@@ -1,0 +1,225 @@
+{
+ "cmd": [
+  "sudo",
+  "-n",
+  "python3",
+  "/home/dino/nvdriver/tools/rmapi_namespace_launcher.py",
+  "--gpu-node",
+  "1=/dev/nvidia-rs-rmapi-gpu1",
+  "--bdf",
+  "1=0000:0b:00.0",
+  "--user",
+  "1000:1000",
+  "--",
+  "env",
+  "-u",
+  "GGML_CUDA_P2P",
+  "LD_LIBRARY_PATH=/home/dino/llama.cpp-p40/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib",
+  "/home/dino/llama.cpp-p40/build/bin/llama-server",
+  "-m",
+  "/home/dino/models/dense-p40/gemma4_31b-pascal-Q4_K_M.gguf",
+  "-ngl",
+  "99",
+  "-fa",
+  "on",
+  "-c",
+  "32768",
+  "-np",
+  "1",
+  "-b",
+  "2048",
+  "-ub",
+  "512",
+  "-t",
+  "8",
+  "--jinja",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "8093"
+ ],
+ "answers": [
+  {
+   "name": "capital",
+   "ok": true,
+   "text": "The capital of Australia is Canberra.",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 8,
+    "prompt_tokens": 24,
+    "total_tokens": 32,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 24,
+    "prompt_ms": 339.24,
+    "prompt_per_token_ms": 14.135,
+    "prompt_per_second": 70.74637424831977,
+    "predicted_n": 8,
+    "predicted_ms": 540.125,
+    "predicted_per_token_ms": 77.16071428571429,
+    "predicted_per_second": 12.959962971534367
+   }
+  },
+  {
+   "name": "math",
+   "ok": true,
+   "text": "391",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 4,
+    "prompt_tokens": 28,
+    "total_tokens": 32,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 27,
+    "prompt_ms": 264.261,
+    "prompt_per_token_ms": 9.787444444444445,
+    "prompt_per_second": 102.17171659836298,
+    "predicted_n": 4,
+    "predicted_ms": 232.301,
+    "predicted_per_token_ms": 77.43366666666667,
+    "predicted_per_second": 12.914279318642624
+   }
+  },
+  {
+   "name": "math-think",
+   "ok": true,
+   "text": "18",
+   "reasoning": "*   Item: Pens.\n    *   Price: 3 pens for 2 dollars.\n    *   Quantity needed: 27 pens.\n    *   Goal: Find the total cost in dollars.\n\n    *   Price per group of 3 pens = $2.\n    *   Number of groups of 3 in 27 pens = 27 / 3.\n    *   27 / 3 = 9 groups.\n    *   Total cost = Number of groups * Price per group.\n    *   Total cost = 9 * 2 = 18.\n\n    *   Price per pen = 2 / 3 dollars.\n    *   Total cost = 27 * (2 / 3).\n    *   Total cost = (27 * 2) / 3 = 54 / 3 = 18.\n\n    *   The user requested \"Give only the number at the end.\"",
+   "usage": {
+    "completion_tokens": 213,
+    "prompt_tokens": 46,
+    "total_tokens": 259,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 45,
+    "prompt_ms": 493.255,
+    "prompt_per_token_ms": 10.961222222222222,
+    "prompt_per_second": 91.23070217230439,
+    "predicted_n": 213,
+    "predicted_ms": 16312.775,
+    "predicted_per_token_ms": 76.94705188679245,
+    "predicted_per_second": 12.995949493571755
+   }
+  },
+  {
+   "name": "code",
+   "ok": true,
+   "text": "```python\ndef is_prime(n):\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n```",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 111,
+    "prompt_tokens": 26,
+    "total_tokens": 137,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 25,
+    "prompt_ms": 264.497,
+    "prompt_per_token_ms": 10.579880000000001,
+    "prompt_per_second": 94.51903046159313,
+    "predicted_n": 111,
+    "predicted_ms": 8462.321,
+    "predicted_per_token_ms": 76.93019090909091,
+    "predicted_per_second": 12.998797847540882
+   }
+  },
+  {
+   "name": "logic",
+   "ok": true,
+   "text": "Carl",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 35,
+    "total_tokens": 37,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 34,
+    "prompt_ms": 294.551,
+    "prompt_per_token_ms": 8.663264705882353,
+    "prompt_per_second": 115.42992554769803,
+    "predicted_n": 2,
+    "predicted_ms": 78.334,
+    "predicted_per_token_ms": 78.334,
+    "predicted_per_second": 12.765848801286797
+   }
+  }
+ ],
+ "decode": [
+  {
+   "tps": 12.94,
+   "n": 256,
+   "draft": null,
+   "acc": null,
+   "text": "At first glance, a bicycle seems to defy gravity, but its ability to stay upright is actually the result of a complex interplay between geometry, physics, and human input. Contrary to popular belief, it is not simply the \"gyroscopic effect\" of the spinning wheels that keeps a bike upright; while that force provides some stability, it is far too weak to keep a slow-moving bike from tipping. Instead, the primary secret lies in a design feature called **trail**.\n\nTrail refers to the distance between where the steering axis hits the ground and where the tire actually touches the ground. Because the front fork is angled (called \"rake\"), the contact point of the tire trails behind the steering axis. This creates a self-correcting mechanism: if the bike begins to lean to the left, the geometry of the front wheel naturally causes the wheel to steer to the left. By steering into the direction of the fall, the bike moves its base of support back underneath its center of mass, effectively \"catching\" itself.\n\nThis self-correction is a dynamic process. A bicycle does not stay upright by remaining perfectly vertical; rather, it stays upright by constantly performing tiny, subconscious steering adjustments. When a rider feels the bike tipping, they instinctively steer into the lean. Even"
+  },
+  {
+   "tps": 12.94,
+   "n": 256,
+   "draft": null,
+   "acc": null,
+   "text": "The process of bread rising is a biological and chemical reaction driven primarily by the activity of yeast, a single-celled fungus. When a baker mixes flour, water, and yeast, they are creating an environment where the yeast can thrive. The yeast feeds on the natural sugars found in the flour (and any added sugar), breaking them down through a process called fermentation. As the yeast consumes these sugars, it releases two primary byproducts: ethanol (alcohol) and carbon dioxide gas.\n\nThe carbon dioxide is the engine behind the rise. As the yeast produces this gas, it forms tiny bubbles within the dough. However, for the bread to actually expand rather than simply letting the gas escape into the air, the dough needs a structural framework to trap those bubbles. This is where gluten comes into play. Gluten is a network of proteins formed when water hydrates the proteins in the flour and the dough is kneaded. Kneading aligns these proteins into a strong, elastic web that acts like thousands of tiny balloons, stretching to hold the carbon dioxide gas as it expands.\n\nAs the dough sits during the \"proofing\" stage, the yeast continues to produce gas, and the gluten network continues to stretch, causing the overall volume of the dough to increase. This creates the airy, porous"
+  },
+  {
+   "tps": 12.94,
+   "n": 256,
+   "draft": null,
+   "acc": null,
+   "text": "The blue color of the sky is the result of a phenomenon called **Rayleigh scattering**. To understand why this happens, it is first important to realize that sunlight may look white, but it is actually composed of a spectrum of all the colors of the rainbow (red, orange, yellow, green, blue, indigo, and violet). Each of these colors travels as a wave of energy with a different wavelength; red light has the longest wavelength, while blue and violet light have the shortest.\n\nAs sunlight enters Earth's atmosphere, it collides with gas molecules\u2014primarily nitrogen and oxygen\u2014and small particles of dust. Because these molecules are very small, they affect the colors of light differently. The longer wavelengths, such as red and yellow, pass straight through the atmosphere without much interference. However, the shorter wavelengths, specifically blue and violet, are absorbed by the gas molecules and then scattered in every single direction.\n\nBecause this scattering happens across the entire upper atmosphere, when you look up, your eyes are catching this scattered blue light coming from every part of the sky. You might wonder why the sky isn't violet, since violet light has an even shorter wavelength than blue light. This is due to two factors: the sun emits significantly more blue light than violet light"
+  },
+  {
+   "tps": 12.94,
+   "n": 256,
+   "draft": null,
+   "acc": null,
+   "text": "At its most basic level, a refrigerator does not actually \"create cold\"; instead, it works by removing heat from the inside of the cabinet and pumping it outside. This process relies on a fundamental law of physics: when a liquid evaporates into a gas, it absorbs heat from its surroundings. To achieve this continuously, the refrigerator uses a chemical called a refrigerant, which has an extremely low boiling point, allowing it to evaporate and condense at temperatures much lower than the air around it.\n\nThe cycle begins with the **compressor**, usually located at the bottom of the unit. The compressor squeezes the refrigerant gas, increasing its pressure and temperature. This high-pressure, hot gas then flows into the **condenser coils**, which are typically located on the back or bottom of the fridge. As the gas travels through these coils, it releases its heat into the surrounding room air. As it cools down, the gas condenses back into a high-pressure liquid.\n\nNext, the liquid refrigerant passes through an **expansion valve** (or a capillary tube). This valve acts as a narrow nozzle that suddenly drops the pressure of the liquid. This rapid expansion causes the refrigerant to cool down significantly, turning it into a very cold, low-pressure mixture of liquid and vapor. This"
+  },
+  {
+   "tps": 12.94,
+   "n": 256,
+   "draft": null,
+   "acc": null,
+   "text": "Tides are the rise and fall of sea levels caused by the combined effects of the gravitational forces exerted by the Moon and the Sun, as well as the rotation of the Earth. While the Sun is much larger than the Moon, the Moon is significantly closer to Earth, meaning its gravitational pull has a much stronger influence on our oceans.\n\nThe process begins with the Moon\u2019s gravity pulling on Earth\u2019s water. Because gravity is stronger the closer an object is, the water on the side of the Earth facing the Moon is pulled more strongly toward it. This creates a \"bulge\" of water, resulting in a high tide. Interestingly, a second bulge occurs simultaneously on the opposite side of the planet. This happens because the Moon pulls the solid Earth away from the water on the far side, effectively leaving a bulge of water behind.\n\nAs the Earth rotates on its axis, different parts of the planet pass through these two bulges of water. When a coastline rotates into a bulge, the tide rises (high tide); when it rotates away from a bulge, the tide falls (low tide). Because the Earth completes one full rotation every 24 hours, most coastal areas experience two high tides and two low tides every lunar day.\n\nThe Sun also plays a"
+  }
+ ],
+ "prompts": [
+  {
+   "tag": "4K",
+   "n": 4301,
+   "tps": 188.0,
+   "after": 12.06,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  },
+  {
+   "tag": "16K",
+   "n": 15497,
+   "tps": 149.2,
+   "after": 11.41,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  }
+ ],
+ "load_s": 13.0,
+ "median_tps": 12.94
+}
