@@ -59,6 +59,19 @@ The contributor made a build that logs every step ([`63515efea`](https://github.
 - `bicycle` is the clean case: it is the first question after the warm-up. The later ones follow answers that had already changed.
 - A large download was running on the same machine, so do not use the speeds from this run.
 
+## Are the rejected drafts to blame? (15:19, same driver)
+Not on their own. The contributor's second build ([`b89e65824`](https://github.com/MarrasFederico/Strata/commit/b89e65824fedc503cc2ae03f890fadca2006a6a2)) can shorten the third drafted step in `bicycle` and block all later ones. Same settings, one fresh start each:
+
+| Third drafted step | Drafts checked, accepted | First token that differs from drafting off |
+|---|--:|--:|
+| Unchanged (`16:4`) | 4, 2 | 90 |
+| Rejected drafts removed (`16:2`) | 2, 2 | none in 256 |
+| No drafts (`16:0`) | none | **128** |
+
+- **In the last row every draft the engine checked was accepted, and the text still changed.** Only the first two drafted steps were left, at tokens 11 and 13. So a step that handles several tokens at once is enough, without any rejection.
+- The middle row matches drafting off with one more drafted step than the last row. So a match over 256 tokens does not prove that nothing changed inside.
+- The first two drafted steps are the same as in the earlier trace in all three runs. Each first difference again comes from a one-token step.
+
 ## Setup
 - Strata engine `strata-nemochonk` 0.1.96, `--ctx 131072 --ram-gib 30.48 --prefix-cache 0`. DMTP5 file SHA-256 `af6e03223b72cf75...`.
 - Tesla P40 24 GB, PCIe Gen3 x16, nvdriver v3.6 test build with 580.178.04 userspace. Threadripper 1920X, 64 GB DDR4-2666.
