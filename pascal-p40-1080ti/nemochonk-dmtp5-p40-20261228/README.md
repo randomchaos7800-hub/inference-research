@@ -23,6 +23,24 @@ Tokens per second. Each number is one run: the median of five different question
 - The questions repeat no text. An older test of ours asked the same question five times, which can flatter drafting.
 - On 2026-12-19 we reported no gain from this file on a GTX 1080 Ti. The draft model never ran in that test, because we did not know about `NCX_SPEC_MTP`.
 
+## Which kind of drafting changes the text? (09:13, nvdriver v3.6.1)
+Strata drafts in two ways: by looking up repeated text, and with the draft model (MTP). A contributor on #12112 asked for a control with the draft file loaded and only lookup active: `--spec 1` with `NCX_SPEC_MTP=0`.
+
+**The text also changes without the draft model.** First question, 256 tokens. The number is the first token that differs from the run with drafting off, counted from 0. All rows have the draft file loaded and 7,620 experts on the card.
+
+| | Default settings | Tuned settings |
+|---|--:|--:|
+| Drafting off, three starts each | all identical | all identical |
+| Lookup only | 90 | 90, 90 |
+| Draft model on | 76, 76 | 81, 90 |
+| Draft model forced | 90 | 90, 68 |
+
+- With the draft model on and tuned settings, two fresh starts also differ from each other, at token 81 (forced: 68). The two lookup-only starts gave the same first and second answers, then parted in the last three.
+- Lookup alone brings little speed here: 38.8 and 38.9 tok/s tuned against 38.3 off, and 25.3 against 25.3 default.
+- It does not show whether lookup itself is the cause, or the engine keeping the draft model in step while it reads the prompt.
+- Every run had a warm-up reply of up to 32 tokens before the first question.
+- Production answered one request during the default lookup run, and our script paused the test for it.
+
 ## Setup
 - Strata engine `strata-nemochonk` 0.1.96, `--ctx 131072 --ram-gib 30.48 --prefix-cache 0`. DMTP5 file SHA-256 `af6e03223b72cf75...`.
 - Tesla P40 24 GB, PCIe Gen3 x16, nvdriver v3.6 test build with 580.178.04 userspace. Threadripper 1920X, 64 GB DDR4-2666.
