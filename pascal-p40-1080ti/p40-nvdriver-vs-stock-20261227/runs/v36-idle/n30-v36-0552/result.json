@@ -1,0 +1,225 @@
+{
+ "cmd": [
+  "sudo",
+  "-n",
+  "python3",
+  "/home/dino/nvdriver/tools/rmapi_namespace_launcher.py",
+  "--gpu-node",
+  "1=/dev/nvidia-rs-rmapi-gpu1",
+  "--bdf",
+  "1=0000:0b:00.0",
+  "--user",
+  "1000:1000",
+  "--",
+  "env",
+  "-u",
+  "GGML_CUDA_P2P",
+  "LD_LIBRARY_PATH=/home/dino/llama.cpp-p40/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib",
+  "/home/dino/llama.cpp-p40/build/bin/llama-server",
+  "-m",
+  "/home/dino/models/tom-nemotron35-lightning/nemotron-3.5-lightning-30b-a3b-PF-Q4_1.gguf",
+  "-ngl",
+  "99",
+  "-fa",
+  "on",
+  "-c",
+  "32768",
+  "-np",
+  "1",
+  "-b",
+  "2048",
+  "-ub",
+  "512",
+  "-t",
+  "8",
+  "--jinja",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "8093"
+ ],
+ "answers": [
+  {
+   "name": "capital",
+   "ok": true,
+   "text": "Canberra is the capital of Australia.",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 9,
+    "prompt_tokens": 27,
+    "total_tokens": 36,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 27,
+    "prompt_ms": 185.23,
+    "prompt_per_token_ms": 6.86037037037037,
+    "prompt_per_second": 145.76472493656536,
+    "predicted_n": 9,
+    "predicted_ms": 89.222,
+    "predicted_per_token_ms": 11.15275,
+    "predicted_per_second": 89.66398421913878
+   }
+  },
+  {
+   "name": "math",
+   "ok": true,
+   "text": "391",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 4,
+    "prompt_tokens": 31,
+    "total_tokens": 35,
+    "prompt_tokens_details": {
+     "cached_tokens": 5
+    }
+   },
+   "timings": {
+    "cache_n": 5,
+    "prompt_n": 26,
+    "prompt_ms": 129.711,
+    "prompt_per_token_ms": 4.988884615384616,
+    "prompt_per_second": 200.44560600103304,
+    "predicted_n": 4,
+    "predicted_ms": 34.187,
+    "predicted_per_token_ms": 11.395666666666665,
+    "predicted_per_second": 87.75265451779917
+   }
+  },
+  {
+   "name": "math-think",
+   "ok": true,
+   "text": "The cost for 27 pens is 18 dollars.",
+   "reasoning": "Here's a thinking process:\n\n1.  **Analyze User Input:**\n   - Shop sells pens at 3 for 2 dollars.\n   - Need to find cost for 27 pens.\n   - Output should be just the number at the end.\n\n2.  **Identify the Core Math:**\n   - Rate: 3 pens = $2\n   - Quantity: 27 pens\n   - Find total cost in dollars.\n\n3.  **Calculate:**\n   - Number of groups of 3 pens in 27 pens: 27 \u00f7 3 = 9 groups\n   - Cost per group: $2\n   - Total cost: 9 \u00d7 $2 = $18\n\n4.  **Format Output:**\n   - User says: \"Give only the number at the end.\"\n   - So I should output just the number, probably \"18\" or maybe \"18 dollars\" but they said \"Give only the number at the end.\" I'll just put \"18\" at the end, maybe with a brief explanation or just the number. To be safe, I'll output just the number as requested, maybe with a tiny prefix that ends with the number, but the instruction is clear: \"Give only the number at the end.\" I'll output: 18\n\n   Wait, let me read carefully: \"How many dollars do 27 pens cost? Give only the number at the end.\"\n   I think they want the final answer to be just the numeric value, like \"18\". I'll provide a brief reasoning then end with \"18\". Or just \"18\". I'll output \"18\".\n\n   Let's double-check: 3 pens = $2 => 1 pen = $2/3 => 27 pens = 27 * 2/3 = 54/3 = 18. Correct.\n\n   Output format: I'll just put \"18\" at the end, maybe with a sentence before but the last thing is the number. To strictly follow, I'll output only the number, or end with the number. I'll write: The cost is 18. But they said \"Give only the number at the end.\" I'll just output \"18\". Actually, I can output a short explanation and then \"18\" on its own line. I'll just output \"18\".",
+   "usage": {
+    "completion_tokens": 511,
+    "prompt_tokens": 46,
+    "total_tokens": 557,
+    "prompt_tokens_details": {
+     "cached_tokens": 5
+    }
+   },
+   "timings": {
+    "cache_n": 5,
+    "prompt_n": 41,
+    "prompt_ms": 158.524,
+    "prompt_per_token_ms": 3.866439024390244,
+    "prompt_per_second": 258.635916328127,
+    "predicted_n": 511,
+    "predicted_ms": 5560.771,
+    "predicted_per_token_ms": 10.903472549019607,
+    "predicted_per_second": 91.71390082418428
+   }
+  },
+  {
+   "name": "code",
+   "ok": true,
+   "text": "```python\ndef is_prime(n):\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n```",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 104,
+    "prompt_tokens": 28,
+    "total_tokens": 132,
+    "prompt_tokens_details": {
+     "cached_tokens": 5
+    }
+   },
+   "timings": {
+    "cache_n": 5,
+    "prompt_n": 23,
+    "prompt_ms": 129.182,
+    "prompt_per_token_ms": 5.6166086956521735,
+    "prompt_per_second": 178.04338065674787,
+    "predicted_n": 104,
+    "predicted_ms": 1118.962,
+    "predicted_per_token_ms": 10.863708737864078,
+    "predicted_per_second": 92.0495959648317
+   }
+  },
+  {
+   "name": "logic",
+   "ok": true,
+   "text": "Carl",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 38,
+    "total_tokens": 40,
+    "prompt_tokens_details": {
+     "cached_tokens": 5
+    }
+   },
+   "timings": {
+    "cache_n": 5,
+    "prompt_n": 33,
+    "prompt_ms": 138.93,
+    "prompt_per_token_ms": 4.21,
+    "prompt_per_second": 237.5296912114014,
+    "predicted_n": 2,
+    "predicted_ms": 12.261,
+    "predicted_per_token_ms": 12.261,
+    "predicted_per_second": 81.5594160345812
+   }
+  }
+ ],
+ "decode": [
+  {
+   "tps": 90.9,
+   "n": 256,
+   "draft": null,
+   "acc": null,
+   "text": "The stability of a bicycle is a fascinating intersection of physics, geometry, and human interaction. Contrary to the intuitive notion that a bike stays upright simply because of the spinning wheels, the reality is far more complex. A bicycle is a dynamically unstable system; if it were not moving forward, it would simply tip over. The secret to its stability lies in a combination of steering geometry, gyroscopic effects, and the rider's subconscious corrections.\n\nOne of the primary factors in a bicycle's ability to remain upright is a design feature known as \"trail.\" Trail refers to the distance between where the front wheel touches the ground and where the steering axis intersects the ground. This geometric arrangement creates a self-correcting mechanism. When a bicycle begins to lean to one side, the contact point of the front wheel shifts laterally. This shift causes the wheel to automatically steer into the direction of the lean. Because the wheel is now pointing into the fall, it generates a centrifugal force that pushes the bike back upright. This process happens so quickly and automatically that it often feels like the bike is steering itself, though it is actually the result of the bike's physical geometry.\n\nAnother significant contributor to stability is the gyroscopic effect. As the wheels spin, they act like gyroscopes,"
+  },
+  {
+   "tps": 91.18,
+   "n": 256,
+   "draft": null,
+   "acc": null,
+   "text": "The process of bread rising is a fascinating alchemy of chemistry and biology, transforming a dense mixture of flour and water into a light, airy loaf. At the heart of this transformation is the interaction between living organisms and the structure of the dough. Whether one uses commercial yeast, a natural sourdough starter, or chemical leaveners like baking powder, the fundamental goal remains the same: to create a network of gas bubbles that expands the dough\u2019s volume. This process does not happen instantaneously; it is a gradual progression that begins the moment the ingredients are combined and continues through the baking process.\n\nThe primary agent responsible for this rise is yeast, a single-celled fungus that feeds on the sugars present in the flour. When yeast is hydrated and provided with food, it begins to consume these sugars through a process called fermentation. As the yeast metabolizes the sugars, it produces two main byproducts: carbon dioxide gas and ethanol. The carbon dioxide is the crucial element here; it dissolves into the dough and forms tiny bubbles. Because the dough is elastic\u2014largely due to the development of gluten proteins\u2014these bubbles cannot simply escape into the air. Instead, they get trapped within the gluten network, causing the dough to inflate much like a balloon"
+  },
+  {
+   "tps": 90.9,
+   "n": 256,
+   "draft": null,
+   "acc": null,
+   "text": "The sky appears blue due to a phenomenon known as Rayleigh scattering. This process occurs when sunlight, which appears white but is actually composed of all the colors of the rainbow, interacts with the Earth's atmosphere. Sunlight travels through space and enters our atmosphere, where it collides with gas molecules\u2014primarily nitrogen and oxygen. Because these molecules are much smaller than the wavelength of visible light, they scatter the light in all directions. However, not all colors are scattered equally; shorter wavelengths, such as blue and violet, are scattered much more efficiently than longer wavelengths like red or orange.\n\nWhile violet light is actually scattered even more than blue light, the sky appears blue rather than violet for two primary reasons. First, the sun emits a higher intensity of blue light than violet light. Second, and perhaps more importantly, human eyes are much more sensitive to blue light than to violet light. Additionally, some of the violet light is absorbed by the upper atmosphere, further contributing to the dominance of the blue hue we perceive.\n\nAs the sun moves lower in the sky during sunset or sunrise, the path that sunlight must travel through the atmosphere becomes much longer. Because the light has to traverse a greater distance, much of the blue light is scattered away before it reaches our eyes. This"
+  },
+  {
+   "tps": 90.51,
+   "n": 256,
+   "draft": null,
+   "acc": null,
+   "text": "At its core, a refrigerator works by moving heat from the inside of the appliance to the outside environment. This process relies on the fundamental physics of thermodynamics and the unique properties of a special fluid called a refrigerant. The system is a closed loop, meaning the same refrigerant circulates continuously, changing states from liquid to gas and back again to absorb and release heat.\n\nThe process begins with the compressor, which acts as the \"heart\" of the system. The compressor squeezes the refrigerant gas, raising its pressure and temperature significantly. This hot, high-pressure gas then flows into the condenser coils, usually located at the back or bottom of the refrigerator. As the gas travels through these coils, it loses heat to the surrounding air in the room, causing it to condense into a high-pressure liquid.\n\nThis liquid refrigerant then passes through an expansion valve, a critical component that acts like a narrow gate. As the liquid refrigerant squeezes through this valve, its pressure drops abruptly. This sudden drop in pressure causes the temperature of the refrigerant to plummet dramatically. This super-cooled liquid then enters the evaporator coils, which are located inside the refrigerator compartment.\n\nInside the fridge, the cold refrigerant absorbs heat from the food and the interior air. As the refrigerant warms up,"
+  },
+  {
+   "tps": 90.46,
+   "n": 256,
+   "draft": null,
+   "acc": null,
+   "text": "Tides are the rhythmic rise and fall of sea levels caused by the gravitational interaction between the Earth, the Moon, and the Sun. While it is a common misconception that the Moon \"pulls\" water toward it like a magnet, the actual mechanism is more complex. The primary driver is the difference in gravitational force across the Earth's diameter. Because gravity weakens with distance, the side of the Earth facing the Moon experiences a stronger pull than the center of the Earth, causing the water to bulge outward toward the Moon. Simultaneously, on the opposite side of the planet, the centrifugal force generated by the Earth-Moon system's rotation causes the water to bulge outward there as well. These two bulges\u2014one facing the Moon and one facing away\u2014represent high tide, while the areas between them experience low tide.\n\nThe Sun also plays a significant role in shaping tides, though its influence is about half as strong as the Moon's due to its greater distance from Earth. When the Sun, Moon, and Earth align\u2014during a new or full moon\u2014their gravitational forces combine to create \"spring tides.\" These tides are particularly high and low, with a greater range between them. Conversely, when the Sun and Moon are at right"
+  }
+ ],
+ "prompts": [
+  {
+   "tag": "4K",
+   "n": 4307,
+   "tps": 1312.1,
+   "after": 88.79,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  },
+  {
+   "tag": "16K",
+   "n": 15503,
+   "tps": 1188.6,
+   "after": 85.53,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  }
+ ],
+ "load_s": 13.0,
+ "median_tps": 90.9
+}

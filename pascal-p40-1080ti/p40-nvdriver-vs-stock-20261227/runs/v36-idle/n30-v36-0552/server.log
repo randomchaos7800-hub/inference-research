@@ -1,0 +1,211 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-asuwqjiw
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-asuwqjiw/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-asuwqjiw/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-asuwqjiw/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-asuwqjiw/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-asuwqjiw/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-asuwqjiw/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-asuwqjiw/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-asuwqjiw/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-asuwqjiw/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-asuwqjiw/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-asuwqjiw/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-asuwqjiw/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-asuwqjiw/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-asuwqjiw/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-asuwqjiw/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-asuwqjiw/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-asuwqjiw/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-asuwqjiw/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-asuwqjiw/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-asuwqjiw/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-asuwqjiw/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-asuwqjiw/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-asuwqjiw/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-asuwqjiw/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-asuwqjiw/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-asuwqjiw/dev/nvidia1 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-asuwqjiw/dev/nvidia1, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-asuwqjiw/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-asuwqjiw/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-asuwqjiw/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-asuwqjiw/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-asuwqjiw/dev/char/195:1 -> ../nvidia1
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-asuwqjiw/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-asuwqjiw/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-asuwqjiw/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-asuwqjiw/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-asuwqjiw/proc-driver-nvidia/gpus/0000:0b:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-asuwqjiw/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-asuwqjiw/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-asuwqjiw/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-asuwqjiw/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp env -u GGML_CUDA_P2P LD_LIBRARY_PATH=/home/dino/llama.cpp-p40/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib /home/dino/llama.cpp-p40/build/bin/llama-server -m /home/dino/models/tom-nemotron35-lightning/nemotron-3.5-lightning-30b-a3b-PF-Q4_1.gguf -ngl 99 -fa on -c 32768 -np 1 -b 2048 -ub 512 -t 8 --jinja --host 127.0.0.1 --port 8093
+0.00.016.265 I srv  llama_server: initializing ...
+0.00.016.277 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.017.837 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.021.238 I srv    load_model: loading model '/home/dino/models/tom-nemotron35-lightning/nemotron-3.5-lightning-30b-a3b-PF-Q4_1.gguf'
+0.00.555.090 W model has unused tensor blk.52.nextn.enorm.weight (size = 10752 bytes) -- ignoring
+0.00.555.101 W model has unused tensor blk.52.nextn.hnorm.weight (size = 10752 bytes) -- ignoring
+0.00.555.105 W model has unused tensor blk.52.nextn.eh_proj.weight (size = 9031680 bytes) -- ignoring
+0.00.555.121 W model has unused tensor blk.52.nextn.shared_head_norm.weight (size = 10752 bytes) -- ignoring
+0.00.555.125 W model has unused tensor blk.52.attn_norm.weight (size = 10752 bytes) -- ignoring
+0.00.555.148 W model has unused tensor blk.52.attn_q.weight (size = 6881280 bytes) -- ignoring
+0.00.555.163 W model has unused tensor blk.52.attn_k.weight (size = 430080 bytes) -- ignoring
+0.00.555.178 W model has unused tensor blk.52.attn_v.weight (size = 430080 bytes) -- ignoring
+0.00.555.203 W model has unused tensor blk.52.attn_output.weight (size = 6881280 bytes) -- ignoring
+0.00.555.222 W model has unused tensor blk.52.post_attention_norm.weight (size = 10752 bytes) -- ignoring
+0.00.555.226 W model has unused tensor blk.52.ffn_gate_inp.weight (size = 1376256 bytes) -- ignoring
+0.00.555.244 W model has unused tensor blk.52.exp_probs_b.bias (size = 512 bytes) -- ignoring
+0.00.555.277 W model has unused tensor blk.52.ffn_down_exps.weight (size = 399114240 bytes) -- ignoring
+0.00.555.292 W model has unused tensor blk.52.ffn_up_exps.weight (size = 399114240 bytes) -- ignoring
+0.00.555.309 W model has unused tensor blk.52.ffn_down_shexp.weight (size = 6236160 bytes) -- ignoring
+0.00.555.324 W model has unused tensor blk.52.ffn_up_shexp.weight (size = 6236160 bytes) -- ignoring
+0.11.724.145 I cmn          init: llama threadpool init, n_threads = 8
+0.11.847.200 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 32768, kv_unified = 'false'
+0.11.847.218 I srv    load_model: prompt sharing between slots is disabled: single slot
+0.11.851.975 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.11.852.018 I srv  server_run_i: model loaded
+0.11.852.328 I srv  server_on_li: listening on http://localhost:8093
+0.12.774.750 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.12.774.861 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.13.049.340 I slot print_timing: id  0 | task 0 | prompt eval time =     185.23 ms /    27 tokens (    6.86 ms per token,   145.76 tokens per second)
+0.13.049.344 I slot print_timing: id  0 | task 0 |        eval time =      89.22 ms /     9 tokens (   11.15 ms per token,    89.66 tokens per second)
+0.13.049.345 I slot print_timing: id  0 | task 0 |       total time =     274.45 ms /    36 tokens
+0.13.049.347 I slot print_timing: id  0 | task 0 |    graphs reused =          8
+0.13.049.348 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.13.049.375 I slot      release: id  0 | task 0 | stop processing: n_tokens = 35, truncated = 0
+0.13.053.897 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.323 (> 0.100 thold), f_keep = 0.286
+0.13.078.981 I slot launch_slot_: id  0 | task 12 | processing task, is_child = 0
+0.13.242.904 I slot print_timing: id  0 | task 12 | prompt eval time =     129.71 ms /    26 tokens (    4.99 ms per token,   200.45 tokens per second)
+0.13.242.907 I slot print_timing: id  0 | task 12 |        eval time =      34.19 ms /     4 tokens (   11.40 ms per token,    87.75 tokens per second)
+0.13.242.907 I slot print_timing: id  0 | task 12 |       total time =     163.90 ms /    30 tokens
+0.13.242.908 I slot print_timing: id  0 | task 12 |    graphs reused =         10
+0.13.242.913 I slot print_timing: id  0 | task 12 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.13.242.931 I slot      release: id  0 | task 12 | stop processing: n_tokens = 34, truncated = 0
+0.13.247.195 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.174 (> 0.100 thold), f_keep = 0.235
+0.13.271.297 I slot launch_slot_: id  0 | task 18 | processing task, is_child = 0
+0.16.433.894 I slot print_timing: id  0 | task 18 | n_gen =    276, tg =  91.54 t/s, tg_3s =  91.88 t/s
+0.18.990.617 I slot print_timing: id  0 | task 18 | prompt eval time =     158.52 ms /    41 tokens (    3.87 ms per token,   258.64 tokens per second)
+0.18.990.620 I slot print_timing: id  0 | task 18 |        eval time =    5560.77 ms /   511 tokens (   10.90 ms per token,    91.71 tokens per second)
+0.18.990.621 I slot print_timing: id  0 | task 18 |       total time =    5719.30 ms /   552 tokens
+0.18.990.621 I slot print_timing: id  0 | task 18 |    graphs reused =        517
+0.18.990.622 I slot print_timing: id  0 | task 18 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.18.990.641 I slot      release: id  0 | task 18 | stop processing: n_tokens = 556, truncated = 0
+0.18.995.140 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.286 (> 0.100 thold), f_keep = 0.014
+0.19.020.056 I slot launch_slot_: id  0 | task 531 | processing task, is_child = 0
+0.20.268.222 I slot print_timing: id  0 | task 531 | prompt eval time =     129.18 ms /    23 tokens (    5.62 ms per token,   178.04 tokens per second)
+0.20.268.228 I slot print_timing: id  0 | task 531 |        eval time =    1118.96 ms /   104 tokens (   10.86 ms per token,    92.05 tokens per second)
+0.20.268.229 I slot print_timing: id  0 | task 531 |       total time =    1248.14 ms /   127 tokens
+0.20.268.229 I slot print_timing: id  0 | task 531 |    graphs reused =        619
+0.20.268.231 I slot print_timing: id  0 | task 531 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.20.268.249 I slot      release: id  0 | task 531 | stop processing: n_tokens = 131, truncated = 0
+0.20.272.249 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.211 (> 0.100 thold), f_keep = 0.061
+0.20.298.249 I slot launch_slot_: id  0 | task 637 | processing task, is_child = 0
+0.20.449.464 I slot print_timing: id  0 | task 637 | prompt eval time =     138.93 ms /    33 tokens (    4.21 ms per token,   237.53 tokens per second)
+0.20.449.467 I slot print_timing: id  0 | task 637 |        eval time =      12.26 ms /     2 tokens (   12.26 ms per token,    81.56 tokens per second)
+0.20.449.467 I slot print_timing: id  0 | task 637 |       total time =     151.19 ms /    35 tokens
+0.20.449.468 I slot print_timing: id  0 | task 637 |    graphs reused =        619
+0.20.449.469 I slot print_timing: id  0 | task 637 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.20.449.492 I slot      release: id  0 | task 637 | stop processing: n_tokens = 39, truncated = 0
+0.20.453.267 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.286 (> 0.100 thold), f_keep = 0.205
+0.20.532.465 I slot launch_slot_: id  0 | task 641 | processing task, is_child = 0
+0.23.492.121 I slot print_timing: id  0 | task 641 | prompt eval time =     154.23 ms /    28 tokens (    5.51 ms per token,   181.55 tokens per second)
+0.23.492.125 I slot print_timing: id  0 | task 641 |        eval time =    2805.41 ms /   256 tokens (   11.00 ms per token,    90.90 tokens per second)
+0.23.492.126 I slot print_timing: id  0 | task 641 |       total time =    2959.63 ms /   284 tokens
+0.23.492.126 I slot print_timing: id  0 | task 641 |    graphs reused =        872
+0.23.492.127 I slot print_timing: id  0 | task 641 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.23.492.163 I slot      release: id  0 | task 641 | stop processing: n_tokens = 283, truncated = 0
+0.23.496.204 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.308 (> 0.100 thold), f_keep = 0.028
+0.23.601.147 I slot launch_slot_: id  0 | task 900 | processing task, is_child = 0
+0.26.541.990 I slot print_timing: id  0 | task 900 | prompt eval time =     144.02 ms /    26 tokens (    5.54 ms per token,   180.53 tokens per second)
+0.26.541.993 I slot print_timing: id  0 | task 900 |        eval time =    2796.79 ms /   256 tokens (   10.97 ms per token,    91.18 tokens per second)
+0.26.541.994 I slot print_timing: id  0 | task 900 |       total time =    2940.82 ms /   282 tokens
+0.26.541.995 I slot print_timing: id  0 | task 900 |    graphs reused =       1125
+0.26.541.995 I slot print_timing: id  0 | task 900 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.26.542.013 I slot      release: id  0 | task 900 | stop processing: n_tokens = 281, truncated = 0
+0.26.545.708 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.286 (> 0.100 thold), f_keep = 0.028
+0.26.654.072 I slot launch_slot_: id  0 | task 1159 | processing task, is_child = 0
+0.29.603.587 I slot print_timing: id  0 | task 1159 | prompt eval time =     144.24 ms /    28 tokens (    5.15 ms per token,   194.12 tokens per second)
+0.29.603.591 I slot print_timing: id  0 | task 1159 |        eval time =    2805.25 ms /   256 tokens (   11.00 ms per token,    90.90 tokens per second)
+0.29.603.592 I slot print_timing: id  0 | task 1159 |       total time =    2949.49 ms /   284 tokens
+0.29.603.592 I slot print_timing: id  0 | task 1159 |    graphs reused =       1378
+0.29.603.593 I slot print_timing: id  0 | task 1159 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.29.603.629 I slot      release: id  0 | task 1159 | stop processing: n_tokens = 283, truncated = 0
+0.29.607.576 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.296 (> 0.100 thold), f_keep = 0.028
+0.29.720.251 I slot launch_slot_: id  0 | task 1418 | processing task, is_child = 0
+0.32.680.719 I slot print_timing: id  0 | task 1418 | prompt eval time =     143.12 ms /    27 tokens (    5.30 ms per token,   188.65 tokens per second)
+0.32.680.722 I slot print_timing: id  0 | task 1418 |        eval time =    2817.32 ms /   256 tokens (   11.05 ms per token,    90.51 tokens per second)
+0.32.680.723 I slot print_timing: id  0 | task 1418 |       total time =    2960.45 ms /   283 tokens
+0.32.680.724 I slot print_timing: id  0 | task 1418 |    graphs reused =       1631
+0.32.680.724 I slot print_timing: id  0 | task 1418 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.32.680.743 I slot      release: id  0 | task 1418 | stop processing: n_tokens = 282, truncated = 0
+0.32.684.189 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.296 (> 0.100 thold), f_keep = 0.028
+0.32.769.428 I slot launch_slot_: id  0 | task 1677 | processing task, is_child = 0
+0.35.730.973 I slot print_timing: id  0 | task 1677 | prompt eval time =     142.49 ms /    27 tokens (    5.28 ms per token,   189.49 tokens per second)
+0.35.730.976 I slot print_timing: id  0 | task 1677 |        eval time =    2819.03 ms /   256 tokens (   11.06 ms per token,    90.46 tokens per second)
+0.35.730.977 I slot print_timing: id  0 | task 1677 |       total time =    2961.52 ms /   283 tokens
+0.35.730.978 I slot print_timing: id  0 | task 1677 |    graphs reused =       1884
+0.35.730.978 I slot print_timing: id  0 | task 1677 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.35.730.994 I slot      release: id  0 | task 1677 | stop processing: n_tokens = 282, truncated = 0
+1.00.741.925 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 282, t_last = 751748314
+1.00.770.229 I slot launch_slot_: id  0 | task 1936 | processing task, is_child = 0
+1.04.154.076 I slot print_timing: id  0 | task 1936 | prompt eval time =    3282.45 ms /  4307 tokens (    0.76 ms per token,  1312.13 tokens per second)
+1.04.154.079 I slot print_timing: id  0 | task 1936 |        eval time =     101.36 ms /    10 tokens (   11.26 ms per token,    88.79 tokens per second)
+1.04.154.079 I slot print_timing: id  0 | task 1936 |       total time =    3383.82 ms /  4317 tokens
+1.04.154.080 I slot print_timing: id  0 | task 1936 |    graphs reused =       1892
+1.04.154.081 I slot print_timing: id  0 | task 1936 |   graph reallocs =          0    /     0        (same size) / (changed size)
+1.04.154.198 I slot      release: id  0 | task 1936 | stop processing: n_tokens = 4316, truncated = 0
+1.04.169.751 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.138 (> 0.100 thold), f_keep = 0.496
+1.04.203.694 I slot launch_slot_: id  0 | task 1951 | processing task, is_child = 0
+1.08.459.612 I slot print_timing: id  0 | task 1951 | prompt processing, n_tokens =   6149, progress = 0.40, t =   4.26 s / 1444.83 tokens per second
+1.10.114.570 I slot print_timing: id  0 | task 1951 | prompt processing, n_tokens =   8197, progress = 0.53, t =   5.91 s / 1386.78 tokens per second
+1.11.850.267 I slot print_timing: id  0 | task 1951 | prompt processing, n_tokens =  10245, progress = 0.66, t =   7.65 s / 1339.84 tokens per second
+1.13.646.960 I slot print_timing: id  0 | task 1951 | prompt processing, n_tokens =  12293, progress = 0.79, t =   9.44 s / 1301.78 tokens per second
+1.15.526.352 I slot print_timing: id  0 | task 1951 | prompt processing, n_tokens =  14341, progress = 0.93, t =  11.32 s / 1266.58 tokens per second
+1.16.493.461 I slot print_timing: id  0 | task 1951 | prompt processing, n_tokens =  14987, progress = 0.97, t =  12.29 s / 1219.47 tokens per second
+1.16.703.000 I slot print_timing: id  0 | task 1951 | prompt processing, n_tokens =  15499, progress = 1.00, t =  12.50 s / 1239.99 tokens per second
+1.17.352.364 I slot print_timing: id  0 | task 1951 | prompt eval time =   13043.41 ms / 15503 tokens (    0.84 ms per token,  1188.57 tokens per second)
+1.17.352.367 I slot print_timing: id  0 | task 1951 |        eval time =     105.23 ms /    10 tokens (   11.69 ms per token,    85.53 tokens per second)
+1.17.352.368 I slot print_timing: id  0 | task 1951 |       total time =   13148.64 ms / 15513 tokens
+1.17.352.368 I slot print_timing: id  0 | task 1951 |    graphs reused =       1900
+1.17.352.369 I slot print_timing: id  0 | task 1951 |   graph reallocs =          0    /     0        (same size) / (changed size)
+1.17.352.751 I slot      release: id  0 | task 1951 | stop processing: n_tokens = 15512, truncated = 0
+1.17.383.470 I srv    operator(): operator(): cleaning up before exit...

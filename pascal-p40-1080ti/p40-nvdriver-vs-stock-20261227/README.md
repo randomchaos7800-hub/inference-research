@@ -47,17 +47,35 @@ The deep dips are gone, but **v3.5 goes over 250 W more often than v3.4 or stock
 
 Because of this, the machine went back to v3.4 the same night.
 
+## Power cap check: nvdriver v3.6 test build, 2026-12-28 05:48, two runs
+**Much closer to NVIDIA's driver, not equal yet.** Speeds and answers did not change: 70.2 and 70.0 tok/s, and all answers match stock word for word.
+
+| | v3.5, two runs | v3.6, run 1 | v3.6, run 2 | NVIDIA stock |
+|---|--:|--:|--:|--:|
+| 16K / 32K prompt, tok/s | 927 / 901, 927 / 899 | 922 / 893 | 919 / 889 | 925 / 896 |
+| Lowest core clock | 1480, 1468 MHz | 1468 MHz | 1455 MHz | 1468 MHz |
+| Average power | 222, 221 W | 196 W | 202 W | 189 W |
+| Peak power | 276, 284 W | 267 W | 262 W | 263 W |
+| Samples above 250 W | 12 of 53, 9 of 51 | 4 of 53 | 5 of 50 | 1 of 56 |
+| Peak temperature | 58, 61 C | 52 C | 55 C | 54 C |
+
+- **ECC** now reads "Disabled", the same as on stock.
+- **Idle, no model loaded:** 19 W, 531 MHz core, 405 MHz memory, PCIe Gen1 x16.
+- **Idle, model loaded** (25 seconds, `runs/v36-idle/`): 54 W, 1531 / 3615 MHz, PCIe Gen3 x16. In short pauses of our stock run NVIDIA's driver read 46 to 54 W, also with memory at 3615 MHz. We have no long pause on stock to compare.
+- **Under load:** PCIe Gen3 x16 in every sample.
+- The production model was loaded and idle on another card in these runs, and stopped in the v3.5 and stock runs.
+
 ## Setup
 - Tesla P40 24 GB (sm_61), PCIe Gen3 x16, blower at 60%. Threadripper 1920X, 64 GB DDR4-2666 on four channels, NUMA on. The P40 is on die 0.
 - Qwen4-35B-A3B UD-IQ4_NL with MTP drafting, Strata engine 0.1.94 (CUDA 12), int8 KV, greedy, 131,072 context. All 10,240 experts were on the card. The same engine, model, flags and default CPU cores each time.
-- The production model on another card was idle in the v3.2 run and stopped in the other three.
-- v3.3.5, v3.4 and v3.5 are test builds, not releases.
+- The production model on another card was idle in the v3.2 run and stopped in the v3.3.5, v3.4 and stock runs.
+- v3.3.5 to v3.6 are test builds, not releases.
 
 ## Limits and failures
 - **One run per driver**, five replies each, on one card. The order was not alternated.
 - **First stock attempt: void** (`runs/void-stock-wrong-card/`). Strata's `--gpu 0` overrides `CUDA_VISIBLE_DEVICES`, so it ran on a GTX 1080 Ti. Its 66 tok/s is not a P40 number. The rerun checks that the model is loaded on the P40.
 - **v3.2 run:** stopped before 16K finished, and its JSON summary is missing because the folder was moved too early. The numbers come from the log.
-- **ECC:** nvdriver, including v3.5, reported "Enabled" and stock "Disabled". We believe the nvdriver value is a stale reading but have not checked it.
+- **ECC:** nvdriver up to v3.5 reported "Enabled" and stock "Disabled". v3.6 reports "Disabled".
 - The script marks the long-prompt answers `coherent=False` because they are too short for its text check. The passphrase is what counts there.
 
 ## Files
