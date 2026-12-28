@@ -4,8 +4,9 @@
 
 **Short answer**
 - **Models that mostly fit the card: no clear change.**
-- **NemoChonk 95B Ultra, which keeps 42 GB in RAM, got slower:** 45.6 and 42.2 tok/s, against 47.4 and 47.3. Its prompts did not change.
+- **NemoChonk 95B Ultra, which keeps 42 GB in RAM, got a little slower:** 42.2 to 46.3 tok/s over four runs, against 47.4 and 47.3. Its prompts did not change.
 - **Pinning it to the die next to the card made it worse:** 38.2 and 37.9 tok/s.
+- **Spreading its memory evenly over both dies did not clearly help:** 47.8 and 45.2 tok/s, against 44.3 and 46.3 without it in the same session.
 
 RAM speed and NUMA changed together, so we cannot say how much each did.
 
@@ -21,9 +22,23 @@ Production off. Same build, flags and card as the 47.4 run. Five replies of 128 
 | 4 | all | 42.2 | 468 | 35.3 | 69% / 31% |
 
 - Every run gave word for word the same replies as last night, and found the passphrase.
-- The model needs more RAM than one die has (32 GB), so it always spans both. The run with an even split was the fastest of the four. That fits uneven memory being the problem, but four runs do not prove it.
+- The model needs more RAM than one die has (32 GB), so it always spans both.
 - Pinning also halves the physical cores. We did not separate that from memory placement.
-- Not tested yet: spreading the memory evenly over both dies in software.
+
+### Memory spread evenly over both dies
+Same test, about 40 minutes later, on nvdriver v3.4 (the runs above used v3.3.5). `harness/interleave.py` does what `numactl --interleave=all` does.
+
+| Order | Memory | Replies, median tok/s | 4.8K prompt tok/s | Reply after it | Engine memory, die 0 / die 1 |
+|---|---|--:|--:|--:|---|
+| 1 | spread | 47.8 | 467 | 41.3 | 46% / 54% |
+| 2 | normal | 44.3 | 467 | 37.8 | 44% / 56% |
+| 3 | normal | 46.3 | 470 | 38.7 | 56% / 44% |
+| 4 | spread | 45.2 | 446 | 40.4 | 49% / 51% |
+
+- Average 46.5 spread, 45.3 normal. The two groups overlap, so this is not a clear gain.
+- The most even split (run 4) was not the fastest, so uneven memory alone does not explain the slowdown.
+- The reply after the long prompt was faster in both spread runs. Two runs each is too few to be sure.
+- All four gave the same replies as before, word for word.
 
 ## One card, production loaded and idle on another
 | | 2133, NUMA off | 2666, NUMA on |
@@ -44,4 +59,4 @@ IQ3_XXS varies a lot between runs. In the first one, three replies were slow (57
 - An earlier attempt at this set ran beside a driver build and was thrown out. It is not included.
 - Not rerun yet: memory bandwidth, two Qwen4 servers, one Qwen4 over two cards.
 
-Kernel driver: nvdriver v3.3.5 (test build), 580.178.04 userspace. `runs/ultra/*-placement.txt` shows the cores and memory per die. GPU IDs and addresses were removed.
+Kernel driver: nvdriver v3.3.5 (test build) unless stated, 580.178.04 userspace. `runs/ultra/*-placement.txt` shows the cores and memory per die. GPU IDs and addresses were removed.

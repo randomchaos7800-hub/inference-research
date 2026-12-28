@@ -8,7 +8,7 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`pr11385-retest-20261227/`](pr11385-retest-20261227/): the reworked #11385 on the Threadripper: NemoChonk 95B Ultra replies 3.3% faster, prompts 1.1% slower.
 - [`p40-nvdriver-vs-stock-20261227/`](p40-nvdriver-vs-stock-20261227/): Tesla P40 with Qwen4 35B: 70.2 tok/s on the open driver (nvdriver v3.4 test build) and 70.8 on NVIDIA's, same answers. Earlier that evening, with the memory clock stuck, 12.1.
 - [`p40-strata-11866-20261227/`](p40-strata-11866-20261227/): the Tesla P40 start crash from Strata #11866 does not happen on ours, on nvdriver or on NVIDIA's driver.
-- [`threadripper-2666-numa-20261227/`](threadripper-2666-numa-20261227/): RAM at 2666 with NUMA on. No clear change for models that fit the card, NemoChonk 95B Ultra slower at 42 to 46 tok/s, and 38 when pinned to one die.
+- [`threadripper-2666-numa-20261227/`](threadripper-2666-numa-20261227/): RAM at 2666 with NUMA on. No clear change for models that fit the card, NemoChonk 95B Ultra a little slower at 42 to 46 tok/s, 38 when pinned to one die, and no clear gain from spreading its memory.
 - [`maya-three-cards-20261227/`](maya-three-cards-20261227/): NemoChonk 95B across the P40 and two 1080 Tis with Project Maya: 20 of 20 answers right.
 
 Earlier 1080 Ti work is in [`../gtx1080ti-nvdriver/`](../gtx1080ti-nvdriver/).
