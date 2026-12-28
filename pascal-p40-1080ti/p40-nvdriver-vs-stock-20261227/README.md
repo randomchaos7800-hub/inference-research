@@ -65,6 +65,23 @@ Because of this, the machine went back to v3.4 the same night.
 - **Under load:** PCIe Gen3 x16 in every sample.
 - The production model was loaded and idle on another card in these runs, and stopped in the v3.5 and stock runs.
 
+## Idle power check: nvdriver v3.6.2 test build, 2026-12-28 07:33, four runs
+**Idle power drops by about 1.4 W, but reply speed was unsteady, and we do not know why yet.** All answers match stock word for word in all four runs.
+
+| | Run 1 | Run 2 | Run 3 | Run 4 | v3.6.1, two runs |
+|---|--:|--:|--:|--:|--:|
+| Replies, median of 5, tok/s | 64.4 | 68.5 | 60.9 | 69.9 | 70.5, 69.3 |
+| Slowest / fastest reply, tok/s | 43.8 / 70.0 | 66.5 / 74.0 | 58.3 / 64.4 | 67.1 / 74.1 | 66.9 / 74.6 |
+| 16K / 32K prompt, tok/s | 910 / 878 | 906 / 876 | 906 / 877 | 908 / 878 | 910 / 881, 902 / 877 |
+| Peak power | 246 W | 250 W | 242 W | 245 W | 243, 248 W |
+| Samples above 250 W | 0 of 53 | 2 of 54 | 0 of 52 | 0 of 53 | 0 of 53, 0 of 51 |
+| Lowest core clock | 1468 MHz | 1468 MHz | 1468 MHz | 1455 MHz | 1468 MHz |
+
+- **Idle, no model loaded:** 16.5 W over 60 seconds, against 17.9 W on v3.6.1. In the minute after the first two runs and the 30B model: 17.0 W, against 18.5 W. Stock read 9.2 W, in a single reading.
+- **Voltage at idle:** 600 mV in 53 of 60 readings and 706 mV in the other 7. v3.6.1 showed 706 mV, in one reading. Power was the same at both values.
+- **The slow replies:** the core and memory clocks were at full speed, and power was lower than usual in both slow runs. Runs 3 and 4 also recorded CPU and disk use. In run 3, the slow one, the machine read about 100 MB from disk during the replies, against 13 MB in run 4. That may be the cause or a coincidence.
+- **Not settled:** the driver and the test machine are both possible causes. The same four runs on v3.6.1 would help tell them apart, and have not been done.
+
 ## Power cap check: nvdriver v3.6.1 test build, 2026-12-28 06:42, two runs
 **It now stays under 250 W, like NVIDIA's driver.** 70.5 and 69.3 tok/s, and all answers match stock word for word.
 
@@ -86,7 +103,7 @@ Because of this, the machine went back to v3.4 the same night.
 - Tesla P40 24 GB (sm_61), PCIe Gen3 x16, blower at 60%. Threadripper 1920X, 64 GB DDR4-2666 on four channels, NUMA on. The P40 is on die 0.
 - Qwen4-35B-A3B UD-IQ4_NL with MTP drafting, Strata engine 0.1.94 (CUDA 12), int8 KV, greedy, 131,072 context. All 10,240 experts were on the card. The same engine, model, flags and default CPU cores each time.
 - The production model on another card was idle in the v3.2 run and stopped in the v3.3.5, v3.4 and stock runs.
-- v3.3.5 to v3.6.1 are test builds, not releases.
+- v3.3.5 to v3.6.2 are test builds, not releases.
 
 ## Limits and failures
 - **One run per driver**, five replies each, on one card. The order was not alternated.
