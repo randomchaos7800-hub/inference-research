@@ -45,6 +45,8 @@ Loaded samples during the 16K and 32K prompts, one a second:
 
 The deep dips are gone, but **v3.5 goes over 250 W more often than v3.4 or stock**. Each driver reports its own power reading, and one sample a second misses short spikes.
 
+Because of this, the machine went back to v3.4 the same night.
+
 ## Setup
 - Tesla P40 24 GB (sm_61), PCIe Gen3 x16, blower at 60%. Threadripper 1920X, 64 GB DDR4-2666 on four channels, NUMA on. The P40 is on die 0.
 - Qwen4-35B-A3B UD-IQ4_NL with MTP drafting, Strata engine 0.1.94 (CUDA 12), int8 KV, greedy, 131,072 context. All 10,240 experts were on the card. The same engine, model, flags and default CPU cores each time.
