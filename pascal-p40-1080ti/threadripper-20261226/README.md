@@ -29,7 +29,7 @@ Order: plain, tuned, tuned, plain. Each run: five replies of 128 tokens, then on
 - Plain: `NCX_W2_COL=0`. Tuned: `NCX_W2_COL=1 NCX_TRUNK_DP=1 NCX_EXP_I8=2 NCX_PP_CHUNK=4096`. Both: `--ctx 131072 --ram-gib 42.17 --prefix-cache 0`.
 - **We never ran the tuned set on the 9700K with this pack**, so do not read 31 to 47 as the gain from the new machine.
 - `NCX_W2_COL` only exists in PR #11385. The other three are in main.
-- Strata picked 12 CPU threads here and 4 on the 9700K by itself. The PCIe link is also twice as wide. We did not separate the two.
+- Strata picked 12 CPU threads here and 4 on the 9700K by itself. The PCIe link is also twice as wide. We did not separate the two in a test. From the source (added 12-27, main `464a7bde8`): NemoChonk uses the CPU for experts only in steps of 8 tokens or fewer, so while writing replies. Prompts are read on the card, and experts that are not in its memory are copied over PCIe. The wider link is therefore the likelier reason for the faster prompts.
 - The passphrase was found in every run. Repeats of one setting gave identical text. Tuned and plain replies are worded differently.
 
 ## Qwen4 on one card, machine to itself
