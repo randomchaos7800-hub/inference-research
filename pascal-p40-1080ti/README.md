@@ -10,5 +10,6 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`p40-strata-11866-20261227/`](p40-strata-11866-20261227/): the Tesla P40 start crash from Strata #11866 does not happen on ours, on nvdriver or on NVIDIA's driver.
 - [`threadripper-2666-numa-20261227/`](threadripper-2666-numa-20261227/): RAM at 2666 with NUMA on. No clear change for models that fit the card, NemoChonk 95B Ultra a little slower at 42 to 46 tok/s, 38 when pinned to one die, and no clear gain from spreading its memory.
 - [`maya-three-cards-20261227/`](maya-three-cards-20261227/): NemoChonk 95B across the P40 and two 1080 Tis with Project Maya: 20 of 20 answers right.
+- [`p40-models-nvdriver-v34-20261227/`](p40-models-nvdriver-v34-20261227/): the P40 at full clocks on Glimmer, Qwen4 and NemoChonk: about level with a 1080 Ti or slower on models that fit both.
 
 Earlier 1080 Ti work is in [`../gtx1080ti-nvdriver/`](../gtx1080ti-nvdriver/).
