@@ -1,0 +1,71 @@
+21:55:04 production off
+21:55:04 P40 alone, Maya
+maya-nemochonk: backend cuda: CUDA, 1 GPU(s) (Tesla P40), layer split GPU0:40L/33.1GiB [embd: mapped] [experts: 7981 VRAM, 6355 RAM (CPU 12T/2N AVX2+FMA), 0 SSD] [kv: auto]; ready in 40.59 s
+capital OK 1.0 9.0 s {'prompt_tokens': 26, 'completion_tokens': 36, 'total_tokens': 62, 'prompt_tokens_details': {'cached_tokens': 0}} The capital of Australia is Canberra.
+math OK 1.0 4.6 s {'prompt_tokens': 28, 'completion_tokens': 19, 'total_tokens': 47, 'prompt_tokens_details': {'cached_tokens': 13}} 391
+code OK 1.0 51.9 s {'prompt_tokens': 26, 'completion_tokens': 303, 'total_tokens': 329, 'prompt_tokens_details': {'cached_tokens': 13}} def is_prime(n):     if n < 2:         return False     if n % 2 == 0:         return n ==
+moe OK 0.997 98.6 s {'prompt_tokens': 37, 'completion_tokens': 575, 'total_tokens': 612, 'prompt_tokens_details': {'cached_tokens': 13}} Mixture-of-experts (MoE) language models replace some dense layers—usually feed-forward ne
+needle OK 1.0 78.8 s {'prompt_tokens': 4841, 'completion_tokens': 36, 'total_tokens': 4877, 'prompt_tokens_details': {'cached_tokens': 13}} amber-falcon-1863
+nemochonk serve: prompt 26 tokens (0 reused) in 3099.2 ms, 8.4 tok/s; decode 36 tokens in 5859.9 ms, 6.1 tok/s; stop
+nemochonk serve: prompt 28 tokens (13 reused) in 1589.2 ms, 9.4 tok/s; decode 19 tokens in 2973.0 ms, 6.4 tok/s; stop
+nemochonk serve: prompt 26 tokens (13 reused) in 1667.6 ms, 7.8 tok/s; decode 303 tokens in 50205.6 ms, 6.0 tok/s; stop
+nemochonk serve: prompt 37 tokens (13 reused) in 1723.3 ms, 13.9 tok/s; decode 575 tokens in 96909.0 ms, 5.9 tok/s; stop
+nemochonk serve: prompt 4841 tokens (13 reused) in 72847.0 ms, 66.3 tok/s; decode 36 tokens in 5952.2 ms, 6.0 tok/s; stop
+21:59:58 RUN u2666-default-0 cores 0-23, free per node MB: 13305 14073 
+22:01:40 u2666-default-0 rc=0
+decode0 {'pp_tps': 29.86, 'tg_tps': 45.633, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode1 {'pp_tps': 30.2, 'tg_tps': 45.78, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode2 {'pp_tps': 30.43, 'tg_tps': 45.299, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode3 {'pp_tps': 30.26, 'tg_tps': 45.29, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode4 {'pp_tps': 30.24, 'tg_tps': 45.654, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+cold4802-0 {'pp_tps': 461.9, 'tg_tps': 38.028, 'prompt': 4802, 'gen': 64, 'reused': 0, 'ok': True, 'acc': None, 'off': None}
+LINK ['card0 2.5 GT/s PCIe x16', 'card0 8.0 GT/s PCIe x16', 'card1 8.0 GT/s PCIe x8']
+threads by allowed cores:
+     20 Cpus_allowed_list:	0-23
+last core used:
+  5 54.9;  3 11.3; 17 11.3; 16 11.3; 15 11.3; 13 11.3;  1 11.3; 11 11.3;  0 11.3; 23 11.2; 19 11.2; 18 11.2;  3  0.0; 21  0.0;
+4K pages node0 5793442 node1 5622724
+22:01:43 RUN u2666-node1-1 cores 6-11,18-23, free per node MB: 23186 22255 
+22:03:23 u2666-node1-1 rc=0
+decode0 {'pp_tps': 29.74, 'tg_tps': 38.17, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode1 {'pp_tps': 30.16, 'tg_tps': 40.242, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode2 {'pp_tps': 30.38, 'tg_tps': 37.448, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode3 {'pp_tps': 30.22, 'tg_tps': 37.609, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode4 {'pp_tps': 30.23, 'tg_tps': 38.438, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+cold4802-0 {'pp_tps': 463.84, 'tg_tps': 30.69, 'prompt': 4802, 'gen': 64, 'reused': 0, 'ok': True, 'acc': None, 'off': None}
+LINK ['card0 8.0 GT/s PCIe x16', 'card1 8.0 GT/s PCIe x8']
+threads by allowed cores:
+     20 Cpus_allowed_list:	6-11,18-23
+last core used:
+  6 62.3;  7 11.4; 23 11.4; 22 11.4; 10 11.4; 22 11.3; 21 11.3; 20 11.3; 19 11.3; 18 11.3; 11 11.2;  8 11.0;  8  0.0;  7  0.0;
+4K pages node0 7135713 node1 4279703
+22:03:29 RUN u2666-node1-2 cores 6-11,18-23, free per node MB: 28440 17348 
+22:05:07 u2666-node1-2 rc=0
+decode0 {'pp_tps': 29.75, 'tg_tps': 39.7, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode1 {'pp_tps': 30.15, 'tg_tps': 39.6, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode2 {'pp_tps': 30.38, 'tg_tps': 37.895, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode3 {'pp_tps': 30.16, 'tg_tps': 37.296, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode4 {'pp_tps': 30.2, 'tg_tps': 37.096, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+cold4802-0 {'pp_tps': 465.15, 'tg_tps': 27.455, 'prompt': 4802, 'gen': 64, 'reused': 0, 'ok': True, 'acc': None, 'off': None}
+LINK ['card0 8.0 GT/s PCIe x16', 'card1 8.0 GT/s PCIe x8']
+threads by allowed cores:
+     20 Cpus_allowed_list:	6-11,18-23
+last core used:
+ 10 65.8; 21 13.2; 21 13.2; 11 13.2;  9 13.1;  7 13.1;  6 13.1; 23 13.1; 22 13.1; 20 13.1;  7 13.0; 19 13.0;  6  0.0; 23  0.0;
+4K pages node0 7022864 node1 4393153
+22:05:10 RUN u2666-default-3 cores 0-23, free per node MB: 26648 17987 
+22:06:48 u2666-default-3 rc=0
+decode0 {'pp_tps': 28.46, 'tg_tps': 40.041, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode1 {'pp_tps': 29.23, 'tg_tps': 42.03, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode2 {'pp_tps': 29.92, 'tg_tps': 42.153, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode3 {'pp_tps': 30.24, 'tg_tps': 45.418, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+decode4 {'pp_tps': 30.25, 'tg_tps': 44.946, 'prompt': 16, 'gen': 128, 'reused': 0, 'ok': None, 'acc': None, 'off': None}
+cold4802-0 {'pp_tps': 468.19, 'tg_tps': 35.25, 'prompt': 4802, 'gen': 64, 'reused': 0, 'ok': True, 'acc': None, 'off': None}
+LINK ['card0 8.0 GT/s PCIe x16', 'card1 8.0 GT/s PCIe x8']
+threads by allowed cores:
+     20 Cpus_allowed_list:	0-23
+last core used:
+ 17 59.4;  5 10.7;  4 10.7; 23 10.7; 22 10.7; 21 10.7; 16 10.7;  1 10.7;  8 10.6; 19 10.6; 15 10.6; 13 10.6;  3  0.0;  3  0.0;
+4K pages node0 7925482 node1 3490555
+22:07:19 production active, owner serving qwen4 on strata (bottom 1080 Ti 0a:00.0, port 8040) 2026-12-27T22:06:49-08:00, off for 735 s
+WINDOW_DONE

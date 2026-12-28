@@ -1,0 +1,20 @@
+[maya] sampling defaults from the config: temperature=1.0, top_p=1.0, min_p=0.005
+loading the model (the first start takes a minute or two) ...
+[maya] starting the engine: reading the model's weights ...
+maya-nemochonk: startup: GGUF header checked at 28 ms
+maya-nemochonk: startup: model file parsed and mapped at 496 ms
+maya-nemochonk: startup: backend init begins at 557 ms
+maya-nemochonk: error: cuda backend: device 1 is not visible
+[maya] the engine exited before it was ready (exit code 1): The engine stopped itself with an error (exit code 1), not for a lack of RAM; a fresh engine starts with the next request. Its log line: maya-nemochonk: error: cuda backend: device 1 is not visible - please report it at github.com/mw00/project-maya/issues.
+21:27:10 [maya] uncaught exception:
+Traceback (most recent call last):
+  File "/home/dino/maya-1244/serve/server.py", line 10278, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/dino/maya-1244/serve/server.py", line 10004, in main
+    engine = StrataEngine(cfg["exe"], eargs, cwd=cfg.get("cwd"), log=cfg.get("log"), env=engine_env)
+  File "/home/dino/maya-1244/serve/server.py", line 1609, in __init__
+    raise RuntimeError("the engine exited before it was ready"
+                       + (f" (exit code {rc_s})" if rc_s else "")
+                       + (f" (see {log})" if log else ""))
+RuntimeError: the engine exited before it was ready (exit code 1) (see /home/dino/work/maya3/logs-2118/p40-alone-engine.log)

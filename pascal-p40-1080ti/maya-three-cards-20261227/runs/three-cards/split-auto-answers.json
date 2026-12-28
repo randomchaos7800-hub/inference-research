@@ -1,0 +1,147 @@
+[
+ {
+  "name": "capital",
+  "ok": true,
+  "ascii": 1.0,
+  "sec": 3.6,
+  "usage": {
+   "prompt_tokens": 26,
+   "completion_tokens": 36,
+   "total_tokens": 62,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "timings": {
+   "cache_n": 0,
+   "prompt_n": 26,
+   "prompt_ms": 1771.8,
+   "prompt_per_token_ms": 68.146,
+   "prompt_per_second": 14.7,
+   "predicted_n": 36,
+   "predicted_ms": 1835.0,
+   "predicted_per_token_ms": 50.972,
+   "predicted_per_second": 19.6,
+   "draft_n": 29,
+   "draft_n_accepted": 21
+  },
+  "text": "The capital of Australia is Canberra.",
+  "reasoning": "I need to respond with one short sentence. Capital Australia Canberra. \"The capital of Australia is Canberra.\" Straight."
+ },
+ {
+  "name": "math",
+  "ok": true,
+  "ascii": 1.0,
+  "sec": 2.0,
+  "usage": {
+   "prompt_tokens": 28,
+   "completion_tokens": 19,
+   "total_tokens": 47,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  },
+  "timings": {
+   "cache_n": 13,
+   "prompt_n": 15,
+   "prompt_ms": 969.3,
+   "prompt_per_token_ms": 64.62,
+   "prompt_per_second": 15.5,
+   "predicted_n": 19,
+   "predicted_ms": 1000.9,
+   "predicted_per_token_ms": 52.679,
+   "predicted_per_second": 19.0,
+   "draft_n": 18,
+   "draft_n_accepted": 11
+  },
+  "text": "391",
+  "reasoning": "I need to respond only number. 17*23 = 391."
+ },
+ {
+  "name": "code",
+  "ok": true,
+  "ascii": 1.0,
+  "sec": 12.5,
+  "usage": {
+   "prompt_tokens": 26,
+   "completion_tokens": 231,
+   "total_tokens": 257,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  },
+  "timings": {
+   "cache_n": 13,
+   "prompt_n": 13,
+   "prompt_ms": 870.7,
+   "prompt_per_token_ms": 66.977,
+   "prompt_per_second": 14.9,
+   "predicted_n": 231,
+   "predicted_ms": 11649.7,
+   "predicted_per_token_ms": 50.432,
+   "predicted_per_second": 19.8,
+   "draft_n": 168,
+   "draft_n_accepted": 126
+  },
+  "text": "def is_prime(n):\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    divisor = 3\n    while divisor * divisor <= n:\n        if n % divisor == 0:\n            return False\n        divisor += 2\n    return True",
+  "reasoning": "I'll respond only code. I'll write Python function is_prime(n). Should decide robust efficient. Could simple trial division. Only code no markdown? \"Only code.\" So output function. Should handle n <2, even, odd divisors. Type? n int. Could use math.isqrt. Code:\n\ndef is_prime(n):\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    for i in range(3, int(n**0.5)+1,2):\n...\nBetter math.isqrt import. Only code. Could avoid import:\n    i=3\n    while i*i <= n:\n...\nReturn True. This is fine. Perhaps bool is subclass but irrelevant. Respond only code."
+ },
+ {
+  "name": "moe",
+  "ok": true,
+  "ascii": 0.998,
+  "sec": 38.7,
+  "usage": {
+   "prompt_tokens": 37,
+   "completion_tokens": 651,
+   "total_tokens": 688,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  },
+  "timings": {
+   "cache_n": 13,
+   "prompt_n": 24,
+   "prompt_ms": 1131.1,
+   "prompt_per_token_ms": 47.129,
+   "prompt_per_second": 21.2,
+   "predicted_n": 651,
+   "predicted_ms": 37571.4,
+   "predicted_per_token_ms": 57.713,
+   "predicted_per_second": 17.3,
+   "draft_n": 425,
+   "draft_n_accepted": 288
+  },
+  "text": "Mixture-of-experts (MoE) language models replace a large feed-forward block with many smaller \u201cexperts\u201d and a router. For each token, the router selects only a few experts\u2014often two\u2014while shared components such as attention remain active.\n\nDuring training, different tokens activate different experts, so the model can have far more total parameters without proportionally increasing computation per token. However, storing all those weights and their optimizer states still requires substantial memory.\n\nAt inference, this sparse activation can make serving faster and cheaper. The tradeoff is that many experts must be stored and moved around, so memory bandwidth, communication, and implementation complexity can become bottlenecks.\n\nRouting is learned, and good routing matters: experts may specialize by topic, syntax, or task. Poorly balanced routing can leave some experts idle or overloaded, so auxiliary load-balancing losses and careful router design help maintain healthy utilization.\n\nMoE is not automatically better than a dense model with similar active compute. Its benefits depend on scale, hardware, and training stability, and experts can be harder to interpret. In short, MoE trades total model size for sparse, conditional computation.",
+  "reasoning": "I'll respond to user: \"Summarize the key ideas of mixture-of-experts language models for a curious engineer, in five short paragraphs.\" I'll produce exactly five short paragraphs, clear, concise, curious engineer. Should cover MoE basics, routing/sparsity, training efficiency, inference compute vs params, challenges load balancing, communication, routing, expert specialization, perhaps examples. Five short paragraphs. No bullets? Five paragraphs. I can write 5 paragraphs each 2-3 sentences. Make sure the content is accurate. I'll formulate:\n\n\"Mixture-of-experts (MoE) language models replace one large feed-forward block with many smaller 'experts' and a router. For each token, the router chooses a few experts\u2014often top-2\u2014while attention and other shared components remain common.\"\n\n\"Training still uses all parameters across batches, but each token activates only a small subset. This lets a model have far more total parameters without increasing the compute for every token proportionally, though memory for weights and optimizer states still grows.\"\n\n\"At inference, the main benefit is sparse activation: fewer expert computations per token, potentially faster and cheaper serving. The tradeoff is that many experts must be stored and moved around, so memory bandwidth, communication, and implementation complexity can dominate.\"\n\n\"Routing is learned, and good routing matters: experts may specialize by topic, syntax, or task, but poorly balanced routing can leave some experts idle or overloaded. Auxiliary load-balancing losses and careful router design help keep utilization healthy.\"\n\n\"MoE is not automatically better than a dense model of similar active size. Its wins depend on scale, hardware, and training stability; experts can also be harder to interpret and may require more total training compute. In short, MoE trades total model size for sparse, conditional computation.\"\n\nFive short paragraphs. Good. Perhaps \"all parameters across batches\" not exactly all each batch but over training. Fine. Could mention experts in FFN. Curious engineer. Exactly five paragraphs. No heading. Ensure short."
+ },
+ {
+  "name": "needle",
+  "ok": true,
+  "ascii": 1.0,
+  "sec": 59.2,
+  "usage": {
+   "prompt_tokens": 4841,
+   "completion_tokens": 36,
+   "total_tokens": 4877,
+   "prompt_tokens_details": {
+    "cached_tokens": 13
+   }
+  },
+  "timings": {
+   "cache_n": 13,
+   "prompt_n": 4828,
+   "prompt_ms": 57301.0,
+   "prompt_per_token_ms": 11.868,
+   "prompt_per_second": 84.3,
+   "predicted_n": 36,
+   "predicted_ms": 1839.1,
+   "predicted_per_token_ms": 51.086,
+   "predicted_per_second": 19.6,
+   "draft_n": 28,
+   "draft_n_accepted": 20
+  },
+  "text": "amber-falcon-1863",
+  "reasoning": "I'll respond with the passphrase only. User explicitly gives amber-falcon-1863. I'll output exactly."
+ }
+]

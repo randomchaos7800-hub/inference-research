@@ -1,0 +1,116 @@
+[maya] sampling defaults from the config: temperature=1.0, top_p=1.0, min_p=0.005
+loading the model (the first start takes a minute or two) ...
+[maya] layer split across GPUs [0, 1, 2] (auto)
+[maya] starting the engine: reading the model's weights ...
+maya-nemochonk: startup: GGUF header checked at 42 ms
+maya-nemochonk: startup: model file parsed and mapped at 2339 ms
+maya-nemochonk: startup: backend init begins at 2405 ms
+[maya] still starting (20 s) - please wait ...
+nemochonk: prompt batch 2048 rows, index batch 64 rows (MAYA_NC_BATCH_MAX caps it)
+maya-nemochonk: startup: weights uploaded at 30612 ms
+maya-nemochonk: startup: prompt stage buffers and index pool made at 30612 ms
+maya-nemochonk: startup: backend ready (CUDA init, planner, weight upload, buffers) at 30612 ms
+maya-nemochonk: model /home/dino/models/maya/nemochonk/Maya-S/NemoChonk-Nano-95B-A7B-Preview-Maya-S-IQ2_M.gguf: nemochonk, 40 blocks (32 GDP, 8 sparse-MQA), 4 dense / 28 MoE / 8 none, 512 experts top-10, vocabulary 262144, trained context 1048576, MTP block built into model
+maya-nemochonk: backend cuda: CUDA, 3 GPU(s) (NVIDIA GeForce GTX 1080 Ti, Tesla P40, NVIDIA GeForce GTX 1080 Ti), layer split GPU0:10L/7.3GiB GPU1:18L/17.0GiB GPU2:12L/8.8GiB [kv: auto]; ready in 30.57 s
+maya-nemochonk: startup: model file unmapped at 30662 ms
+maya-nemochonk: env MAYA_Q4_SNAPSHOTS=8 MAYA_Q4_SNAPSHOT_MIB=351 MAYA_Q4_SNAPSHOT_EVERY=4096; context 32768, kv auto (auto) 0.31 GiB at the full context
+maya-nemochonk: startup: serve options set at 30663 ms
+maya-nemochonk: session is up (serve, context 32768)
+maya-nemochonk: startup: saved conversations restored (slot file) at 30663 ms
+maya-nemochonk: startup: READY at 30663 ms
+[maya] thinking level when a request names none: high
+[maya] thinking budget: 32768 tokens (then the answer)
+[maya] model management: on (/models/load, /models/unload, /models/sse)
+ready: http://127.0.0.1:8092/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, context 32768 tokens)
+       open http://127.0.0.1:8092/ in a browser to chat; close this window to stop the model
+nemochonk: KV_ALLOC dev=0 rank=0 tp_n=1 trunk=2 mtp=0 ctx=32768 resident=32768 ring=0 idx_host=0 k=33554432 v=33554432 index=16777216 fp16=0 mtp_kv=0 gpu=83886080 host=0
+nemochonk: KV_ALLOC dev=1 rank=0 tp_n=1 trunk=4 mtp=0 ctx=32768 resident=32768 ring=0 idx_host=0 k=67108864 v=67108864 index=33554432 fp16=0 mtp_kv=0 gpu=167772160 host=0
+nemochonk: KV_ALLOC dev=2 rank=0 tp_n=1 trunk=2 mtp=0 ctx=32768 resident=32768 ring=0 idx_host=0 k=33554432 v=33554432 index=16777216 fp16=0 mtp_kv=0 gpu=83886080 host=0
+[maya] reading the prompt: 25 of 26 tokens, 2 s so far
+[maya] thinking: 13 of max 300 tokens, 14.2 tok/s, 3 s
+[maya] thinking: 27 of max 300 tokens, 13.6 tok/s, 4 s
+nemochonk serve: prompt 26 tokens (0 reused) in 1650.7 ms, 15.8 tok/s; decode 36 tokens in 2669.6 ms, 13.5 tok/s; stop
+[maya] done: 36 tokens in 4 s (13.5 tok/s) (stop, cancel=False), expert cache 100.0% hit
+[maya] thinking: 3 of max 600 tokens, 12.0 tok/s, 1 s
+[maya] thinking: 17 of max 600 tokens, 14.0 tok/s, 2 s
+nemochonk serve: prompt 28 tokens (13 reused) in 918.0 ms, 16.3 tok/s; decode 19 tokens in 1370.6 ms, 13.9 tok/s; stop
+[maya] done: 19 tokens in 2 s (13.9 tok/s) (stop, cancel=False), expert cache 100.0% hit
+[maya] thinking: 4 of max 900 tokens, 16.0 tok/s, 1 s
+[maya] thinking: 18 of max 900 tokens, 13.9 tok/s, 2 s
+[maya] thinking: 32 of max 900 tokens, 13.6 tok/s, 3 s
+[maya] thinking: 46 of max 900 tokens, 13.4 tok/s, 4 s
+[maya] thinking: 60 of max 900 tokens, 13.4 tok/s, 5 s
+[maya] thinking: 74 of max 900 tokens, 13.3 tok/s, 6 s
+[maya] thinking: 88 of max 900 tokens, 13.3 tok/s, 7 s
+[maya] thinking: 102 of max 900 tokens, 13.3 tok/s, 9 s
+[maya] thinking: 116 of max 900 tokens, 13.2 tok/s, 10 s
+[maya] thinking: 130 of max 900 tokens, 13.2 tok/s, 11 s
+[maya] thinking: 144 of max 900 tokens, 13.2 tok/s, 12 s
+[maya] thinking: 158 of max 900 tokens, 13.2 tok/s, 13 s
+[maya] answering: 165 of max 900 tokens, 12.3 tok/s, 14 s
+[maya] answering: 179 of max 900 tokens, 12.4 tok/s, 15 s
+[maya] answering: 205 of max 900 tokens, 13.2 tok/s, 16 s
+[maya] answering: 219 of max 900 tokens, 13.2 tok/s, 17 s
+nemochonk serve: prompt 26 tokens (13 reused) in 825.3 ms, 15.8 tok/s; decode 231 tokens in 17518.7 ms, 13.2 tok/s; stop
+[maya] done: 231 tokens in 18 s (13.2 tok/s) (stop, cancel=False), expert cache 100.0% hit
+[maya] reading the prompt: 36 of 37 tokens, 1 s so far
+[maya] thinking: 14 of max 900 tokens, 14.1 tok/s, 2 s
+[maya] thinking: 28 of max 900 tokens, 13.6 tok/s, 3 s
+[maya] thinking: 42 of max 900 tokens, 13.5 tok/s, 4 s
+[maya] thinking: 56 of max 900 tokens, 13.4 tok/s, 5 s
+[maya] thinking: 70 of max 900 tokens, 13.3 tok/s, 6 s
+[maya] thinking: 84 of max 900 tokens, 13.3 tok/s, 7 s
+[maya] thinking: 98 of max 900 tokens, 13.3 tok/s, 8 s
+[maya] thinking: 112 of max 900 tokens, 13.3 tok/s, 10 s
+[maya] thinking: 126 of max 900 tokens, 13.2 tok/s, 11 s
+[maya] thinking: 140 of max 900 tokens, 13.2 tok/s, 12 s
+[maya] thinking: 154 of max 900 tokens, 13.2 tok/s, 13 s
+[maya] thinking: 168 of max 900 tokens, 13.2 tok/s, 14 s
+[maya] thinking: 182 of max 900 tokens, 13.2 tok/s, 15 s
+[maya] thinking: 196 of max 900 tokens, 13.2 tok/s, 16 s
+[maya] thinking: 210 of max 900 tokens, 13.2 tok/s, 17 s
+[maya] thinking: 224 of max 900 tokens, 13.2 tok/s, 18 s
+[maya] thinking: 238 of max 900 tokens, 13.2 tok/s, 19 s
+[maya] thinking: 252 of max 900 tokens, 13.2 tok/s, 20 s
+[maya] thinking: 266 of max 900 tokens, 13.2 tok/s, 21 s
+[maya] thinking: 280 of max 900 tokens, 13.2 tok/s, 22 s
+[maya] thinking: 294 of max 900 tokens, 13.2 tok/s, 23 s
+[maya] thinking: 308 of max 900 tokens, 13.2 tok/s, 24 s
+[maya] thinking: 322 of max 900 tokens, 13.2 tok/s, 26 s
+[maya] thinking: 336 of max 900 tokens, 13.2 tok/s, 27 s
+[maya] thinking: 350 of max 900 tokens, 13.2 tok/s, 28 s
+[maya] thinking: 364 of max 900 tokens, 13.2 tok/s, 29 s
+[maya] thinking: 378 of max 900 tokens, 13.2 tok/s, 30 s
+[maya] thinking: 392 of max 900 tokens, 13.2 tok/s, 31 s
+[maya] thinking: 406 of max 900 tokens, 13.2 tok/s, 32 s
+[maya] answering: 420 of max 900 tokens, 13.2 tok/s, 33 s
+[maya] answering: 434 of max 900 tokens, 13.0 tok/s, 34 s
+[maya] answering: 445 of max 900 tokens, 12.9 tok/s, 35 s
+[maya] answering: 466 of max 900 tokens, 13.2 tok/s, 37 s
+[maya] answering: 480 of max 900 tokens, 13.1 tok/s, 38 s
+[maya] answering: 494 of max 900 tokens, 13.1 tok/s, 39 s
+[maya] answering: 508 of max 900 tokens, 13.1 tok/s, 40 s
+[maya] answering: 522 of max 900 tokens, 13.1 tok/s, 41 s
+[maya] answering: 526 of max 900 tokens, 12.9 tok/s, 42 s
+[maya] answering: 552 of max 900 tokens, 13.1 tok/s, 43 s
+[maya] answering: 555 of max 900 tokens, 12.9 tok/s, 44 s
+[maya] answering: 577 of max 900 tokens, 13.0 tok/s, 46 s
+[maya] answering: 598 of max 900 tokens, 13.1 tok/s, 47 s
+[maya] answering: 612 of max 900 tokens, 13.1 tok/s, 48 s
+[maya] answering: 621 of max 900 tokens, 13.0 tok/s, 49 s
+[maya] answering: 638 of max 900 tokens, 12.9 tok/s, 51 s
+nemochonk serve: prompt 37 tokens (13 reused) in 1076.5 ms, 22.3 tok/s; decode 651 tokens in 49555.4 ms, 13.1 tok/s; stop
+[maya] done: 651 tokens in 51 s (13.1 tok/s) (stop, cancel=False), expert cache 100.0% hit
+[maya] reading the prompt: 4,841 tokens, 10 s so far
+[maya] reading the prompt: 4,841 tokens, 20 s so far
+[maya] reading the prompt: 2,061 of 4,841 tokens, 23 s so far
+[maya] reading the prompt: 2,061 of 4,841 tokens, 33 s so far
+[maya] reading the prompt: 2,061 of 4,841 tokens, 43 s so far
+[maya] reading the prompt: 4,096 of 4,841 tokens, 46 s so far
+[maya] reading the prompt: 4,840 of 4,841 tokens, 55 s so far
+[maya] thinking: 13 of max 600 tokens, 13.9 tok/s, 56 s
+[maya] thinking: 26 of max 600 tokens, 13.4 tok/s, 57 s
+nemochonk serve: prompt 4841 tokens (13 reused) in 54771.1 ms, 88.1 tok/s; decode 36 tokens in 2720.5 ms, 13.2 tok/s; stop
+[maya] done: 36 tokens in 57 s (13.2 tok/s) (stop, cancel=False), expert cache 100.0% hit
+[maya] stopping (the program that started it ended): the engine ends
+[maya] the engine did not end within 50 s: stopped

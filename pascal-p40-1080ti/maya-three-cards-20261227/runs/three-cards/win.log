@@ -1,0 +1,27 @@
+21:18:29 production off
+21:18:29 RUN split-nodraft (MAYA_NC_TP=0)
+21:19:05 split-nodraft start: maya-nemochonk: backend cuda: CUDA, 3 GPU(s) (NVIDIA GeForce GTX 1080 Ti, Tesla P40, NVIDIA GeForce GTX 1080 Ti), layer split GPU0:10L/7.3GiB GPU1:18L/17.0GiB GPU2:12L/8.8GiB [kv: auto]; ready in 30.57 s
+capital OK 1.0 4.3 s {'prompt_tokens': 26, 'completion_tokens': 36, 'total_tokens': 62, 'prompt_tokens_details': {'cached_tokens': 0}} The capital of Australia is Canberra.
+math OK 1.0 2.3 s {'prompt_tokens': 28, 'completion_tokens': 19, 'total_tokens': 47, 'prompt_tokens_details': {'cached_tokens': 13}} 391
+code OK 1.0 18.4 s {'prompt_tokens': 26, 'completion_tokens': 231, 'total_tokens': 257, 'prompt_tokens_details': {'cached_tokens': 13}} def is_prime(n):     if n < 2:         return False     if n % 2 == 0:         return n ==
+moe OK 0.998 50.6 s {'prompt_tokens': 37, 'completion_tokens': 651, 'total_tokens': 688, 'prompt_tokens_details': {'cached_tokens': 13}} Mixture-of-experts (MoE) language models replace a large feed-forward block with many smal
+needle OK 1.0 57.5 s {'prompt_tokens': 4841, 'completion_tokens': 36, 'total_tokens': 4877, 'prompt_tokens_details': {'cached_tokens': 13}} amber-falcon-1863
+21:21:27 RUN tp3-nodraft (MAYA_NC_TP=1)
+21:22:03 tp3-nodraft start: maya-nemochonk: backend cuda: CUDA, 3 GPU(s) (NVIDIA GeForce GTX 1080 Ti, Tesla P40, NVIDIA GeForce GTX 1080 Ti), tensor-parallel (TP=3, split 25%/50%/25%, host-AR-f16) [kv: auto]; ready in 32.71 s
+capital OK 1.0 5.4 s {'prompt_tokens': 26, 'completion_tokens': 36, 'total_tokens': 62, 'prompt_tokens_details': {'cached_tokens': 0}} The capital of Australia is Canberra.
+math OK 1.0 2.8 s {'prompt_tokens': 28, 'completion_tokens': 19, 'total_tokens': 47, 'prompt_tokens_details': {'cached_tokens': 13}} 391
+code OK 1.0 23.7 s {'prompt_tokens': 26, 'completion_tokens': 231, 'total_tokens': 257, 'prompt_tokens_details': {'cached_tokens': 13}} def is_prime(n):     if n < 2:         return False     if n % 2 == 0:         return n ==
+moe OK 0.999 54.8 s {'prompt_tokens': 37, 'completion_tokens': 543, 'total_tokens': 580, 'prompt_tokens_details': {'cached_tokens': 13}} Mixture-of-experts (MoE) models replace one large network with many smaller “expert” subne
+needle OK 1.0 52.5 s {'prompt_tokens': 4841, 'completion_tokens': 38, 'total_tokens': 4879, 'prompt_tokens_details': {'cached_tokens': 13}} amber-falcon-1863
+21:24:31 RUN split-auto (MAYA_NC_TP=0)
+21:25:02 split-auto start: maya-nemochonk: backend cuda: CUDA, 3 GPU(s) (NVIDIA GeForce GTX 1080 Ti, Tesla P40, NVIDIA GeForce GTX 1080 Ti), layer split GPU0:9L/7.3GiB GPU1:19L/18.1GiB GPU2:12L/8.8GiB +MTP [kv: auto]; ready in 27.24 s
+capital OK 1.0 3.6 s {'prompt_tokens': 26, 'completion_tokens': 36, 'total_tokens': 62, 'prompt_tokens_details': {'cached_tokens': 0}} The capital of Australia is Canberra.
+math OK 1.0 2.0 s {'prompt_tokens': 28, 'completion_tokens': 19, 'total_tokens': 47, 'prompt_tokens_details': {'cached_tokens': 13}} 391
+code OK 1.0 12.5 s {'prompt_tokens': 26, 'completion_tokens': 231, 'total_tokens': 257, 'prompt_tokens_details': {'cached_tokens': 13}} def is_prime(n):     if n < 2:         return False     if n % 2 == 0:         return n ==
+moe OK 0.998 38.7 s {'prompt_tokens': 37, 'completion_tokens': 651, 'total_tokens': 688, 'prompt_tokens_details': {'cached_tokens': 13}} Mixture-of-experts (MoE) language models replace a large feed-forward block with many smal
+needle OK 1.0 59.2 s {'prompt_tokens': 4841, 'completion_tokens': 36, 'total_tokens': 4877, 'prompt_tokens_details': {'cached_tokens': 13}} amber-falcon-1863
+21:27:07 RUN p40-alone (MAYA_NC_TP=0)
+21:27:24 p40-alone start: 
+21:27:33 Xid lines: 0
+21:28:07 production active, owner serving qwen4 on strata (bottom 1080 Ti 0a:00.0, port 8040) 2026-12-27T21:27:42-08:00, off for 579 s
+WINDOW_DONE

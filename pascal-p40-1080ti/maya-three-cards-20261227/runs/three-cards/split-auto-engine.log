@@ -1,0 +1,97 @@
+[maya] sampling defaults from the config: temperature=1.0, top_p=1.0, min_p=0.005
+loading the model (the first start takes a minute or two) ...
+[maya] layer split across GPUs [0, 1, 2] (auto)
+[maya] starting the engine: reading the model's weights ...
+maya-nemochonk: startup: GGUF header checked at 29 ms
+maya-nemochonk: startup: model file parsed and mapped at 489 ms
+maya-nemochonk: startup: backend init begins at 550 ms
+[maya] still starting (20 s) - please wait ...
+nemochonk: prompt batch 2048 rows, index batch 64 rows (MAYA_NC_BATCH_MAX caps it)
+maya-nemochonk: startup: weights uploaded at 27264 ms
+maya-nemochonk: startup: prompt stage buffers and index pool made at 27264 ms
+maya-nemochonk: startup: backend ready (CUDA init, planner, weight upload, buffers) at 27264 ms
+maya-nemochonk: model /home/dino/models/maya/nemochonk/Maya-S/NemoChonk-Nano-95B-A7B-Preview-Maya-S-IQ2_M.gguf: nemochonk, 40 blocks (32 GDP, 8 sparse-MQA), 4 dense / 28 MoE / 8 none, 512 experts top-10, vocabulary 262144, trained context 1048576, MTP block built into model
+maya-nemochonk: backend cuda: CUDA, 3 GPU(s) (NVIDIA GeForce GTX 1080 Ti, Tesla P40, NVIDIA GeForce GTX 1080 Ti), layer split GPU0:9L/7.3GiB GPU1:19L/18.1GiB GPU2:12L/8.8GiB +MTP [kv: auto]; ready in 27.24 s
+maya-nemochonk: startup: model file unmapped at 27314 ms
+maya-nemochonk: env MAYA_Q4_SNAPSHOTS=8 MAYA_Q4_SNAPSHOT_MIB=391 MAYA_Q4_SNAPSHOT_EVERY=4096; context 32768, kv auto (auto) 0.35 GiB at the full context
+maya-nemochonk: startup: serve options set at 27314 ms
+maya-nemochonk: session is up (serve, context 32768)
+maya-nemochonk: startup: saved conversations restored (slot file) at 27314 ms
+maya-nemochonk: startup: READY at 27314 ms
+[maya] thinking level when a request names none: high
+[maya] thinking budget: 32768 tokens (then the answer)
+[maya] model management: on (/models/load, /models/unload, /models/sse)
+ready: http://127.0.0.1:8092/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, context 32768 tokens)
+       open http://127.0.0.1:8092/ in a browser to chat; close this window to stop the model
+nemochonk: KV_ALLOC dev=0 rank=0 tp_n=1 trunk=2 mtp=1 ctx=32768 resident=32768 ring=0 idx_host=0 k=33554432 v=33554432 index=16777216 fp16=0 mtp_kv=41943040 gpu=125829120 host=0
+nemochonk: KV_ALLOC dev=1 rank=0 tp_n=1 trunk=4 mtp=0 ctx=32768 resident=32768 ring=0 idx_host=0 k=67108864 v=67108864 index=33554432 fp16=0 mtp_kv=0 gpu=167772160 host=0
+nemochonk: KV_ALLOC dev=2 rank=0 tp_n=1 trunk=2 mtp=0 ctx=32768 resident=32768 ring=0 idx_host=0 k=33554432 v=33554432 index=16777216 fp16=0 mtp_kv=0 gpu=83886080 host=0
+[maya] reading the prompt: 25 of 26 tokens, 2 s so far
+[maya] thinking: 12 of max 300 tokens, 13.7 tok/s, 3 s
+nemochonk serve: prompt 26 tokens (0 reused) in 1771.8 ms, 14.7 tok/s; decode 36 tokens in 1835.0 ms, 19.6 tok/s; stop; drafts 21 of 29 kept (mtp 21/29, lookup 0/0), 14 appends, draft 102.4ms verify 1728.0ms
+[maya] done: 36 tokens in 4 s (19.6 tok/s) (stop, cancel=False), expert cache 100.0% hit
+[maya] thinking: 2 of max 600 tokens, 8.0 tok/s, 1 s
+nemochonk serve: prompt 28 tokens (13 reused) in 969.3 ms, 15.5 tok/s; decode 19 tokens in 1000.9 ms, 19.0 tok/s; stop; drafts 11 of 18 kept (mtp 11/18, lookup 0/0), 8 appends, draft 61.7ms verify 934.0ms
+[maya] done: 19 tokens in 2 s (19.0 tok/s) (stop, cancel=False), expert cache 100.0% hit
+[maya] thinking: 4 of max 900 tokens, 16.0 tok/s, 1 s
+[maya] thinking: 25 of max 900 tokens, 18.9 tok/s, 2 s
+[maya] thinking: 42 of max 900 tokens, 18.0 tok/s, 3 s
+[maya] thinking: 58 of max 900 tokens, 17.0 tok/s, 4 s
+[maya] thinking: 81 of max 900 tokens, 18.1 tok/s, 5 s
+[maya] thinking: 105 of max 900 tokens, 19.0 tok/s, 6 s
+[maya] thinking: 124 of max 900 tokens, 18.8 tok/s, 7 s
+[maya] thinking: 143 of max 900 tokens, 18.6 tok/s, 9 s
+[maya] thinking: 157 of max 900 tokens, 18.0 tok/s, 10 s
+[maya] answering: 165 of max 900 tokens, 16.9 tok/s, 11 s
+[maya] answering: 209 of max 900 tokens, 19.4 tok/s, 12 s
+nemochonk serve: prompt 26 tokens (13 reused) in 870.7 ms, 14.9 tok/s; decode 231 tokens in 11649.7 ms, 19.8 tok/s; stop; drafts 126 of 168 kept (mtp 103/143, lookup 23/25), 104 appends, draft 489.1ms verify 11130.3ms
+[maya] done: 231 tokens in 13 s (19.8 tok/s) (stop, cancel=False), expert cache 100.0% hit
+[maya] reading the prompt: 36 of 37 tokens, 1 s so far
+[maya] thinking: 24 of max 900 tokens, 23.8 tok/s, 2 s
+[maya] thinking: 47 of max 900 tokens, 22.9 tok/s, 3 s
+[maya] thinking: 59 of max 900 tokens, 19.3 tok/s, 4 s
+[maya] thinking: 75 of max 900 tokens, 18.4 tok/s, 5 s
+[maya] thinking: 94 of max 900 tokens, 18.1 tok/s, 6 s
+[maya] thinking: 112 of max 900 tokens, 17.9 tok/s, 7 s
+[maya] thinking: 129 of max 900 tokens, 17.6 tok/s, 8 s
+[maya] thinking: 145 of max 900 tokens, 17.3 tok/s, 9 s
+[maya] thinking: 161 of max 900 tokens, 17.2 tok/s, 11 s
+[maya] thinking: 177 of max 900 tokens, 17.0 tok/s, 12 s
+[maya] thinking: 194 of max 900 tokens, 17.0 tok/s, 13 s
+[maya] thinking: 208 of max 900 tokens, 16.7 tok/s, 14 s
+[maya] thinking: 225 of max 900 tokens, 16.6 tok/s, 15 s
+[maya] thinking: 243 of max 900 tokens, 16.6 tok/s, 16 s
+[maya] thinking: 257 of max 900 tokens, 16.4 tok/s, 17 s
+[maya] thinking: 272 of max 900 tokens, 16.3 tok/s, 18 s
+[maya] thinking: 289 of max 900 tokens, 16.3 tok/s, 19 s
+[maya] thinking: 307 of max 900 tokens, 16.3 tok/s, 20 s
+[maya] thinking: 325 of max 900 tokens, 16.4 tok/s, 21 s
+[maya] thinking: 340 of max 900 tokens, 16.3 tok/s, 22 s
+[maya] thinking: 355 of max 900 tokens, 16.2 tok/s, 23 s
+[maya] thinking: 370 of max 900 tokens, 16.1 tok/s, 24 s
+[maya] thinking: 388 of max 900 tokens, 16.2 tok/s, 25 s
+[maya] thinking: 404 of max 900 tokens, 16.1 tok/s, 26 s
+[maya] answering: 419 of max 900 tokens, 16.0 tok/s, 27 s
+[maya] answering: 439 of max 900 tokens, 16.2 tok/s, 28 s
+[maya] answering: 460 of max 900 tokens, 16.3 tok/s, 29 s
+[maya] answering: 480 of max 900 tokens, 16.4 tok/s, 30 s
+[maya] answering: 499 of max 900 tokens, 16.5 tok/s, 31 s
+[maya] answering: 516 of max 900 tokens, 16.5 tok/s, 32 s
+[maya] answering: 526 of max 900 tokens, 16.2 tok/s, 34 s
+[maya] answering: 555 of max 900 tokens, 16.6 tok/s, 35 s
+[maya] answering: 588 of max 900 tokens, 17.0 tok/s, 36 s
+[maya] answering: 614 of max 900 tokens, 17.2 tok/s, 37 s
+[maya] answering: 633 of max 900 tokens, 17.2 tok/s, 38 s
+nemochonk serve: prompt 37 tokens (13 reused) in 1131.1 ms, 21.2 tok/s; decode 651 tokens in 37571.4 ms, 17.3 tok/s; stop; drafts 288 of 425 kept (mtp 225/330, lookup 63/95), 363 appends, draft 1236.5ms verify 36226.3ms
+[maya] done: 651 tokens in 39 s (17.3 tok/s) (stop, cancel=False), expert cache 100.0% hit
+[maya] reading the prompt: 4,841 tokens, 10 s so far
+[maya] reading the prompt: 4,841 tokens, 20 s so far
+[maya] reading the prompt: 2,061 of 4,841 tokens, 24 s so far
+[maya] reading the prompt: 2,061 of 4,841 tokens, 34 s so far
+[maya] reading the prompt: 2,061 of 4,841 tokens, 44 s so far
+[maya] reading the prompt: 4,096 of 4,841 tokens, 49 s so far
+[maya] reading the prompt: 4,840 of 4,841 tokens, 57 s so far
+[maya] thinking: 15 of max 600 tokens, 16.2 tok/s, 58 s
+nemochonk serve: prompt 4841 tokens (13 reused) in 57301.0 ms, 84.3 tok/s; decode 36 tokens in 1839.1 ms, 19.6 tok/s; stop; drafts 20 of 28 kept (mtp 20/25, lookup 0/3), 15 appends, draft 68.2ms verify 1766.4ms
+[maya] done: 36 tokens in 59 s (19.6 tok/s) (stop, cancel=False), expert cache 100.0% hit
+[maya] stopping (the program that started it ended): the engine ends

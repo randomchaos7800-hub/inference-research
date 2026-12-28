@@ -1,0 +1,260 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-g5lna0fp
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-g5lna0fp/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-g5lna0fp/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-g5lna0fp/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-g5lna0fp/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-g5lna0fp/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-g5lna0fp/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-g5lna0fp/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-g5lna0fp/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-g5lna0fp/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-g5lna0fp/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-g5lna0fp/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-g5lna0fp/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-g5lna0fp/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-g5lna0fp/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-g5lna0fp/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-g5lna0fp/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-g5lna0fp/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-g5lna0fp/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-g5lna0fp/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-g5lna0fp/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-g5lna0fp/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-g5lna0fp/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-g5lna0fp/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-g5lna0fp/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-g5lna0fp/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-g5lna0fp/dev/nvidia1 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-g5lna0fp/dev/nvidia1, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-g5lna0fp/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-g5lna0fp/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-g5lna0fp/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-g5lna0fp/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-g5lna0fp/dev/char/195:1 -> ../nvidia1
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-g5lna0fp/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-g5lna0fp/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-g5lna0fp/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-g5lna0fp/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-g5lna0fp/proc-driver-nvidia/gpus/0000:0b:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-g5lna0fp/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-g5lna0fp/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-g5lna0fp/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-g5lna0fp/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp /home/dino/maya-1244/.venv/bin/python /home/dino/maya-1244/maya.py --config /home/dino/work/ultra2666/logs-2155/p40alone.json --port 8092
+Project Maya v1.2.44 - NemoChonk Nano 95B-A7B, Qwen4-35B-A3B, GLM-5.3-Flash, DeepSeek-V4.1-Flash-1214 and -1017, MiniMax-M3.1-Flash, Hy4-Flash, Inkling 2 or Ling-3.2-air on your own GPU(s).
+
+  ----------------------------------------------------------------------------------------------------
+  Starting NemoChonk Nano 95B-A7B · Maya-S (p40alone.json).
+  Dashboard:        http://127.0.0.1:8092/
+  API (OpenAI):     http://127.0.0.1:8092/v1        (any model name; the API key: any)
+  API (Anthropic):  http://127.0.0.1:8092/v1/messages
+  Loading takes a few minutes: the engine pins up to all but about 6 GB of the free RAM for its expert tier
+  (MAYA_GLM_RAM_HEADROOM_GB changes the 6) and warms its caches - the first answers are the slowest.
+  Ctrl+C (or closing this terminal) stops it. Engine log: /home/dino/work/ultra2666/logs-2155/p40alone-engine.log
+  ----------------------------------------------------------------------------------------------------
+21:55:06 [maya] this server's lines go to /home/dino/work/ultra2666/logs-2155/p40alone-engine.log too
+21:55:07 [maya] sampling defaults from the config: temperature=1.0, top_p=1.0, min_p=0.005
+loading the model (the first start takes a minute or two) ...
+21:55:07 [maya] starting the engine: reading the model's weights ...
+21:55:27 [maya] still starting (20 s) - please wait ...
+21:55:47 [maya] still starting (40 s) - please wait ...
+21:55:48 [maya] thinking level when a request names none: high
+21:55:48 [maya] thinking budget: 32768 tokens (then the answer)
+21:55:48 [maya] model management: on (/models/load, /models/unload, /models/sse)
+ready: http://127.0.0.1:8092/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, context 32768 tokens)
+       open http://127.0.0.1:8092/ in a browser to chat; close this window to stop the model
+21:55:50 [maya] reading the prompt: 13 of 26 tokens, 1 s so far
+21:55:51 [maya] reading the prompt: 25 of 26 tokens, 3 s so far
+21:55:52 [maya] thinking: 6 of max 300 tokens, 7.0 tok/s, 4 s
+21:55:53 [maya] thinking: 12 of max 300 tokens, 6.4 tok/s, 5 s
+21:55:55 [maya] thinking: 19 of max 300 tokens, 6.3 tok/s, 6 s
+21:55:56 [maya] thinking: 26 of max 300 tokens, 6.2 tok/s, 7 s
+21:55:57 [maya] answering: 31 of max 300 tokens, 5.4 tok/s, 9 s
+21:55:57 [maya] done: 36 tokens in 9 s (6.1 tok/s) (stop, cancel=False), expert cache 76.2% hit
+21:55:59 [maya] reading the prompt: 27 of 28 tokens, 1 s so far
+21:56:00 [maya] thinking: 6 of max 600 tokens, 7.1 tok/s, 2 s
+21:56:01 [maya] thinking: 13 of max 600 tokens, 6.5 tok/s, 4 s
+21:56:02 [maya] done: 19 tokens in 5 s (6.4 tok/s) (stop, cancel=False), expert cache 67.7% hit
+21:56:04 [maya] reading the prompt: 25 of 26 tokens, 1 s so far
+21:56:05 [maya] thinking: 6 of max 900 tokens, 7.1 tok/s, 3 s
+21:56:06 [maya] thinking: 12 of max 900 tokens, 6.4 tok/s, 4 s
+21:56:07 [maya] thinking: 18 of max 900 tokens, 6.2 tok/s, 5 s
+21:56:08 [maya] thinking: 24 of max 900 tokens, 6.2 tok/s, 6 s
+21:56:09 [maya] thinking: 30 of max 900 tokens, 6.1 tok/s, 7 s
+21:56:10 [maya] thinking: 36 of max 900 tokens, 6.1 tok/s, 8 s
+21:56:11 [maya] thinking: 42 of max 900 tokens, 6.1 tok/s, 9 s
+21:56:12 [maya] thinking: 49 of max 900 tokens, 6.1 tok/s, 10 s
+21:56:13 [maya] thinking: 55 of max 900 tokens, 6.1 tok/s, 11 s
+21:56:14 [maya] thinking: 61 of max 900 tokens, 6.0 tok/s, 12 s
+21:56:15 [maya] thinking: 68 of max 900 tokens, 6.0 tok/s, 13 s
+21:56:16 [maya] thinking: 75 of max 900 tokens, 6.0 tok/s, 14 s
+21:56:17 [maya] thinking: 82 of max 900 tokens, 6.0 tok/s, 15 s
+21:56:18 [maya] thinking: 89 of max 900 tokens, 6.0 tok/s, 16 s
+21:56:20 [maya] thinking: 96 of max 900 tokens, 6.0 tok/s, 18 s
+21:56:21 [maya] thinking: 103 of max 900 tokens, 6.0 tok/s, 19 s
+21:56:22 [maya] thinking: 110 of max 900 tokens, 6.1 tok/s, 20 s
+21:56:23 [maya] thinking: 117 of max 900 tokens, 6.1 tok/s, 21 s
+21:56:24 [maya] thinking: 124 of max 900 tokens, 6.0 tok/s, 22 s
+21:56:25 [maya] thinking: 131 of max 900 tokens, 6.0 tok/s, 23 s
+21:56:27 [maya] thinking: 138 of max 900 tokens, 6.0 tok/s, 24 s
+21:56:28 [maya] thinking: 144 of max 900 tokens, 6.0 tok/s, 25 s
+21:56:29 [maya] thinking: 150 of max 900 tokens, 6.0 tok/s, 27 s
+21:56:30 [maya] thinking: 156 of max 900 tokens, 6.0 tok/s, 28 s
+21:56:31 [maya] thinking: 163 of max 900 tokens, 6.0 tok/s, 29 s
+21:56:33 [maya] thinking: 167 of max 900 tokens, 5.8 tok/s, 31 s
+21:56:35 [maya] thinking: 179 of max 900 tokens, 5.7 tok/s, 33 s
+21:56:36 [maya] thinking: 192 of max 900 tokens, 5.9 tok/s, 34 s
+21:56:37 [maya] thinking: 203 of max 900 tokens, 6.0 tok/s, 35 s
+21:56:38 [maya] thinking: 210 of max 900 tokens, 6.0 tok/s, 36 s
+21:56:40 [maya] thinking: 216 of max 900 tokens, 6.0 tok/s, 38 s
+21:56:41 [maya] thinking: 224 of max 900 tokens, 6.0 tok/s, 39 s
+21:56:42 [maya] thinking: 232 of max 900 tokens, 6.0 tok/s, 40 s
+21:56:45 [maya] answering: 237 of max 900 tokens, 5.7 tok/s, 43 s
+21:56:46 [maya] answering: 244 of max 900 tokens, 5.8 tok/s, 44 s
+21:56:47 [maya] answering: 251 of max 900 tokens, 5.8 tok/s, 45 s
+21:56:48 [maya] answering: 270 of max 900 tokens, 6.0 tok/s, 46 s
+21:56:50 [maya] answering: 277 of max 900 tokens, 6.0 tok/s, 48 s
+21:56:51 [maya] answering: 284 of max 900 tokens, 6.0 tok/s, 49 s
+21:56:52 [maya] answering: 289 of max 900 tokens, 5.9 tok/s, 50 s
+21:56:54 [maya] answering: 300 of max 900 tokens, 6.0 tok/s, 52 s
+21:56:54 [maya] done: 303 tokens in 52 s (6.0 tok/s) (stop, cancel=False), expert cache 71.1% hit
+21:56:55 [maya] reading the prompt: 36 of 37 tokens, 2 s so far
+21:56:57 [maya] thinking: 6 of max 900 tokens, 7.1 tok/s, 3 s
+21:56:58 [maya] thinking: 12 of max 900 tokens, 6.4 tok/s, 4 s
+21:56:59 [maya] thinking: 18 of max 900 tokens, 6.2 tok/s, 5 s
+21:57:00 [maya] thinking: 24 of max 900 tokens, 6.2 tok/s, 6 s
+21:57:01 [maya] thinking: 30 of max 900 tokens, 6.1 tok/s, 7 s
+21:57:02 [maya] thinking: 36 of max 900 tokens, 6.1 tok/s, 8 s
+21:57:03 [maya] thinking: 42 of max 900 tokens, 6.0 tok/s, 9 s
+21:57:04 [maya] thinking: 48 of max 900 tokens, 6.0 tok/s, 10 s
+21:57:05 [maya] thinking: 54 of max 900 tokens, 6.0 tok/s, 11 s
+21:57:06 [maya] thinking: 60 of max 900 tokens, 6.0 tok/s, 12 s
+21:57:07 [maya] thinking: 66 of max 900 tokens, 6.0 tok/s, 13 s
+21:57:08 [maya] thinking: 72 of max 900 tokens, 6.0 tok/s, 14 s
+21:57:09 [maya] thinking: 78 of max 900 tokens, 6.0 tok/s, 15 s
+21:57:10 [maya] thinking: 84 of max 900 tokens, 6.0 tok/s, 16 s
+21:57:11 [maya] thinking: 90 of max 900 tokens, 6.0 tok/s, 17 s
+21:57:12 [maya] thinking: 96 of max 900 tokens, 6.0 tok/s, 18 s
+21:57:13 [maya] thinking: 102 of max 900 tokens, 6.0 tok/s, 19 s
+21:57:14 [maya] thinking: 108 of max 900 tokens, 6.0 tok/s, 20 s
+21:57:15 [maya] thinking: 114 of max 900 tokens, 6.0 tok/s, 21 s
+21:57:16 [maya] thinking: 120 of max 900 tokens, 6.0 tok/s, 22 s
+21:57:17 [maya] thinking: 126 of max 900 tokens, 6.0 tok/s, 23 s
+21:57:18 [maya] thinking: 132 of max 900 tokens, 6.0 tok/s, 24 s
+21:57:19 [maya] thinking: 138 of max 900 tokens, 6.0 tok/s, 25 s
+21:57:20 [maya] thinking: 144 of max 900 tokens, 6.0 tok/s, 26 s
+21:57:21 [maya] thinking: 150 of max 900 tokens, 5.9 tok/s, 27 s
+21:57:22 [maya] thinking: 156 of max 900 tokens, 5.9 tok/s, 28 s
+21:57:23 [maya] thinking: 162 of max 900 tokens, 5.9 tok/s, 29 s
+21:57:24 [maya] thinking: 168 of max 900 tokens, 5.9 tok/s, 30 s
+21:57:25 [maya] thinking: 174 of max 900 tokens, 5.9 tok/s, 31 s
+21:57:26 [maya] thinking: 180 of max 900 tokens, 5.9 tok/s, 32 s
+21:57:27 [maya] thinking: 186 of max 900 tokens, 5.9 tok/s, 33 s
+21:57:28 [maya] thinking: 192 of max 900 tokens, 5.9 tok/s, 34 s
+21:57:29 [maya] thinking: 198 of max 900 tokens, 5.9 tok/s, 35 s
+21:57:30 [maya] thinking: 204 of max 900 tokens, 5.9 tok/s, 36 s
+21:57:31 [maya] thinking: 210 of max 900 tokens, 5.9 tok/s, 37 s
+21:57:32 [maya] thinking: 216 of max 900 tokens, 5.9 tok/s, 38 s
+21:57:33 [maya] thinking: 222 of max 900 tokens, 5.9 tok/s, 39 s
+21:57:34 [maya] thinking: 228 of max 900 tokens, 5.9 tok/s, 40 s
+21:57:35 [maya] thinking: 234 of max 900 tokens, 5.9 tok/s, 41 s
+21:57:36 [maya] thinking: 240 of max 900 tokens, 5.9 tok/s, 42 s
+21:57:37 [maya] thinking: 246 of max 900 tokens, 5.9 tok/s, 43 s
+21:57:38 [maya] thinking: 252 of max 900 tokens, 5.9 tok/s, 44 s
+21:57:39 [maya] thinking: 258 of max 900 tokens, 5.9 tok/s, 45 s
+21:57:40 [maya] thinking: 264 of max 900 tokens, 5.9 tok/s, 46 s
+21:57:41 [maya] thinking: 270 of max 900 tokens, 5.9 tok/s, 47 s
+21:57:42 [maya] thinking: 276 of max 900 tokens, 5.9 tok/s, 48 s
+21:57:43 [maya] thinking: 282 of max 900 tokens, 5.9 tok/s, 49 s
+21:57:44 [maya] thinking: 288 of max 900 tokens, 5.9 tok/s, 50 s
+21:57:45 [maya] thinking: 294 of max 900 tokens, 5.9 tok/s, 51 s
+21:57:46 [maya] thinking: 300 of max 900 tokens, 5.9 tok/s, 52 s
+21:57:47 [maya] thinking: 306 of max 900 tokens, 5.9 tok/s, 53 s
+21:57:48 [maya] thinking: 312 of max 900 tokens, 5.9 tok/s, 54 s
+21:57:49 [maya] thinking: 318 of max 900 tokens, 5.9 tok/s, 55 s
+21:57:50 [maya] thinking: 324 of max 900 tokens, 5.9 tok/s, 56 s
+21:57:51 [maya] thinking: 330 of max 900 tokens, 5.9 tok/s, 57 s
+21:57:52 [maya] thinking: 336 of max 900 tokens, 5.9 tok/s, 58 s
+21:57:53 [maya] thinking: 342 of max 900 tokens, 5.9 tok/s, 59 s
+21:57:54 [maya] thinking: 348 of max 900 tokens, 5.9 tok/s, 60 s
+21:57:55 [maya] thinking: 354 of max 900 tokens, 5.9 tok/s, 61 s
+21:57:56 [maya] thinking: 360 of max 900 tokens, 5.9 tok/s, 62 s
+21:57:59 [maya] answering: 366 of max 900 tokens, 5.8 tok/s, 65 s
+21:58:00 [maya] answering: 372 of max 900 tokens, 5.8 tok/s, 66 s
+21:58:01 [maya] answering: 390 of max 900 tokens, 5.9 tok/s, 67 s
+21:58:02 [maya] answering: 396 of max 900 tokens, 5.9 tok/s, 68 s
+21:58:03 [maya] answering: 402 of max 900 tokens, 5.9 tok/s, 69 s
+21:58:05 [maya] answering: 407 of max 900 tokens, 5.9 tok/s, 71 s
+21:58:06 [maya] answering: 414 of max 900 tokens, 5.9 tok/s, 72 s
+21:58:07 [maya] answering: 422 of max 900 tokens, 5.9 tok/s, 73 s
+21:58:08 [maya] answering: 428 of max 900 tokens, 5.9 tok/s, 74 s
+21:58:09 [maya] answering: 434 of max 900 tokens, 5.9 tok/s, 75 s
+21:58:11 [maya] answering: 439 of max 900 tokens, 5.8 tok/s, 77 s
+21:58:12 [maya] answering: 455 of max 900 tokens, 5.9 tok/s, 78 s
+21:58:15 [maya] answering: 457 of max 900 tokens, 5.8 tok/s, 81 s
+21:58:16 [maya] answering: 463 of max 900 tokens, 5.8 tok/s, 82 s
+21:58:17 [maya] answering: 469 of max 900 tokens, 5.8 tok/s, 83 s
+21:58:18 [maya] answering: 486 of max 900 tokens, 5.9 tok/s, 84 s
+21:58:20 [maya] answering: 497 of max 900 tokens, 5.9 tok/s, 86 s
+21:58:23 [maya] answering: 507 of max 900 tokens, 5.8 tok/s, 89 s
+21:58:24 [maya] answering: 513 of max 900 tokens, 5.8 tok/s, 90 s
+21:58:25 [maya] answering: 531 of max 900 tokens, 5.9 tok/s, 92 s
+21:58:27 [maya] answering: 538 of max 900 tokens, 5.9 tok/s, 93 s
+21:58:28 [maya] answering: 543 of max 900 tokens, 5.9 tok/s, 94 s
+21:58:31 [maya] answering: 551 of max 900 tokens, 5.8 tok/s, 97 s
+21:58:32 [maya] answering: 557 of max 900 tokens, 5.8 tok/s, 98 s
+21:58:33 [maya] done: 575 tokens in 99 s (5.9 tok/s) (stop, cancel=False), expert cache 81.6% hit
+21:58:43 [maya] reading the prompt: 4,841 tokens, 10 s so far
+21:58:53 [maya] reading the prompt: 4,841 tokens, 20 s so far
+21:59:03 [maya] reading the prompt: 4,841 tokens, 30 s so far
+21:59:13 [maya] reading the prompt: 4,841 tokens, 40 s so far
+21:59:23 [maya] reading the prompt: 4,841 tokens, 50 s so far
+21:59:33 [maya] reading the prompt: 4,841 tokens, 60 s so far
+21:59:35 [maya] reading the prompt: 4,096 of 4,841 tokens, 62 s so far
+21:59:45 [maya] reading the prompt: 4,096 of 4,841 tokens, 72 s so far
+21:59:46 [maya] thinking: 3 of max 600 tokens, 8.7 tok/s, 73 s
+21:59:47 [maya] thinking: 9 of max 600 tokens, 6.5 tok/s, 74 s
+21:59:48 [maya] thinking: 15 of max 600 tokens, 6.3 tok/s, 75 s
+21:59:49 [maya] thinking: 21 of max 600 tokens, 6.2 tok/s, 76 s
+21:59:50 [maya] thinking: 27 of max 600 tokens, 6.1 tok/s, 77 s
+21:59:51 [maya] answering: 33 of max 600 tokens, 5.5 tok/s, 79 s
+21:59:51 [maya] done: 36 tokens in 79 s (6.0 tok/s) (stop, cancel=False), expert cache 55.2% hit
+21:59:51 [maya] stopping (the program that started it ended): the engine ends
