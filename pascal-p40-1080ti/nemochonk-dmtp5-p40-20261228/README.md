@@ -20,6 +20,7 @@ Tokens per second. Each number is one run: the median of five different question
 ## Reading it
 - With the draft file loaded but unused, speed is the same as without the file (25.3 default, 38.8 tuned). It takes 1.07 GiB, so 7,748 experts fit on the card instead of 8,239.
 - **Answers are not word for word the same** with drafting on and off. They start the same and part after 25 to 124 tokens. The same happens without drafting when only the file is left out, so drafting is not the only cause. Two runs with drafting off match exactly. We read the texts and found nothing wrong, but this is not a quality test. The person on #12112 got identical text on a P6000 with the Ultra pack.
+- **Drafts accepted:** 54% with tuned settings (1,060 of 1,971 drafted tokens, two runs) and 66% with default settings (452 of 688), where the engine drafts less often. From the `MTP_STATS` lines, warm-up left out. The `pred 0/0` counter in the same logs is a different one.
 - The questions repeat no text. An older test of ours asked the same question five times, which can flatter drafting.
 - On 2026-12-19 we reported no gain from this file on a GTX 1080 Ti. The draft model never ran in that test, because we did not know about `NCX_SPEC_MTP`.
 

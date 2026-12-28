@@ -144,6 +144,7 @@ Time by round width, all nine prompts together, first run of each:
 | start narrow | 4 | 71 | 189 | 185.6 | 69.7 |
 | start narrow | 16 | 38 | 400 | 665.8 | 63.2 |
 
+- **Correction, 2026-12-28:** the timer patch counts tokens before the output limit is applied, so "tokens committed" can be slightly too high and "ms per committed token" slightly too low for prompts that hit the limit. Found by @robert-bjorkman on [#11003](https://github.com/Niko1221/Strata/issues/11003). The tok/s figures are not affected.
 - Geometric mean over the nine prompts: start narrow is 13% faster than the default and 2% faster than `--suffix 0`. The default is 9% slower than `--suffix 0`.
 - `--suffix 0` still wins on all six low-acceptance prompts (by 0 to 10%). Start narrow wins clearly on c2 and `copy`.
 - Default and start narrow produced the same text on all nine prompts. `--suffix 0` differed from them on seven, and c2 and c3 ended earlier with lookahead on, so those rows compare different texts.
