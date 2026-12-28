@@ -65,11 +65,28 @@ Because of this, the machine went back to v3.4 the same night.
 - **Under load:** PCIe Gen3 x16 in every sample.
 - The production model was loaded and idle on another card in these runs, and stopped in the v3.5 and stock runs.
 
+## Power cap check: nvdriver v3.6.1 test build, 2026-12-28 06:42, two runs
+**It now stays under 250 W, like NVIDIA's driver.** 70.5 and 69.3 tok/s, and all answers match stock word for word.
+
+| | v3.6, two runs | v3.6.1, run 1 | v3.6.1, run 2 | NVIDIA stock |
+|---|--:|--:|--:|--:|
+| 16K / 32K prompt, tok/s | 922 / 893, 919 / 889 | 910 / 881 | 902 / 877 | 925 / 896 |
+| Lowest core clock | 1468, 1455 MHz | 1468 MHz | 1468 MHz | 1468 MHz |
+| Average power | 196, 202 W | 189 W | 194 W | 189 W |
+| Peak power | 267, 262 W | 243 W | 248 W | 263 W |
+| Samples above 250 W | 4 of 53, 5 of 50 | 0 of 53 | 0 of 51 | 1 of 56 |
+| Peak temperature | 52, 55 C | 51 C | 53 C | 54 C |
+
+- **Cost:** long prompts read about 2% slower than on stock.
+- **Idle, no model loaded:** 17.9 W before the runs and 18.5 W in the minute after, at 531 / 405 MHz and PCIe Gen1 x16. v3.6 also read 17.9 W before its runs, so idle power did not drop.
+- **Idle, model loaded:** 53 W (54 W on v3.6).
+- The production model was loaded and idle on another card, as in the v3.6 runs.
+
 ## Setup
 - Tesla P40 24 GB (sm_61), PCIe Gen3 x16, blower at 60%. Threadripper 1920X, 64 GB DDR4-2666 on four channels, NUMA on. The P40 is on die 0.
 - Qwen4-35B-A3B UD-IQ4_NL with MTP drafting, Strata engine 0.1.94 (CUDA 12), int8 KV, greedy, 131,072 context. All 10,240 experts were on the card. The same engine, model, flags and default CPU cores each time.
 - The production model on another card was idle in the v3.2 run and stopped in the v3.3.5, v3.4 and stock runs.
-- v3.3.5 to v3.6 are test builds, not releases.
+- v3.3.5 to v3.6.1 are test builds, not releases.
 
 ## Limits and failures
 - **One run per driver**, five replies each, on one card. The order was not alternated.
