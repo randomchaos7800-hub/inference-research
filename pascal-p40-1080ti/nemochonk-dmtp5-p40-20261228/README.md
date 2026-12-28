@@ -41,7 +41,23 @@ Strata drafts in two ways: by looking up repeated text, and with the draft model
 - Every run had a warm-up reply of up to 32 tokens before the first question.
 - Production answered one request during the default lookup run, and our script paused the test for it.
 
-**Without any drafts, the text does not change (11:14, nvdriver v3.6.3a).** A second control keeps the drafting code on but never lets it propose a token: tuned settings, `--spec 1 NCX_SPEC_MTP=0 NCX_SPEC_MAXT=1`. Both fresh starts match drafting off word for word in all five answers, and so does a new run with drafting off. So with the same settings and draft file, the text changed only when the engine had drafted tokens to check. We have not traced why.
+**Without any drafts, the text does not change (11:14, nvdriver v3.6.3a).** A second control keeps the drafting code on but never lets it propose a token: tuned settings, `--spec 1 NCX_SPEC_MTP=0 NCX_SPEC_MAXT=1`. Both fresh starts match drafting off word for word in all five answers, and so does a new run with drafting off. So with the same settings and draft file, the text changed only when the engine had drafted tokens to check. The trace below narrows down where.
+
+## Where does the text change? (13:18, nvdriver v3.6.3a)
+The contributor made a build that logs every step ([`63515efea`](https://github.com/MarrasFederico/Strata/commit/63515efeafcacb710ef7f5fd86de22b5a975b42a), 8 added lines on `464a7bde8`). We compiled it for sm_61 with CUDA 12.9 and ran lookup only, tuned settings, each on a fresh start.
+
+**In all five answers the first different word comes from an ordinary one-token step, not from a drafted one.** The last step that checked drafts ended 50 to 72 tokens earlier in four of the answers, and 2 tokens earlier in `code`.
+
+| Lookup only | bicycle | bread | code | tides | letter |
+|---|--:|--:|--:|--:|--:|
+| First token that differs from drafting off | 90 | 82 | 71 | 68 | 103 |
+| Steps with drafts before it | 3 | 2 | 5 | 2 | 4 |
+| Last token of the latest such step | 18 | 16 | 69 | 18 | 31 |
+
+- With `NCX_SPEC_MAXT=1` every step is one token, and all five answers match drafting off. The same build with drafting off also matches our earlier runs.
+- **What it suggests:** checking several tokens at once leaves something slightly different behind, and it tips a word choice later. The steps before the change include both accepted and rejected drafts, so this run cannot say which matters.
+- `bicycle` is the clean case: it is the first question after the warm-up. The later ones follow answers that had already changed.
+- A large download was running on the same machine, so do not use the speeds from this run.
 
 ## Setup
 - Strata engine `strata-nemochonk` 0.1.96, `--ctx 131072 --ram-gib 30.48 --prefix-cache 0`. DMTP5 file SHA-256 `af6e03223b72cf75...`.
