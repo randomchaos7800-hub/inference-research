@@ -23,7 +23,7 @@
 - **Drafting gains 71% on Q4_K_M and 84% on Q6_K.** Both 27B files have their own draft layer (MTP). With up to 2 drafted tokens per step, 63 to 75% of the drafts in the timed replies were accepted. Drafting can pass the ceiling because one read of the weights can yield more than one token.
 - **The text is not identical with drafting on.** Four of the five timed replies differ from the plain run on Q4_K_M, and two of the five on Q6_K. The answers to the five questions and both long prompts are the same word for word. We did not look into the cause.
 - **Mixture-of-experts models are much faster on this card,** because they read only part of their weights per token: [Nemotron 3.5 Lightning 30B](../nemotron-lightning-30b-p40-20261228/) does 91 tok/s in a larger file.
-- **Q6_K costs about a quarter of the speed** against Q4_K_M. It leaves about 700 MiB of the card free at a 32K context with drafting on, so a much longer context would not fit without other changes.
+- **Q6_K costs about a quarter of the speed** against Q4_K_M. It leaves roughly 1.1 GiB of the card free at a 32K context with drafting on, so there is little room for a longer one.
 - **None of these files fit on one 1080 Ti (11 GB),** so there is no one-card comparison. Our [two-card test](../../gtx1080ti-nvdriver/twocard-27b-speed-20261207/) ran Qwen3.8-27B Q4_0 split by layers at 17.2 tok/s. That was a different file and an older llama.cpp.
 - The five questions check that the model works. They are not a quality test.
 
