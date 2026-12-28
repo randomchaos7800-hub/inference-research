@@ -65,6 +65,18 @@ Because of this, the machine went back to v3.4 the same night.
 - **Under load:** PCIe Gen3 x16 in every sample.
 - The production model was loaded and idle on another card in these runs, and stopped in the v3.5 and stock runs.
 
+## Idle power check: nvdriver v3.6.3a test build, 2026-12-28 10:54
+**This build tries to switch off unused parts of the P40 at idle. We measured no saving.**
+
+| Empty P40, sensors only, no `nvidia-smi` | v3.6.2 | v3.6.3a | NVIDIA stock |
+|---|--:|--:|--:|
+| Before the first model, 60 s | 16.5 W | 16.3 W | 9.2 W (one reading) |
+| After a model was closed | 16.6 to 17.0 W | 16.4 W | not recorded |
+
+- The after-reading on v3.6.3a runs from 15 to 90 seconds after one 256-token reply from the 30B model. On v3.6.2 it followed longer runs, so the card was warmer.
+- Clocks at idle are 531 / 405 MHz in both builds, mostly at 600 mV.
+- The card woke and slept normally. The reply ran at 90.8 tok/s, the same as before, with no GPU errors (Xid). The full power check was not repeated.
+
 ## Idle power check: nvdriver v3.6.2 test build, 2026-12-28 07:33, four runs
 **Idle power drops by about 1.5 W. Reply speed was unsteady, but v3.6.1 did the same when we repeated the test, so v3.6.2 is not the cause.** All answers match stock word for word in all eight runs.
 
@@ -113,7 +125,7 @@ Because of this, the machine went back to v3.4 the same night.
 - Tesla P40 24 GB (sm_61), PCIe Gen3 x16, blower at 60%. Threadripper 1920X, 64 GB DDR4-2666 on four channels, NUMA on. The P40 is on die 0.
 - Qwen4-35B-A3B UD-IQ4_NL with MTP drafting, Strata engine 0.1.94 (CUDA 12), int8 KV, greedy, 131,072 context. All 10,240 experts were on the card. The same engine, model, flags and default CPU cores each time.
 - The production model on another card was idle in the v3.2 run and stopped in the v3.3.5, v3.4 and stock runs.
-- v3.3.5 to v3.6.2 are test builds, not releases.
+- v3.3.5 to v3.6.3a are test builds, not releases.
 
 ## Limits and failures
 - **One run per driver**, five replies each, on one card. The order was not alternated.
