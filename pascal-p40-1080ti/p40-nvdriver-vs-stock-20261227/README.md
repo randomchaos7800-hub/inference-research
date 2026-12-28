@@ -66,7 +66,7 @@ Because of this, the machine went back to v3.4 the same night.
 - The production model was loaded and idle on another card in these runs, and stopped in the v3.5 and stock runs.
 
 ## Idle power check: nvdriver v3.6.2 test build, 2026-12-28 07:33, four runs
-**Idle power drops by about 1.4 W, but reply speed was unsteady, and we do not know why yet.** All answers match stock word for word in all four runs.
+**Idle power drops by about 1.5 W. Reply speed was unsteady, but v3.6.1 did the same when we repeated the test, so v3.6.2 is not the cause.** All answers match stock word for word in all eight runs.
 
 | | Run 1 | Run 2 | Run 3 | Run 4 | v3.6.1, two runs |
 |---|--:|--:|--:|--:|--:|
@@ -80,7 +80,17 @@ Because of this, the machine went back to v3.4 the same night.
 - **Idle, no model loaded:** 16.5 W over 60 seconds, against 17.9 W on v3.6.1. In the minute after the first two runs and the 30B model: 17.0 W, against 18.5 W. Stock read 9.2 W, in a single reading.
 - **Voltage at idle:** 600 mV in 53 of 60 readings and 706 mV in the other 7. v3.6.1 showed 706 mV, in one reading. Power was the same at both values.
 - **The slow replies:** the core and memory clocks were at full speed, and power was lower than usual in both slow runs. Runs 3 and 4 also recorded CPU and disk use. In run 3, the slow one, the machine read about 100 MB from disk during the replies, against 13 MB in run 4. That may be the cause or a coincidence.
-- **Not settled:** the driver and the test machine are both possible causes. The same four runs on v3.6.1 would help tell them apart, and have not been done.
+- **The same four runs on v3.6.1** (07:55, same order, no compiler or copy job running):
+
+| v3.6.1 repeat | Run 1 | Run 2 | Run 3 | Run 4 |
+|---|--:|--:|--:|--:|
+| Replies, median of 5, tok/s | 70.0 | 68.0 | 44.3 | 68.3 |
+| Read from disk during the replies | 4 MB | 465 MB | 516 MB | 220 MB |
+| Peak power | 254 W | 255 W | 239 W | 240 W |
+| Samples above 250 W | 1 of 54 | 1 of 52 | 0 of 53 | 0 of 54 |
+
+- **Likely cause, not proven:** the test machine. Run 3 comes straight after a different 21 GB model in both tests, and it was the slowest run both times. In the slow v3.6.1 run the engine's CPU process was at 71% instead of about 100%. Its files may have been pushed out of memory and read back from disk. Disk reads alone do not explain it: run 2 read almost as much and was close to normal. The slow first run on v3.6.2 has no CPU log.
+- **Idle at the same point,** about a minute after the 30B model: 16.6 W and mostly 600 mV on v3.6.2, 18.2 W and 706 mV on v3.6.1. The repeat has no idle reading from before the runs, because the sensors gave no values until the card was first used.
 
 ## Power cap check: nvdriver v3.6.1 test build, 2026-12-28 06:42, two runs
 **It now stays under 250 W, like NVIDIA's driver.** 70.5 and 69.3 tok/s, and all answers match stock word for word.
