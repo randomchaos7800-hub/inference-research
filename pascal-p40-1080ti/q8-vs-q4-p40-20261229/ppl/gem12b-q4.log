@@ -1,0 +1,191 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-adgkv7fr
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-adgkv7fr/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-adgkv7fr/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-adgkv7fr/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-adgkv7fr/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-adgkv7fr/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-adgkv7fr/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-adgkv7fr/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-adgkv7fr/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-adgkv7fr/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-adgkv7fr/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-adgkv7fr/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-adgkv7fr/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-adgkv7fr/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-adgkv7fr/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-adgkv7fr/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-adgkv7fr/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-adgkv7fr/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-adgkv7fr/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-adgkv7fr/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-adgkv7fr/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-adgkv7fr/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-adgkv7fr/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-adgkv7fr/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-adgkv7fr/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-adgkv7fr/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-adgkv7fr/dev/nvidia1 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-adgkv7fr/dev/nvidia1, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-adgkv7fr/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-adgkv7fr/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-adgkv7fr/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-adgkv7fr/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-adgkv7fr/dev/char/195:1 -> ../nvidia1
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-adgkv7fr/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-adgkv7fr/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-adgkv7fr/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-adgkv7fr/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-adgkv7fr/proc-driver-nvidia/gpus/0000:0b:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-adgkv7fr/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-adgkv7fr/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-adgkv7fr/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-adgkv7fr/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp env -u GGML_CUDA_P2P LD_LIBRARY_PATH=/home/dino/llama.cpp-p40/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib nice -n 10 /home/dino/llama.cpp-p40/build/bin/llama-perplexity -m /home/dino/models/q8q4-pascal/gemma4_12b-pascal-Q4_K_M.gguf -f /home/dino/work/q8q4/wiki/wiki.test.raw -c 512 -b 2048 -ub 512 --chunks 60 -ngl 99 -fa on -t 8 --save-all-logits /home/dino/work/q8q4/base.kld --kl-divergence
+0.01.064.589 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.064.659 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.01.073.475 W load: '</s>' is a normal token here, removing it from EOG list
+0.02.548.622 I cmn          init: llama threadpool init, n_threads = 8
+0.02.635.075 I 
+0.02.635.187 I system_info: n_threads = 8 (n_threads_batch = 8) / 24 | CUDA : ARCHS = 610 | FORCE_MMQ = 1 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.02.701.883 I kl_divergence: computing over 60 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.06.820.480 I kl_divergence: 4.12 seconds per pass - ETA 1.02 minutes
+
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+   1     387.3152 ±  149.3681       0.33736 ±    0.14138       0.73797 ±    0.11808    20.363 ±  2.396 %    76.078 ±  2.677 %
+   2     602.7139 ±  160.1537       0.30432 ±    0.10112       0.81039 ±    0.08574    20.569 ±  1.736 %    73.529 ±  1.955 %
+   3     432.6795 ±   90.3996       0.28570 ±    0.07895       0.80600 ±    0.06489    20.103 ±  1.330 %    72.288 ±  1.619 %
+   4     497.4298 ±   89.3365       0.37750 ±    0.06783       0.92092 ±    0.05687    19.916 ±  1.105 %    70.490 ±  1.429 %
+   5     497.9279 ±   78.0961       0.34613 ±    0.05820       0.87032 ±    0.04794    18.693 ±  0.968 %    69.569 ±  1.289 %
+   6     522.3634 ±   74.2167       0.31447 ±    0.05346       0.86197 ±    0.04421    18.537 ±  0.898 %    69.150 ±  1.181 %
+   7     608.0068 ±   80.1480       0.31672 ±    0.05028       0.87351 ±    0.04192    18.382 ±  0.843 %    69.020 ±  1.095 %
+   8     646.0522 ±   80.3983       0.29551 ±    0.04645       0.86445 ±    0.03878    18.155 ±  0.787 %    68.088 ±  1.032 %
+   9     689.6206 ±   80.5765       0.27716 ±    0.04408       0.87573 ±    0.03621    17.824 ±  0.741 %    67.669 ±  0.977 %
+  10     728.8810 ±   80.3613       0.27924 ±    0.04124       0.85960 ±    0.03411    17.442 ±  0.697 %    67.804 ±  0.925 %
+  11     711.2298 ±   74.4756       0.27210 ±    0.03921       0.85464 ±    0.03194    17.242 ±  0.661 %    67.629 ±  0.884 %
+  12     709.1968 ±   71.2499       0.25751 ±    0.03765       0.87114 ±    0.03212    17.703 ±  0.644 %    67.418 ±  0.847 %
+  13     758.3585 ±   73.0704       0.25017 ±    0.03629       0.88373 ±    0.03041    17.413 ±  0.611 %    66.787 ±  0.818 %
+  14     721.4058 ±   66.9471       0.22257 ±    0.03518       0.89369 ±    0.02947    17.444 ±  0.592 %    66.667 ±  0.789 %
+  15     709.5294 ±   63.4389       0.22210 ±    0.03411       0.90117 ±    0.02832    17.554 ±  0.570 %    66.614 ±  0.763 %
+  16     758.1653 ±   66.1049       0.23666 ±    0.03290       0.90391 ±    0.02770    17.494 ±  0.549 %    66.642 ±  0.738 %
+  17     698.9590 ±   59.2259       0.22554 ±    0.03209       0.92266 ±    0.02688    17.760 ±  0.531 %    66.551 ±  0.717 %
+  18     706.1555 ±   58.2377       0.20903 ±    0.03126       0.92677 ±    0.02581    17.712 ±  0.512 %    66.383 ±  0.697 %
+  19     680.1867 ±   54.9303       0.21635 ±    0.03023       0.91197 ±    0.02487    17.659 ±  0.499 %    66.770 ±  0.677 %
+  20     666.5632 ±   52.5858       0.20609 ±    0.02952       0.91871 ±    0.02447    17.549 ±  0.487 %    66.725 ±  0.660 %
+  21     637.4753 ±   49.1046       0.18772 ±    0.02893       0.92981 ±    0.02424    17.779 ±  0.477 %    66.424 ±  0.645 %
+  22     644.9991 ±   48.6239       0.21667 ±    0.02886       0.92925 ±    0.02385    17.679 ±  0.465 %    66.578 ±  0.630 %
+  23     580.3929 ±   42.7808       0.21083 ±    0.02803       0.91708 ±    0.02306    17.750 ±  0.453 %    66.888 ±  0.615 %
+  24     524.7995 ±   37.8253       0.20414 ±    0.02730       0.92015 ±    0.02284    17.982 ±  0.440 %    66.879 ±  0.602 %
+  25     509.9031 ±   35.9470       0.19957 ±    0.02659       0.90558 ±    0.02208    17.930 ±  0.430 %    66.792 ±  0.590 %
+  26     487.2428 ±   33.6820       0.21430 ±    0.02606       0.90184 ±    0.02153    17.925 ±  0.422 %    66.863 ±  0.578 %
+  27     471.2517 ±   31.9951       0.20092 ±    0.02561       0.89949 ±    0.02116    18.029 ±  0.413 %    67.001 ±  0.567 %
+  28     463.8664 ±   30.8679       0.18876 ±    0.02544       0.90430 ±    0.02100    18.173 ±  0.406 %    67.073 ±  0.556 %
+  29     457.5135 ±   29.9144       0.20242 ±    0.02503       0.90928 ±    0.02070    18.103 ±  0.397 %    67.086 ±  0.546 %
+  30     458.8851 ±   29.5341       0.20558 ±    0.02482       0.93838 ±    0.02083    18.076 ±  0.389 %    66.837 ±  0.538 %
+  31     453.7189 ±   28.7335       0.20628 ±    0.02433       0.93162 ±    0.02030    18.024 ±  0.381 %    66.920 ±  0.529 %
+  32     471.0023 ±   29.4591       0.21021 ±    0.02410       0.93679 ±    0.02004    17.942 ±  0.375 %    66.801 ±  0.521 %
+  33     470.2957 ±   28.8700       0.21308 ±    0.02391       0.95448 ±    0.01978    18.048 ±  0.369 %    66.263 ±  0.515 %
+  34     479.8121 ±   28.9799       0.20942 ±    0.02345       0.95073 ±    0.01946    17.915 ±  0.364 %    66.378 ±  0.507 %
+  35     487.1845 ±   28.9625       0.20737 ±    0.02303       0.95322 ±    0.01917    17.755 ±  0.358 %    66.207 ±  0.501 %
+  36     511.8303 ±   30.0286       0.21721 ±    0.02288       0.96289 ±    0.01895    17.684 ±  0.353 %    65.991 ±  0.494 %
+  37     531.6924 ±   30.7485       0.23130 ±    0.02273       0.99258 ±    0.01893    17.747 ±  0.349 %    65.554 ±  0.489 %
+  38     536.6258 ±   30.5932       0.22748 ±    0.02246       0.99412 ±    0.01870    17.729 ±  0.346 %    65.501 ±  0.483 %
+  39     534.4600 ±   30.1278       0.22568 ±    0.02225       0.99464 ±    0.01860    17.799 ±  0.343 %    65.561 ±  0.477 %
+  40     540.5181 ±   30.0955       0.22217 ±    0.02203       0.99882 ±    0.01832    17.817 ±  0.340 %    65.510 ±  0.471 %
+  41     538.2406 ±   29.5975       0.22216 ±    0.02172       0.99174 ±    0.01801    17.895 ±  0.336 %    65.662 ±  0.464 %
+  42     548.0135 ±   29.7429       0.22113 ±    0.02150       0.99105 ±    0.01779    17.924 ±  0.333 %    65.593 ±  0.459 %
+  43     552.1493 ±   29.6454       0.22211 ±    0.02121       0.98723 ±    0.01750    17.936 ±  0.329 %    65.645 ±  0.454 %
+  44     543.8699 ±   28.8425       0.22285 ±    0.02086       0.97965 ±    0.01725    17.849 ±  0.324 %    65.749 ±  0.448 %
+  45     555.0162 ±   29.1374       0.23819 ±    0.02075       0.98783 ±    0.01703    18.002 ±  0.322 %    65.359 ±  0.444 %
+  46     543.8166 ±   28.2380       0.23904 ±    0.02048       0.98252 ±    0.01686    18.011 ±  0.319 %    65.567 ±  0.439 %
+  47     563.0217 ±   28.8897       0.22675 ±    0.02018       0.97344 ±    0.01656    17.878 ±  0.315 %    65.741 ±  0.434 %
+  48     574.1713 ±   29.1489       0.22923 ±    0.01993       0.96825 ±    0.01634    17.809 ±  0.311 %    65.842 ±  0.429 %
+  49     567.5252 ±   28.5223       0.23161 ±    0.01975       0.96129 ±    0.01614    17.740 ±  0.308 %    66.018 ±  0.424 %
+  50     571.9216 ±   28.4458       0.23635 ±    0.01948       0.95889 ±    0.01596    17.710 ±  0.304 %    65.969 ±  0.420 %
+  51     561.2693 ±   27.6439       0.24066 ±    0.01933       0.95930 ±    0.01587    17.762 ±  0.302 %    66.075 ±  0.415 %
+  52     564.5065 ±   27.5415       0.24491 ±    0.01909       0.95313 ±    0.01570    17.677 ±  0.299 %    66.169 ±  0.411 %
+  53     567.2727 ±   27.4144       0.23950 ±    0.01894       0.95102 ±    0.01557    17.689 ±  0.297 %    66.208 ±  0.407 %
+  54     568.7988 ±   27.2252       0.23482 ±    0.01876       0.94803 ±    0.01538    17.644 ±  0.294 %    66.245 ±  0.403 %
+  55     574.2495 ±   27.2231       0.22950 ±    0.01862       0.95318 ±    0.01530    17.657 ±  0.292 %    66.132 ±  0.400 %
+  56     575.4183 ±   27.0411       0.23008 ±    0.01840       0.95241 ±    0.01518    17.635 ±  0.288 %    66.092 ±  0.396 %
+  57     571.6008 ±   26.6207       0.22331 ±    0.01825       0.95653 ±    0.01514    17.630 ±  0.285 %    66.075 ±  0.393 %
+  58     577.8176 ±   26.6999       0.21909 ±    0.01818       0.96705 ±    0.01519    17.606 ±  0.283 %    65.909 ±  0.390 %
+  59     579.2230 ±   26.5711       0.22197 ±    0.01812       0.97712 ±    0.01523    17.676 ±  0.281 %    65.756 ±  0.387 %
+  60     580.4962 ±   26.4081       0.21912 ±    0.01797       0.97487 ±    0.01510    17.642 ±  0.279 %    65.830 ±  0.383 %
+
+====== Perplexity statistics ======
+Mean PPL(Q)                   : 580.496238 ±  26.408122
+Mean PPL(base)                : 466.270653 ±  19.885800
+Cor(ln(PPL(Q)), ln(PPL(base))):  91.89%
+Mean ln(PPL(Q)/PPL(base))     :   0.219117 ±   0.017970
+Mean PPL(Q)/PPL(base)         :   1.244977 ±   0.022372
+Mean PPL(Q)-PPL(base)         : 114.225585 ±  11.302979
+
+====== KL divergence statistics ======
+Mean    KLD:   0.974866 ±   0.015097
+Maximum KLD:  27.257942
+99.9%   KLD:  17.025940
+99.0%   KLD:   9.546984
+95.0%   KLD:   4.229869
+90.0%   KLD:   2.586848
+Median  KLD:   0.320020
+10.0%   KLD:   0.004452
+ 5.0%   KLD:   0.000668
+ 1.0%   KLD:   0.000029
+ 0.1%   KLD:   0.000001
+Minimum KLD:  -0.000001
+
+====== Token probability statistics ======
+Mean    Δp: -0.289 ± 0.143 %
+Maximum Δp: 99.996%
+99.9%   Δp: 99.812%
+99.0%   Δp: 70.571%
+95.0%   Δp: 20.929%
+90.0%   Δp:  5.365%
+75.0%   Δp:  0.070%
+Median  Δp: -0.000%
+25.0%   Δp: -0.262%
+10.0%   Δp: -8.278%
+ 5.0%   Δp: -22.330%
+ 1.0%   Δp: -69.660%
+ 0.1%   Δp: -98.696%
+Minimum Δp: -99.999%
+RMS Δp    : 17.642 ± 0.279 %
+Same top p: 65.830 ± 0.383 %
+

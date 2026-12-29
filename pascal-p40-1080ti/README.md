@@ -19,5 +19,7 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`pr12173-prompt-speed-20261228/`](pr12173-prompt-speed-20261228/): Strata PR #12173 makes NemoChonk GGUF prompts about twice as fast on the P40 and the 1080 Ti, with a check against main.
 - [`two-models-one-box-20261228/`](two-models-one-box-20261228/): Qwen4 35B on a 1080 Ti and NemoChonk 95B on the P40, both answering at once from one PC: 66 and 55 tok/s at temperature 0, about 65 and 37 with normal sampling.
 - [`big-vs-qwen4-week-2026/`](big-vs-qwen4-week-2026/): is the bigger model worth the wait? NemoChonk 95B (P40) against Qwen4 35B (1080 Ti) on about ten real jobs a day for a week, graded blind by two other models. Updated daily until 2027-01-04.
+- [`q8-vs-q4-p40-20261229/`](q8-vs-q4-p40-20261229/): is Q8 faster than Q4 on a P40? Reading prompts, yes, by 8 to 15%. Writing replies, no, 30 to 33% slower. With perplexity.
+- [`qwen4-p40-32k-loaded-20261229/`](qwen4-p40-32k-loaded-20261229/): Qwen4 35B on the P40 with 32K already in the chat: 64.5 tok/s, against 62.6 in an empty chat.
 
 Earlier 1080 Ti work is in [`../gtx1080ti-nvdriver/`](../gtx1080ti-nvdriver/).

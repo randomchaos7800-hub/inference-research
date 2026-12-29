@@ -1,0 +1,94 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-kkalxoce
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-kkalxoce/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-kkalxoce/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-kkalxoce/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-kkalxoce/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-kkalxoce/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-kkalxoce/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-kkalxoce/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-kkalxoce/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-kkalxoce/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-kkalxoce/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-kkalxoce/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-kkalxoce/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-kkalxoce/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-kkalxoce/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-kkalxoce/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-kkalxoce/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-kkalxoce/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-kkalxoce/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-kkalxoce/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-kkalxoce/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-kkalxoce/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-kkalxoce/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-kkalxoce/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-kkalxoce/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-kkalxoce/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-kkalxoce/dev/nvidia1 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-kkalxoce/dev/nvidia1, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-kkalxoce/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-kkalxoce/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-kkalxoce/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-kkalxoce/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-kkalxoce/dev/char/195:1 -> ../nvidia1
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-kkalxoce/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-kkalxoce/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-kkalxoce/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-kkalxoce/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-kkalxoce/proc-driver-nvidia/gpus/0000:0b:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-kkalxoce/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-kkalxoce/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-kkalxoce/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-kkalxoce/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp env -u GGML_CUDA_P2P LD_LIBRARY_PATH=/home/dino/llama.cpp-p40/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib nice -n 10 /home/dino/llama.cpp-p40/build/bin/llama-perplexity -m /home/dino/models/q8q4-pascal/gemma4_12b-pascal_q8_0.gguf -f /home/dino/work/q8q4/wiki/wiki.test.raw -c 512 -b 2048 -ub 512 --chunks 60 -ngl 99 -fa on -t 8 --save-all-logits /home/dino/work/q8q4/base.kld
+0.00.968.465 W load: control-looking token:    212 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.968.523 W load: control-looking token:     50 '<|tool_response>' was not control-type; this is probably a bug in the model. its type will be overridden
+0.00.976.036 W load: '</s>' is a normal token here, removing it from EOG list
+0.02.817.637 I cmn          init: llama threadpool init, n_threads = 8
+0.02.912.190 I 
+0.02.912.270 I system_info: n_threads = 8 (n_threads_batch = 8) / 24 | CUDA : ARCHS = 610 | FORCE_MMQ = 1 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.02.912.345 I perplexity: saving all logits to /home/dino/work/q8q4/base.kld
+0.02.912.350 I perplexity: tokenizing the input ..
+0.03.469.199 I perplexity: tokenization took 556.839 ms
+0.03.469.338 I perplexity: calculating perplexity over 60 chunks, n_ctx=512, batch_size=2048, n_seq=4
+0.06.820.578 I perplexity: 3.33 seconds per pass - ETA 0.82 minutes
+[1]364.3625,[2]550.1072,[3]392.0425,[4]406.1529,[5]417.0609,[6]448.6400,[7]525.2533,[8]571.2999,[9]620.8490,[10]649.9711,[11]634.9387,[12]646.0890,[13]694.8593,[14]677.3495,[15]664.1626,[16]701.1957,[17]653.7828,[18]673.1561,[19]646.1058,[20]639.0116,[21]622.4122,[22]609.6337,[23]551.0659,[24]499.8165,[25]487.5568,[26]459.3008,[27]450.6065,[28]447.7740,[29]434.8083,[30]434.3420,[31]428.8059,[32]444.4088,[33]441.7054,[34]451.1518,[35]458.7196,[36]477.6411,[37]488.7532,[38]495.0468,[39]495.1814,[40]501.9883,[41]499.7399,[42]508.5132,[43]512.5008,[44]504.2209,[45]507.5315,[46]497.2463,[47]521.0010,[48]530.2052,[49]523.0531,[50]523.9477,[51]512.2681,[52]512.7898,[53]518.0211,[54]521.9447,[55]530.4325,[56]531.0655,[57]530.9756,[58]540.2064,[59]540.5911,[60]543.3114,
+0.50.990.819 I Final estimate: PPL = 543.3114 +/- 24.74031
+

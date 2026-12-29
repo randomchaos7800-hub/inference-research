@@ -1,0 +1,225 @@
+{
+ "cmd": [
+  "sudo",
+  "-n",
+  "python3",
+  "/home/dino/nvdriver/tools/rmapi_namespace_launcher.py",
+  "--gpu-node",
+  "1=/dev/nvidia-rs-rmapi-gpu1",
+  "--bdf",
+  "1=0000:0b:00.0",
+  "--user",
+  "1000:1000",
+  "--",
+  "env",
+  "-u",
+  "GGML_CUDA_P2P",
+  "LD_LIBRARY_PATH=/home/dino/llama.cpp-p40/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib",
+  "/home/dino/llama.cpp-p40/build/bin/llama-server",
+  "-m",
+  "/home/dino/models/q8q4-pascal/gemma4_12b-pascal-Q4_K_M.gguf",
+  "-ngl",
+  "99",
+  "-fa",
+  "on",
+  "-c",
+  "32768",
+  "-np",
+  "1",
+  "-b",
+  "2048",
+  "-ub",
+  "512",
+  "-t",
+  "8",
+  "--jinja",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "8093"
+ ],
+ "answers": [
+  {
+   "name": "capital",
+   "ok": true,
+   "text": "The capital of Australia is Canberra.",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 8,
+    "prompt_tokens": 24,
+    "total_tokens": 32,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 24,
+    "prompt_ms": 146.435,
+    "prompt_per_token_ms": 6.101458333333333,
+    "prompt_per_second": 163.89524362345068,
+    "predicted_n": 8,
+    "predicted_ms": 237.732,
+    "predicted_per_token_ms": 33.96171428571429,
+    "predicted_per_second": 29.444921171739605
+   }
+  },
+  {
+   "name": "math",
+   "ok": true,
+   "text": "391",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 4,
+    "prompt_tokens": 28,
+    "total_tokens": 32,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 27,
+    "prompt_ms": 114.526,
+    "prompt_per_token_ms": 4.2417037037037035,
+    "prompt_per_second": 235.75432652847388,
+    "predicted_n": 4,
+    "predicted_ms": 102.564,
+    "predicted_per_token_ms": 34.187999999999995,
+    "predicted_per_second": 29.25002925002925
+   }
+  },
+  {
+   "name": "math-think",
+   "ok": true,
+   "text": "18",
+   "reasoning": "*   Item: Pens.\n    *   Price: 3 pens for 2 dollars.\n    *   Quantity to find: Cost of 27 pens.\n\n    *   Price per pen = 2 dollars / 3 pens = 2/3 dollars per pen.\n    *   Cost of 27 pens = 27 pens * (2/3 dollars/pen).\n    *   Calculation: 27 * (2/3) = (27 / 3) * 2 = 9 * 2 = 18.\n\n    *   Number of sets of 3 pens in 27 pens: 27 / 3 = 9.\n    *   Cost per set: 2 dollars.\n    *   Total cost: 9 sets * 2 dollars/set = 18 dollars.\n\n    *   The user requested \"Give only the number at the end.\"\n\n    *   Number: 18.",
+   "usage": {
+    "completion_tokens": 214,
+    "prompt_tokens": 46,
+    "total_tokens": 260,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 45,
+    "prompt_ms": 199.192,
+    "prompt_per_token_ms": 4.426488888888889,
+    "prompt_per_second": 225.9126872565163,
+    "predicted_n": 214,
+    "predicted_ms": 7198.29,
+    "predicted_per_token_ms": 33.794788732394366,
+    "predicted_per_second": 29.590361044081305
+   }
+  },
+  {
+   "name": "code",
+   "ok": true,
+   "text": "```python\nimport math\n\ndef is_prime(n):\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    \n    for i in range(5, int(math.sqrt(n)) + 1, 6):\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n    return True\n```",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 119,
+    "prompt_tokens": 26,
+    "total_tokens": 145,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 25,
+    "prompt_ms": 113.92,
+    "prompt_per_token_ms": 4.5568,
+    "prompt_per_second": 219.45224719101125,
+    "predicted_n": 119,
+    "predicted_ms": 3985.936,
+    "predicted_per_token_ms": 33.7791186440678,
+    "predicted_per_second": 29.604087973314172
+   }
+  },
+  {
+   "name": "logic",
+   "ok": true,
+   "text": "Carl",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 35,
+    "total_tokens": 37,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 34,
+    "prompt_ms": 125.332,
+    "prompt_per_token_ms": 3.686235294117647,
+    "prompt_per_second": 271.2794816966138,
+    "predicted_n": 2,
+    "predicted_ms": 35.021,
+    "predicted_per_token_ms": 35.021,
+    "predicted_per_second": 28.554295993832273
+   }
+  }
+ ],
+ "decode": [
+  {
+   "tps": 29.6,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "The reason a bicycle stays upright is a complex interplay of physics involving geometry, angular momentum, and active rider input. While it may seem like magic, the stability of a bicycle is actually a result of several forces working together to keep the center of mass over the base of support.\n\nOne of the primary factors is **gyroscopic effect** and **angular momentum**. As the wheels spin, they act as gyroscopes. A spinning wheel possesses angular momentum, which resists changes in its orientation. This means that if the bike begins to tilt slightly to the left, the spinning wheel wants to stay in its plane of rotation, creating a force"
+  },
+  {
+   "tps": 29.6,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "The process of bread rising is a complex biochemical transformation that relies on the interaction between microorganisms, chemistry, and physics. At its core, the \"rise\" is the expansion of dough caused by the production of gases, primarily carbon dioxide, which creates tiny air pockets throughout the mixture. This transformation is most commonly achieved through the use of yeast, a living fungus that feeds on the sugars and starches present in the flour.\n\nWhen yeast is mixed into dough, it begins to consume the available nutrients. As the yeast metabolizes these sugars, it undergoes a process called fermentation. During this chemical reaction, the yeast releases carbon dioxide gas and ethanol"
+  },
+  {
+   "tps": 29.6,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "The primary reason the sky appears blue is a phenomenon known as **Rayleigh scattering**. This occurs when sunlight interacts with the gases and particles in Earth's atmosphere. Sunlight may look white to us, but it is actually composed of a spectrum of all the colors of the rainbow\u2014red, orange, yellow, green, blue, indigo, and violet. Each of these colors travels as a wave of a different length: red light has long, lazy waves, while blue and violet light have much shorter, choppier waves.\n\nAs sunlight enters the atmosphere, it strikes the molecules of nitrogen and oxygen that make up our air. Because"
+  },
+  {
+   "tps": 29.61,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "At its core, a refrigerator does not actually \"create cold.\" Instead, it works by removing heat from the inside of the insulated cabinet and releasing that heat into the surrounding room. This process is governed by the principles of thermodynamics, specifically the fact that heat naturally flows from warm areas to cool areas. To move heat in the opposite direction\u2014from a cold interior to a warm exterior\u2014the refrigerator uses a specialized chemical cycle involving a substance called a refrigerant.\n\nThe cycle begins with the refrigerant circulating through the unit in a liquid and gaseous state. The process starts in the **evaporator coils**, which are located inside the refrigerator. As"
+  },
+  {
+   "tps": 29.61,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "Tides are the periodic rise and fall of the ocean's surface, driven primarily by the gravitational forces exerted by the Moon and the Sun, as well as the rotation of the Earth. While many people assume the Moon is the sole cause, it is actually a complex interaction of celestial mechanics and fluid dynamics that determines the height and timing of the tides we see on our coastlines.\n\nThe primary driver of the tides is the Moon\u2019s gravity. Because the Moon is relatively close to Earth, its gravitational pull is significant. This force pulls the ocean water toward the Moon, creating a \"bulge\" on the side of the Earth"
+  }
+ ],
+ "prompts": [
+  {
+   "tag": "4K",
+   "n": 4301,
+   "tps": 488.1,
+   "after": 27.57,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  },
+  {
+   "tag": "16K",
+   "n": 15497,
+   "tps": 293.4,
+   "after": 25.99,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  }
+ ],
+ "load_s": 5.0,
+ "median_tps": 29.6
+}

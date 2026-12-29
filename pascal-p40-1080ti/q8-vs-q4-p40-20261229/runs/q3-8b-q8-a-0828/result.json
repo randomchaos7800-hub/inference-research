@@ -1,0 +1,225 @@
+{
+ "cmd": [
+  "sudo",
+  "-n",
+  "python3",
+  "/home/dino/nvdriver/tools/rmapi_namespace_launcher.py",
+  "--gpu-node",
+  "1=/dev/nvidia-rs-rmapi-gpu1",
+  "--bdf",
+  "1=0000:0b:00.0",
+  "--user",
+  "1000:1000",
+  "--",
+  "env",
+  "-u",
+  "GGML_CUDA_P2P",
+  "LD_LIBRARY_PATH=/home/dino/llama.cpp-p40/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib",
+  "/home/dino/llama.cpp-p40/build/bin/llama-server",
+  "-m",
+  "/home/dino/models/q8q4-pascal/qwen3-8b-PF-Q8_0.gguf",
+  "-ngl",
+  "99",
+  "-fa",
+  "on",
+  "-c",
+  "32768",
+  "-np",
+  "1",
+  "-b",
+  "2048",
+  "-ub",
+  "512",
+  "-t",
+  "8",
+  "--jinja",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "8093"
+ ],
+ "answers": [
+  {
+   "name": "capital",
+   "ok": true,
+   "text": "The capital of Australia is Canberra.",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 8,
+    "prompt_tokens": 23,
+    "total_tokens": 31,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 23,
+    "prompt_ms": 55.175,
+    "prompt_per_token_ms": 2.398913043478261,
+    "prompt_per_second": 416.85545990031716,
+    "predicted_n": 8,
+    "predicted_ms": 213.045,
+    "predicted_per_token_ms": 30.435,
+    "predicted_per_second": 32.856908164941686
+   }
+  },
+  {
+   "name": "math",
+   "ok": true,
+   "text": "391",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 4,
+    "prompt_tokens": 27,
+    "total_tokens": 31,
+    "prompt_tokens_details": {
+     "cached_tokens": 5
+    }
+   },
+   "timings": {
+    "cache_n": 5,
+    "prompt_n": 22,
+    "prompt_ms": 52.766,
+    "prompt_per_token_ms": 2.398454545454545,
+    "prompt_per_second": 416.9351476329455,
+    "predicted_n": 4,
+    "predicted_ms": 91.655,
+    "predicted_per_token_ms": 30.551666666666666,
+    "predicted_per_second": 32.73143854672413
+   }
+  },
+  {
+   "name": "math-think",
+   "ok": true,
+   "text": "To determine the cost of 27 pens when the shop sells pens at **3 for 2 dollars**, we can approach the problem in a few clear steps.\n\n---\n\n### Step 1: Determine the cost per pen\n\nIf 3 pens cost 2 dollars, then the cost per pen is:\n\n$$\n\\frac{2}{3} \\text{ dollars per pen}\n$$\n\n---\n\n### Step 2: Multiply by the number of pens\n\nTo find the cost of 27 pens, multiply the cost per pen by 27:\n\n$$\n27 \\times \\frac{2}{3} = \\frac{54}{3} = 18\n$$\n\n---\n\n### Step 3: Confirm with an alternative method\n\nAlternatively, we can find how many sets of 3 pens are in 27 pens:\n\n$$\n\\frac{27}{3} = 9 \\text{ sets}\n$$\n\nEach set costs 2 dollars, so:\n\n$$\n9 \\times 2 = 18 \\text{ dollars}\n$$\n\n---\n\n### Final Answer\n\n$$\n\\boxed{18}\n$$",
+   "reasoning": "Okay, let's see. The problem is about figuring out how much 27 pens cost if the shop sells pens at 3 for 2 dollars. Hmm, so first, I need to understand the pricing. If 3 pens cost 2 dollars, then I need to find the cost for 27 pens. \n\nMaybe I should start by finding out how much one pen costs. If 3 pens are 2 dollars, then dividing both numbers by 3 should give me the price per pen. Let me check that. So, 2 dollars divided by 3 pens would be the cost per pen. That would be 2/3 dollars per pen. Let me write that down: 2/3 dollars per pen. \n\nBut maybe there's another way to think about it. If I want to find out how many sets of 3 pens are in 27 pens, then I can divide 27 by 3. Let me do that. 27 divided by 3 is 9. So there are 9 sets of 3 pens in 27 pens. Since each set of 3 pens costs 2 dollars, then multiplying the number of sets by the cost per set would give me the total cost. So 9 sets times 2 dollars per set is 18 dollars. \n\nWait, that seems straightforward. Let me verify. If 3 pens are 2 dollars, then 9 sets would be 9*2 = 18 dollars. So 27 pens would cost 18 dollars. \n\nAlternatively, using the unit price method: each pen is 2/3 dollars. So 27 pens would be 27*(2/3). Let me calculate that. 27 divided by 3 is 9, and 9 times 2 is 18. Yep, same answer. \n\nSo both methods give me 18 dollars. That seems consistent. I don't think I made a mistake here. Let me just check with another approach. Suppose I want to find the cost for 1 pen, which is 2/3 dollars. Then for 27 pens, it's 27*(2/3). Let me compute that again. 27 divided by 3 is 9, 9 times 2 is 18. Yep, same result. \n\nAlternatively, maybe using proportions. If 3 pens cost 2 dollars, then 27 pens cost x dollars. So setting up the proportion: 3/2 = 27/x. Wait, no, that's not right. Wait, the proportion should be pens to dollars. So 3 pens / 2 dollars = 27 pens / x dollars. Wait, but that would be 3/2 = 27/x. Solving for x, cross-multiplying: 3x = 2*27, so 3x = 54, so x = 54/3 = 18. So that also gives 18. \n\nSo all methods lead to 18. Therefore, the answer should be 18 dollars. \n\nI think that's solid. No mistakes in my calculations. All different approaches confirm the same answer. So I can be confident that 27 pens cost 18 dollars.\n\n**Final Answer**\nThe cost of 27 pens is \\boxed{18} dollars.\n",
+   "usage": {
+    "completion_tokens": 946,
+    "prompt_tokens": 38,
+    "total_tokens": 984,
+    "prompt_tokens_details": {
+     "cached_tokens": 3
+    }
+   },
+   "timings": {
+    "cache_n": 3,
+    "prompt_n": 35,
+    "prompt_ms": 66.762,
+    "prompt_per_token_ms": 1.9074857142857142,
+    "prompt_per_second": 524.2503220394835,
+    "predicted_n": 946,
+    "predicted_ms": 28917.245,
+    "predicted_per_token_ms": 30.600259259259257,
+    "predicted_per_second": 32.67946168454152
+   }
+  },
+  {
+   "name": "code",
+   "ok": true,
+   "text": "```python\ndef is_prime(n):\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    i = 5\n    while i * i <= n:\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n        i += 6\n    return True\n```",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 103,
+    "prompt_tokens": 23,
+    "total_tokens": 126,
+    "prompt_tokens_details": {
+     "cached_tokens": 3
+    }
+   },
+   "timings": {
+    "cache_n": 3,
+    "prompt_n": 20,
+    "prompt_ms": 53.168,
+    "prompt_per_token_ms": 2.6584,
+    "prompt_per_second": 376.16611495636477,
+    "predicted_n": 103,
+    "predicted_ms": 3091.286,
+    "predicted_per_token_ms": 30.30672549019608,
+    "predicted_per_second": 32.99597643181511
+   }
+  },
+  {
+   "name": "logic",
+   "ok": true,
+   "text": "Carl",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 34,
+    "total_tokens": 36,
+    "prompt_tokens_details": {
+     "cached_tokens": 3
+    }
+   },
+   "timings": {
+    "cache_n": 3,
+    "prompt_n": 31,
+    "prompt_ms": 59.685,
+    "prompt_per_token_ms": 1.9253225806451613,
+    "prompt_per_second": 519.3934824495267,
+    "predicted_n": 2,
+    "predicted_ms": 31.056,
+    "predicted_per_token_ms": 31.056,
+    "predicted_per_second": 32.199896960329724
+   }
+  }
+ ],
+ "decode": [
+  {
+   "tps": 32.83,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "A bicycle remains upright due to a combination of physical principles, including balance, inertia, and the rider's ability to make adjustments. At first glance, it might seem counterintuitive that a bicycle can stay upright without any external support, but the design and dynamics of the bicycle allow for this stability. One of the key factors is the concept of gyroscopic precession, which involves the spinning wheels acting like gyroscopes. When a wheel spins, it resists changes to its orientation, which helps stabilize the bicycle. However, while gyroscopic effects do play a role, they are not the primary reason a bicycle remains upright.\n\nAnother important factor"
+  },
+  {
+   "tps": 32.83,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "Bread rises due to a process called leavening, which involves the production of carbon dioxide gas by microorganisms. This process is primarily driven by yeast, a single-celled fungus that consumes sugars in the dough and produces carbon dioxide as a byproduct. When yeast is added to a mixture of flour, water, and other ingredients, it begins to multiply and ferment the sugars, releasing gas bubbles that become trapped in the dough. These bubbles cause the dough to expand, making it light and airy.\n\nAs the dough rises, the gluten proteins in the flour also play a crucial role. Gluten forms a network that traps the gas bubbles,"
+  },
+  {
+   "tps": 32.83,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "The sky appears blue due to a phenomenon called Rayleigh scattering, which is a type of light scattering that occurs when light interacts with particles much smaller than the wavelength of the light itself. The Earth's atmosphere is composed of gases like nitrogen and oxygen, which are molecules much smaller than the wavelength of visible light. When sunlight, which is made up of a spectrum of colors, enters the Earth's atmosphere, it collides with these gas molecules and scatters in all directions.\n\nRayleigh scattering is inversely proportional to the fourth power of the wavelength of light. This means that shorter wavelengths\u2014such as blue and violet\u2014scatter more than longer"
+  },
+  {
+   "tps": 32.85,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "A refrigerator is a common household appliance designed to keep food and drinks cool by removing heat from its interior and expelling it to the surrounding environment. The basic principle behind its operation is based on thermodynamics, specifically the second law, which states that heat naturally flows from a warmer area to a cooler one. To reverse this natural flow and maintain a cool interior, a refrigerator uses a refrigeration cycle involving a refrigerant, a compressor, and a series of coils.\n\nAt the heart of the refrigerator is the refrigerant, a substance that easily changes between liquid and gas states. The refrigeration cycle begins with the compressor, which pressurizes"
+  },
+  {
+   "tps": 32.84,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "Tides are the regular rise and fall of sea levels that occur primarily due to the gravitational forces exerted by the Moon and, to a lesser extent, the Sun on Earth's oceans. The Moon, although much smaller than the Sun, has a more significant effect on tides because it is much closer to Earth. The gravitational pull of the Moon attracts the water on Earth, causing it to bulge outward on the side of the Earth facing the Moon and the side facing away from the Moon. This creates two high tides each day, while the areas between these bulges experience low tides.\n\nThe Sun also plays a role in"
+  }
+ ],
+ "prompts": [
+  {
+   "tag": "4K",
+   "n": 4299,
+   "tps": 912.2,
+   "after": 30.71,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  },
+  {
+   "tag": "16K",
+   "n": 15495,
+   "tps": 554.9,
+   "after": 26.34,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  }
+ ],
+ "load_s": 5.0,
+ "median_tps": 32.83
+}

@@ -1,0 +1,225 @@
+{
+ "cmd": [
+  "sudo",
+  "-n",
+  "python3",
+  "/home/dino/nvdriver/tools/rmapi_namespace_launcher.py",
+  "--gpu-node",
+  "1=/dev/nvidia-rs-rmapi-gpu1",
+  "--bdf",
+  "1=0000:0b:00.0",
+  "--user",
+  "1000:1000",
+  "--",
+  "env",
+  "-u",
+  "GGML_CUDA_P2P",
+  "LD_LIBRARY_PATH=/home/dino/llama.cpp-p40/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib",
+  "/home/dino/llama.cpp-p40/build/bin/llama-server",
+  "-m",
+  "/home/dino/models/q8q4-pascal/gemma4_12b-pascal_q8_0.gguf",
+  "-ngl",
+  "99",
+  "-fa",
+  "on",
+  "-c",
+  "32768",
+  "-np",
+  "1",
+  "-b",
+  "2048",
+  "-ub",
+  "512",
+  "-t",
+  "8",
+  "--jinja",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "8093"
+ ],
+ "answers": [
+  {
+   "name": "capital",
+   "ok": true,
+   "text": "The capital of Australia is Canberra.",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 8,
+    "prompt_tokens": 24,
+    "total_tokens": 32,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 24,
+    "prompt_ms": 176.513,
+    "prompt_per_token_ms": 7.354708333333334,
+    "prompt_per_second": 135.9673225201543,
+    "predicted_n": 8,
+    "predicted_ms": 340.024,
+    "predicted_per_token_ms": 48.57485714285714,
+    "predicted_per_second": 20.586782109498152
+   }
+  },
+  {
+   "name": "math",
+   "ok": true,
+   "text": "391",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 4,
+    "prompt_tokens": 28,
+    "total_tokens": 32,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 27,
+    "prompt_ms": 129.438,
+    "prompt_per_token_ms": 4.794,
+    "prompt_per_second": 208.59407592824365,
+    "predicted_n": 4,
+    "predicted_ms": 146.285,
+    "predicted_per_token_ms": 48.76166666666666,
+    "predicted_per_second": 20.50791263629217
+   }
+  },
+  {
+   "name": "math-think",
+   "ok": true,
+   "text": "18",
+   "reasoning": "*   Item: Pens.\n    *   Price: 3 pens for 2 dollars.\n    *   Quantity to find: Cost of 27 pens.\n\n    *   Method 1: Unit price.\n        *   Cost of 1 pen = 2 dollars / 3 pens = 2/3 dollars.\n        *   Cost of 27 pens = 27 * (2/3) dollars.\n        *   Calculation: 27 / 3 = 9.\n        *   9 * 2 = 18.\n\n    *   Method 2: Ratio/Grouping.\n        *   Number of groups of 3 pens in 27 pens = 27 / 3.\n        *   27 / 3 = 9 groups.\n        *   Each group costs 2 dollars.\n        *   Total cost = 9 groups * 2 dollars/group = 18 dollars.\n\n    *   3 pens = $2\n    *   27 pens = ?\n    *   27 / 3 = 9\n    *   9 * 2 = 18\n\n    *   The user requested \"Give only the number at the end.\"\n\n    *   18.",
+   "usage": {
+    "completion_tokens": 276,
+    "prompt_tokens": 46,
+    "total_tokens": 322,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 45,
+    "prompt_ms": 211.981,
+    "prompt_per_token_ms": 4.710688888888889,
+    "prompt_per_second": 212.28317632240626,
+    "predicted_n": 276,
+    "predicted_ms": 13325.247,
+    "predicted_per_token_ms": 48.45544363636363,
+    "predicted_per_second": 20.637516137599555
+   }
+  },
+  {
+   "name": "code",
+   "ok": true,
+   "text": "```python\nimport math\n\ndef is_prime(n):\n    if n <= 1:\n        return False\n    if n <= 3:\n        return True\n    if n % 2 == 0 or n % 3 == 0:\n        return False\n    \n    for i in range(5, int(math.sqrt(n)) + 1, 6):\n        if n % i == 0 or n % (i + 2) == 0:\n            return False\n    return True\n```",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 119,
+    "prompt_tokens": 26,
+    "total_tokens": 145,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 25,
+    "prompt_ms": 129.551,
+    "prompt_per_token_ms": 5.18204,
+    "prompt_per_second": 192.974195490579,
+    "predicted_n": 119,
+    "predicted_ms": 5709.088,
+    "predicted_per_token_ms": 48.38210169491525,
+    "predicted_per_second": 20.668800340789986
+   }
+  },
+  {
+   "name": "logic",
+   "ok": true,
+   "text": "Carl",
+   "reasoning": null,
+   "usage": {
+    "completion_tokens": 2,
+    "prompt_tokens": 35,
+    "total_tokens": 37,
+    "prompt_tokens_details": {
+     "cached_tokens": 1
+    }
+   },
+   "timings": {
+    "cache_n": 1,
+    "prompt_n": 34,
+    "prompt_ms": 139.4,
+    "prompt_per_token_ms": 4.1000000000000005,
+    "prompt_per_second": 243.90243902439022,
+    "predicted_n": 2,
+    "predicted_ms": 50.212,
+    "predicted_per_token_ms": 50.212,
+    "predicted_per_second": 19.915558033936108
+   }
+  }
+ ],
+ "decode": [
+  {
+   "tps": 20.67,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "The physics of why a bicycle stays upright is a complex interplay of several different forces, including steering geometry, gyroscopic effects, and, most importantly, the rider\u2019s active corrections. While many people believe that a bicycle stays upright solely because of its spinning wheels (the gyroscopic effect), modern physics shows that while those forces contribute, they are not the primary reason a bike doesn't tip over at low speeds.\n\nOne of the most fundamental reasons a bicycle remains stable is its **steering geometry**, specifically a concept known as \"trail.\" When a bicycle is designed correctly, the front fork is angled in a way that the contact point"
+  },
+  {
+   "tps": 20.68,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "The process of bread rising is a complex biochemical transformation driven primarily by the activity of microorganisms, specifically yeast. When yeast is mixed into dough, it begins to consume the sugars and starches present in the flour. Through a metabolic process called fermentation, the yeast breaks down these carbohydrates to produce energy, releasing two primary byproducts: carbon dioxide gas and ethanol. It is the accumulation of this carbon dioxide gas that provides the physical \"lift\" required for the dough to expand.\n\nFor this gas to actually cause the dough to rise rather than simply escaping into the air, the dough must have a structural framework. This is where gluten comes into play"
+  },
+  {
+   "tps": 20.67,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "The phenomenon of the blue sky is primarily caused by a process known as **Rayleigh scattering**. This occurs when sunlight interacts with the gases and particles in Earth's atmosphere. While sunlight may appear white to our eyes, it is actually composed of a spectrum of different colors, each with a different wavelength. Red light travels in longer, lazier waves, while blue and violet light travel in much shorter, choppier waves.\n\nAs sunlight enters the atmosphere, it strikes the molecules of nitrogen and oxygen that make up our air. Because blue light travels in shorter waves, these molecules are much more effective at \"scattering\" the blue light"
+  },
+  {
+   "tps": 20.67,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "At its core, a refrigerator does not actually \"create cold.\" Instead, it works by removing heat from the interior of the insulated cabinet and transferring it to the outside environment. This process is governed by the principles of thermodynamics, specifically the fact that heat naturally flows from warmer areas to cooler ones. To reverse this natural flow, a refrigerator uses a specialized cycle involving a chemical substance called a refrigerant, which circulates through a closed system of pipes and coils.\n\nThe cycle begins with the **evaporation** phase. The refrigerant, which is a fluid that can easily change from a liquid to a gas, enters the evaporator coils located inside the"
+  },
+  {
+   "tps": 20.68,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "Tides are the periodic rise and fall of the ocean's surface, primarily caused by the gravitational interaction between the Earth, the Moon, and the Sun. While the Sun is much larger than the Moon, the Moon is significantly closer to Earth, which makes its gravitational pull the dominant force in creating our daily tides. Gravity acts like an invisible tether, pulling on the water of the oceans toward these celestial bodies.\n\nThe primary mechanism behind tides is a combination of gravitational pull and centrifugal force. As the Moon orbits the Earth, its gravity pulls on the ocean water, causing it to bulge outward toward the Moon. This creates a \"high"
+  }
+ ],
+ "prompts": [
+  {
+   "tag": "4K",
+   "n": 4301,
+   "tps": 557.3,
+   "after": 19.66,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  },
+  {
+   "tag": "16K",
+   "n": 15497,
+   "tps": 426.4,
+   "after": 18.88,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  }
+ ],
+ "load_s": 10.2,
+ "median_tps": 20.67
+}

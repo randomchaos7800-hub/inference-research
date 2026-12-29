@@ -1,0 +1,99 @@
+{
+ "cmd": [
+  "sudo",
+  "-n",
+  "python3",
+  "/home/dino/nvdriver/tools/rmapi_namespace_launcher.py",
+  "--gpu-node",
+  "1=/dev/nvidia-rs-rmapi-gpu1",
+  "--bdf",
+  "1=0000:0b:00.0",
+  "--user",
+  "1000:1000",
+  "--",
+  "env",
+  "-u",
+  "GGML_CUDA_P2P",
+  "LD_LIBRARY_PATH=/home/dino/llama.cpp-p40/build/bin:/home/dino/cuda-12.9/targets/x86_64-linux/lib",
+  "/home/dino/llama.cpp-p40/build/bin/llama-server",
+  "-m",
+  "/home/dino/models/q8q4-pascal/qwen3-8b-PF-Q8_0.gguf",
+  "-ngl",
+  "99",
+  "-fa",
+  "on",
+  "-c",
+  "32768",
+  "-np",
+  "1",
+  "-b",
+  "2048",
+  "-ub",
+  "512",
+  "-t",
+  "8",
+  "--jinja",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  "8093"
+ ],
+ "answers": [],
+ "decode": [
+  {
+   "tps": 32.82,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "A bicycle remains upright due to a combination of physical principles, including balance, inertia, and the rider's ability to make adjustments. At first glance, it might seem counterintuitive that a bicycle can stay upright without any external support, but the design and dynamics of the bicycle allow for this stability. One of the key factors is the concept of gyroscopic precession, which involves the spinning wheels acting like gyroscopes. When a wheel spins, it resists changes to its orientation, which helps stabilize the bicycle. However, while gyroscopic effects do play a role, they are not the primary reason a bicycle remains upright.\n\nAnother important factor"
+  },
+  {
+   "tps": 32.83,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "Bread rises due to a process called leavening, which involves the production of carbon dioxide gas by microorganisms. This process is primarily driven by yeast, a single-celled fungus that consumes sugars in the dough and produces carbon dioxide as a byproduct. When yeast is added to a mixture of flour, water, and other ingredients, it begins to multiply and ferment the sugars, releasing gas bubbles that become trapped in the dough. These bubbles cause the dough to expand, making it light and airy.\n\nAs the dough rises, the gluten proteins in the flour also play a crucial role. Gluten forms a network that traps the gas bubbles,"
+  },
+  {
+   "tps": 32.82,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "The sky appears blue due to a phenomenon called Rayleigh scattering, which is a type of light scattering that occurs when light interacts with particles much smaller than the wavelength of the light itself. The Earth's atmosphere is composed of gases like nitrogen and oxygen, which are molecules much smaller than the wavelength of visible light. When sunlight, which is made up of a spectrum of colors, enters the Earth's atmosphere, it collides with these gas molecules and scatters in all directions.\n\nRayleigh scattering is inversely proportional to the fourth power of the wavelength of light. This means that shorter wavelengths\u2014such as blue and violet\u2014scatter more than longer"
+  },
+  {
+   "tps": 32.84,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "A refrigerator is a common household appliance designed to keep food and drinks cool by removing heat from its interior and expelling it to the surrounding environment. The basic principle behind its operation is based on thermodynamics, specifically the second law, which states that heat naturally flows from a warmer area to a cooler one. To reverse this natural flow and maintain a cool interior, a refrigerator uses a refrigeration cycle involving a refrigerant, a compressor, and a series of coils.\n\nAt the heart of the refrigerator is the refrigerant, a substance that easily changes between liquid and gas states. The refrigeration cycle begins with the compressor, which pressurizes"
+  },
+  {
+   "tps": 32.84,
+   "n": 128,
+   "draft": null,
+   "acc": null,
+   "text": "Tides are the regular rise and fall of sea levels that occur primarily due to the gravitational forces exerted by the Moon and, to a lesser extent, the Sun on Earth's oceans. The Moon, although much smaller than the Sun, has a more significant effect on tides because it is much closer to Earth. The gravitational pull of the Moon attracts the water on Earth, causing it to bulge outward on the side of the Earth facing the Moon and the side facing away from the Moon. This creates two high tides each day, while the areas between these bulges experience low tides.\n\nThe Sun also plays a role in"
+  }
+ ],
+ "prompts": [
+  {
+   "tag": "4K",
+   "n": 4299,
+   "tps": 912.1,
+   "after": 30.63,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  },
+  {
+   "tag": "16K",
+   "n": 15495,
+   "tps": 554.8,
+   "after": 26.28,
+   "ok": true,
+   "text": "amber-falcon-1863"
+  }
+ ],
+ "load_s": 3.0,
+ "median_tps": 32.83
+}
