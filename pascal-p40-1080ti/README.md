@@ -18,5 +18,6 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`qwen4-35b-mac-comparison-20261228/`](qwen4-35b-mac-comparison-20261228/): Qwen4 35B Q4_K_M in llama.cpp on one P40, 46 tok/s, against 86.5 on a Mac Studio M5 Max (run by @HormoneForge), with a script to run the same test on your Mac.
 - [`pr12173-prompt-speed-20261228/`](pr12173-prompt-speed-20261228/): Strata PR #12173 makes NemoChonk GGUF prompts about twice as fast on the P40 and the 1080 Ti, with a check against main.
 - [`two-models-one-box-20261228/`](two-models-one-box-20261228/): Qwen4 35B on a 1080 Ti and NemoChonk 95B on the P40, both answering at once from one PC: 66 and 55 tok/s at temperature 0, about 65 and 37 with normal sampling.
+- [`big-vs-qwen4-week-2026/`](big-vs-qwen4-week-2026/): is the bigger model worth the wait? NemoChonk 95B (P40) against Qwen4 35B (1080 Ti) on about ten real jobs a day for a week, graded blind by two other models. Updated daily until 2027-01-04.
 
 Earlier 1080 Ti work is in [`../gtx1080ti-nvdriver/`](../gtx1080ti-nvdriver/).

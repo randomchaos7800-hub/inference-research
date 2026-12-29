@@ -1,0 +1,11 @@
+# big vs Qwen4, one week (fixed 2026-12-28, before the first counted run)
+- Days: 2026-12-29 to 2027-01-04. About 10 real jobs a day from our own work. No private personal data in prompts.
+- Both models get the same prompt and settings: reasoning on (high), temperature 0.6, top_p 0.95, same seed, max_tokens 16000. One try each, no retries for a bad answer.
+- Models by proxy name, no failover: `big` (NemoChonk 95B, P40) and `qwen4` (Qwen4 35B, 1080 Ti). NOT `local`: for unlisted clients that is OpenAI's model. A run whose reply names another model is void.
+- Both answer at the same time (that costs Qwen4 about 4% speed).
+- Judges: Grok CLI (subscription) and Gemini 4 Neon high (`agy`). No web, empty folder. Each sees "Answer 1" and "Answer 2" in its own random order. Known facts, when we have them, are written before the answers exist and given to both judges.
+- Scores 1 to 10 for correct, useful, concise. A judge's score = the plain average of the three. A job's score = the average of the two judges.
+- Winner = higher job score; within 0.25 = tie. "Worth the wait" = big ahead by 1.0 or more.
+- An empty or cut-off answer is judged as it is. A judge that fails is retried twice, then the job is reported as "one judge".
+- Jobs marked private (unpublished code, drafts) keep prompt and answers out of the public receipt; their scores still count and are labelled.
+- Jobs are picked by Claude before either model answers, and never dropped for the result.
