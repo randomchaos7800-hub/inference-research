@@ -111,8 +111,22 @@ Not on their own. The contributor's second build ([`b89e65824`](https://github.c
 - This points at how missing experts are handled. It does not say which part: rounding on the CPU, which experts are sent there, or when they are moved to the card.
 - Turning CPU experts off also changes the text itself: against the 19:19 runs it differs from token 128 on, and the state from layer 7 on. That is a different calculation, not a sign that either text is worse.
 - Speed was about the same in these single runs with next to no drafting: 256 tokens in 6.83 and 6.76 s, against 6.70 and 6.73 s.
-- **Not tested:** normal drafting with `NCX_SPEC_CPU=0`, so whether the text then always matches drafting off, and what it costs in speed, is open. One prompt, one pair.
+- One prompt, one pair. Normal drafting is tested in the next section.
 - Compare with `harness/compare_state.py RUN:c-11-0 RUN:c-11-1`.
+
+## Does normal drafting keep the text if the CPU stays out of it? (23:12, nvdriver v3.6.6)
+**Yes, on this prompt.** Same build. `NCX_CPU_EXPERTS=0 NCX_SPEC_CPU=0` makes the card compute every missing expert, with drafting off and on. The last row is our usual setting. `bicycle` only, one fresh start each:
+
+| Run | tok/s | Drafted tokens accepted | First token that differs from drafting off (first row) |
+|---|--:|--:|--:|
+| Drafting off, no CPU experts | 37.0 | | (reference) |
+| Drafting on, no CPU experts | **45.0** (+22%) | 82 of 201 | **none in 256** |
+| Drafting on, CPU experts on (usual) | 49.7 | 95 of 187 | 81 |
+
+- The first row also gives the same text as the 21:14 runs.
+- Keeping the CPU out cost about 9% with drafting on (45.0 against 49.7). These are single runs of 256 tokens on one prompt, so treat the speeds as rough.
+- The usual setting starts from a different calculation, so its text differing from the first row is expected. It is not a quality result.
+- Not tested: other prompts, long prompts, sampling.
 
 ## Setup
 - Strata engine `strata-nemochonk` 0.1.96, `--ctx 131072 --ram-gib 30.48 --prefix-cache 0`. DMTP5 file SHA-256 `af6e03223b72cf75...`.
