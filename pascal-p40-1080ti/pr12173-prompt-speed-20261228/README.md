@@ -41,6 +41,7 @@ Main also words three of the five answers differently on the two cards. The time
 ## Setup
 - PR commit `550ee73dc`, main `464a7bde8`, both built from source for sm_61 with CUDA 12.9 and g++ 14.
 - Pack: NemoChonk Nano 95B GSQ-RCO IQ2_XXS. The PR's author used IQ3_S. Flags: `--ctx 32768 --ram-gib 30.48`.
+  - To download it again: `ISTA-DASLab/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-GGUF`, file `NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ2_XXS.gguf`, 28,141,301,344 bytes, SHA-256 `b989bc6f1353aae89e4678e8c46031fb3d699c4a245674e8d875a4c1f46b7906`. Size and checksum are from Hugging Face on 2026-12-29 (repo unchanged since 2026-12-24). We deleted our copy without saving its own checksum. The same pack was used in [`strata-0.2.44-gen3-20261226`](../strata-0.2.44-gen3-20261226/).
 - Tesla P40 24 GB and GTX 1080 Ti 11 GB, nvdriver v3.6.3a test build with 580.178.04 userspace. Threadripper 1920X, 64 GB DDR4-2666.
 - Peak 52 C and 210 W on the P40, 72 C and 273 W on the 1080 Ti. No GPU errors (Xid).
 
