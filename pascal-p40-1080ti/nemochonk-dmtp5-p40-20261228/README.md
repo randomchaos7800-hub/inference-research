@@ -30,15 +30,33 @@ Asked by [@joezhuo08](https://x.com/joezhuo08/status/2137954487402725883): did t
 | | Default settings | Tuned settings |
 |---|--:|--:|
 | Plain step, no drafting | 40 ms | 26 ms |
-| Step with drafting forced | 52 ms | 35 ms |
-| Forced step against plain | 1.3x | 1.3x |
+| Average step with drafting forced (6 to 19% of these used no draft) | 52 ms | 35 ms |
+| Drafted steps only, worked out from that | about 55 ms | about 36 ms |
+| Drafted step against plain | about 1.4x | about 1.4x |
 | Tokens per step, forced | 1.54 | 1.86 |
 | Steps that used a draft, normal drafting | 26%, 38% | 95%, 90% |
 | Tokens drafted each time, normal drafting | 1.0 | 1.5 |
 
-- Both kinds of step got about a third cheaper, so a drafted step costs about 1.3 plain steps either way.
+- Both kinds of step got about a third cheaper, so a drafted step costs about 1.4 plain steps either way. (Corrected 2026-12-29: we first said 1.3x, from the average that still had some plain steps in it.)
 - **The bigger change is how often the engine drafts.** With default settings it decided drafting rarely paid and used it on about a third of steps. With the tuned settings it drafted on more than 90%, and further ahead.
 - The two settings change the big model's own math, so the check is the likelier place for the saving. We did not time it.
+
+### Why does it draft so much more often?
+Asked by [@joezhuo08](https://x.com/joezhuo08/status/2137973249287852210). From the engine's source (Strata `464a7bd`, `ncx_spec2.inc`) and the same logs.
+
+**The rule:** the engine keeps a running average of how fast its drafted steps produce text compared with plain steps. At 1.0 or more it tries a draft on every step. Below 1.0 it stops, and tries again only every 24 steps. The average starts at exactly 1.0 and each drafted step counts for a tenth.
+
+| Drafting forced | Default settings | Tuned settings |
+|---|--:|--:|
+| Tokens drafted each time | 1.0 | 1.6 |
+| Extra time per drafted token, as a share of a plain step | about 0.4 | about 0.2 |
+| Tokens from a drafted step | 1.7 | 1.9 |
+| Gain on a drafted step | about 20% | about 40% |
+
+- **Each extra drafted token costs about half as much with the tuned settings.** The engine picks the draft length with the most expected tokens per millisecond, so it drafts further ahead. A drafted step still costs 1.4x, but carries more tokens.
+- **With default settings the margin is thin and the switch is touchy.** One missed draft gives one token for 1.4x the time, which takes the average from 1.0 to about 0.97 and turns drafting off. In the first default answer 10 of 247 steps used a draft: about one in 24, the retry rate.
+- **So on defaults the engine was too careful.** Forced drafting ran at 28.0 to 31.1 tok/s, normal drafting at 24.8 to 30.5.
+- What we don't know: the engine does not log its running average, so we inferred what turned drafting off from the rule and the counts. We also can't say why an extra token got cheaper. The two settings change the big model's math, which fits, but we did not time it.
 
 ## Which kind of drafting changes the text? (09:13, nvdriver v3.6.1)
 Strata drafts in two ways: by looking up repeated text, and with the draft model (MTP). A contributor on #12112 asked for a control with the draft file loaded and only lookup active: `--spec 1` with `NCX_SPEC_MTP=0`.
