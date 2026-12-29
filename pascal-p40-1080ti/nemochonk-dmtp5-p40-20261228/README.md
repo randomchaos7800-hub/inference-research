@@ -84,7 +84,20 @@ Not on their own. The contributor's second build ([`b89e65824`](https://github.c
 - In the last row the engine checked one drafted token, accepted it, and did every later step one token at a time. The text still changed, 226 tokens after that step ended.
 - The reference also matches the drafting-off run from the first trace build.
 - Together with the runs above: the more drafted steps we kept, the earlier the text usually changed (238 with one, 128 with two, 90 with three), but `16:2` with three did not change it at all. These are single runs, so do not read a rule into it.
-- We still do not know which part of the engine's stored state differs.
+- We did not know yet which part of the engine's stored state differs. The next section answers where it starts.
+
+## Where does the difference start? (19:19, nvdriver v3.6.6)
+**Between layer 18 and layer 20.** The contributor's next build ([`b997e909e`](https://github.com/MarrasFederico/Strata/commit/b997e909e780e394d20918d7ceae1301cd748530)) prints checksums of the stored state right after token 12. `bicycle` only, one fresh start with no draft (`11:0`) and one with only the accepted draft at token 11 (`11:1`):
+
+| State checked | `11:0` against `11:1` |
+|---|---|
+| Layers 0 to 18 (11 layers with stored state) | every checksum equal |
+| Layers 20 to 70 (29 layers with stored state) | every checksum different |
+| Final hidden row | different |
+
+- 153 checksums per run, 111 differ. Layer 19 keeps no state of this kind, so the build prints nothing for it. The difference comes from the last step of layer 18, from layer 19, or from how layer 20 reads its input.
+- The token difference came back at 238, and both runs give the same 256 tokens as the runs above on the earlier build and driver.
+- A different checksum only says that at least one bit differs, not how large the difference is.
 
 ## Setup
 - Strata engine `strata-nemochonk` 0.1.96, `--ctx 131072 --ram-gib 30.48 --prefix-cache 0`. DMTP5 file SHA-256 `af6e03223b72cf75...`.

@@ -1,0 +1,706 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-mqm94nun
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-mqm94nun/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-mqm94nun/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-mqm94nun/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-mqm94nun/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-mqm94nun/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-mqm94nun/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-mqm94nun/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-mqm94nun/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-mqm94nun/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-mqm94nun/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-mqm94nun/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-mqm94nun/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-mqm94nun/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-mqm94nun/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-mqm94nun/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-mqm94nun/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-mqm94nun/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-mqm94nun/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-mqm94nun/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-mqm94nun/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-mqm94nun/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-mqm94nun/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-mqm94nun/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-mqm94nun/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-mqm94nun/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-mqm94nun/dev/nvidia1 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-mqm94nun/dev/nvidia1, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-mqm94nun/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-mqm94nun/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-mqm94nun/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-mqm94nun/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-mqm94nun/dev/char/195:1 -> ../nvidia1
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-mqm94nun/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-mqm94nun/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-mqm94nun/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-mqm94nun/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-mqm94nun/proc-driver-nvidia/gpus/0000:0b:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-mqm94nun/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-mqm94nun/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-mqm94nun/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-mqm94nun/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/engines/strata-w0/nemo/engine
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp /home/dino/engines/strata-w0/nemo/engine/strata-nemochonk-state --serve --model /home/dino/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-Compact.strata --ctx 131072 --ram-gib 30.48 --prefix-cache 0 --dmtp5 /home/dino/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-DMTP5.strata --spec 1
+[ncx] elastic KV ON (granule 2.0 MiB, ctx=131072, kv=bf16)
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] Section 1 (4.77 GiB) read sequentially in 1.6s
+[ncx] ARCH Tesla P40: sm_61, 30 SMs, L2 3 MiB, VRAM 23.9 GiB (discrete) -> class Pascal, table: Tesla P40 24 GB / GTX 1080 Ti (sm_61): Pascal 4x DP4A prefill stack (pp_dp4a + grouped_dp4a X16 + bf16_f32), W1R=2, int8 decode experts | w1 rows/warp 2, w2 passes 4, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default off, tmax 1024, experts int8 dp4a, 16-bit activations
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 0.04 (kv_max 1.25 elastic) + scratch 0.82 + experts 16.50 (pool 5300) = 23.53 GiB of budget 23.91 GiB
+[ncx] trunk uploaded: 4.33 GiB in 2.6s
+[ncx] host link 12.9 GB/s (pinned H2D): CPU experts on (off at >= 18 GB/s)
+[ncx] CPU experts: 12 threads (avx2), misses of decode steps are computed in place from RAM; promotion after 2 misses
+[ncx] split miss policy: cpu_max_pinned=8 cpu_max_pageable=8 async_promo=on promo_budget=3 admit_margin=1.00
+[ncx] experts: POOL 7620 exact-size hot slots + 128 scratch x 3.19 MiB (17.00 GiB VRAM, elastic VMM), pinned RAM 30.48 GiB, pageable RAM 0.24 GiB, seeded 7620 hot experts in 40.6s
+[ncx] READY: trunk 4.33 GiB + experts 17.00 GiB (pool) + state 0.03 GiB; GPU used 22.45 GiB of 23.91 GiB (plan 23.53 GiB, delta -1104 MiB); load 43.3s
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] DMTP-5 loaded: 512/512 experts (939.0 MiB, top_k=10, rmode=0), 2b proxy 32768+512 (30.5 MiB), INT8 KV ring W=8192 (4.1 MiB), zero-history gdp_commit (32 GDP layers, 9.0 MiB), total delta 1096.0 MiB (1.070 GiB) in 1.0s
+[ncx] serve: auto conversation cache = 2304 MiB (free RAM 7.7 GiB)
+[ncx] serve: speculative decode on (experts in VRAM 53%, expected hit mass 87%)
+[kv] pos 16: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.57 GiB
+[ncx] spec window: out=1..1 pos=16 rows=1 source=plain accepted=0
+[ncx] spec window: out=2..2 pos=17 rows=1 source=plain accepted=0
+[ncx] spec window: out=3..3 pos=18 rows=1 source=plain accepted=0
+[ncx] spec window: out=4..4 pos=19 rows=1 source=plain accepted=0
+[ncx] spec window: out=5..5 pos=20 rows=1 source=plain accepted=0
+[ncx] spec window: out=6..6 pos=21 rows=1 source=plain accepted=0
+[ncx] spec window: out=7..7 pos=22 rows=1 source=plain accepted=0
+[ncx] spec window: out=8..8 pos=23 rows=1 source=plain accepted=0
+[ncx] spec window: out=9..9 pos=24 rows=1 source=plain accepted=0
+[ncx] spec window: out=10..10 pos=25 rows=1 source=plain accepted=0
+[ncx] spec window: out=11..11 pos=26 rows=1 source=plain accepted=0
+[ncx] spec window: out=12..12 pos=27 rows=1 source=plain accepted=0
+[ncx] state: out=12 pos=28 layer=0 part=q_conv hash=059fcfd37fcff3f6
+[ncx] state: out=12 pos=28 layer=0 part=k_conv hash=86a99b833a9f2bdb
+[ncx] state: out=12 pos=28 layer=0 part=v_conv hash=86d0849f7ac8affb
+[ncx] state: out=12 pos=28 layer=0 part=ssm hash=a43aa96f81871631
+[ncx] state: out=12 pos=28 layer=2 part=q_conv hash=b90dcc800d02957a
+[ncx] state: out=12 pos=28 layer=2 part=k_conv hash=a32ace512aa12bb6
+[ncx] state: out=12 pos=28 layer=2 part=v_conv hash=369ed478c46d9d7c
+[ncx] state: out=12 pos=28 layer=2 part=ssm hash=4b7ea0e460b07f99
+[ncx] state: out=12 pos=28 layer=4 part=q_conv hash=cdea72b8ce489bfe
+[ncx] state: out=12 pos=28 layer=4 part=k_conv hash=c6284b8b80c30b2e
+[ncx] state: out=12 pos=28 layer=4 part=v_conv hash=e1698cb0a109d73c
+[ncx] state: out=12 pos=28 layer=4 part=ssm hash=58bc54945c29482e
+[ncx] state: out=12 pos=28 layer=5 part=k hash=a452a6296fb0a68e
+[ncx] state: out=12 pos=28 layer=5 part=v hash=b53c62da7f9475a5
+[ncx] state: out=12 pos=28 layer=5 part=ik hash=eb7aeb296a8095a4
+[ncx] state: out=12 pos=28 layer=7 part=q_conv hash=def516df3e26a7af
+[ncx] state: out=12 pos=28 layer=7 part=k_conv hash=e4e9e0d322e9ce4e
+[ncx] state: out=12 pos=28 layer=7 part=v_conv hash=1fea1e04f6e97a9b
+[ncx] state: out=12 pos=28 layer=7 part=ssm hash=8f9e174c269589b6
+[ncx] state: out=12 pos=28 layer=9 part=q_conv hash=a175cea0527b68ba
+[ncx] state: out=12 pos=28 layer=9 part=k_conv hash=4087c8e6161b3de3
+[ncx] state: out=12 pos=28 layer=9 part=v_conv hash=0aa17b0d463175a4
+[ncx] state: out=12 pos=28 layer=9 part=ssm hash=872e4a41269c2a3d
+[ncx] state: out=12 pos=28 layer=11 part=q_conv hash=a2defd8aa437a46d
+[ncx] state: out=12 pos=28 layer=11 part=k_conv hash=ec41247343d763d0
+[ncx] state: out=12 pos=28 layer=11 part=v_conv hash=c7f51731884afbb8
+[ncx] state: out=12 pos=28 layer=11 part=ssm hash=deac7465a032dead
+[ncx] state: out=12 pos=28 layer=12 part=k hash=397712f61c5f2a21
+[ncx] state: out=12 pos=28 layer=12 part=v hash=f51bb51c24acd5c7
+[ncx] state: out=12 pos=28 layer=12 part=ik hash=5d01534a65dd538d
+[ncx] state: out=12 pos=28 layer=14 part=q_conv hash=b63cb6190ad75781
+[ncx] state: out=12 pos=28 layer=14 part=k_conv hash=3732386cc12d7886
+[ncx] state: out=12 pos=28 layer=14 part=v_conv hash=4c1e490dad1af9d8
+[ncx] state: out=12 pos=28 layer=14 part=ssm hash=c4b8466eb2e8f725
+[ncx] state: out=12 pos=28 layer=16 part=q_conv hash=1304644619373c3c
+[ncx] state: out=12 pos=28 layer=16 part=k_conv hash=020f2eaf12a9722e
+[ncx] state: out=12 pos=28 layer=16 part=v_conv hash=b94295c68ad7380f
+[ncx] state: out=12 pos=28 layer=16 part=ssm hash=6df2d3af4cbda281
+[ncx] state: out=12 pos=28 layer=18 part=q_conv hash=4e0e1f5c0dee24af
+[ncx] state: out=12 pos=28 layer=18 part=k_conv hash=aae3a9435421fa7e
+[ncx] state: out=12 pos=28 layer=18 part=v_conv hash=03c1aefe1236367e
+[ncx] state: out=12 pos=28 layer=18 part=ssm hash=fcfce7868a7df090
+[ncx] state: out=12 pos=28 layer=20 part=q_conv hash=05347e4aaec595a0
+[ncx] state: out=12 pos=28 layer=20 part=k_conv hash=16e06f882604a463
+[ncx] state: out=12 pos=28 layer=20 part=v_conv hash=dea76cee0c5c9ca9
+[ncx] state: out=12 pos=28 layer=20 part=ssm hash=107bf3bea7802372
+[ncx] state: out=12 pos=28 layer=21 part=k hash=26613e2ef549c7bb
+[ncx] state: out=12 pos=28 layer=21 part=v hash=e484a8e27308b2ad
+[ncx] state: out=12 pos=28 layer=21 part=ik hash=0d1cd012ce926f9b
+[ncx] state: out=12 pos=28 layer=23 part=q_conv hash=db8778c76e0a912c
+[ncx] state: out=12 pos=28 layer=23 part=k_conv hash=572b28fbc056d904
+[ncx] state: out=12 pos=28 layer=23 part=v_conv hash=ee7fd62395f3d3f4
+[ncx] state: out=12 pos=28 layer=23 part=ssm hash=ba0ecbdca0efff3d
+[ncx] state: out=12 pos=28 layer=25 part=q_conv hash=afbce6ce874dffb9
+[ncx] state: out=12 pos=28 layer=25 part=k_conv hash=e620f2b2d395c7fd
+[ncx] state: out=12 pos=28 layer=25 part=v_conv hash=ee2de473fff6cd26
+[ncx] state: out=12 pos=28 layer=25 part=ssm hash=c953198e5ded722f
+[ncx] state: out=12 pos=28 layer=27 part=q_conv hash=598890e40da9f1b0
+[ncx] state: out=12 pos=28 layer=27 part=k_conv hash=1c515a8c9847d7d7
+[ncx] state: out=12 pos=28 layer=27 part=v_conv hash=591b4cd0e08a9405
+[ncx] state: out=12 pos=28 layer=27 part=ssm hash=d8816b07da219086
+[ncx] state: out=12 pos=28 layer=29 part=q_conv hash=16d7d19825b4e1fb
+[ncx] state: out=12 pos=28 layer=29 part=k_conv hash=0414b8c7887580ae
+[ncx] state: out=12 pos=28 layer=29 part=v_conv hash=34d9753cf34ea544
+[ncx] state: out=12 pos=28 layer=29 part=ssm hash=6be2f90f899efe4c
+[ncx] state: out=12 pos=28 layer=30 part=k hash=0fc7fbc46b06cff6
+[ncx] state: out=12 pos=28 layer=30 part=v hash=add52db038db43bb
+[ncx] state: out=12 pos=28 layer=30 part=ik hash=205f959cc03c9479
+[ncx] state: out=12 pos=28 layer=32 part=q_conv hash=78e90aa6b0d1974a
+[ncx] state: out=12 pos=28 layer=32 part=k_conv hash=85db584c8654047e
+[ncx] state: out=12 pos=28 layer=32 part=v_conv hash=c8b6d312b759e817
+[ncx] state: out=12 pos=28 layer=32 part=ssm hash=880ab4d42c5276de
+[ncx] state: out=12 pos=28 layer=34 part=q_conv hash=0977366b013cc6a7
+[ncx] state: out=12 pos=28 layer=34 part=k_conv hash=471d0645aeece14a
+[ncx] state: out=12 pos=28 layer=34 part=v_conv hash=d8cc305dba6bf5ea
+[ncx] state: out=12 pos=28 layer=34 part=ssm hash=8055d5cb8de774ed
+[ncx] state: out=12 pos=28 layer=36 part=q_conv hash=d42b353caee67e9f
+[ncx] state: out=12 pos=28 layer=36 part=k_conv hash=6edda3d46da805ff
+[ncx] state: out=12 pos=28 layer=36 part=v_conv hash=2ffa9b8ec4b2b17f
+[ncx] state: out=12 pos=28 layer=36 part=ssm hash=6c82b8da306658d0
+[ncx] state: out=12 pos=28 layer=38 part=q_conv hash=f9e4a97b08abb7ef
+[ncx] state: out=12 pos=28 layer=38 part=k_conv hash=9f02c41c18cea5a0
+[ncx] state: out=12 pos=28 layer=38 part=v_conv hash=2291ea337fe38e36
+[ncx] state: out=12 pos=28 layer=38 part=ssm hash=7c11792e124f0d08
+[ncx] state: out=12 pos=28 layer=39 part=k hash=0af07c0f15400bc8
+[ncx] state: out=12 pos=28 layer=39 part=v hash=29da2834282949ab
+[ncx] state: out=12 pos=28 layer=39 part=ik hash=66dbce99e1607cdb
+[ncx] state: out=12 pos=28 layer=41 part=q_conv hash=f9a1d51feb1cb12c
+[ncx] state: out=12 pos=28 layer=41 part=k_conv hash=a36333d81836211d
+[ncx] state: out=12 pos=28 layer=41 part=v_conv hash=523a9e05d38fb0b6
+[ncx] state: out=12 pos=28 layer=41 part=ssm hash=75df9d5f42939b4f
+[ncx] state: out=12 pos=28 layer=43 part=q_conv hash=818b2ccfb7ca6f25
+[ncx] state: out=12 pos=28 layer=43 part=k_conv hash=b1d4ff008aee8f3b
+[ncx] state: out=12 pos=28 layer=43 part=v_conv hash=178d1cc068c52b0a
+[ncx] state: out=12 pos=28 layer=43 part=ssm hash=6e1a18bc499bff79
+[ncx] state: out=12 pos=28 layer=45 part=q_conv hash=a9859c2f8314c0ab
+[ncx] state: out=12 pos=28 layer=45 part=k_conv hash=9d45fa5625a8aca0
+[ncx] state: out=12 pos=28 layer=45 part=v_conv hash=c8ae7bdf0b2276cd
+[ncx] state: out=12 pos=28 layer=45 part=ssm hash=4923d16a323b2079
+[ncx] state: out=12 pos=28 layer=47 part=q_conv hash=e8aa75f2822af69b
+[ncx] state: out=12 pos=28 layer=47 part=k_conv hash=9b42e3addc80c45f
+[ncx] state: out=12 pos=28 layer=47 part=v_conv hash=e0c0c26012062ae7
+[ncx] state: out=12 pos=28 layer=47 part=ssm hash=56e8c4af0f47a5f4
+[ncx] state: out=12 pos=28 layer=48 part=k hash=fb500bf2dd1e8930
+[ncx] state: out=12 pos=28 layer=48 part=v hash=47df844165969345
+[ncx] state: out=12 pos=28 layer=48 part=ik hash=746a646550db29d6
+[ncx] state: out=12 pos=28 layer=50 part=q_conv hash=812b94e93b881e1d
+[ncx] state: out=12 pos=28 layer=50 part=k_conv hash=03fcfbef22b8560c
+[ncx] state: out=12 pos=28 layer=50 part=v_conv hash=59a958194190b672
+[ncx] state: out=12 pos=28 layer=50 part=ssm hash=1fa2bd66c04361f4
+[ncx] state: out=12 pos=28 layer=52 part=q_conv hash=be82af138ac9ae8f
+[ncx] state: out=12 pos=28 layer=52 part=k_conv hash=d6b84e36eee58dd4
+[ncx] state: out=12 pos=28 layer=52 part=v_conv hash=87153a754232cab8
+[ncx] state: out=12 pos=28 layer=52 part=ssm hash=0e73d19462b12fd5
+[ncx] state: out=12 pos=28 layer=54 part=q_conv hash=2cb45df205c78b32
+[ncx] state: out=12 pos=28 layer=54 part=k_conv hash=e99ec453f2f1e178
+[ncx] state: out=12 pos=28 layer=54 part=v_conv hash=5f01248270da03b9
+[ncx] state: out=12 pos=28 layer=54 part=ssm hash=5df4518d447380e6
+[ncx] state: out=12 pos=28 layer=56 part=q_conv hash=f7a178f22d645c20
+[ncx] state: out=12 pos=28 layer=56 part=k_conv hash=2076b3491d062b42
+[ncx] state: out=12 pos=28 layer=56 part=v_conv hash=33e2cc292c81502f
+[ncx] state: out=12 pos=28 layer=56 part=ssm hash=c9c74758b03f25a4
+[ncx] state: out=12 pos=28 layer=57 part=k hash=f22ea530796ca45b
+[ncx] state: out=12 pos=28 layer=57 part=v hash=4194cea03943e1fc
+[ncx] state: out=12 pos=28 layer=57 part=ik hash=9e8e0e76b2be0e51
+[ncx] state: out=12 pos=28 layer=59 part=q_conv hash=2e93f52a4c68a1ca
+[ncx] state: out=12 pos=28 layer=59 part=k_conv hash=20b9ecb82b9793f2
+[ncx] state: out=12 pos=28 layer=59 part=v_conv hash=29adde3873897a8e
+[ncx] state: out=12 pos=28 layer=59 part=ssm hash=cc9e0dd6d004e115
+[ncx] state: out=12 pos=28 layer=61 part=q_conv hash=8503a1929f9204ee
+[ncx] state: out=12 pos=28 layer=61 part=k_conv hash=5e7fd285a16d2413
+[ncx] state: out=12 pos=28 layer=61 part=v_conv hash=5386392fca78551c
+[ncx] state: out=12 pos=28 layer=61 part=ssm hash=b4814d122c92de25
+[ncx] state: out=12 pos=28 layer=63 part=q_conv hash=2eee0e2af40e1241
+[ncx] state: out=12 pos=28 layer=63 part=k_conv hash=c9a338ace93f9371
+[ncx] state: out=12 pos=28 layer=63 part=v_conv hash=aac996c645f842a9
+[ncx] state: out=12 pos=28 layer=63 part=ssm hash=2e8782b31be6a867
+[ncx] state: out=12 pos=28 layer=64 part=k hash=9017126baacd2dad
+[ncx] state: out=12 pos=28 layer=64 part=v hash=158a39b7fde2dd42
+[ncx] state: out=12 pos=28 layer=64 part=ik hash=804c7591e413b0d7
+[ncx] state: out=12 pos=28 layer=66 part=q_conv hash=9c3e19322c9f4cb9
+[ncx] state: out=12 pos=28 layer=66 part=k_conv hash=f6f1df12a7721394
+[ncx] state: out=12 pos=28 layer=66 part=v_conv hash=f543a4d60ecc2a33
+[ncx] state: out=12 pos=28 layer=66 part=ssm hash=f22cb1620898e9ff
+[ncx] state: out=12 pos=28 layer=68 part=q_conv hash=e0c6505e6e783134
+[ncx] state: out=12 pos=28 layer=68 part=k_conv hash=a4dc5f92c9eb72c2
+[ncx] state: out=12 pos=28 layer=68 part=v_conv hash=e9df853de68a22ff
+[ncx] state: out=12 pos=28 layer=68 part=ssm hash=719c5439c38d6421
+[ncx] state: out=12 pos=28 layer=70 part=q_conv hash=04f439ff9cbe8c51
+[ncx] state: out=12 pos=28 layer=70 part=k_conv hash=2d31ff5f99abe0cd
+[ncx] state: out=12 pos=28 layer=70 part=v_conv hash=4254e092c52fc056
+[ncx] state: out=12 pos=28 layer=70 part=ssm hash=fbfd80b49396bad8
+[ncx] state: out=12 pos=28 layer=-1 part=hidden hash=c929408d5a7b7874
+[ncx] spec window: out=13..13 pos=28 rows=1 source=plain accepted=0
+[ncx] spec window: out=14..14 pos=29 rows=1 source=plain accepted=0
+[ncx] spec window: out=15..15 pos=30 rows=1 source=plain accepted=0
+[ncx] spec window: out=16..16 pos=31 rows=1 source=plain accepted=0
+[ncx] spec window: out=17..17 pos=32 rows=1 source=plain accepted=0
+[ncx] spec window: out=18..18 pos=33 rows=1 source=plain accepted=0
+[ncx] spec window: out=19..19 pos=34 rows=1 source=plain accepted=0
+[ncx] spec window: out=20..20 pos=35 rows=1 source=plain accepted=0
+[ncx] spec window: out=21..21 pos=36 rows=1 source=plain accepted=0
+[ncx] spec window: out=22..22 pos=37 rows=1 source=plain accepted=0
+[ncx] spec window: out=23..23 pos=38 rows=1 source=plain accepted=0
+[ncx] spec window: out=24..24 pos=39 rows=1 source=plain accepted=0
+[ncx] spec window: out=25..25 pos=40 rows=1 source=plain accepted=0
+[ncx] spec window: out=26..26 pos=41 rows=1 source=plain accepted=0
+[ncx] spec window: out=27..27 pos=42 rows=1 source=plain accepted=0
+[ncx] spec window: out=28..28 pos=43 rows=1 source=plain accepted=0
+[ncx] spec window: out=29..29 pos=44 rows=1 source=plain accepted=0
+[ncx] spec window: out=30..30 pos=45 rows=1 source=plain accepted=0
+[ncx] spec window: out=31..31 pos=46 rows=1 source=plain accepted=0
+[ncx] spec end: live 47 pos 47 gen 32 finish length mpos 15
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 23.52 GiB
+[kv] pos 26: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.57 GiB
+[ncx] spec window: out=1..1 pos=26 rows=1 source=plain accepted=0
+[ncx] spec window: out=2..2 pos=27 rows=1 source=plain accepted=0
+[ncx] spec window: out=3..3 pos=28 rows=1 source=plain accepted=0
+[ncx] spec window: out=4..4 pos=29 rows=1 source=plain accepted=0
+[ncx] spec window: out=5..5 pos=30 rows=1 source=plain accepted=0
+[ncx] spec window: out=6..6 pos=31 rows=1 source=plain accepted=0
+[ncx] spec window: out=7..7 pos=32 rows=1 source=plain accepted=0
+[ncx] spec window: out=8..8 pos=33 rows=1 source=plain accepted=0
+[ncx] spec window: out=9..9 pos=34 rows=1 source=plain accepted=0
+[ncx] spec window: out=10..10 pos=35 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=11 drafts=1 kept=0
+[ncx] spec window: out=11..11 pos=36 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=12 drafts=1 kept=0
+[ncx] spec window: out=12..12 pos=37 rows=1 source=plain accepted=0
+[ncx] state: out=12 pos=38 layer=0 part=q_conv hash=72bb0cc961075bc6
+[ncx] state: out=12 pos=38 layer=0 part=k_conv hash=01d12e2420fe4801
+[ncx] state: out=12 pos=38 layer=0 part=v_conv hash=fa29942a84fc0026
+[ncx] state: out=12 pos=38 layer=0 part=ssm hash=cc3539d4d40ff9ca
+[ncx] state: out=12 pos=38 layer=2 part=q_conv hash=e41eb189d75488be
+[ncx] state: out=12 pos=38 layer=2 part=k_conv hash=76b19bf50f646b9f
+[ncx] state: out=12 pos=38 layer=2 part=v_conv hash=3f59a8ebdc7ae2d2
+[ncx] state: out=12 pos=38 layer=2 part=ssm hash=72ee82c37bbcc70c
+[ncx] state: out=12 pos=38 layer=4 part=q_conv hash=554b35b3566763c2
+[ncx] state: out=12 pos=38 layer=4 part=k_conv hash=78910eb523e0c400
+[ncx] state: out=12 pos=38 layer=4 part=v_conv hash=b6bc990e7238eab5
+[ncx] state: out=12 pos=38 layer=4 part=ssm hash=36a677f230f42004
+[ncx] state: out=12 pos=38 layer=5 part=k hash=c1ed87ed8f99039a
+[ncx] state: out=12 pos=38 layer=5 part=v hash=2d8c0f2f4f01dcc0
+[ncx] state: out=12 pos=38 layer=5 part=ik hash=a45a71d22cdef2f6
+[ncx] state: out=12 pos=38 layer=7 part=q_conv hash=e61fd9b8a549da7b
+[ncx] state: out=12 pos=38 layer=7 part=k_conv hash=db6b97daaff02902
+[ncx] state: out=12 pos=38 layer=7 part=v_conv hash=1b5aaa8255d3820b
+[ncx] state: out=12 pos=38 layer=7 part=ssm hash=07752d5b1ae1ae68
+[ncx] state: out=12 pos=38 layer=9 part=q_conv hash=1c3478a635a2e13a
+[ncx] state: out=12 pos=38 layer=9 part=k_conv hash=da45b47f67507563
+[ncx] state: out=12 pos=38 layer=9 part=v_conv hash=adfe05726b92946e
+[ncx] state: out=12 pos=38 layer=9 part=ssm hash=c64fea022f7b4310
+[ncx] state: out=12 pos=38 layer=11 part=q_conv hash=e869e5f5928255d7
+[ncx] state: out=12 pos=38 layer=11 part=k_conv hash=c6fbeeb447199993
+[ncx] state: out=12 pos=38 layer=11 part=v_conv hash=1714ba64db98bfc4
+[ncx] state: out=12 pos=38 layer=11 part=ssm hash=3413825490dbf223
+[ncx] state: out=12 pos=38 layer=12 part=k hash=bef02964ed9eee91
+[ncx] state: out=12 pos=38 layer=12 part=v hash=3dc5f43912bcbdeb
+[ncx] state: out=12 pos=38 layer=12 part=ik hash=680e9ce46458ffc9
+[ncx] state: out=12 pos=38 layer=14 part=q_conv hash=f22805dcc44c06dc
+[ncx] state: out=12 pos=38 layer=14 part=k_conv hash=511e478e6365b42c
+[ncx] state: out=12 pos=38 layer=14 part=v_conv hash=e974cad8c5893444
+[ncx] state: out=12 pos=38 layer=14 part=ssm hash=e19c5ff79eaa5052
+[ncx] state: out=12 pos=38 layer=16 part=q_conv hash=ce09e30d34880359
+[ncx] state: out=12 pos=38 layer=16 part=k_conv hash=76efa6010dd8e15f
+[ncx] state: out=12 pos=38 layer=16 part=v_conv hash=49599d48bd64f09f
+[ncx] state: out=12 pos=38 layer=16 part=ssm hash=39f0b4ff634f18f0
+[ncx] state: out=12 pos=38 layer=18 part=q_conv hash=5d678746a0a3d45a
+[ncx] state: out=12 pos=38 layer=18 part=k_conv hash=bfb659f4f62d02c9
+[ncx] state: out=12 pos=38 layer=18 part=v_conv hash=06a03c7ed164782a
+[ncx] state: out=12 pos=38 layer=18 part=ssm hash=4a45fcbf457a0682
+[ncx] state: out=12 pos=38 layer=20 part=q_conv hash=1cf5a19bd2e2d687
+[ncx] state: out=12 pos=38 layer=20 part=k_conv hash=9ca629bd5c90e46a
+[ncx] state: out=12 pos=38 layer=20 part=v_conv hash=c2f1fcc034c90227
+[ncx] state: out=12 pos=38 layer=20 part=ssm hash=afbd8b67daa9f3ca
+[ncx] state: out=12 pos=38 layer=21 part=k hash=c0bd9876abe2095d
+[ncx] state: out=12 pos=38 layer=21 part=v hash=3ef6de760f389430
+[ncx] state: out=12 pos=38 layer=21 part=ik hash=5adc8aba22458332
+[ncx] state: out=12 pos=38 layer=23 part=q_conv hash=d1c857b771c1cc8c
+[ncx] state: out=12 pos=38 layer=23 part=k_conv hash=cdd78aaccd701921
+[ncx] state: out=12 pos=38 layer=23 part=v_conv hash=c7493a3d43c4e2fc
+[ncx] state: out=12 pos=38 layer=23 part=ssm hash=d7a50679f6d75ccf
+[ncx] state: out=12 pos=38 layer=25 part=q_conv hash=9eefef2ea946a817
+[ncx] state: out=12 pos=38 layer=25 part=k_conv hash=6733f66f5a2b0fe5
+[ncx] state: out=12 pos=38 layer=25 part=v_conv hash=bf1937fe4d1f5a5d
+[ncx] state: out=12 pos=38 layer=25 part=ssm hash=895dc0a58437502d
+[ncx] state: out=12 pos=38 layer=27 part=q_conv hash=3bb35f793f8987b2
+[ncx] state: out=12 pos=38 layer=27 part=k_conv hash=d8dd1ed568ebb1cf
+[ncx] state: out=12 pos=38 layer=27 part=v_conv hash=5b7770fe7fe344cc
+[ncx] state: out=12 pos=38 layer=27 part=ssm hash=5e3a6151265cfa1b
+[ncx] state: out=12 pos=38 layer=29 part=q_conv hash=2a0f2935bbb6bd6b
+[ncx] state: out=12 pos=38 layer=29 part=k_conv hash=8a2cc90a1c1e6286
+[ncx] state: out=12 pos=38 layer=29 part=v_conv hash=14ff13e28eed5612
+[ncx] state: out=12 pos=38 layer=29 part=ssm hash=d31ff0d893bfebe3
+[ncx] state: out=12 pos=38 layer=30 part=k hash=b1215421ad57f0b2
+[ncx] state: out=12 pos=38 layer=30 part=v hash=89e33a1f2c55f7ba
+[ncx] state: out=12 pos=38 layer=30 part=ik hash=906b8a511520e635
+[ncx] state: out=12 pos=38 layer=32 part=q_conv hash=4910c0d3e28f343d
+[ncx] state: out=12 pos=38 layer=32 part=k_conv hash=36608f8a08ed6ad0
+[ncx] state: out=12 pos=38 layer=32 part=v_conv hash=165313f216504219
+[ncx] state: out=12 pos=38 layer=32 part=ssm hash=c8a8d0503ea88fd3
+[ncx] state: out=12 pos=38 layer=34 part=q_conv hash=4ab80139bb2706a0
+[ncx] state: out=12 pos=38 layer=34 part=k_conv hash=fd72e56fe9309a25
+[ncx] state: out=12 pos=38 layer=34 part=v_conv hash=d94ae03323cd3021
+[ncx] state: out=12 pos=38 layer=34 part=ssm hash=9b09a5ab87956c4b
+[ncx] state: out=12 pos=38 layer=36 part=q_conv hash=e53574f661850f7f
+[ncx] state: out=12 pos=38 layer=36 part=k_conv hash=20c6a885fd88d266
+[ncx] state: out=12 pos=38 layer=36 part=v_conv hash=e78c6e21724b55b7
+[ncx] state: out=12 pos=38 layer=36 part=ssm hash=b924915545c0978a
+[ncx] state: out=12 pos=38 layer=38 part=q_conv hash=4459b050612bd374
+[ncx] state: out=12 pos=38 layer=38 part=k_conv hash=d59b734d55e1b08c
+[ncx] state: out=12 pos=38 layer=38 part=v_conv hash=c3b76696922549bb
+[ncx] state: out=12 pos=38 layer=38 part=ssm hash=5738dda058f07cfe
+[ncx] state: out=12 pos=38 layer=39 part=k hash=3eed9ff2fd404c77
+[ncx] state: out=12 pos=38 layer=39 part=v hash=23dfea865f009f05
+[ncx] state: out=12 pos=38 layer=39 part=ik hash=ff6a4e74bc239551
+[ncx] state: out=12 pos=38 layer=41 part=q_conv hash=ccd839b176a51986
+[ncx] state: out=12 pos=38 layer=41 part=k_conv hash=e577f727cdd509e1
+[ncx] state: out=12 pos=38 layer=41 part=v_conv hash=5830def0a936406d
+[ncx] state: out=12 pos=38 layer=41 part=ssm hash=48391acc257e18fc
+[ncx] state: out=12 pos=38 layer=43 part=q_conv hash=43c700795962f918
+[ncx] state: out=12 pos=38 layer=43 part=k_conv hash=c4b81960c2784cb6
+[ncx] state: out=12 pos=38 layer=43 part=v_conv hash=b1acb17293fdbf8a
+[ncx] state: out=12 pos=38 layer=43 part=ssm hash=0c8786ae1eea24c2
+[ncx] state: out=12 pos=38 layer=45 part=q_conv hash=30a86b36a460ba5e
+[ncx] state: out=12 pos=38 layer=45 part=k_conv hash=3476a928a93c35a4
+[ncx] state: out=12 pos=38 layer=45 part=v_conv hash=917891e6b6483c4b
+[ncx] state: out=12 pos=38 layer=45 part=ssm hash=6f3fb10618ea076d
+[ncx] state: out=12 pos=38 layer=47 part=q_conv hash=98254fcdfa35ba11
+[ncx] state: out=12 pos=38 layer=47 part=k_conv hash=54498ac34a828967
+[ncx] state: out=12 pos=38 layer=47 part=v_conv hash=46d8685a7e8a7e73
+[ncx] state: out=12 pos=38 layer=47 part=ssm hash=5ba0b71fd293f77e
+[ncx] state: out=12 pos=38 layer=48 part=k hash=3f8751291490afb2
+[ncx] state: out=12 pos=38 layer=48 part=v hash=12870c11fc6d51df
+[ncx] state: out=12 pos=38 layer=48 part=ik hash=5e92b8ff91b6d819
+[ncx] state: out=12 pos=38 layer=50 part=q_conv hash=8b5e613536e41764
+[ncx] state: out=12 pos=38 layer=50 part=k_conv hash=6b8b09789a6804b6
+[ncx] state: out=12 pos=38 layer=50 part=v_conv hash=3f206c1a5624077e
+[ncx] state: out=12 pos=38 layer=50 part=ssm hash=24f1c3de50ec650e
+[ncx] state: out=12 pos=38 layer=52 part=q_conv hash=69da72b22cf7c66f
+[ncx] state: out=12 pos=38 layer=52 part=k_conv hash=60743917f3e9d9c6
+[ncx] state: out=12 pos=38 layer=52 part=v_conv hash=c046badd3bcad66a
+[ncx] state: out=12 pos=38 layer=52 part=ssm hash=00006986af5962ce
+[ncx] state: out=12 pos=38 layer=54 part=q_conv hash=8f0333c51fe37f3d
+[ncx] state: out=12 pos=38 layer=54 part=k_conv hash=507dac562d3bee7a
+[ncx] state: out=12 pos=38 layer=54 part=v_conv hash=82593b391a021406
+[ncx] state: out=12 pos=38 layer=54 part=ssm hash=bcb91f994f1e22b7
+[ncx] state: out=12 pos=38 layer=56 part=q_conv hash=b9dc1cb27a733447
+[ncx] state: out=12 pos=38 layer=56 part=k_conv hash=f46844e49b54089c
+[ncx] state: out=12 pos=38 layer=56 part=v_conv hash=95e0376385eaf165
+[ncx] state: out=12 pos=38 layer=56 part=ssm hash=db22cb1a8cd07355
+[ncx] state: out=12 pos=38 layer=57 part=k hash=68e62da304479495
+[ncx] state: out=12 pos=38 layer=57 part=v hash=ea267ec63662a52c
+[ncx] state: out=12 pos=38 layer=57 part=ik hash=37639941a10284ba
+[ncx] state: out=12 pos=38 layer=59 part=q_conv hash=8aa933a12cfb2035
+[ncx] state: out=12 pos=38 layer=59 part=k_conv hash=ae75c9f510be697a
+[ncx] state: out=12 pos=38 layer=59 part=v_conv hash=4b351128f9115f19
+[ncx] state: out=12 pos=38 layer=59 part=ssm hash=012d24f800a830cc
+[ncx] state: out=12 pos=38 layer=61 part=q_conv hash=6682d86bab0a4556
+[ncx] state: out=12 pos=38 layer=61 part=k_conv hash=51422d3cf86d4aed
+[ncx] state: out=12 pos=38 layer=61 part=v_conv hash=fa1e169000e84207
+[ncx] state: out=12 pos=38 layer=61 part=ssm hash=6440bf7626e2c180
+[ncx] state: out=12 pos=38 layer=63 part=q_conv hash=fe5ca94f3dde7452
+[ncx] state: out=12 pos=38 layer=63 part=k_conv hash=6464332d3fa529fe
+[ncx] state: out=12 pos=38 layer=63 part=v_conv hash=0908b4cfbdb115d0
+[ncx] state: out=12 pos=38 layer=63 part=ssm hash=ab620e91791f6412
+[ncx] state: out=12 pos=38 layer=64 part=k hash=0f8f7d02070aaf69
+[ncx] state: out=12 pos=38 layer=64 part=v hash=4a1505c84a8ca4b8
+[ncx] state: out=12 pos=38 layer=64 part=ik hash=743c0295e65ea8a6
+[ncx] state: out=12 pos=38 layer=66 part=q_conv hash=ad06ba0f9a520188
+[ncx] state: out=12 pos=38 layer=66 part=k_conv hash=2e8ddcf7266017b8
+[ncx] state: out=12 pos=38 layer=66 part=v_conv hash=d05b799e90981cf3
+[ncx] state: out=12 pos=38 layer=66 part=ssm hash=438d7dbe2634f33c
+[ncx] state: out=12 pos=38 layer=68 part=q_conv hash=0f642de86fbc3b8f
+[ncx] state: out=12 pos=38 layer=68 part=k_conv hash=1122f048b7112bf3
+[ncx] state: out=12 pos=38 layer=68 part=v_conv hash=7d94ed843712b580
+[ncx] state: out=12 pos=38 layer=68 part=ssm hash=f8421ad9bb9258b0
+[ncx] state: out=12 pos=38 layer=70 part=q_conv hash=cd0e80e6f58112ac
+[ncx] state: out=12 pos=38 layer=70 part=k_conv hash=bfd2a954e1fa1209
+[ncx] state: out=12 pos=38 layer=70 part=v_conv hash=ae07040591cecd12
+[ncx] state: out=12 pos=38 layer=70 part=ssm hash=25f6354a217e5879
+[ncx] state: out=12 pos=38 layer=-1 part=hidden hash=536149e9d7622913
+[ncx] lookup probe: out=13 drafts=2 kept=0
+[ncx] spec window: out=13..13 pos=38 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=14 drafts=2 kept=0
+[ncx] spec window: out=14..14 pos=39 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=15 drafts=2 kept=0
+[ncx] spec window: out=15..15 pos=40 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=16 drafts=4 kept=0
+[ncx] spec window: out=16..16 pos=41 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=17 drafts=4 kept=0
+[ncx] spec window: out=17..17 pos=42 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=18 drafts=4 kept=0
+[ncx] spec window: out=18..18 pos=43 rows=1 source=plain accepted=0
+[ncx] spec window: out=19..19 pos=44 rows=1 source=plain accepted=0
+[ncx] spec window: out=20..20 pos=45 rows=1 source=plain accepted=0
+[ncx] spec window: out=21..21 pos=46 rows=1 source=plain accepted=0
+[ncx] spec window: out=22..22 pos=47 rows=1 source=plain accepted=0
+[ncx] spec window: out=23..23 pos=48 rows=1 source=plain accepted=0
+[ncx] spec window: out=24..24 pos=49 rows=1 source=plain accepted=0
+[ncx] spec window: out=25..25 pos=50 rows=1 source=plain accepted=0
+[ncx] spec window: out=26..26 pos=51 rows=1 source=plain accepted=0
+[ncx] spec window: out=27..27 pos=52 rows=1 source=plain accepted=0
+[ncx] spec window: out=28..28 pos=53 rows=1 source=plain accepted=0
+[ncx] spec window: out=29..29 pos=54 rows=1 source=plain accepted=0
+[ncx] spec window: out=30..30 pos=55 rows=1 source=plain accepted=0
+[ncx] spec window: out=31..31 pos=56 rows=1 source=plain accepted=0
+[ncx] spec window: out=32..32 pos=57 rows=1 source=plain accepted=0
+[ncx] spec window: out=33..33 pos=58 rows=1 source=plain accepted=0
+[ncx] spec window: out=34..34 pos=59 rows=1 source=plain accepted=0
+[ncx] spec window: out=35..35 pos=60 rows=1 source=plain accepted=0
+[ncx] spec window: out=36..36 pos=61 rows=1 source=plain accepted=0
+[ncx] spec window: out=37..37 pos=62 rows=1 source=plain accepted=0
+[ncx] spec window: out=38..38 pos=63 rows=1 source=plain accepted=0
+[ncx] spec window: out=39..39 pos=64 rows=1 source=plain accepted=0
+[ncx] spec window: out=40..40 pos=65 rows=1 source=plain accepted=0
+[ncx] spec window: out=41..41 pos=66 rows=1 source=plain accepted=0
+[ncx] spec window: out=42..42 pos=67 rows=1 source=plain accepted=0
+[ncx] spec window: out=43..43 pos=68 rows=1 source=plain accepted=0
+[ncx] spec window: out=44..44 pos=69 rows=1 source=plain accepted=0
+[ncx] spec window: out=45..45 pos=70 rows=1 source=plain accepted=0
+[ncx] spec window: out=46..46 pos=71 rows=1 source=plain accepted=0
+[ncx] spec window: out=47..47 pos=72 rows=1 source=plain accepted=0
+[ncx] spec window: out=48..48 pos=73 rows=1 source=plain accepted=0
+[ncx] spec window: out=49..49 pos=74 rows=1 source=plain accepted=0
+[ncx] spec window: out=50..50 pos=75 rows=1 source=plain accepted=0
+[ncx] spec window: out=51..51 pos=76 rows=1 source=plain accepted=0
+[ncx] spec window: out=52..52 pos=77 rows=1 source=plain accepted=0
+[ncx] spec window: out=53..53 pos=78 rows=1 source=plain accepted=0
+[ncx] spec window: out=54..54 pos=79 rows=1 source=plain accepted=0
+[ncx] spec window: out=55..55 pos=80 rows=1 source=plain accepted=0
+[ncx] spec window: out=56..56 pos=81 rows=1 source=plain accepted=0
+[ncx] spec window: out=57..57 pos=82 rows=1 source=plain accepted=0
+[ncx] spec window: out=58..58 pos=83 rows=1 source=plain accepted=0
+[ncx] spec window: out=59..59 pos=84 rows=1 source=plain accepted=0
+[ncx] spec window: out=60..60 pos=85 rows=1 source=plain accepted=0
+[ncx] spec window: out=61..61 pos=86 rows=1 source=plain accepted=0
+[ncx] spec window: out=62..62 pos=87 rows=1 source=plain accepted=0
+[ncx] spec window: out=63..63 pos=88 rows=1 source=plain accepted=0
+[ncx] spec window: out=64..64 pos=89 rows=1 source=plain accepted=0
+[ncx] spec window: out=65..65 pos=90 rows=1 source=plain accepted=0
+[ncx] spec window: out=66..66 pos=91 rows=1 source=plain accepted=0
+[ncx] spec window: out=67..67 pos=92 rows=1 source=plain accepted=0
+[ncx] spec window: out=68..68 pos=93 rows=1 source=plain accepted=0
+[ncx] spec window: out=69..69 pos=94 rows=1 source=plain accepted=0
+[ncx] spec window: out=70..70 pos=95 rows=1 source=plain accepted=0
+[ncx] spec window: out=71..71 pos=96 rows=1 source=plain accepted=0
+[ncx] spec window: out=72..72 pos=97 rows=1 source=plain accepted=0
+[ncx] spec window: out=73..73 pos=98 rows=1 source=plain accepted=0
+[ncx] spec window: out=74..74 pos=99 rows=1 source=plain accepted=0
+[ncx] spec window: out=75..75 pos=100 rows=1 source=plain accepted=0
+[ncx] spec window: out=76..76 pos=101 rows=1 source=plain accepted=0
+[ncx] spec window: out=77..77 pos=102 rows=1 source=plain accepted=0
+[ncx] spec window: out=78..78 pos=103 rows=1 source=plain accepted=0
+[ncx] spec window: out=79..79 pos=104 rows=1 source=plain accepted=0
+[ncx] spec window: out=80..80 pos=105 rows=1 source=plain accepted=0
+[ncx] spec window: out=81..81 pos=106 rows=1 source=plain accepted=0
+[ncx] spec window: out=82..82 pos=107 rows=1 source=plain accepted=0
+[ncx] spec window: out=83..83 pos=108 rows=1 source=plain accepted=0
+[ncx] spec window: out=84..84 pos=109 rows=1 source=plain accepted=0
+[ncx] spec window: out=85..85 pos=110 rows=1 source=plain accepted=0
+[ncx] spec window: out=86..86 pos=111 rows=1 source=plain accepted=0
+[ncx] spec window: out=87..87 pos=112 rows=1 source=plain accepted=0
+[ncx] spec window: out=88..88 pos=113 rows=1 source=plain accepted=0
+[ncx] spec window: out=89..89 pos=114 rows=1 source=plain accepted=0
+[ncx] spec window: out=90..90 pos=115 rows=1 source=plain accepted=0
+[ncx] spec window: out=91..91 pos=116 rows=1 source=plain accepted=0
+[ncx] spec window: out=92..92 pos=117 rows=1 source=plain accepted=0
+[ncx] spec window: out=93..93 pos=118 rows=1 source=plain accepted=0
+[ncx] spec window: out=94..94 pos=119 rows=1 source=plain accepted=0
+[ncx] spec window: out=95..95 pos=120 rows=1 source=plain accepted=0
+[ncx] spec window: out=96..96 pos=121 rows=1 source=plain accepted=0
+[ncx] spec window: out=97..97 pos=122 rows=1 source=plain accepted=0
+[ncx] spec window: out=98..98 pos=123 rows=1 source=plain accepted=0
+[ncx] spec window: out=99..99 pos=124 rows=1 source=plain accepted=0
+[ncx] spec window: out=100..100 pos=125 rows=1 source=plain accepted=0
+[ncx] spec window: out=101..101 pos=126 rows=1 source=plain accepted=0
+[ncx] spec window: out=102..102 pos=127 rows=1 source=plain accepted=0
+[ncx] spec window: out=103..103 pos=128 rows=1 source=plain accepted=0
+[ncx] spec window: out=104..104 pos=129 rows=1 source=plain accepted=0
+[ncx] spec window: out=105..105 pos=130 rows=1 source=plain accepted=0
+[ncx] spec window: out=106..106 pos=131 rows=1 source=plain accepted=0
+[ncx] spec window: out=107..107 pos=132 rows=1 source=plain accepted=0
+[ncx] spec window: out=108..108 pos=133 rows=1 source=plain accepted=0
+[ncx] spec window: out=109..109 pos=134 rows=1 source=plain accepted=0
+[ncx] spec window: out=110..110 pos=135 rows=1 source=plain accepted=0
+[ncx] spec window: out=111..111 pos=136 rows=1 source=plain accepted=0
+[ncx] spec window: out=112..112 pos=137 rows=1 source=plain accepted=0
+[ncx] spec window: out=113..113 pos=138 rows=1 source=plain accepted=0
+[ncx] spec window: out=114..114 pos=139 rows=1 source=plain accepted=0
+[ncx] spec window: out=115..115 pos=140 rows=1 source=plain accepted=0
+[ncx] spec window: out=116..116 pos=141 rows=1 source=plain accepted=0
+[ncx] spec window: out=117..117 pos=142 rows=1 source=plain accepted=0
+[ncx] spec window: out=118..118 pos=143 rows=1 source=plain accepted=0
+[ncx] spec window: out=119..119 pos=144 rows=1 source=plain accepted=0
+[ncx] spec window: out=120..120 pos=145 rows=1 source=plain accepted=0
+[ncx] spec window: out=121..121 pos=146 rows=1 source=plain accepted=0
+[ncx] spec window: out=122..122 pos=147 rows=1 source=plain accepted=0
+[ncx] spec window: out=123..123 pos=148 rows=1 source=plain accepted=0
+[ncx] spec window: out=124..124 pos=149 rows=1 source=plain accepted=0
+[ncx] spec window: out=125..125 pos=150 rows=1 source=plain accepted=0
+[ncx] spec window: out=126..126 pos=151 rows=1 source=plain accepted=0
+[ncx] spec window: out=127..127 pos=152 rows=1 source=plain accepted=0
+[ncx] spec window: out=128..128 pos=153 rows=1 source=plain accepted=0
+[ncx] spec window: out=129..129 pos=154 rows=1 source=plain accepted=0
+[ncx] spec window: out=130..130 pos=155 rows=1 source=plain accepted=0
+[ncx] spec window: out=131..131 pos=156 rows=1 source=plain accepted=0
+[ncx] spec window: out=132..132 pos=157 rows=1 source=plain accepted=0
+[ncx] spec window: out=133..133 pos=158 rows=1 source=plain accepted=0
+[ncx] spec window: out=134..134 pos=159 rows=1 source=plain accepted=0
+[ncx] spec window: out=135..135 pos=160 rows=1 source=plain accepted=0
+[ncx] spec window: out=136..136 pos=161 rows=1 source=plain accepted=0
+[ncx] spec window: out=137..137 pos=162 rows=1 source=plain accepted=0
+[ncx] spec window: out=138..138 pos=163 rows=1 source=plain accepted=0
+[ncx] spec window: out=139..139 pos=164 rows=1 source=plain accepted=0
+[ncx] spec window: out=140..140 pos=165 rows=1 source=plain accepted=0
+[ncx] spec window: out=141..141 pos=166 rows=1 source=plain accepted=0
+[ncx] spec window: out=142..142 pos=167 rows=1 source=plain accepted=0
+[ncx] spec window: out=143..143 pos=168 rows=1 source=plain accepted=0
+[ncx] spec window: out=144..144 pos=169 rows=1 source=plain accepted=0
+[ncx] spec window: out=145..145 pos=170 rows=1 source=plain accepted=0
+[ncx] spec window: out=146..146 pos=171 rows=1 source=plain accepted=0
+[ncx] spec window: out=147..147 pos=172 rows=1 source=plain accepted=0
+[ncx] spec window: out=148..148 pos=173 rows=1 source=plain accepted=0
+[ncx] spec window: out=149..149 pos=174 rows=1 source=plain accepted=0
+[ncx] spec window: out=150..150 pos=175 rows=1 source=plain accepted=0
+[ncx] spec window: out=151..151 pos=176 rows=1 source=plain accepted=0
+[ncx] spec window: out=152..152 pos=177 rows=1 source=plain accepted=0
+[ncx] spec window: out=153..153 pos=178 rows=1 source=plain accepted=0
+[ncx] spec window: out=154..154 pos=179 rows=1 source=plain accepted=0
+[ncx] spec window: out=155..155 pos=180 rows=1 source=plain accepted=0
+[ncx] spec window: out=156..156 pos=181 rows=1 source=plain accepted=0
+[ncx] spec window: out=157..157 pos=182 rows=1 source=plain accepted=0
+[ncx] spec window: out=158..158 pos=183 rows=1 source=plain accepted=0
+[ncx] spec window: out=159..159 pos=184 rows=1 source=plain accepted=0
+[ncx] spec window: out=160..160 pos=185 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=161 drafts=1 kept=0
+[ncx] spec window: out=161..161 pos=186 rows=1 source=plain accepted=0
+[ncx] spec window: out=162..162 pos=187 rows=1 source=plain accepted=0
+[ncx] spec window: out=163..163 pos=188 rows=1 source=plain accepted=0
+[ncx] spec window: out=164..164 pos=189 rows=1 source=plain accepted=0
+[ncx] spec window: out=165..165 pos=190 rows=1 source=plain accepted=0
+[ncx] spec window: out=166..166 pos=191 rows=1 source=plain accepted=0
+[ncx] spec window: out=167..167 pos=192 rows=1 source=plain accepted=0
+[ncx] spec window: out=168..168 pos=193 rows=1 source=plain accepted=0
+[ncx] spec window: out=169..169 pos=194 rows=1 source=plain accepted=0
+[ncx] spec window: out=170..170 pos=195 rows=1 source=plain accepted=0
+[ncx] spec window: out=171..171 pos=196 rows=1 source=plain accepted=0
+[ncx] spec window: out=172..172 pos=197 rows=1 source=plain accepted=0
+[ncx] spec window: out=173..173 pos=198 rows=1 source=plain accepted=0
+[ncx] spec window: out=174..174 pos=199 rows=1 source=plain accepted=0
+[ncx] spec window: out=175..175 pos=200 rows=1 source=plain accepted=0
+[ncx] spec window: out=176..176 pos=201 rows=1 source=plain accepted=0
+[ncx] spec window: out=177..177 pos=202 rows=1 source=plain accepted=0
+[ncx] spec window: out=178..178 pos=203 rows=1 source=plain accepted=0
+[ncx] spec window: out=179..179 pos=204 rows=1 source=plain accepted=0
+[ncx] spec window: out=180..180 pos=205 rows=1 source=plain accepted=0
+[ncx] spec window: out=181..181 pos=206 rows=1 source=plain accepted=0
+[ncx] spec window: out=182..182 pos=207 rows=1 source=plain accepted=0
+[ncx] spec window: out=183..183 pos=208 rows=1 source=plain accepted=0
+[ncx] spec window: out=184..184 pos=209 rows=1 source=plain accepted=0
+[ncx] spec window: out=185..185 pos=210 rows=1 source=plain accepted=0
+[ncx] spec window: out=186..186 pos=211 rows=1 source=plain accepted=0
+[ncx] spec window: out=187..187 pos=212 rows=1 source=plain accepted=0
+[ncx] spec window: out=188..188 pos=213 rows=1 source=plain accepted=0
+[ncx] spec window: out=189..189 pos=214 rows=1 source=plain accepted=0
+[ncx] spec window: out=190..190 pos=215 rows=1 source=plain accepted=0
+[ncx] spec window: out=191..191 pos=216 rows=1 source=plain accepted=0
+[ncx] spec window: out=192..192 pos=217 rows=1 source=plain accepted=0
+[ncx] spec window: out=193..193 pos=218 rows=1 source=plain accepted=0
+[ncx] spec window: out=194..194 pos=219 rows=1 source=plain accepted=0
+[ncx] spec window: out=195..195 pos=220 rows=1 source=plain accepted=0
+[ncx] spec window: out=196..196 pos=221 rows=1 source=plain accepted=0
+[ncx] spec window: out=197..197 pos=222 rows=1 source=plain accepted=0
+[ncx] spec window: out=198..198 pos=223 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=199 drafts=1 kept=0
+[ncx] spec window: out=199..199 pos=224 rows=1 source=plain accepted=0
+[ncx] spec window: out=200..200 pos=225 rows=1 source=plain accepted=0
+[ncx] spec window: out=201..201 pos=226 rows=1 source=plain accepted=0
+[ncx] spec window: out=202..202 pos=227 rows=1 source=plain accepted=0
+[ncx] spec window: out=203..203 pos=228 rows=1 source=plain accepted=0
+[ncx] spec window: out=204..204 pos=229 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=205 drafts=1 kept=0
+[ncx] spec window: out=205..205 pos=230 rows=1 source=plain accepted=0
+[ncx] spec window: out=206..206 pos=231 rows=1 source=plain accepted=0
+[ncx] spec window: out=207..207 pos=232 rows=1 source=plain accepted=0
+[ncx] spec window: out=208..208 pos=233 rows=1 source=plain accepted=0
+[ncx] spec window: out=209..209 pos=234 rows=1 source=plain accepted=0
+[ncx] spec window: out=210..210 pos=235 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=211 drafts=1 kept=0
+[ncx] spec window: out=211..211 pos=236 rows=1 source=plain accepted=0
+[ncx] spec window: out=212..212 pos=237 rows=1 source=plain accepted=0
+[ncx] spec window: out=213..213 pos=238 rows=1 source=plain accepted=0
+[ncx] spec window: out=214..214 pos=239 rows=1 source=plain accepted=0
+[ncx] spec window: out=215..215 pos=240 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=216 drafts=1 kept=0
+[ncx] spec window: out=216..216 pos=241 rows=1 source=plain accepted=0
+[ncx] spec window: out=217..217 pos=242 rows=1 source=plain accepted=0
+[ncx] spec window: out=218..218 pos=243 rows=1 source=plain accepted=0
+[ncx] spec window: out=219..219 pos=244 rows=1 source=plain accepted=0
+[ncx] spec window: out=220..220 pos=245 rows=1 source=plain accepted=0
+[ncx] spec window: out=221..221 pos=246 rows=1 source=plain accepted=0
+[ncx] spec window: out=222..222 pos=247 rows=1 source=plain accepted=0
+[ncx] spec window: out=223..223 pos=248 rows=1 source=plain accepted=0
+[ncx] spec window: out=224..224 pos=249 rows=1 source=plain accepted=0
+[ncx] spec window: out=225..225 pos=250 rows=1 source=plain accepted=0
+[ncx] spec window: out=226..226 pos=251 rows=1 source=plain accepted=0
+[ncx] spec window: out=227..227 pos=252 rows=1 source=plain accepted=0
+[ncx] spec window: out=228..228 pos=253 rows=1 source=plain accepted=0
+[ncx] spec window: out=229..229 pos=254 rows=1 source=plain accepted=0
+[ncx] spec window: out=230..230 pos=255 rows=1 source=plain accepted=0
+[ncx] spec window: out=231..231 pos=256 rows=1 source=plain accepted=0
+[ncx] spec window: out=232..232 pos=257 rows=1 source=plain accepted=0
+[ncx] spec window: out=233..233 pos=258 rows=1 source=plain accepted=0
+[ncx] spec window: out=234..234 pos=259 rows=1 source=plain accepted=0
+[ncx] spec window: out=235..235 pos=260 rows=1 source=plain accepted=0
+[ncx] spec window: out=236..236 pos=261 rows=1 source=plain accepted=0
+[ncx] spec window: out=237..237 pos=262 rows=1 source=plain accepted=0
+[ncx] spec window: out=238..238 pos=263 rows=1 source=plain accepted=0
+[ncx] spec window: out=239..239 pos=264 rows=1 source=plain accepted=0
+[ncx] spec window: out=240..240 pos=265 rows=1 source=plain accepted=0
+[ncx] spec window: out=241..241 pos=266 rows=1 source=plain accepted=0
+[ncx] spec window: out=242..242 pos=267 rows=1 source=plain accepted=0
+[ncx] spec window: out=243..243 pos=268 rows=1 source=plain accepted=0
+[ncx] spec window: out=244..244 pos=269 rows=1 source=plain accepted=0
+[ncx] spec window: out=245..245 pos=270 rows=1 source=plain accepted=0
+[ncx] spec window: out=246..246 pos=271 rows=1 source=plain accepted=0
+[ncx] spec window: out=247..247 pos=272 rows=1 source=plain accepted=0
+[ncx] spec window: out=248..248 pos=273 rows=1 source=plain accepted=0
+[ncx] spec window: out=249..249 pos=274 rows=1 source=plain accepted=0
+[ncx] spec window: out=250..250 pos=275 rows=1 source=plain accepted=0
+[ncx] spec window: out=251..251 pos=276 rows=1 source=plain accepted=0
+[ncx] spec window: out=252..252 pos=277 rows=1 source=plain accepted=0
+[ncx] spec window: out=253..253 pos=278 rows=1 source=plain accepted=0
+[ncx] spec window: out=254..254 pos=279 rows=1 source=plain accepted=0
+[ncx] spec window: out=255..255 pos=280 rows=1 source=plain accepted=0
+[ncx] spec end: live 281 pos 281 gen 256 finish length mpos 25
