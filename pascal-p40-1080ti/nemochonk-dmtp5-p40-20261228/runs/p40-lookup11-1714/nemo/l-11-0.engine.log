@@ -1,0 +1,400 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-sw6w7qw9
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-sw6w7qw9/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-sw6w7qw9/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-sw6w7qw9/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-sw6w7qw9/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-sw6w7qw9/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-sw6w7qw9/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-sw6w7qw9/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-sw6w7qw9/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-sw6w7qw9/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-sw6w7qw9/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-sw6w7qw9/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-sw6w7qw9/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-sw6w7qw9/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-sw6w7qw9/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-sw6w7qw9/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-sw6w7qw9/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-sw6w7qw9/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-sw6w7qw9/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-sw6w7qw9/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-sw6w7qw9/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-sw6w7qw9/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-sw6w7qw9/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-sw6w7qw9/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-sw6w7qw9/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-sw6w7qw9/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-sw6w7qw9/dev/nvidia1 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-sw6w7qw9/dev/nvidia1, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-sw6w7qw9/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-sw6w7qw9/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-sw6w7qw9/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-sw6w7qw9/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-sw6w7qw9/dev/char/195:1 -> ../nvidia1
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-sw6w7qw9/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-sw6w7qw9/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-sw6w7qw9/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-sw6w7qw9/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-sw6w7qw9/proc-driver-nvidia/gpus/0000:0b:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-sw6w7qw9/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-sw6w7qw9/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-sw6w7qw9/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-sw6w7qw9/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited LD_LIBRARY_PATH=/home/dino/engines/strata-w0/nemo/engine
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp /home/dino/engines/strata-w0/nemo/engine/strata-nemochonk-lookup --serve --model /home/dino/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-Compact.strata --ctx 131072 --ram-gib 30.48 --prefix-cache 0 --dmtp5 /home/dino/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-DMTP5.strata --spec 1
+[ncx] elastic KV ON (granule 2.0 MiB, ctx=131072, kv=bf16)
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] Section 1 (4.77 GiB) read sequentially in 1.8s
+[ncx] ARCH Tesla P40: sm_61, 30 SMs, L2 3 MiB, VRAM 23.9 GiB (discrete) -> class Pascal, table: Tesla P40 24 GB / GTX 1080 Ti (sm_61): Pascal 4x DP4A prefill stack (pp_dp4a + grouped_dp4a X16 + bf16_f32), W1R=2, int8 decode experts | w1 rows/warp 2, w2 passes 4, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default off, tmax 1024, experts int8 dp4a, 16-bit activations
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 0.04 (kv_max 1.25 elastic) + scratch 0.82 + experts 16.50 (pool 5300) = 23.53 GiB of budget 23.91 GiB
+[ncx] trunk uploaded: 4.33 GiB in 2.5s
+[ncx] host link 12.9 GB/s (pinned H2D): CPU experts on (off at >= 18 GB/s)
+[ncx] CPU experts: 12 threads (avx2), misses of decode steps are computed in place from RAM; promotion after 2 misses
+[ncx] split miss policy: cpu_max_pinned=8 cpu_max_pageable=8 async_promo=on promo_budget=3 admit_margin=1.00
+[ncx] experts: POOL 7620 exact-size hot slots + 128 scratch x 3.19 MiB (17.00 GiB VRAM, elastic VMM), pinned RAM 30.48 GiB, pageable RAM 0.24 GiB, seeded 7620 hot experts in 38.1s
+[ncx] READY: trunk 4.33 GiB + experts 17.00 GiB (pool) + state 0.03 GiB; GPU used 22.45 GiB of 23.91 GiB (plan 23.53 GiB, delta -1104 MiB); load 40.7s
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] DMTP-5 loaded: 512/512 experts (939.0 MiB, top_k=10, rmode=0), 2b proxy 32768+512 (30.5 MiB), INT8 KV ring W=8192 (4.1 MiB), zero-history gdp_commit (32 GDP layers, 9.0 MiB), total delta 1096.0 MiB (1.070 GiB) in 0.9s
+[ncx] serve: auto conversation cache = 2304 MiB (free RAM 8.0 GiB)
+[ncx] serve: speculative decode on (experts in VRAM 53%, expected hit mass 87%)
+[kv] pos 16: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.57 GiB
+[ncx] spec window: out=1..1 pos=16 rows=1 source=plain accepted=0
+[ncx] spec window: out=2..2 pos=17 rows=1 source=plain accepted=0
+[ncx] spec window: out=3..3 pos=18 rows=1 source=plain accepted=0
+[ncx] spec window: out=4..4 pos=19 rows=1 source=plain accepted=0
+[ncx] spec window: out=5..5 pos=20 rows=1 source=plain accepted=0
+[ncx] spec window: out=6..6 pos=21 rows=1 source=plain accepted=0
+[ncx] spec window: out=7..7 pos=22 rows=1 source=plain accepted=0
+[ncx] spec window: out=8..8 pos=23 rows=1 source=plain accepted=0
+[ncx] spec window: out=9..9 pos=24 rows=1 source=plain accepted=0
+[ncx] spec window: out=10..10 pos=25 rows=1 source=plain accepted=0
+[ncx] spec window: out=11..11 pos=26 rows=1 source=plain accepted=0
+[ncx] spec window: out=12..12 pos=27 rows=1 source=plain accepted=0
+[ncx] spec window: out=13..13 pos=28 rows=1 source=plain accepted=0
+[ncx] spec window: out=14..14 pos=29 rows=1 source=plain accepted=0
+[ncx] spec window: out=15..15 pos=30 rows=1 source=plain accepted=0
+[ncx] spec window: out=16..16 pos=31 rows=1 source=plain accepted=0
+[ncx] spec window: out=17..17 pos=32 rows=1 source=plain accepted=0
+[ncx] spec window: out=18..18 pos=33 rows=1 source=plain accepted=0
+[ncx] spec window: out=19..19 pos=34 rows=1 source=plain accepted=0
+[ncx] spec window: out=20..20 pos=35 rows=1 source=plain accepted=0
+[ncx] spec window: out=21..21 pos=36 rows=1 source=plain accepted=0
+[ncx] spec window: out=22..22 pos=37 rows=1 source=plain accepted=0
+[ncx] spec window: out=23..23 pos=38 rows=1 source=plain accepted=0
+[ncx] spec window: out=24..24 pos=39 rows=1 source=plain accepted=0
+[ncx] spec window: out=25..25 pos=40 rows=1 source=plain accepted=0
+[ncx] spec window: out=26..26 pos=41 rows=1 source=plain accepted=0
+[ncx] spec window: out=27..27 pos=42 rows=1 source=plain accepted=0
+[ncx] spec window: out=28..28 pos=43 rows=1 source=plain accepted=0
+[ncx] spec window: out=29..29 pos=44 rows=1 source=plain accepted=0
+[ncx] spec window: out=30..30 pos=45 rows=1 source=plain accepted=0
+[ncx] spec window: out=31..31 pos=46 rows=1 source=plain accepted=0
+[ncx] spec end: live 47 pos 47 gen 32 finish length mpos 15
+[kv] reset: unmapped 0.047 GiB (mapped now 0.000 GiB); device used 23.52 GiB
+[kv] pos 26: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.57 GiB
+[ncx] spec window: out=1..1 pos=26 rows=1 source=plain accepted=0
+[ncx] spec window: out=2..2 pos=27 rows=1 source=plain accepted=0
+[ncx] spec window: out=3..3 pos=28 rows=1 source=plain accepted=0
+[ncx] spec window: out=4..4 pos=29 rows=1 source=plain accepted=0
+[ncx] spec window: out=5..5 pos=30 rows=1 source=plain accepted=0
+[ncx] spec window: out=6..6 pos=31 rows=1 source=plain accepted=0
+[ncx] spec window: out=7..7 pos=32 rows=1 source=plain accepted=0
+[ncx] spec window: out=8..8 pos=33 rows=1 source=plain accepted=0
+[ncx] spec window: out=9..9 pos=34 rows=1 source=plain accepted=0
+[ncx] spec window: out=10..10 pos=35 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=11 drafts=1 kept=0
+[ncx] spec window: out=11..11 pos=36 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=12 drafts=1 kept=0
+[ncx] spec window: out=12..12 pos=37 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=13 drafts=2 kept=0
+[ncx] spec window: out=13..13 pos=38 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=14 drafts=2 kept=0
+[ncx] spec window: out=14..14 pos=39 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=15 drafts=2 kept=0
+[ncx] spec window: out=15..15 pos=40 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=16 drafts=4 kept=0
+[ncx] spec window: out=16..16 pos=41 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=17 drafts=4 kept=0
+[ncx] spec window: out=17..17 pos=42 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=18 drafts=4 kept=0
+[ncx] spec window: out=18..18 pos=43 rows=1 source=plain accepted=0
+[ncx] spec window: out=19..19 pos=44 rows=1 source=plain accepted=0
+[ncx] spec window: out=20..20 pos=45 rows=1 source=plain accepted=0
+[ncx] spec window: out=21..21 pos=46 rows=1 source=plain accepted=0
+[ncx] spec window: out=22..22 pos=47 rows=1 source=plain accepted=0
+[ncx] spec window: out=23..23 pos=48 rows=1 source=plain accepted=0
+[ncx] spec window: out=24..24 pos=49 rows=1 source=plain accepted=0
+[ncx] spec window: out=25..25 pos=50 rows=1 source=plain accepted=0
+[ncx] spec window: out=26..26 pos=51 rows=1 source=plain accepted=0
+[ncx] spec window: out=27..27 pos=52 rows=1 source=plain accepted=0
+[ncx] spec window: out=28..28 pos=53 rows=1 source=plain accepted=0
+[ncx] spec window: out=29..29 pos=54 rows=1 source=plain accepted=0
+[ncx] spec window: out=30..30 pos=55 rows=1 source=plain accepted=0
+[ncx] spec window: out=31..31 pos=56 rows=1 source=plain accepted=0
+[ncx] spec window: out=32..32 pos=57 rows=1 source=plain accepted=0
+[ncx] spec window: out=33..33 pos=58 rows=1 source=plain accepted=0
+[ncx] spec window: out=34..34 pos=59 rows=1 source=plain accepted=0
+[ncx] spec window: out=35..35 pos=60 rows=1 source=plain accepted=0
+[ncx] spec window: out=36..36 pos=61 rows=1 source=plain accepted=0
+[ncx] spec window: out=37..37 pos=62 rows=1 source=plain accepted=0
+[ncx] spec window: out=38..38 pos=63 rows=1 source=plain accepted=0
+[ncx] spec window: out=39..39 pos=64 rows=1 source=plain accepted=0
+[ncx] spec window: out=40..40 pos=65 rows=1 source=plain accepted=0
+[ncx] spec window: out=41..41 pos=66 rows=1 source=plain accepted=0
+[ncx] spec window: out=42..42 pos=67 rows=1 source=plain accepted=0
+[ncx] spec window: out=43..43 pos=68 rows=1 source=plain accepted=0
+[ncx] spec window: out=44..44 pos=69 rows=1 source=plain accepted=0
+[ncx] spec window: out=45..45 pos=70 rows=1 source=plain accepted=0
+[ncx] spec window: out=46..46 pos=71 rows=1 source=plain accepted=0
+[ncx] spec window: out=47..47 pos=72 rows=1 source=plain accepted=0
+[ncx] spec window: out=48..48 pos=73 rows=1 source=plain accepted=0
+[ncx] spec window: out=49..49 pos=74 rows=1 source=plain accepted=0
+[ncx] spec window: out=50..50 pos=75 rows=1 source=plain accepted=0
+[ncx] spec window: out=51..51 pos=76 rows=1 source=plain accepted=0
+[ncx] spec window: out=52..52 pos=77 rows=1 source=plain accepted=0
+[ncx] spec window: out=53..53 pos=78 rows=1 source=plain accepted=0
+[ncx] spec window: out=54..54 pos=79 rows=1 source=plain accepted=0
+[ncx] spec window: out=55..55 pos=80 rows=1 source=plain accepted=0
+[ncx] spec window: out=56..56 pos=81 rows=1 source=plain accepted=0
+[ncx] spec window: out=57..57 pos=82 rows=1 source=plain accepted=0
+[ncx] spec window: out=58..58 pos=83 rows=1 source=plain accepted=0
+[ncx] spec window: out=59..59 pos=84 rows=1 source=plain accepted=0
+[ncx] spec window: out=60..60 pos=85 rows=1 source=plain accepted=0
+[ncx] spec window: out=61..61 pos=86 rows=1 source=plain accepted=0
+[ncx] spec window: out=62..62 pos=87 rows=1 source=plain accepted=0
+[ncx] spec window: out=63..63 pos=88 rows=1 source=plain accepted=0
+[ncx] spec window: out=64..64 pos=89 rows=1 source=plain accepted=0
+[ncx] spec window: out=65..65 pos=90 rows=1 source=plain accepted=0
+[ncx] spec window: out=66..66 pos=91 rows=1 source=plain accepted=0
+[ncx] spec window: out=67..67 pos=92 rows=1 source=plain accepted=0
+[ncx] spec window: out=68..68 pos=93 rows=1 source=plain accepted=0
+[ncx] spec window: out=69..69 pos=94 rows=1 source=plain accepted=0
+[ncx] spec window: out=70..70 pos=95 rows=1 source=plain accepted=0
+[ncx] spec window: out=71..71 pos=96 rows=1 source=plain accepted=0
+[ncx] spec window: out=72..72 pos=97 rows=1 source=plain accepted=0
+[ncx] spec window: out=73..73 pos=98 rows=1 source=plain accepted=0
+[ncx] spec window: out=74..74 pos=99 rows=1 source=plain accepted=0
+[ncx] spec window: out=75..75 pos=100 rows=1 source=plain accepted=0
+[ncx] spec window: out=76..76 pos=101 rows=1 source=plain accepted=0
+[ncx] spec window: out=77..77 pos=102 rows=1 source=plain accepted=0
+[ncx] spec window: out=78..78 pos=103 rows=1 source=plain accepted=0
+[ncx] spec window: out=79..79 pos=104 rows=1 source=plain accepted=0
+[ncx] spec window: out=80..80 pos=105 rows=1 source=plain accepted=0
+[ncx] spec window: out=81..81 pos=106 rows=1 source=plain accepted=0
+[ncx] spec window: out=82..82 pos=107 rows=1 source=plain accepted=0
+[ncx] spec window: out=83..83 pos=108 rows=1 source=plain accepted=0
+[ncx] spec window: out=84..84 pos=109 rows=1 source=plain accepted=0
+[ncx] spec window: out=85..85 pos=110 rows=1 source=plain accepted=0
+[ncx] spec window: out=86..86 pos=111 rows=1 source=plain accepted=0
+[ncx] spec window: out=87..87 pos=112 rows=1 source=plain accepted=0
+[ncx] spec window: out=88..88 pos=113 rows=1 source=plain accepted=0
+[ncx] spec window: out=89..89 pos=114 rows=1 source=plain accepted=0
+[ncx] spec window: out=90..90 pos=115 rows=1 source=plain accepted=0
+[ncx] spec window: out=91..91 pos=116 rows=1 source=plain accepted=0
+[ncx] spec window: out=92..92 pos=117 rows=1 source=plain accepted=0
+[ncx] spec window: out=93..93 pos=118 rows=1 source=plain accepted=0
+[ncx] spec window: out=94..94 pos=119 rows=1 source=plain accepted=0
+[ncx] spec window: out=95..95 pos=120 rows=1 source=plain accepted=0
+[ncx] spec window: out=96..96 pos=121 rows=1 source=plain accepted=0
+[ncx] spec window: out=97..97 pos=122 rows=1 source=plain accepted=0
+[ncx] spec window: out=98..98 pos=123 rows=1 source=plain accepted=0
+[ncx] spec window: out=99..99 pos=124 rows=1 source=plain accepted=0
+[ncx] spec window: out=100..100 pos=125 rows=1 source=plain accepted=0
+[ncx] spec window: out=101..101 pos=126 rows=1 source=plain accepted=0
+[ncx] spec window: out=102..102 pos=127 rows=1 source=plain accepted=0
+[ncx] spec window: out=103..103 pos=128 rows=1 source=plain accepted=0
+[ncx] spec window: out=104..104 pos=129 rows=1 source=plain accepted=0
+[ncx] spec window: out=105..105 pos=130 rows=1 source=plain accepted=0
+[ncx] spec window: out=106..106 pos=131 rows=1 source=plain accepted=0
+[ncx] spec window: out=107..107 pos=132 rows=1 source=plain accepted=0
+[ncx] spec window: out=108..108 pos=133 rows=1 source=plain accepted=0
+[ncx] spec window: out=109..109 pos=134 rows=1 source=plain accepted=0
+[ncx] spec window: out=110..110 pos=135 rows=1 source=plain accepted=0
+[ncx] spec window: out=111..111 pos=136 rows=1 source=plain accepted=0
+[ncx] spec window: out=112..112 pos=137 rows=1 source=plain accepted=0
+[ncx] spec window: out=113..113 pos=138 rows=1 source=plain accepted=0
+[ncx] spec window: out=114..114 pos=139 rows=1 source=plain accepted=0
+[ncx] spec window: out=115..115 pos=140 rows=1 source=plain accepted=0
+[ncx] spec window: out=116..116 pos=141 rows=1 source=plain accepted=0
+[ncx] spec window: out=117..117 pos=142 rows=1 source=plain accepted=0
+[ncx] spec window: out=118..118 pos=143 rows=1 source=plain accepted=0
+[ncx] spec window: out=119..119 pos=144 rows=1 source=plain accepted=0
+[ncx] spec window: out=120..120 pos=145 rows=1 source=plain accepted=0
+[ncx] spec window: out=121..121 pos=146 rows=1 source=plain accepted=0
+[ncx] spec window: out=122..122 pos=147 rows=1 source=plain accepted=0
+[ncx] spec window: out=123..123 pos=148 rows=1 source=plain accepted=0
+[ncx] spec window: out=124..124 pos=149 rows=1 source=plain accepted=0
+[ncx] spec window: out=125..125 pos=150 rows=1 source=plain accepted=0
+[ncx] spec window: out=126..126 pos=151 rows=1 source=plain accepted=0
+[ncx] spec window: out=127..127 pos=152 rows=1 source=plain accepted=0
+[ncx] spec window: out=128..128 pos=153 rows=1 source=plain accepted=0
+[ncx] spec window: out=129..129 pos=154 rows=1 source=plain accepted=0
+[ncx] spec window: out=130..130 pos=155 rows=1 source=plain accepted=0
+[ncx] spec window: out=131..131 pos=156 rows=1 source=plain accepted=0
+[ncx] spec window: out=132..132 pos=157 rows=1 source=plain accepted=0
+[ncx] spec window: out=133..133 pos=158 rows=1 source=plain accepted=0
+[ncx] spec window: out=134..134 pos=159 rows=1 source=plain accepted=0
+[ncx] spec window: out=135..135 pos=160 rows=1 source=plain accepted=0
+[ncx] spec window: out=136..136 pos=161 rows=1 source=plain accepted=0
+[ncx] spec window: out=137..137 pos=162 rows=1 source=plain accepted=0
+[ncx] spec window: out=138..138 pos=163 rows=1 source=plain accepted=0
+[ncx] spec window: out=139..139 pos=164 rows=1 source=plain accepted=0
+[ncx] spec window: out=140..140 pos=165 rows=1 source=plain accepted=0
+[ncx] spec window: out=141..141 pos=166 rows=1 source=plain accepted=0
+[ncx] spec window: out=142..142 pos=167 rows=1 source=plain accepted=0
+[ncx] spec window: out=143..143 pos=168 rows=1 source=plain accepted=0
+[ncx] spec window: out=144..144 pos=169 rows=1 source=plain accepted=0
+[ncx] spec window: out=145..145 pos=170 rows=1 source=plain accepted=0
+[ncx] spec window: out=146..146 pos=171 rows=1 source=plain accepted=0
+[ncx] spec window: out=147..147 pos=172 rows=1 source=plain accepted=0
+[ncx] spec window: out=148..148 pos=173 rows=1 source=plain accepted=0
+[ncx] spec window: out=149..149 pos=174 rows=1 source=plain accepted=0
+[ncx] spec window: out=150..150 pos=175 rows=1 source=plain accepted=0
+[ncx] spec window: out=151..151 pos=176 rows=1 source=plain accepted=0
+[ncx] spec window: out=152..152 pos=177 rows=1 source=plain accepted=0
+[ncx] spec window: out=153..153 pos=178 rows=1 source=plain accepted=0
+[ncx] spec window: out=154..154 pos=179 rows=1 source=plain accepted=0
+[ncx] spec window: out=155..155 pos=180 rows=1 source=plain accepted=0
+[ncx] spec window: out=156..156 pos=181 rows=1 source=plain accepted=0
+[ncx] spec window: out=157..157 pos=182 rows=1 source=plain accepted=0
+[ncx] spec window: out=158..158 pos=183 rows=1 source=plain accepted=0
+[ncx] spec window: out=159..159 pos=184 rows=1 source=plain accepted=0
+[ncx] spec window: out=160..160 pos=185 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=161 drafts=1 kept=0
+[ncx] spec window: out=161..161 pos=186 rows=1 source=plain accepted=0
+[ncx] spec window: out=162..162 pos=187 rows=1 source=plain accepted=0
+[ncx] spec window: out=163..163 pos=188 rows=1 source=plain accepted=0
+[ncx] spec window: out=164..164 pos=189 rows=1 source=plain accepted=0
+[ncx] spec window: out=165..165 pos=190 rows=1 source=plain accepted=0
+[ncx] spec window: out=166..166 pos=191 rows=1 source=plain accepted=0
+[ncx] spec window: out=167..167 pos=192 rows=1 source=plain accepted=0
+[ncx] spec window: out=168..168 pos=193 rows=1 source=plain accepted=0
+[ncx] spec window: out=169..169 pos=194 rows=1 source=plain accepted=0
+[ncx] spec window: out=170..170 pos=195 rows=1 source=plain accepted=0
+[ncx] spec window: out=171..171 pos=196 rows=1 source=plain accepted=0
+[ncx] spec window: out=172..172 pos=197 rows=1 source=plain accepted=0
+[ncx] spec window: out=173..173 pos=198 rows=1 source=plain accepted=0
+[ncx] spec window: out=174..174 pos=199 rows=1 source=plain accepted=0
+[ncx] spec window: out=175..175 pos=200 rows=1 source=plain accepted=0
+[ncx] spec window: out=176..176 pos=201 rows=1 source=plain accepted=0
+[ncx] spec window: out=177..177 pos=202 rows=1 source=plain accepted=0
+[ncx] spec window: out=178..178 pos=203 rows=1 source=plain accepted=0
+[ncx] spec window: out=179..179 pos=204 rows=1 source=plain accepted=0
+[ncx] spec window: out=180..180 pos=205 rows=1 source=plain accepted=0
+[ncx] spec window: out=181..181 pos=206 rows=1 source=plain accepted=0
+[ncx] spec window: out=182..182 pos=207 rows=1 source=plain accepted=0
+[ncx] spec window: out=183..183 pos=208 rows=1 source=plain accepted=0
+[ncx] spec window: out=184..184 pos=209 rows=1 source=plain accepted=0
+[ncx] spec window: out=185..185 pos=210 rows=1 source=plain accepted=0
+[ncx] spec window: out=186..186 pos=211 rows=1 source=plain accepted=0
+[ncx] spec window: out=187..187 pos=212 rows=1 source=plain accepted=0
+[ncx] spec window: out=188..188 pos=213 rows=1 source=plain accepted=0
+[ncx] spec window: out=189..189 pos=214 rows=1 source=plain accepted=0
+[ncx] spec window: out=190..190 pos=215 rows=1 source=plain accepted=0
+[ncx] spec window: out=191..191 pos=216 rows=1 source=plain accepted=0
+[ncx] spec window: out=192..192 pos=217 rows=1 source=plain accepted=0
+[ncx] spec window: out=193..193 pos=218 rows=1 source=plain accepted=0
+[ncx] spec window: out=194..194 pos=219 rows=1 source=plain accepted=0
+[ncx] spec window: out=195..195 pos=220 rows=1 source=plain accepted=0
+[ncx] spec window: out=196..196 pos=221 rows=1 source=plain accepted=0
+[ncx] spec window: out=197..197 pos=222 rows=1 source=plain accepted=0
+[ncx] spec window: out=198..198 pos=223 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=199 drafts=1 kept=0
+[ncx] spec window: out=199..199 pos=224 rows=1 source=plain accepted=0
+[ncx] spec window: out=200..200 pos=225 rows=1 source=plain accepted=0
+[ncx] spec window: out=201..201 pos=226 rows=1 source=plain accepted=0
+[ncx] spec window: out=202..202 pos=227 rows=1 source=plain accepted=0
+[ncx] spec window: out=203..203 pos=228 rows=1 source=plain accepted=0
+[ncx] spec window: out=204..204 pos=229 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=205 drafts=1 kept=0
+[ncx] spec window: out=205..205 pos=230 rows=1 source=plain accepted=0
+[ncx] spec window: out=206..206 pos=231 rows=1 source=plain accepted=0
+[ncx] spec window: out=207..207 pos=232 rows=1 source=plain accepted=0
+[ncx] spec window: out=208..208 pos=233 rows=1 source=plain accepted=0
+[ncx] spec window: out=209..209 pos=234 rows=1 source=plain accepted=0
+[ncx] spec window: out=210..210 pos=235 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=211 drafts=1 kept=0
+[ncx] spec window: out=211..211 pos=236 rows=1 source=plain accepted=0
+[ncx] spec window: out=212..212 pos=237 rows=1 source=plain accepted=0
+[ncx] spec window: out=213..213 pos=238 rows=1 source=plain accepted=0
+[ncx] spec window: out=214..214 pos=239 rows=1 source=plain accepted=0
+[ncx] spec window: out=215..215 pos=240 rows=1 source=plain accepted=0
+[ncx] lookup probe: out=216 drafts=1 kept=0
+[ncx] spec window: out=216..216 pos=241 rows=1 source=plain accepted=0
+[ncx] spec window: out=217..217 pos=242 rows=1 source=plain accepted=0
+[ncx] spec window: out=218..218 pos=243 rows=1 source=plain accepted=0
+[ncx] spec window: out=219..219 pos=244 rows=1 source=plain accepted=0
+[ncx] spec window: out=220..220 pos=245 rows=1 source=plain accepted=0
+[ncx] spec window: out=221..221 pos=246 rows=1 source=plain accepted=0
+[ncx] spec window: out=222..222 pos=247 rows=1 source=plain accepted=0
+[ncx] spec window: out=223..223 pos=248 rows=1 source=plain accepted=0
+[ncx] spec window: out=224..224 pos=249 rows=1 source=plain accepted=0
+[ncx] spec window: out=225..225 pos=250 rows=1 source=plain accepted=0
+[ncx] spec window: out=226..226 pos=251 rows=1 source=plain accepted=0
+[ncx] spec window: out=227..227 pos=252 rows=1 source=plain accepted=0
+[ncx] spec window: out=228..228 pos=253 rows=1 source=plain accepted=0
+[ncx] spec window: out=229..229 pos=254 rows=1 source=plain accepted=0
+[ncx] spec window: out=230..230 pos=255 rows=1 source=plain accepted=0
+[ncx] spec window: out=231..231 pos=256 rows=1 source=plain accepted=0
+[ncx] spec window: out=232..232 pos=257 rows=1 source=plain accepted=0
+[ncx] spec window: out=233..233 pos=258 rows=1 source=plain accepted=0
+[ncx] spec window: out=234..234 pos=259 rows=1 source=plain accepted=0
+[ncx] spec window: out=235..235 pos=260 rows=1 source=plain accepted=0
+[ncx] spec window: out=236..236 pos=261 rows=1 source=plain accepted=0
+[ncx] spec window: out=237..237 pos=262 rows=1 source=plain accepted=0
+[ncx] spec window: out=238..238 pos=263 rows=1 source=plain accepted=0
+[ncx] spec window: out=239..239 pos=264 rows=1 source=plain accepted=0
+[ncx] spec window: out=240..240 pos=265 rows=1 source=plain accepted=0
+[ncx] spec window: out=241..241 pos=266 rows=1 source=plain accepted=0
+[ncx] spec window: out=242..242 pos=267 rows=1 source=plain accepted=0
+[ncx] spec window: out=243..243 pos=268 rows=1 source=plain accepted=0
+[ncx] spec window: out=244..244 pos=269 rows=1 source=plain accepted=0
+[ncx] spec window: out=245..245 pos=270 rows=1 source=plain accepted=0
+[ncx] spec window: out=246..246 pos=271 rows=1 source=plain accepted=0
+[ncx] spec window: out=247..247 pos=272 rows=1 source=plain accepted=0
+[ncx] spec window: out=248..248 pos=273 rows=1 source=plain accepted=0
+[ncx] spec window: out=249..249 pos=274 rows=1 source=plain accepted=0
+[ncx] spec window: out=250..250 pos=275 rows=1 source=plain accepted=0
+[ncx] spec window: out=251..251 pos=276 rows=1 source=plain accepted=0
+[ncx] spec window: out=252..252 pos=277 rows=1 source=plain accepted=0
+[ncx] spec window: out=253..253 pos=278 rows=1 source=plain accepted=0
+[ncx] spec window: out=254..254 pos=279 rows=1 source=plain accepted=0
+[ncx] spec window: out=255..255 pos=280 rows=1 source=plain accepted=0
+[ncx] spec end: live 281 pos 281 gen 256 finish length mpos 25

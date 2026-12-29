@@ -72,6 +72,20 @@ Not on their own. The contributor's second build ([`b89e65824`](https://github.c
 - The middle row matches drafting off with one more drafted step than the last row. So a match over 256 tokens does not prove that nothing changed inside.
 - The first two drafted steps are the same as in the earlier trace in all three runs. Each first difference again comes from a one-token step.
 
+## Is one accepted draft enough? (17:14, nvdriver v3.6.4)
+**Yes.** Same build and settings, `bicycle` only, one fresh start each:
+
+| Run | Steps with drafts | First token that differs from drafting off |
+|---|--:|--:|
+| Drafting off, same build | none | (reference) |
+| No drafts from token 11 on (`11:0`) | none | none in 256 |
+| Only the draft at token 11 (`11:1`) | 1, accepted | **238** |
+
+- In the last row the engine checked one drafted token, accepted it, and did every later step one token at a time. The text still changed, 226 tokens after that step ended.
+- The reference also matches the drafting-off run from the first trace build.
+- Together with the runs above: the more drafted steps we kept, the earlier the text usually changed (238 with one, 128 with two, 90 with three), but `16:2` with three did not change it at all. These are single runs, so do not read a rule into it.
+- We still do not know which part of the engine's stored state differs.
+
 ## Setup
 - Strata engine `strata-nemochonk` 0.1.96, `--ctx 131072 --ram-gib 30.48 --prefix-cache 0`. DMTP5 file SHA-256 `af6e03223b72cf75...`.
 - Tesla P40 24 GB, PCIe Gen3 x16, nvdriver v3.6 test build with 580.178.04 userspace. Threadripper 1920X, 64 GB DDR4-2666.
