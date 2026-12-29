@@ -1,16 +1,18 @@
-# Qwen4 35B, same file and same prompts: Tesla P40 and your Mac
+# Qwen4 35B, same file and same prompts: Tesla P40 and a Mac Studio M5 Max
 
 One used Tesla P40 (2016) against any Mac that can hold a 33 GB file. Same model file, same prompts, same settings, plain llama.cpp on both.
 
-| Qwen4 35B A3B, Q4_K_M | Tesla P40 24 GB | Your Mac |
-|---|--:|--:|
-| Replies | **46 tok/s** | |
-| Reading a 4K prompt (4,551 tokens) | 977 tok/s | |
-| Reading a 16K prompt (16,347 tokens) | 825 tok/s | |
-| Memory used on the card | 21.1 GB (21,072 MiB), plus an 11.5 GB table in system memory | |
-| Hottest / most power | 46 C / 184 W | |
+| Qwen4 35B A3B, Q4_K_M | Tesla P40 24 GB | Mac Studio M5 Max, 128 GB | Mac against P40 |
+|---|--:|--:|--:|
+| Replies | **46 tok/s** | **86.5 tok/s** | 1.9x |
+| Reading a 4K prompt (4,551 tokens) | 977 tok/s | 1,919 tok/s | 2.0x |
+| Reading a 16K prompt (16,347 tokens) | 825 tok/s | 2,014 tok/s | 2.4x |
+| Memory used on the card | 21.1 GB (21,072 MiB), plus an 11.5 GB table in system memory | not reported | |
+| Hottest / most power | 46 C / 184 W | not measured | |
 
-Two runs, each from a fresh start: 45.1 and 46.2 tok/s. The answers were word for word the same.
+**Mac numbers (added 2026-12-29):** run and published by [@HormoneForge](https://x.com/HormoneForge/status/2137927289363132430), 40-core GPU, llama.cpp 1.2.0. We copied them from the chart in that post and have not seen the results file. Both machines found both passphrases. The chart's power figure for the Mac is an estimate from someone else's test, so we leave it out.
+
+P40: two runs, each from a fresh start: 45.1 and 46.2 tok/s. The answers were word for word the same.
 
 ## Run it on the Mac
 You need a recent llama.cpp (`brew install llama.cpp`), Python 3, and about 33 GB of free disk space.
@@ -53,4 +55,5 @@ To compare, send the printed lines or the JSON file, plus the chip name (for exa
 ## Limits
 - One quant, short answers, one user at a time. This is a speed test, not a quality test.
 - A different llama.cpp version on the Mac can change the numbers a little. The script records the version.
-- The Mac command was not tested by us: we have no Mac. The script is the same one we ran on the P40.
+- We have no Mac, so the Mac side is @HormoneForge's own run. The script is the same one we ran on the P40.
+- The llama.cpp versions differ: 1.2.0 on the Mac, `126f6a93c` on the P40.

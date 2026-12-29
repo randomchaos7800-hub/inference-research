@@ -15,7 +15,7 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`nemochonk-dmtp5-p40-20261228/`](nemochonk-dmtp5-p40-20261228/): NemoChonk 95B Compact with its draft model on one P40: 38 to 53 tok/s with tuned settings.
 - [`dense-models-p40-20261228/`](dense-models-p40-20261228/): dense models on one P40: Qwen3.8-27B Q4_K_M at 16 tok/s and Q6_K at 12, 27.5 and 21 with drafting, and Gemma 4 31B at 13.
 - [`cascade3-30b-p40-20261228/`](cascade3-30b-p40-20261228/): Cascade 3 30B, a coding model, on one P40: 74 tok/s, 11 of 20 coding attempts passed.
-- [`qwen4-35b-mac-comparison-20261228/`](qwen4-35b-mac-comparison-20261228/): Qwen4 35B Q4_K_M in llama.cpp on one P40, 46 tok/s, with a script to run the same test on a Mac.
+- [`qwen4-35b-mac-comparison-20261228/`](qwen4-35b-mac-comparison-20261228/): Qwen4 35B Q4_K_M in llama.cpp on one P40, 46 tok/s, against 86.5 on a Mac Studio M5 Max (run by @HormoneForge), with a script to run the same test on your Mac.
 - [`pr12173-prompt-speed-20261228/`](pr12173-prompt-speed-20261228/): Strata PR #12173 makes NemoChonk GGUF prompts about twice as fast on the P40 and the 1080 Ti, with a check against main.
 - [`two-models-one-box-20261228/`](two-models-one-box-20261228/): Qwen4 35B on a 1080 Ti and NemoChonk 95B on the P40, both answering at once from one PC: 66 and 55 tok/s at temperature 0, about 65 and 37 with normal sampling.
 
