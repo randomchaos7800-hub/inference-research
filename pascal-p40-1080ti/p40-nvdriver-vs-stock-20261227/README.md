@@ -65,6 +65,19 @@ Because of this, the machine went back to v3.4 the same night.
 - **Under load:** PCIe Gen3 x16 in every sample.
 - The production model was loaded and idle on another card in these runs, and stopped in the v3.5 and stock runs.
 
+## Idle power check: nvdriver v3.6.4 test build, 2026-12-28 16:37
+**The empty P40 now idles at about 15.7 W, 0.6 to 0.8 W less than on v3.6.3a.** NVIDIA's own driver idled at 9.2 W (one reading), so most of the gap is still there.
+
+| Empty P40, sensors only, no `nvidia-smi` | v3.6.3a | v3.6.4 | NVIDIA stock |
+|---|--:|--:|--:|
+| Before the first model, 60 s | 16.3 W | 15.7 W | 9.2 W (one reading) |
+| 15 to 90 s after a model was closed | 16.4 W | 15.6 W | not recorded |
+| Core clock at idle | 531 MHz | 139 MHz | |
+
+- The card was back at its idle level within 30 seconds of closing the model, with core voltage at 600 mV.
+- One wake and sleep worked normally: a 256-token reply from the 30B model at 90.5 tok/s, the same as before. No GPU errors (Xid).
+- One 60-second reading and one wake. The full power check was not repeated.
+
 ## Idle power check: nvdriver v3.6.3a test build, 2026-12-28 10:54
 **This build tries to switch off unused parts of the P40 at idle. We measured no saving.**
 
@@ -125,7 +138,7 @@ Because of this, the machine went back to v3.4 the same night.
 - Tesla P40 24 GB (sm_61), PCIe Gen3 x16, blower at 60%. Threadripper 1920X, 64 GB DDR4-2666 on four channels, NUMA on. The P40 is on die 0.
 - Qwen4-35B-A3B UD-IQ4_NL with MTP drafting, Strata engine 0.1.94 (CUDA 12), int8 KV, greedy, 131,072 context. All 10,240 experts were on the card. The same engine, model, flags and default CPU cores each time.
 - The production model on another card was idle in the v3.2 run and stopped in the v3.3.5, v3.4 and stock runs.
-- v3.3.5 to v3.6.3a are test builds, not releases.
+- v3.3.5 to v3.6.4 are test builds, not releases.
 
 ## Limits and failures
 - **One run per driver**, five replies each, on one card. The order was not alternated.
