@@ -1,0 +1,1 @@
+A=1 /home/dino/work/pr1229/out-new/0.1.98-linux-x86_64-cuda-cuda12/strata-glimmer --model /home/dino/work/pr1229/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ2_XS.gguf --ctx 32768 --max-tokens 256 --temp 0 --ids /home/dino/work/pr1229/d0.ids

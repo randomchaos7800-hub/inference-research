@@ -1,0 +1,34 @@
+tools/check: 2026-12-29 13:23:45, python 3.13.18, scratch /tmp/strata-check-s500nii4
+... docs
+    docs failed
+... snapshot
+    snapshot failed
+... cmake-cpu
+    cmake-cpu failed
+
+step       status  passed  failed  skipped    time
+---------  ------  ------  ------  -------  ------
+docs       FAILED       5       2        0   0m16s  check_vendored: ok - engine/third_party/strata-ggml: 62 files (60 upstream, 2 edited, 0 added, 0 copy, 0 patched), pin 3cf03257f; engine/third_party/strata-gguf-py: 116 files (114 upstream, 2 edited, 0 added, 0 copy, 0 patched), pin 3cf03257f; engine/third_party/stb: 2 files (1 upstream, 0 edited, 1
+snapshot   FAILED       0       0        0  15m03s  timed out after 903 s
+cmake-cpu  FAILED     295       2        5   6m25s  strata tests: ON - cpu (gpu tests not registered: neither STRATA_ENABLE_CUDA nor STRATA_ENABLE_HIP is on) (native-expert tests not registered: STRATA_NATIVE_EXPERTS=OFF)
+
+FAILED in docs (2):
+  capability table (exit 1)
+  settings register (exit 1)
+  log: /tmp/strata-check-s500nii4/docs.log
+
+FAILED in snapshot (1):
+  timeout
+  log: /tmp/strata-check-s500nii4/snapshot.log
+
+FAILED in cmake-cpu (2):
+  amd_community_test::amd_community_test
+  amd_community_test_dot_off::amd_community_test_dot_off
+  log: /tmp/strata-check-s500nii4/cmake-cpu.log
+
+SKIPPED, with the reason:
+  cmake-cpu          3  SKIP_RETURN_CODE=77
+  cmake-cpu          2  SKIP_REGULAR_EXPRESSION_MATCHED
+
+check: 0 passed, 3 failed, 0 not run (of 3 steps)
+rc 1

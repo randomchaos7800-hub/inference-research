@@ -1,0 +1,52 @@
+diff --git a/engine/src/glimmer/CMakeLists.txt b/engine/src/glimmer/CMakeLists.txt
+index 5caebb0ea..9fd240852 100644
+--- a/engine/src/glimmer/CMakeLists.txt
++++ b/engine/src/glimmer/CMakeLists.txt
+@@ -86,7 +86,7 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+         if(CMAKE_CUDA_COMPILER_VERSION VERSION_GREATER_EQUAL 13.0)
+           set(CMAKE_CUDA_ARCHITECTURES "75;80;86;89;90;120a;121a" CACHE STRING "CUDA architectures" FORCE)
+         else()
+-          set(CMAKE_CUDA_ARCHITECTURES "70;75;80;86;89;90" CACHE STRING "CUDA architectures" FORCE)
++          set(CMAKE_CUDA_ARCHITECTURES "61;70;75;80;86;89;90" CACHE STRING "CUDA architectures" FORCE)
+         endif()
+         message(STATUS "strata-glimmer: auto-selected CMAKE_CUDA_ARCHITECTURES=${CMAKE_CUDA_ARCHITECTURES} (CUDA ${CMAKE_CUDA_COMPILER_VERSION})")
+       endif()
+diff --git a/terminal/tests/terminal/test_glimmer_family.py b/terminal/tests/terminal/test_glimmer_family.py
+index 505365eab..46be1e8e0 100644
+--- a/terminal/tests/terminal/test_glimmer_family.py
++++ b/terminal/tests/terminal/test_glimmer_family.py
+@@ -220,6 +220,12 @@ def test_packaging_glimmer_dry_run_all_platforms():
+         assert "--shape" in pl["package"] and "glimmer" in pl["package"]
+         assert B.BUILD_ID_RE.match(pl["build_id"])
+ 
++    c12 = B.make_plan(backend="cuda", platform="linux-x86_64", variant="cuda12", repo=repo_root, commit="a722845c7e00")
++    assert "-DCMAKE_CUDA_ARCHITECTURES=61;70;75;80;86;89;90" in c12["configure"]  # Pascal sm_61 (GTX 10, P40): no sm_60, the DP4A kernels need sm_61
++    assert c12["manifest_archs"][0] == "sm_61"
++    cmake_text = (repo_root / "engine" / "src" / "glimmer" / "CMakeLists.txt").read_text(encoding="utf-8")
++    assert f'set(CMAKE_CUDA_ARCHITECTURES "{B.CUDA_ARCHS["cuda12"]}"' in cmake_text  # the standalone CUDA 12 default is the same list
++
+ 
+ def test_install_glimmer_multi_gpu_writes_gpu_list_matching_gpus_2(tmp_path, monkeypatch):
+     # #10990: multi-GPU install_glimmer must write cfg["gpu"] as a list matching --gpus 2
+diff --git a/tools/packaging/glimmer/build.py b/tools/packaging/glimmer/build.py
+index f32368623..82ecfa1cb 100644
+--- a/tools/packaging/glimmer/build.py
++++ b/tools/packaging/glimmer/build.py
+@@ -42,7 +42,7 @@ PLATFORMS = ("linux-x86_64", "linux-aarch64", "windows-x86_64", "macos-arm64")
+ # CUDA architectures matching engine/src/glimmer/CMakeLists.txt + Strata release matrix
+ CUDA_ARCHS = {
+     "cuda13": "75;80;86;89;90;120a",
+-    "cuda12": "70;75;80;86;89;90",
++    "cuda12": "61;70;75;80;86;89;90",
+     "spark": "121a",
+ }
+ MIN_DRIVER = {"cuda13": "580.65", "cuda12": "575.51"}
+@@ -230,7 +230,7 @@ def make_plan(
+         manifest_archs = manifest_cuda_archs(cmake_archs)
+         toolkit = "cuda" + TOOLKIT_MAJOR[variant]
+         if variant == "cuda12":
+-            notes.append("CUDA 12 Volta/Turing/Ampere/Ada/Hopper package")
++            notes.append("CUDA 12 Pascal (sm_61)/Volta/Turing/Ampere/Ada/Hopper package")
+     elif backend == "hip":
+         cmake_archs = hip_archs or HIP_VARIANTS.get(variant, HIP_ARCHS)
+         manifest_archs = manifest_hip_archs(cmake_archs)
