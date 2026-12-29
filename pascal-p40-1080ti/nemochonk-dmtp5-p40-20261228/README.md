@@ -99,6 +99,21 @@ Not on their own. The contributor's second build ([`b89e65824`](https://github.c
 - The token difference came back at 238, and both runs give the same 256 tokens as the runs above on the earlier build and driver.
 - A different checksum only says that at least one bit differs, not how large the difference is.
 
+## Is it the CPU experts? (21:14, nvdriver v3.6.6)
+**Yes, it goes away without them.** On this card about half the experts fit in VRAM. When a step needs one that is not there, the engine can compute it on the CPU. The contributor asked for the same pair with `NCX_SPEC_CPU=0`, which turns that off while drafting is enabled. Same build and settings, one fresh start each:
+
+| `11:0` against `11:1` | CPU experts on (19:19) | `NCX_SPEC_CPU=0` (21:14) |
+|---|--:|--:|
+| State checksums that differ | 111 of 153 | **0 of 153** |
+| First token that differs | 238 | **none in 256** |
+
+- The draft at token 11 was accepted in both `11:1` runs, so the two-row step did happen.
+- This points at how missing experts are handled. It does not say which part: rounding on the CPU, which experts are sent there, or when they are moved to the card.
+- Turning CPU experts off also changes the text itself: against the 19:19 runs it differs from token 128 on, and the state from layer 7 on. That is a different calculation, not a sign that either text is worse.
+- Speed was about the same in these single runs with next to no drafting: 256 tokens in 6.83 and 6.76 s, against 6.70 and 6.73 s.
+- **Not tested:** normal drafting with `NCX_SPEC_CPU=0`, so whether the text then always matches drafting off, and what it costs in speed, is open. One prompt, one pair.
+- Compare with `harness/compare_state.py RUN:c-11-0 RUN:c-11-1`.
+
 ## Setup
 - Strata engine `strata-nemochonk` 0.1.96, `--ctx 131072 --ram-gib 30.48 --prefix-cache 0`. DMTP5 file SHA-256 `af6e03223b72cf75...`.
 - Tesla P40 24 GB, PCIe Gen3 x16, nvdriver v3.6 test build with 580.178.04 userspace. Threadripper 1920X, 64 GB DDR4-2666.
