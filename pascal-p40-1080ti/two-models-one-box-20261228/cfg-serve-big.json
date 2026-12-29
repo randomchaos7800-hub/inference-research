@@ -1,0 +1,27 @@
+{
+ "exe": "~/engines/strata-big/engine/strata-nemochonk",
+ "arch": "nemochonk",
+ "backend": "cuda",
+ "args": [
+  "--model", "~/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-Compact.strata",
+  "--ctx", "131072"
+ ],
+ "user_args": [
+  "--ram-gib", "30.48",
+  "--dmtp5", "~/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+  "--spec", "1",
+  "--conversation-cache-mib", "1024"
+ ],
+ "nemochonk_dmtp5": "~/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+ "gpu": [0],
+ "tokenizer": "~/models/nemochonk-strata-0236/tokenizer",
+ "model_name": "nemochonk-compact",
+ "env": {
+  "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+  "LD_LIBRARY_PATH": "~/engines/strata-big/engine",
+  "NCX_TRUNK_DP": "1",
+  "NCX_EXP_I8": "2",
+  "NCX_SPEC_MTP": "1",
+  "STRATA_PEER_NO_P2P": "1"
+ }
+}

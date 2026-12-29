@@ -17,5 +17,6 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`cascade3-30b-p40-20261228/`](cascade3-30b-p40-20261228/): Cascade 3 30B, a coding model, on one P40: 74 tok/s, 11 of 20 coding attempts passed.
 - [`qwen4-35b-mac-comparison-20261228/`](qwen4-35b-mac-comparison-20261228/): Qwen4 35B Q4_K_M in llama.cpp on one P40, 46 tok/s, with a script to run the same test on a Mac.
 - [`pr12173-prompt-speed-20261228/`](pr12173-prompt-speed-20261228/): Strata PR #12173 makes NemoChonk GGUF prompts about twice as fast on the P40 and the 1080 Ti, with a check against main.
+- [`two-models-one-box-20261228/`](two-models-one-box-20261228/): Qwen4 35B on a 1080 Ti and NemoChonk 95B on the P40, both answering at once from one PC: 66 and 55 tok/s.
 
 Earlier 1080 Ti work is in [`../gtx1080ti-nvdriver/`](../gtx1080ti-nvdriver/).

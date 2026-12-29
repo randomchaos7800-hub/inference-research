@@ -65,6 +65,15 @@ Because of this, the machine went back to v3.4 the same night.
 - **Under load:** PCIe Gen3 x16 in every sample.
 - The production model was loaded and idle on another card in these runs, and stopped in the v3.5 and stock runs.
 
+## Idle power check: nvdriver v3.6.6 test build, 2026-12-28 18:40
+**The lower idle clock is back, but the empty P40 still draws 15.9 W.** NVIDIA's own driver idled at 9.2 W (one reading).
+
+- 60 one-second readings, starting about 10 seconds after NemoChonk 95B was closed: 15.7 to 16.1 W, 35 C falling to 30 C.
+- The first 6 readings were at 531 MHz and 706 mV. From the eighth on, all were at 139 MHz and 600 mV.
+- v3.6.4 (also 139 MHz) drew 15.6 to 15.7 W, and v3.6.5 (531 MHz) 16.2 to 16.3 W.
+- The 95B started again normally afterwards. No GPU errors (Xid).
+- One reading, after a close only. The full power check was not repeated. Readings: `runs/v366-idle/idle.csv`.
+
 ## Idle power check: nvdriver v3.6.5 test build, 2026-12-28 18:01
 **No saving: the empty P40 idles at 16.2 to 16.3 W, about 0.6 W more than on v3.6.4.** The build was meant to switch off more of the card at idle.
 
@@ -151,7 +160,7 @@ Because of this, the machine went back to v3.4 the same night.
 - Tesla P40 24 GB (sm_61), PCIe Gen3 x16, blower at 60%. Threadripper 1920X, 64 GB DDR4-2666 on four channels, NUMA on. The P40 is on die 0.
 - Qwen4-35B-A3B UD-IQ4_NL with MTP drafting, Strata engine 0.1.94 (CUDA 12), int8 KV, greedy, 131,072 context. All 10,240 experts were on the card. The same engine, model, flags and default CPU cores each time.
 - The production model on another card was idle in the v3.2 run and stopped in the v3.3.5, v3.4 and stock runs.
-- v3.3.5 to v3.6.5 are test builds, not releases.
+- v3.3.5 to v3.6.6 are test builds, not releases.
 
 ## Limits and failures
 - **One run per driver**, five replies each, on one card. The order was not alternated.
