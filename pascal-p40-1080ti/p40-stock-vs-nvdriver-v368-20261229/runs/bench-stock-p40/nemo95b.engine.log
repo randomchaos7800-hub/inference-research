@@ -1,0 +1,17 @@
+[ncx] elastic KV ON (granule 2.0 MiB, ctx=131072, kv=bf16)
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] Section 1 (4.77 GiB) read sequentially in 1.6s
+[ncx] ARCH NVIDIA GeForce GTX 1080 Ti: sm_61, 28 SMs, L2 3 MiB, VRAM 10.9 GiB (discrete) -> class Pascal, table: Tesla P40 24 GB / GTX 1080 Ti (sm_61): Pascal 4x DP4A prefill stack (pp_dp4a + grouped_dp4a X16 + bf16_f32), W1R=2, int8 decode experts | w1 rows/warp 2, w2 passes 4, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default on, tmax 1024, experts int8 dp4a, 16-bit activations
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 0.04 (kv_max 1.25 elastic) + scratch 0.82 + experts 4.21 (pool 1351) = 10.53 GiB of budget 10.90 GiB
+[ncx] trunk uploaded: 4.33 GiB in 3.3s
+[ncx] host link 6.7 GB/s (pinned H2D): CPU experts on (off at >= 18 GB/s)
+[ncx] CPU experts: 12 threads (avx2), misses of decode steps are computed in place from RAM; promotion after 2 misses
+[ncx] split miss policy: cpu_max_pinned=24 cpu_max_pageable=24 async_promo=on promo_budget=3 admit_margin=1.00
+[ncx] experts: POOL 1834 exact-size hot slots + 128 scratch x 3.19 MiB (4.71 GiB VRAM, elastic VMM), pinned RAM 30.48 GiB, pageable RAM 0.24 GiB, seeded 1834 hot experts in 30.8s
+[ncx] READY: trunk 4.33 GiB + experts 4.71 GiB (pool) + state 0.03 GiB; GPU used 10.22 GiB of 10.90 GiB (plan 10.53 GiB, delta -317 MiB); load 34.1s
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] DMTP-5 loaded: 64/512 experts (204.0 MiB, top_k=6, rmode=0), 2b proxy 32768+512 (30.5 MiB), INT8 KV ring W=8192 (4.1 MiB), zero-history gdp_commit (32 GDP layers, 9.0 MiB), total delta 360.0 MiB (0.352 GiB) in 0.5s
+[ncx] serve: speculative decode on (experts in VRAM 13%, expected hit mass 43%)
+[ncx] serve: host-RAM conversation cache ON (1024 MiB, 12 slots, min 1024 tokens)
+[kv] pos 34: mapped 0.047 GiB of 1.25 GiB reserved; device used 10.62 GiB
+[ncx] grouped prefill experts active (DP4A X16)
