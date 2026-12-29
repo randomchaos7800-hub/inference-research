@@ -24,6 +24,22 @@ Tokens per second. Each number is one run: the median of five different question
 - The questions repeat no text. An older test of ours asked the same question five times, which can flatter drafting.
 - On 2026-12-19 we reported no gain from this file on a GTX 1080 Ti. The draft model never ran in that test, because we did not know about `NCX_SPEC_MTP`.
 
+## What a drafted step costs (worked out 2026-12-29 from the same logs)
+Asked by [@joezhuo08](https://x.com/joezhuo08/status/2137954487402725883): did the two settings make the draft pass cheaper, or the check by the big model? **Our logs can't split the two.** They do give the whole step (draft plus check): reply time divided by the `cycles` count.
+
+| | Default settings | Tuned settings |
+|---|--:|--:|
+| Plain step, no drafting | 40 ms | 26 ms |
+| Step with drafting forced | 52 ms | 35 ms |
+| Forced step against plain | 1.3x | 1.3x |
+| Tokens per step, forced | 1.54 | 1.86 |
+| Steps that used a draft, normal drafting | 26%, 38% | 95%, 90% |
+| Tokens drafted each time, normal drafting | 1.0 | 1.5 |
+
+- Both kinds of step got about a third cheaper, so a drafted step costs about 1.3 plain steps either way.
+- **The bigger change is how often the engine drafts.** With default settings it decided drafting rarely paid and used it on about a third of steps. With the tuned settings it drafted on more than 90%, and further ahead.
+- The two settings change the big model's own math, so the check is the likelier place for the saving. We did not time it.
+
 ## Which kind of drafting changes the text? (09:13, nvdriver v3.6.1)
 Strata drafts in two ways: by looking up repeated text, and with the draft model (MTP). A contributor on #12112 asked for a control with the draft file loaded and only lookup active: `--spec 1` with `NCX_SPEC_MTP=0`.
 
