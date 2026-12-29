@@ -33,6 +33,8 @@ Before the 95B was loaded, Qwen4 ran at 65.4 to 70.4 tok/s, with prompts of abou
 
 **Slow at first:** Qwen4's first two short runs were slow twice, 47.2 and 50.6 tok/s soon after the 95B was first loaded, and 45.0 and 52.8 after the reboot below. By the third run it was back to normal (63.5 and 68.2). We did not look for the cause.
 
+**Correction, same evening:** every speed above was measured at temperature 0. With normal sampling (temperature 0.6, top_p 0.95) and reasoning on, the 95B wrote at 35 to 37 tok/s in two answers, because fewer of its drafted tokens are kept. Qwen4 ran at about 65 in the same test. For everyday use, expect about 37, not 55.
+
 ## Memory and heat
 
 Three minutes of both working: the 95B writing without a break, Qwen4 reading six new 25,000-token prompts.
