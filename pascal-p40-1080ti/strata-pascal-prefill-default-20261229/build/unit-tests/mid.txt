@@ -1,0 +1,154 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-jzgxbxmx
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-jzgxbxmx/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-jzgxbxmx/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-jzgxbxmx/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-jzgxbxmx/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-jzgxbxmx/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-jzgxbxmx/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-jzgxbxmx/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-jzgxbxmx/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-jzgxbxmx/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-jzgxbxmx/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-jzgxbxmx/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-jzgxbxmx/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-jzgxbxmx/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-jzgxbxmx/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-jzgxbxmx/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-jzgxbxmx/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-jzgxbxmx/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-jzgxbxmx/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-jzgxbxmx/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-jzgxbxmx/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-jzgxbxmx/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-jzgxbxmx/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-jzgxbxmx/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-jzgxbxmx/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-jzgxbxmx/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia2
+      /tmp/rmapi-ns-jzgxbxmx/dev/nvidia2 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu2 (Rust GPU node; char 10:268 mode 0666 owner 0:0) as /dev/nvidia2
+      mount(source=/dev/nvidia-rs-rmapi-gpu2, target=/tmp/rmapi-ns-jzgxbxmx/dev/nvidia2, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-jzgxbxmx/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-jzgxbxmx/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-jzgxbxmx/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-jzgxbxmx/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-jzgxbxmx/dev/char/195:2 -> ../nvidia2
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-jzgxbxmx/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-jzgxbxmx/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-jzgxbxmx/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-jzgxbxmx/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-jzgxbxmx/proc-driver-nvidia/gpus/0000:41:00.0 for GPU 2: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-jzgxbxmx/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-jzgxbxmx/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-jzgxbxmx/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-jzgxbxmx/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+      inherited CUDA_VISIBLE_DEVICES=<card UUID>
+      inherited LD_LIBRARY_PATH=/home/dino/cuda-12.9/targets/x86_64-linux/lib
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp bash -c python3 pin41.py || exit 97; timeout -s KILL 180 ./b-mid/nc_unit_test; echo "UT_RC $?"
+PIN [('0000:41:00.0', 'NVIDIA GeForce GTX 1080 Ti')]
+[PASS/CHECK] Auto CPU threads: usable=24 of 24 online -> pool=21: OK
+[PASS/CHECK] AVX2 f32->bf16 CPU staging parity (N=1029): bad=0
+[PASS/CHECK] MXFP4 CPU(AVX2) vs GPU(CUDA): cos=1.0000000 max_abs=0.031250
+[PASS/CHECK] Grouped 5-tok GPU(0B-smem uint4) vs CPU MXFP4: cos=1.0000000 max_abs=0.000488
+[PASS/CHECK] GDP Householder=3 recurrence GPU vs CPU ref: max_abs=0.000000
+[PASS/CHECK] GDP warp128x8 MTP+ssm_hist+hh_outer (T=4, H=24): max_o=0.000000 max_s=2.05e-08 max_hist=2.24e-08
+[PASS/CHECK] GDP o_norm_gated warp64 prefill (T=64, H=24, dv=64): max_abs=0.001953
+[PASS/CHECK] GDP WY Chunked Prefill (ST, T=96): out_cos=1.0000000 max=0.00003 | ssm_cos=1.0000000 max=0.000000
+[BENCH] GDP Prefill (T=256, H=24): seq=5.291ms wy=1.164ms (4.54x)
+[PASS/CHECK] GDP WY Chunked Prefill (GGUF, T=77): out_cos=1.0000000 max=0.00006 | ssm_cos=1.0000000 max=0.000000
+[PASS/CHECK] DSA Lightning Indexer top-2048 over 2500 tokens: bad=0
+[PASS/CHECK] FP8-E4M3 block-32 CUDA GEMV(M=1) rel=1.26e-07 | GEMV(M=6,null-scratch) cos=1.0000000 | GEMM(M=8) f32=1.0000000 bf16=0.9999988
+[PASS/CHECK] Prefill Linear BF16/F16 (M=8): BF16(bf16=0.9999986 f32=1.0000000) F16(bf16=0.9999986 f32=1.0000000)
+[PASS/CHECK] Grouped 5-tok AVX2 MXFP4 vs single-tok: rel=2.37e-08 max_abs=0.004883
+[PASS/CHECK] CUDA S4_K (fwht64+DP4A) vs CPU sk_codecs: cos=1.0000000 max_abs=0.000008
+[PASS/CHECK] CUDA S3_K (fwht64+DP4A) vs CPU sk_codecs: cos=1.0000000 max_abs=0.000004
+[PASS/CHECK] CUDA S2_K (fwht64+DP4A) vs CPU sk_codecs: cos=1.0000000 max_abs=0.000001
+[PASS/CHECK] Parallel MoE router (score bias): id_mismatch=0 max_w_diff=5.96e-08
+[PASS/CHECK] Parallel MoE router (logit bias): id_mismatch=0 max_w_diff=2.98e-08
+[PASS/CHECK] K-Quant Q4_K CUDA(M=1/4/6/16) min_cos=0.9999876 | MoE batched=1.0000000 smem_grp5=1.0000000
+[PASS/CHECK] K-Quant Q6_K CUDA(M=1/4/6/16) min_cos=0.9999892 | MoE batched=0.9999927 smem_grp5=0.9999991
+[PASS/CHECK] K-Quant Q5_K CUDA(M=1/4/6/16) min_cos=0.9999827 | MoE batched=1.0000000 smem_grp5=1.0000000
+[PASS/CHECK] K-Quant Q3_K CUDA(M=1/4/6/16) min_cos=0.9999900 | MoE batched=1.0000000 smem_grp5=1.0000000
+[PASS/CHECK] K-Quant Q8_0 CUDA(M=1/4/6/16) min_cos=0.9999911 | MoE batched=1.0000000 smem_grp5=0.9999997
+[PASS/CHECK] K-Quant Q4_0 CUDA(M=1/4/6/16) min_cos=0.9999907 | MoE batched=0.9999982 smem_grp5=0.9999992
+[PASS/CHECK] K-Quant Q4_1 CUDA(M=1/4/6/16) min_cos=0.9999831 | MoE batched=1.0000000 smem_grp5=1.0000000
+[PASS/CHECK] K-Quant Q5_0 CUDA(M=1/4/6/16) min_cos=0.9999914 | MoE batched=0.9999998 smem_grp5=0.9999999
+[PASS/CHECK] K-Quant Q5_1 CUDA(M=1/4/6/16) min_cos=0.9999869 | MoE batched=1.0000000 smem_grp5=1.0000000
+[PASS/CHECK] K-Quant Q2_K CUDA(M=1/4/6/16) min_cos=0.9999914 | MoE batched=1.0000000 smem_grp5=0.9999999
+[PASS/CHECK] Fused Q8_1 epilogues (7 kernels vs standalone): 0 byte diff
+[PASS/CHECK] MQA-16 Shared-KV (kv=  64): cos=0.9999986 q8_byte_diff=0
+[PASS/CHECK] MQA-16 Shared-KV (kv=1024): cos=0.9999987 q8_byte_diff=0
+[PASS/CHECK] 256K DSA 11-bit parallel radix Top-2048 over 65536 tokens: bad=0
+[PASS/CHECK] MQA Tiled MMA TC Prefill: skipped on sm_60 (< sm_80)
+[PASS/CHECK] Q8_1 ActImg Subnormal (1e-38f -> finite 0): bad=0
+[PASS/CHECK] Q8_1_G64 FWHT64 Subnormal (1e-38f -> finite 0): bad=0
+[PASS/CHECK] MXFP4 W1 Grouped (inter_dim=100, non-mult16): err=0 cos=1.0000000 max_abs=0.000000
+[PASS/CHECK] Router Top-K (-inf/NaN, E=256): oob=0 dup=0 nonfin=0 finite_top3=(200,42,17)
+[PASS/CHECK] Prefix Checkpoint DSA/MTP KV Invalidation: OK
+[PASS/CHECK] Elastic CUDA VMM (dev=0, gran=2 MiB): borrow, return & reserve-floor borrow OK
+[PASS/CHECK] eprof + Peer 1:1 balanced placement (5 cases, bijection + monotonic + 50/50 top split): OK
+[PASS/CHECK] GPU Sampling (V=262144): c100=55 c200=45 bad=0 filtered_cnt=2
+[PASS/CHECK] Gumbel sampler top-draw clamp (seed 0x70c243c2e68f4879, logits [-20, 0]): picked 1
+[PASS/CHECK] MXFP4 Grouped WMMA TC: skipped on sm_61 (< sm_80)
+[PASS/CHECK] mmproj GGUF guard OK (STRATA_TEST_MMPROJ unset, skipped live encode)
+[PASS/CHECK] DSA Indexer WMMA TC: skipped on sm_60 (< sm_80)
+[PASS/CHECK] Dense BF16 Prefill Cache: skipped on sm_61 (< sm_80)
+[PASS/CHECK] DSA KV quant parity (dense: Q8_0 cos=0.999990, Q4_0 cos=0.997781 | sparse: Q8_0 cos=0.999990, Q4_0 cos=0.997791)
+[PASS/CHECK] MTP speculative sampling, one step (33 cases x 400000 draws): max TV 0.00312 (plain sampling 0.00325), max |accept rate - p(draft)| 0.00146: OK
+[PASS/CHECK] MTP speculative sampling, draft chains depth 0 (1000000 x 3 tokens): TV 0.00193 over 512 outcomes, accept 0.0%: OK
+[PASS/CHECK] MTP speculative sampling, draft chains depth 1 (1000000 x 3 tokens): TV 0.00189 over 512 outcomes, accept 38.6%: OK
+[PASS/CHECK] MTP speculative sampling, draft chains depth 2 (1000000 x 3 tokens): TV 0.00162 over 512 outcomes, accept 22.9%: OK
+[PASS/CHECK] MTP speculative sampling, draft chains depth 3 (1000000 x 3 tokens): TV 0.00185 over 512 outcomes, accept 16.4%: OK
+[PASS/CHECK] Tekken v15 consecutive user/assistant normalization (8->4 turns)
+[PASS/CHECK] Tekken v15 [AVAILABLE_TOOLS] placed after [/SYSTEM_PROMPT] before [MODEL_SETTINGS]
+[PASS/CHECK] HTTP json_escape UTF-8 sanitization (valid + 0x9c/0xc5)
+[PASS/CHECK] --peer-auto link decision (better / keep / thresholds / invalid / swap guard): OK
+[PASS/CHECK] MTP / lookup drafts clamped to one verify chunk (11 cases incl. --chunk 1): OK
+[PASS/CHECK] MTP rollback copy kernel (4 descriptors incl. misaligned/odd size, accepted 0..5): OK
+[PASS/CHECK] Prefix split boundary (reasoning=none / low, turn 1-2): OK
+[PASS/CHECK] HTTP image routing on reasoning=none & cached prefix (#11017): OK
+[PASS/CHECK] GDP halo capture-safe sizing & small-tile isolation (#11047): OK
+[PASS/CHECK] Serve image path percent-decoding: OK
+[SKIP] Peer Direct Signal MXFP4 test requires >= 2 GPU devices (found 1)
+[PASS/CHECK] Serve GEN hold=N:ID parse and draft cap: OK
+[PASS/CHECK] Random default seed per serve/HTTP request (64 consecutive draws): unique=64/64
+[PASS/CHECK] ncx clamped Tmax prefill chunking (#11238): OK
+[PASS/CHECK] IQ1_S (type 19) host dequant+dot parity: max_err=5.55e-06
+[PASS/CHECK] k_gdp_recurrence_block (#11642) 8-tok Gram parity (T=8,13,64 x 4 modes): max_o=1.526e-05 max_s=3.725e-08
+ALL UNIT TESTS: PASS
+UT_RC 0

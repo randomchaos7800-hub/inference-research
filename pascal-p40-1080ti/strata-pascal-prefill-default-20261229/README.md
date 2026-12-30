@@ -33,12 +33,15 @@ One number per run, in the order main, change, change, main, then #11636 alone. 
 ## Earlier the same evening, on driver v3.6.8
 Main 62.3 and 66.4 (one run), the change 194.8, 191.5 and 239.1, 246.3. Same texts, and one short reply worded differently with the change. The second main run was stopped partway because the card was needed. Raw files: [runs-v368](runs-v368/).
 
+## Unit tests
+Strata's `nc_unit_test` passes on the 1080 Ti for all three builds: 67 checks each, none failed, about 6 seconds ([logs](build/unit-tests/)). The test that needs two cards was skipped.
+
 ## Not done
-- The full speed test with the model in RAM, unit tests, and the crash settings from #12395.
+- The full speed test with the model in RAM, and the crash settings from #12395.
 - **The P40, which this change would also affect.** On 12-28 the bigger pieces gave no gain there with the IQ2_XXS file (120 against 122 tok/s), and together with #12173 they cut 250 tok/s to 187 ([receipt](../pr12173-prompt-speed-20261228/)).
 
 ## What went wrong
-- **We ran Strata's unit test on the wrong card.** `nc_unit_test` uses the GPU. We thought it didn't, and started it without choosing a card. One copy ran on the P40 next to our 95B for 56 minutes. The 95B stopped answering and the PC had to be restarted. Two copies crashed. Those results are void ([logs](build/void-unit-tests/)).
+- **We ran Strata's unit test on the wrong card.** `nc_unit_test` uses the GPU. We thought it didn't, and started it without choosing a card. One copy ran on the P40 next to our 95B for 56 minutes. The 95B stopped answering and the PC had to be restarted. Two copies crashed. Those results are void ([logs](build/void-unit-tests/)). Run on the right card, the same files pass.
 - **The first two starts ran out of memory.** We capped our test at 4 GB of RAM, then 5.6 GB, because two other models were loaded. The engine needs more than that for a few seconds at start. A small helper ([sec1map.c](harness/sec1map.c)) now lets it read that part straight from the file. The engine was not changed, and every run in the table used the helper.
 
 ## Setup
