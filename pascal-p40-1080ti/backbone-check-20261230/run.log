@@ -1,0 +1,190 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-lu8lbxa9
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-lu8lbxa9/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-lu8lbxa9/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-lu8lbxa9/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-lu8lbxa9/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-lu8lbxa9/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-lu8lbxa9/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-lu8lbxa9/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-lu8lbxa9/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-lu8lbxa9/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-lu8lbxa9/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-lu8lbxa9/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-lu8lbxa9/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-lu8lbxa9/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-lu8lbxa9/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-lu8lbxa9/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-lu8lbxa9/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-lu8lbxa9/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-lu8lbxa9/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-lu8lbxa9/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-lu8lbxa9/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-lu8lbxa9/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-lu8lbxa9/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-lu8lbxa9/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-lu8lbxa9/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-lu8lbxa9/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia2
+      /tmp/rmapi-ns-lu8lbxa9/dev/nvidia2 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu2 (Rust GPU node; char 10:268 mode 0666 owner 0:0) as /dev/nvidia2
+      mount(source=/dev/nvidia-rs-rmapi-gpu2, target=/tmp/rmapi-ns-lu8lbxa9/dev/nvidia2, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-lu8lbxa9/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-lu8lbxa9/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-lu8lbxa9/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-lu8lbxa9/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-lu8lbxa9/dev/char/195:2 -> ../nvidia2
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-lu8lbxa9/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-lu8lbxa9/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-lu8lbxa9/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-lu8lbxa9/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-lu8lbxa9/proc-driver-nvidia/gpus/0000:41:00.0 for GPU 2: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-lu8lbxa9/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-lu8lbxa9/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-lu8lbxa9/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-lu8lbxa9/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp /bin/bash -c cd /home/dino/work/backbone-check-20261230 && export HOME=/home/dino BACKBONE_HOME=/home/dino/work/backbone-check-20261230/home LD_LIBRARY_PATH=/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64; nvidia-smi -L; timeout 3600 nice -n 10 /home/dino/work/backbone-check-20261230/backbone check --yes
+GPU 0: NVIDIA GeForce GTX 1080 Ti (UUID: GPU-981de39c-44b4-ada7-a8a8-80d4babbf4e9)
+This tries text, pictures and questions about pictures on this computer, with:
+  qwen3.5-0.8b:q4_k_m
+  sdxs-512:q8_0
+Close other large programs first. The report stays here until you send it to someone.
+It downloads 1.32 GiB of models and 0.86 GiB of engines.
+
+Downloading qwen3.5-0.8b:q4_k_m
+Downloading Qwen3.5 0.8B (q4_k_m) by Qwen, 0.69 GiB to go. Licence: Apache-2.0, https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/LICENSE
+  Qwen3.5-0.8B-Q4_K_M.gguf    0% of 0.50 GiB  0.0 MB/s
+  Qwen3.5-0.8B-Q4_K_M.gguf   10% of 0.50 GiB  20.0 MB/s
+  Qwen3.5-0.8B-Q4_K_M.gguf   20% of 0.50 GiB  23.3 MB/s
+  Qwen3.5-0.8B-Q4_K_M.gguf   30% of 0.50 GiB  24.0 MB/s
+  Qwen3.5-0.8B-Q4_K_M.gguf   40% of 0.50 GiB  23.2 MB/s
+  Qwen3.5-0.8B-Q4_K_M.gguf   50% of 0.50 GiB  20.7 MB/s
+  Qwen3.5-0.8B-Q4_K_M.gguf   60% of 0.50 GiB  21.5 MB/s
+  Qwen3.5-0.8B-Q4_K_M.gguf   70% of 0.50 GiB  22.4 MB/s
+  Qwen3.5-0.8B-Q4_K_M.gguf   80% of 0.50 GiB  22.5 MB/s
+  Qwen3.5-0.8B-Q4_K_M.gguf   90% of 0.50 GiB  23.3 MB/s
+  Qwen3.5-0.8B-Q4_K_M.gguf  100% of 0.50 GiB  24.4 MB/s
+  mmproj-F16.gguf    0% of 0.19 GiB  0.0 MB/s
+  mmproj-F16.gguf   10% of 0.19 GiB  14.9 MB/s
+  mmproj-F16.gguf   20% of 0.19 GiB  23.3 MB/s
+  mmproj-F16.gguf   30% of 0.19 GiB  26.4 MB/s
+  mmproj-F16.gguf   40% of 0.19 GiB  25.3 MB/s
+  mmproj-F16.gguf   50% of 0.19 GiB  26.7 MB/s
+  mmproj-F16.gguf   60% of 0.19 GiB  27.9 MB/s
+  mmproj-F16.gguf   70% of 0.19 GiB  28.0 MB/s
+  mmproj-F16.gguf   80% of 0.19 GiB  29.1 MB/s
+  mmproj-F16.gguf   90% of 0.19 GiB  29.6 MB/s
+  mmproj-F16.gguf  100% of 0.19 GiB  30.6 MB/s
+Qwen3.5 0.8B (q4_k_m) is ready. Every file matches its published SHA-256.
+  worked
+
+Downloading sdxs-512:q8_0
+Downloading SDXS 512 (q8_0) by IDKiro, 0.64 GiB to go. Licence: OpenRAIL++, https://huggingface.co/IDKiro/sdxs-512-dreamshaper
+  sdxs-512-tinySDdistilled_Q8_0.gguf    0% of 0.64 GiB  0.0 MB/s
+  sdxs-512-tinySDdistilled_Q8_0.gguf   10% of 0.64 GiB  21.9 MB/s
+  sdxs-512-tinySDdistilled_Q8_0.gguf   20% of 0.64 GiB  28.0 MB/s
+  sdxs-512-tinySDdistilled_Q8_0.gguf   30% of 0.64 GiB  25.0 MB/s
+  sdxs-512-tinySDdistilled_Q8_0.gguf   40% of 0.64 GiB  25.3 MB/s
+  sdxs-512-tinySDdistilled_Q8_0.gguf   50% of 0.64 GiB  24.9 MB/s
+  sdxs-512-tinySDdistilled_Q8_0.gguf   60% of 0.64 GiB  25.9 MB/s
+  sdxs-512-tinySDdistilled_Q8_0.gguf   70% of 0.64 GiB  23.8 MB/s
+  sdxs-512-tinySDdistilled_Q8_0.gguf   80% of 0.64 GiB  24.1 MB/s
+  sdxs-512-tinySDdistilled_Q8_0.gguf   90% of 0.64 GiB  25.4 MB/s
+  sdxs-512-tinySDdistilled_Q8_0.gguf  100% of 0.64 GiB  25.6 MB/s
+SDXS 512 (q8_0) is ready. Every file matches its published SHA-256.
+  worked
+
+Text
+Downloading the engine llama.cpp b13815-cuda12, 0.78 GiB. Licence: MIT, https://github.com/ggml-org/llama.cpp/blob/master/LICENSE, with NVIDIA's CUDA libraries, https://docs.nvidia.com/cuda/eula/
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz    0% of 0.23 GiB  0.0 MB/s
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   10% of 0.23 GiB  2.1 MB/s
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   20% of 0.23 GiB  3.0 MB/s
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   30% of 0.23 GiB  4.0 MB/s
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   40% of 0.23 GiB  4.7 MB/s
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   50% of 0.23 GiB  4.7 MB/s
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   60% of 0.23 GiB  4.3 MB/s
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   70% of 0.23 GiB  3.7 MB/s
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   80% of 0.23 GiB  3.7 MB/s
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   90% of 0.23 GiB  3.8 MB/s
+  llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz  100% of 0.23 GiB  4.1 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz    0% of 0.55 GiB  0.0 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   10% of 0.55 GiB  6.3 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   20% of 0.55 GiB  6.6 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   30% of 0.55 GiB  4.2 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   40% of 0.55 GiB  4.0 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   50% of 0.55 GiB  4.0 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   60% of 0.55 GiB  4.0 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   70% of 0.55 GiB  4.3 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   80% of 0.55 GiB  4.6 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz   90% of 0.55 GiB  4.8 MB/s
+  cudart-llama-b13815-bin-ubuntu-cuda-12.8-x64.tar.gz  100% of 0.55 GiB  4.8 MB/s
+  worked
+
+Text on the CPU
+  worked
+
+Question about a picture
+  worked
+
+Picture
+Downloading the engine stable-diffusion.cpp master-1282-96eeca1, 0.05 GiB. Licence: MIT, https://github.com/leejet/stable-diffusion.cpp/blob/master/LICENSE
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip    0% of 0.05 GiB  0.0 MB/s
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip   10% of 0.05 GiB  2.5 MB/s
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip   20% of 0.05 GiB  2.8 MB/s
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip   30% of 0.05 GiB  3.1 MB/s
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip   40% of 0.05 GiB  3.2 MB/s
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip   50% of 0.05 GiB  3.4 MB/s
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip   60% of 0.05 GiB  3.5 MB/s
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip   70% of 0.05 GiB  3.6 MB/s
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip   80% of 0.05 GiB  3.6 MB/s
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip   90% of 0.05 GiB  3.6 MB/s
+  sd-master-96eeca1-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip  100% of 0.05 GiB  3.7 MB/s
+Making a 512x512 image with SDXS 512 (q8_0) on the CPU, not timed on this computer yet ...
+  Loading (0 s)
+  Drawing, step 1 of 1 (0 s)
+  Finishing (3 s)
+Making a 512x512 image with SDXS 512 (q8_0) on the CPU, usually 5 s here ...
+  Loading (0 s). About 5 s left
+  Drawing, step 1 of 1 (0 s). About 4 s left
+  Finishing (2 s). About 2 s left
+  worked
+
+Everything worked.
+Report: backbone-report.txt
+Picture: backbone-report.png
+Nothing has been sent. Please read the report, add your notes at the end, and send it yourself.
+exit=0

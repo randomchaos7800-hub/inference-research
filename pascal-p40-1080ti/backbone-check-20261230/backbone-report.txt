@@ -1,0 +1,324 @@
+== Backbone check ==
+Version 0.2.0 (local build), 2026-12-30
+This file holds your hardware, driver versions, free memory, and what the test models answered.
+It holds no name, address, serial number or file of yours. Please read it before you send it.
+
+== Hardware ==
+This computer
+  System  Linux 7.3.6-2-default, x86_64, glibc 2.44
+  CPU     AMD Ryzen Threadripper 1920X 12-Core Processor, 12 cores, 24 threads
+  RAM     62.8 GiB, 6.47 GiB free now
+  Disk    553.3 GiB free for models in ~/work/backbone-check-20261230/home/models
+
+GPU gpu0: NVIDIA GeForce GTX 1080 Ti
+  Type    separate card with its own memory
+  Memory  11.0 GiB, 10.9 GiB free according to the driver
+  Driver  580.178.04
+  Offers  cuda
+  CUDA    driver 580.178.04, chip generation 6.1
+  Memory according to each source
+    nvidia_smi.total   11.0 GiB  used
+
+GPU gpu1: Nvidia GPU 10de:1b06
+  Type    separate card with its own memory
+  Memory  unknown
+  Driver  nvidia_rs
+  Offers  nothing usable
+  Memory according to each source
+
+GPU gpu2: Nvidia GPU 10de:1b38
+  Type    separate card with its own memory
+  Memory  unknown
+  Driver  nvidia_rs
+  Offers  nothing usable
+  Memory according to each source
+
+Worth knowing
+  - Nvidia GPU 10de:1b06: no source gave a memory size that can be believed, so it will not be used.
+  - Nvidia GPU 10de:1b06: the driver does not offer Vulkan, so models cannot run on it yet. Installing the vendor's current graphics driver usually fixes this.
+  - Nvidia GPU 10de:1b38: no source gave a memory size that can be believed, so it will not be used.
+  - Nvidia GPU 10de:1b38: the driver does not offer Vulkan, so models cannot run on it yet. Installing the vendor's current graphics driver usually fixes this.
+  - Support for several GPUs is experimental and has never been tested on real hardware.
+  - Backbone has never run on an NVIDIA card. A model may fail to load, or be slower than it should.
+  - Pictures cannot use NVIDIA GeForce GTX 1080 Ti here, because the engine for them needs Vulkan, and the driver does not offer it. NVIDIA's full graphics driver includes Vulkan. Drivers installed only for computing often leave it out.
+
+== Recommendation ==
+This computer  AMD Ryzen Threadripper 1920X 12-Core Processor, 62.8 GiB RAM,
+               NVIDIA GeForce GTX 1080 Ti, Nvidia GPU 10de:1b06, Nvidia GPU
+               10de:1b38
+For models     10.0 GiB on the graphics card, after a safety margin
+
+Text models that fit, in GiB. Blank: does not fit. In brackets: recommended.
+
+  Tokens of text
+    256k  5.2   5.4   6.5   7.2
+    128k  3.2   3.4   4.5   5.2   8.8   9.5
+     64k  2.2   2.4   3.5   4.2   6.5   7.2   8.1  [9.6]
+     32k  1.7   1.9   3.0   3.7   5.4   6.1   7.0   8.4
+     16k  1.4   1.7   2.8   3.5   4.8   5.6   6.4   7.9   9.5
+      8k  1.3   1.6   2.7   3.4   4.5   5.3   6.2   7.6   9.3
+
+  Bits      4     8     4     8     4     6     8     4     6     8
+  Size   0.8B  0.8B    2B    2B    4B    4B    4B    9B    9B    9B
+  Name   Qwen3.5
+
+Recommended
+  Text     Qwen3.5 9B (q4_k_m)  6.15 GiB download, uses 9.57 GiB on NVIDIA
+           GeForce GTX 1080 Ti, experimental
+  Vision   Qwen3.5 9B (q4_k_m)  the same model, no extra download
+  Image    SDXS 512 (q8_0)      0.64 GiB download, uses 1.01 GiB on the CPU
+  Speed    unmeasured on this computer
+
+Also possible, but not tried by Backbone's makers
+  Text     Qwen4 35B A3B (q8_0)  56.7 GiB download, uses 9.31 GiB on NVIDIA
+           GeForce GTX 1080 Ti and 29.1 GiB of RAM. A better model, with the
+           experts of 35 of its 40 layers in RAM.
+             backbone pull qwen4-35b-a3b:q8_0
+             backbone run text --model qwen4-35b-a3b:q8_0
+
+Why
+  Text     The best language model that fits in 10.0 GiB. The next step up,
+           Qwen3.5 9B (q6_k), needs about 10.2 GiB.
+  Vision   Qwen3.5 9B also reads images, so it needs no second model.
+  Image    The best image model for the processor. The engine for pictures
+           cannot use the graphics card here. The next step up, FLUX.2 klein 4B
+           (q2_k), would take too long without a GPU.
+
+Worth knowing
+  - Backbone has never run on an NVIDIA card. A model may fail to load, or be
+    slower than it should.
+  - Pictures cannot use NVIDIA GeForce GTX 1080 Ti here, because the engine for
+    them needs Vulkan, and the driver does not offer it. NVIDIA's full graphics
+    driver includes Vulkan. Drivers installed only for computing often leave it
+    out.
+  - Nvidia GPU 10de:1b06 is not used yet, because its driver does not offer
+    Vulkan, which the engines run on. A graphics driver with Vulkan changes
+    that.
+  - Nvidia GPU 10de:1b38 is not used yet, because its driver does not offer
+    Vulkan, which the engines run on. A graphics driver with Vulkan changes
+    that.
+  - Qwen4 35B A3B reads a table of 20.3 GiB from the drive while it writes, so
+    its files belong on an SSD.
+  - Not yet test-loaded by Backbone's makers: Qwen3.5 9B (q4_k_m).
+
+== Download qwen3.5-0.8b:q4_k_m ==
+Result: worked
+29 s
+
+== Download sdxs-512:q8_0 ==
+Result: worked
+27 s
+
+== Text ==
+Result: worked
+qwen3.5-0.8b:q4_k_m on NVIDIA GeForce GTX 1080 Ti (CUDA0), context 131072
+Engine: llama.cpp b13815-cuda12
+Free RAM before: 6.47 GiB
+GPUs the engine sees: CUDA0 NVIDIA GeForce GTX 1080 Ti
+Loading: 35.4 s
+
+Q: What is the capital of France? Answer in one word.
+A: Paris
+2 tokens at 194.9 per second, 8.2 s to read 24 tokens, 8.2 s in all
+
+Q: Write a long story about a lighthouse keeper.
+A: In the heart of the Whispering Wastes, where the wind did not always blow, stood the Lighthouse of the Silent Dawn. It was a beacon of hope, a solitary sentinel standing atop the jagged, obsidian spir
+128 tokens at 264.9 per second, 0.0 s to read 22 tokens, 0.5 s in all
+
+Q: Describe in detail how bread is made, from the field to the table.
+A: The journey of bread begins on the fertile soil of the **field**, where the ancient agricultural cycle sets the stage for a culinary masterpiece. This process, often referred to as **breadmaking** or 
+128 tokens at 266.1 per second, 0.0 s to read 27 tokens, 0.5 s in all
+
+Q: This is the logbook of a lighthouse. A question follows at the end.
+Day 1: wind 7 km/h, 13 ships passed, the lamp was li ...
+A: Day 97
+5 tokens at 238.2 per second, 0.6 s to read 3857 tokens, 0.6 s in all
+
+== Text on the CPU ==
+Result: worked
+qwen3.5-0.8b:q4_k_m on the CPU, context 131072
+Engine: llama.cpp b13815-cuda12
+Free RAM before: 6.43 GiB
+GPUs the engine sees: CUDA0 NVIDIA GeForce GTX 1080 Ti
+Loading: 1.8 s
+
+Q: What is the capital of France? Answer in one word.
+A: Paris
+2 tokens at 41.6 per second, 0.2 s to read 24 tokens, 0.2 s in all
+
+Q: Write a long story about a lighthouse keeper.
+A: In the shifting, mist-shrouded bay of the Whispering Isles, where the wind whispered secrets that never left its mouth, stood the Lighthouse of Oakhaven. It was not built for the storm that ever rose,
+128 tokens at 46.5 per second, 0.1 s to read 22 tokens, 2.9 s in all
+
+Q: Describe in detail how bread is made, from the field to the table.
+A: Breadmaking is a process that transforms raw materials into a staple food, often called a "bread" by the public. In the culinary world, this process is known as **yeast leavening**, and in modern indu
+128 tokens at 49.1 per second, 0.1 s to read 27 tokens, 2.7 s in all
+
+== Question about a picture ==
+Result: worked
+qwen3.5-0.8b:q4_k_m on NVIDIA GeForce GTX 1080 Ti (CUDA0), context 131072
+Engine: llama.cpp b13815-cuda12
+Free RAM before: 6.47 GiB
+GPUs the engine sees: CUDA0 NVIDIA GeForce GTX 1080 Ti
+Loading: 1.5 s
+
+Q: Which shapes and colours do you see, and what does the text say?
+A: Based on the image provided:
+
+**Shapes and colours visible:**
+
+1.  **Red** → A **circle**.
+2.  **Blue** → A **square**.
+3.  **Green** → An **equilateral triangle**.
+
+These are three distinct geometric shapes arranged horizontally.
+
+**Text elements in the image:**
+
+1.  **Invoice 4827** – This appears to be an invoice number.
+2.  **Total: 1,350 rupees** – States the total amount due.
+3.  **Due: 14 January** – Indicates the deadline for payment.
+
+This is formatted like a standard commercial invoice, likely from an Indian context given the currency unit (rupees).
+156 tokens at 261.6 per second, 7.8 s to read 561 tokens, 8.4 s in all
+
+== Picture ==
+Result: worked
+sdxs-512:q8_0, planned for the CPU
+Free RAM before: 6.45 GiB
+Engine: stable-diffusion.cpp master-1282-96eeca1
+Picture 1: 5.3 s (loading 0.8, drawing 2.4, finishing 2.1)
+Picture 2: 5.1 s (loading 0.7, drawing 2.2, finishing 2.2)
+Both pictures are identical, as they should be.
+
+== Hardware profile ==
+{
+  "schema": "backbone.profile/1",
+  "origin": {
+    "kind": "detected",
+    "probe_version": "0.2.0"
+  },
+  "os": {
+    "family": "linux",
+    "version": "7.3.6-2-default",
+    "arch": "x86_64",
+    "glibc": "2.44"
+  },
+  "cpu": {
+    "name": "AMD Ryzen Threadripper 1920X 12-Core Processor",
+    "physical_cores": 12,
+    "logical_cores": 24,
+    "performance_cores": null,
+    "features": [
+      "sse4.2",
+      "avx",
+      "avx2",
+      "fma",
+      "f16c"
+    ]
+  },
+  "ram": {
+    "total_bytes": 67380428800
+  },
+  "devices": [
+    {
+      "id": "gpu0",
+      "name": "NVIDIA GeForce GTX 1080 Ti",
+      "vendor": "nvidia",
+      "kind": "discrete",
+      "pci": {
+        "vendor": 4318,
+        "device": 6918
+      },
+      "driver": "580.178.04",
+      "memory": {
+        "shared_with_ram": false,
+        "usable_bytes": 11811160064,
+        "set_aside_bytes": 0,
+        "basis": "nvidia_smi.total",
+        "observations": [
+          {
+            "source": "nvidia_smi.total",
+            "bytes": 11811160064,
+            "trust": "trusted",
+            "note": null
+          }
+        ]
+      },
+      "apis": [
+        "cuda"
+      ],
+      "cuda": {
+        "driver": "580.178.04",
+        "generation": "6.1",
+        "bus": "0000:41:00.0"
+      }
+    },
+    {
+      "id": "gpu1",
+      "name": "Nvidia GPU 10de:1b06",
+      "vendor": "nvidia",
+      "kind": "discrete",
+      "pci": {
+        "vendor": 4318,
+        "device": 6918
+      },
+      "driver": "nvidia_rs",
+      "memory": {
+        "shared_with_ram": false,
+        "usable_bytes": null,
+        "set_aside_bytes": 0,
+        "basis": null,
+        "observations": []
+      },
+      "apis": []
+    },
+    {
+      "id": "gpu2",
+      "name": "Nvidia GPU 10de:1b38",
+      "vendor": "nvidia",
+      "kind": "discrete",
+      "pci": {
+        "vendor": 4318,
+        "device": 6968
+      },
+      "driver": "nvidia_rs",
+      "memory": {
+        "shared_with_ram": false,
+        "usable_bytes": null,
+        "set_aside_bytes": 0,
+        "basis": null,
+        "observations": []
+      },
+      "apis": []
+    }
+  ],
+  "warnings": [
+    {
+      "code": "gpu_memory_unknown",
+      "message": "Nvidia GPU 10de:1b06: no source gave a memory size that can be believed, so it will not be used."
+    },
+    {
+      "code": "gpu_without_compute",
+      "message": "Nvidia GPU 10de:1b06: the driver does not offer Vulkan, so models cannot run on it yet. Installing the vendor's current graphics driver usually fixes this."
+    },
+    {
+      "code": "gpu_memory_unknown",
+      "message": "Nvidia GPU 10de:1b38: no source gave a memory size that can be believed, so it will not be used."
+    },
+    {
+      "code": "gpu_without_compute",
+      "message": "Nvidia GPU 10de:1b38: the driver does not offer Vulkan, so models cannot run on it yet. Installing the vendor's current graphics driver usually fixes this."
+    }
+  ]
+}
+
+== Your notes (please fill in) ==
+What confused you or went wrong?
+
+
+Did you expect a different recommendation?
+
+
+What would you use this for?
+
