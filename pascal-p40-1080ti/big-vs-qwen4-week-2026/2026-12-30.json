@@ -1,0 +1,768 @@
+{
+ "chipset-link-lost": {
+  "kind": "driver log",
+  "public": true,
+  "score": {
+   "big": 8.16,
+   "qwen4": 6.33,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": true
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 7,
+     "concise": 9,
+     "score": 8.0,
+     "reason": "Accurately identifies the 00:01.1 domain failure, why CPU-attached devices survived, and what the log omits, though it slightly blurs the chipset and switch subtree and gives generic reseating advice rather than concrete Linux mitigations."
+    },
+    "qwen4": {
+     "correct": 5,
+     "useful": 7,
+     "concise": 8,
+     "score": 6.67,
+     "reason": "Offers concrete Linux diagnostics and mitigations like rate-limiting and pcie_aspm=off, but makes real errors by treating the soldered X399 chipset as a removable switch card/riser, placing sibling chipset USB/SATA behind the switch, and claiming the log omits the correctable-error type."
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.33,
+     "reason": "It matches the chipset-link failure, the surviving CPU-attached devices, the unproven role of the copy, and a cold power cycle, with only a loose switch-subtree and cabling gloss."
+    },
+    "qwen4": {
+     "correct": 5,
+     "useful": 6,
+     "concise": 7,
+     "score": 6.0,
+     "reason": "It correctly ties the outage to the 00:01.1 completion timeout and the separate CPU root ports, but it wrongly puts chipset USB/SATA behind the switch and invents reseating and repasting a removable switch card."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "**1. What failed**\n\nThe failure is upstream of everything on that branch: root port **00:01.1** stopped receiving completions (`CmpltTO`) from the chipset PCIe switch (01:00.2 → 02:00.0). The switch then raised `ERR_FATAL`, DPC isolated the port, and the link went down — hence \"device inaccessible\" on the D3hot→D0 transitions and \"PCIe link lost\" on the igb. USB/SATA/WiFi are all downstream of that one switch, so they died together. The ten identical events in one second mean a hard stop, not gradual degradation.\n\nGPUs and NVMe survived because they hang off *different* root ports (00:01.2, 00:01.3, 00:03.1 — CPU lanes), not behind the failed switch. `xhci`/`ahci` only reported \"can't recover\" because those drivers implement no AER callbacks; they weren't the cause.\n\n**2. What the log doesn't say**\n\nIt records the symptom, never the trigger. No link speed/width history, no correctable-error type (RxErr/BadTLP/replay), no temperature, voltage or 12 V rail data, no MCE/IOMMU faults. So you can't distinguish marginal signal integrity, thermal shutdown of the switch, PSU droop under sustained DMA, an ASPM L1 exit bug, or a genuinely dead switch. It also can't tell you whether in-flight NVMe writes were lost.\n\n**3. Getting it back**\n\nFull power-off and drain; reseat the switch card/riser and power connectors; clean and re-paste its cooling; check PSU rails. Boot, confirm `lspci -vv` enumerates 02:00.0, check AER counters and NVMe SMART. Update BIOS/chipset, and try `pcie_aspm=off` if it recurs.\n\nBefore the copy: rate-limit it (`rsync --bwlimit`/`trickle`), verify checksums, log temps and `rasdaemon` AER events, and stress-test the switch first.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 1381,
+    "tokens": 1282,
+    "seconds": 25.3,
+    "ttft": 2.78,
+    "tps": 56.8,
+    "thinking_chars": 3002
+   },
+   "big": {
+    "text": "1. **What failed:** The PCIe domain behind root port `00:01.1` experienced correctable errors, then a completion timeout (`CmpltTO`) and DPC fatal containment. Recovery failed, several devices became inaccessible, and `enp5s0` lost its PCIe link—explaining the lost wired network. USB, SATA, and Wi-Fi in that domain were also affected. The GPUs (`00:01.3`, `00:03.1`) and NVMe drive (`00:01.2`) were on separate root ports/links, outside the failed switch subtree, so this event did not reset them.\n\n2. **What the log does not tell us:** It shows symptoms, not the root cause. It cannot distinguish cabling/signal-integrity problems, a faulty slot, switch, NIC or root port, power issues, or firmware bugs. It also does not prove that the file copy triggered the event or that the failure is permanent hardware damage.\n\n3. **Recovery and prevention:** Perform a full cold power cycle—shut down and briefly remove AC power—then check `lspci`, NIC link state, and AER logs. Reseat suspect hardware/cabling and update the X399 BIOS/chipset and NIC/Wi-Fi firmware or drivers. If devices remain inaccessible or errors return, service or replace the implicated hardware. Before copying again, require a clean PCIe link/AER check; throttling the copy may be a temporary load test, but is not a fix.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 1114,
+    "tokens": 3663,
+    "seconds": 101.9,
+    "ttft": 4.11,
+    "tps": 37.5,
+    "thinking_chars": 13426
+   }
+  },
+  "prompt": "A Linux PC (Threadripper 1920X, X399 board) suddenly could not be reached over the network. At that moment it was sending a large set of files over its wired network port, with no speed limit. Two AI models on two graphics cards kept running, and the system drive kept working. Kernel log:\n\nDec 29 12:13:12 pcieport 0000:00:01.1: AER: Multiple Correctable Error messages received, first one from 0000:00:00.0\nDec 29 12:13:12 pcieport 0000:00:01.1: PCIe Bus Error: severity=Correctable\nDec 29 12:13:12 pcieport 0000:00:01.1:   device [1022:1453] error status/mask=00002000/00004000\nDec 29 12:13:12 pcieport 0000:00:01.1:   [13] NonFatalErr       |             |                  \nDec 29 12:13:12 pcieport 0000:00:01.1: PCIe Bus Error: severity=Uncorrectable (Non-Fatal)\nDec 29 12:13:12 pcieport 0000:00:01.1:   device [1022:1453] error status/mask=00004000/00000000\nDec 29 12:13:12 pcieport 0000:00:01.1:   [14] CmpltTO           | Requester   | Transaction Layer (First)\nDec 29 12:13:12 pcieport 0000:00:01.1: DPC: containment event, status:0x1f05, ERR_FATAL received from 0000:02:00.0\nDec 29 12:13:12 pcieport 0000:02:01.0: Unable to change power state from D3hot to D0, device inaccessible\nDec 29 12:13:12 pcieport 0000:02:03.0: Unable to change power state from D3hot to D0, device inaccessible\nDec 29 12:13:12 pcieport 0000:02:04.0: Unable to change power state from D3hot to D0, device inaccessible\nDec 29 12:13:12 xhci_hcd 0000:01:00.0: AER: can't recover (no error_detected callback)\nDec 29 12:13:12 ahci 0000:01:00.1: AER: can't recover (no error_detected callback)\n(the correctable/CmpltTO pair repeats, 10 times in total, all at 12:13:12)\nDec 29 12:13:12 igb 0000:05:00.0 enp5s0: PCIe link lost\nDec 29 12:13:14 rtw88_8822be 0000:03:00.0: failed to poll offset=0x5 mask=0x2 value=0x0\nDec 29 12:13:14 xhci_hcd 0000:08:00.0: AER: can't recover (no error_detected callback)\nDec 29 12:13:14 pcieport 0000:00:01.1: AER: device recovery failed\nDec 29 12:13:16 rtw88_8822be 0000:03:00.0: failed to poll offset=0x5 mask=0x2 value=0x0\nDec 29 12:13:16 rtw88_8822be 0000:03:00.0: mac power on failed\nDec 29 12:13:16 rtw88_8822be 0000:03:00.0: failed to power on mac\nDec 29 12:13:16 rtw88_8822be 0000:03:00.0: leave idle state failed\n(the rtw88 lines repeat until the power was pulled at about 13:00)\n\nDevice tree (shortened):\n00:01.1 -> 01:00.0 X399 chipset USB controller, 01:00.1 chipset SATA, 01:00.2 chipset PCIe switch (02:00.0) -> 03:00.0 WiFi (rtw88), 05:00.0 wired network (igb), 08:00.0 USB controller\n00:01.2 -> 09:00.0 NVMe system drive\n00:01.3 -> 0a:00.0 graphics card\n00:03.1 -> 0b:00.0 graphics card\n\n1. What failed, and why did the graphics cards and the NVMe drive survive?\n2. What does the log not tell us about the cause?\n3. How do we get the machine back, and what would you change before starting the file copy again?\nUnder 300 words.",
+  "facts": "The link between CPU and chipset (root port 00:01.1) failed: a completion timeout, then containment, and recovery failed. Everything behind the chipset was lost at once (wired network, WiFi, USB, chipset SATA). The graphics cards and the NVMe drive hang directly off CPU root ports. The WiFi messages are a result, not the cause. The log does not prove that the copy caused it; that is only a suspicion from the timing. A power cycle brought it back. Afterwards the copy was limited to 20 MB/s and the WiFi driver was disabled."
+ },
+ "private-1 (driver log)": {
+  "kind": "driver log",
+  "public": false,
+  "score": {
+   "big": 7.33,
+   "qwen4": 6.5,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 7,
+     "concise": 9,
+     "score": 8.0
+    },
+    "qwen4": {
+     "correct": 5,
+     "useful": 6,
+     "concise": 7,
+     "score": 6.0
+    }
+   },
+   "grok": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 5,
+     "useful": 7,
+     "concise": 8,
+     "score": 6.67
+    },
+    "qwen4": {
+     "correct": 6,
+     "useful": 8,
+     "concise": 7,
+     "score": 7.0
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 373,
+    "tokens": 1127,
+    "seconds": 20.9,
+    "ttft": 1.49,
+    "tps": 57.9,
+    "thinking_chars": 2453
+   },
+   "big": {
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 318,
+    "tokens": 3194,
+    "seconds": 86.1,
+    "ttft": 1.68,
+    "tps": 37.8,
+    "thinking_chars": 11654
+   }
+  }
+ },
+ "small-pool-wrong-answers": {
+  "kind": "Strata debugging",
+  "public": true,
+  "score": {
+   "big": 9.17,
+   "qwen4": 4.67,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": true
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 10,
+     "useful": 9,
+     "concise": 10,
+     "score": 9.67,
+     "reason": "Accurately identifies the inter-group write-after-read race across st and stc, gives a valid minimal fix while noting the faster event-based alternative, and stays concise."
+    },
+    "qwen4": {
+     "correct": 3,
+     "useful": 3,
+     "concise": 8,
+     "score": 4.67,
+     "reason": "Misattributes the bug to unread bg_protect and unoccupied slots at 339, and proposes a broken fix that can deadlock small pools by leaving protect set when falling back to cc false while still failing to guard tmp_sc reuse."
+    }
+   },
+   "grok": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 9,
+     "concise": 9,
+     "score": 8.67,
+     "reason": "The cross-group write-after-read is right and the stream sync works, but it is the slower fix and omits the minimal st-then-stc event wait used when another group remains."
+    },
+    "qwen4": {
+     "correct": 4,
+     "useful": 4,
+     "concise": 6,
+     "score": 4.67,
+     "reason": "It recognizes an stc-versus-st race and the miss_stc=0 effect, but blames earlier layers or same-group scratch slots, misexplains the 339-slot case, and the bg_protect patch can deadlock instead of ordering the next copy after the prior kernel."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "## The bug\n\n`bg_protect` is built, updated on every eviction, and **never read**. The only slots guarded against the copy stream are *this* layer's residents (`if (cc) for (int e : resident) protect[...] = 1`). Any other slot that still holds weights a kernel on `st` may be reading is eligible as a victim — including slots from earlier layers/groups still in flight, and the `tmp_sc` slots fetched earlier in this very group (they are unmapped after `run_group` with no sync).\n\n## Order of events\n\n1. Layer `L`, hot + `pp.early`: resident kernels are queued on `st` and **not waited on**.\n2. `cc = hot && pp.early && miss_stc` is true, so miss copies go to `stc` \"at full rate beside the resident kernels\".\n3. `pick_victim(protect, …)` returns slot `s` whose `protect[s]==0` but whose `slot_g[s] = gv` is a live expert whose kernels are still queued on `st` (previous layer, or a `tmp_sc` slot of this group).\n4. `fetch_expert(g, s, stc)` — the copy engine overwrites `s` *now*, concurrently with the read.\n5. `cudaEventRecord(ev_copy, stc)` / `cudaStreamWaitEvent(st, …)` only orders the *new* copies against later kernels; it does nothing about the eviction that already happened.\n6. The old kernel on `st` reads `s` and gets expert `g`'s bytes → different logits → different token. Legal on both streams, so no CUDA error.\n\n## Why 339 slots is fine\n\nAt 339 the live working set fits, so `pick_victim` only ever returns unoccupied slots (`slot_g[s] < 0`). Overwriting free memory is harmless, so the race is invisible. At 107/11 victims are live slots and nearly every token diverges. `NCX_MISS_STC=0` sets `cc=false`, so copies go on `st`, which is stream-ordered after every kernel already queued — the race disappears.\n\n## Smallest fix\n\nProtect everything `st` may still read; if that leaves no safe victim, serialize the group instead of clobbering (protecting alone would hit `exit(7)` at 11 slots).\n\n```cpp\n-        const bool cc = hot && pp.early && miss_stc;\n-        if (cc) for (int e : resident) protect[(size_t)tier.res[(size_t)(base_g + e)]] = 1;\n+        bool cc = hot && pp.early && miss_stc;\n+        if (cc) {\n+            for (int e : resident) protect[(size_t)tier.res[(size_t)(base_g + e)]] = 1;\n+            for (size_t k = 0; k < bg_protect.size(); ++k)   // slots `st` may still read\n+                if (bg_protect[k]) protect[k] = 1;\n+            size_t free_slots = 0;\n+            for (size_t k = 0; k < protect.size(); ++k) if (!protect[k]) ++free_slots;\n+            if (free_slots < missing.size() - i) cc = false;  // no safe victim: copy on `st`\n+        }\n```\n\nAlso mark the scratch slots so a later iteration/group cannot reuse them mid-flight:\n\n```cpp\n                         fetch_expert(g, ss, cc ? stc : st);\n+                        protect[(size_t)ss] = 1;\n+                        bg_protect[(size_t)ss] = 1;\n```",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 1727,
+    "tokens": 5131,
+    "seconds": 86.2,
+    "ttft": 3.29,
+    "tps": 62.0,
+    "thinking_chars": 16583
+   },
+   "big": {
+    "text": "The bug is **reuse of a slot with outstanding work**. `protect` is rebuilt each iteration and only covers current resident/overlap slots; earlier groups’ slots remain unprotected. Because `run_group` is asynchronous, the next group can evict a slot while its kernel is still queued or running.\n\nExact race:\n\n1. Group 1 queues `A → slot s` on `stc`, records `ev_copy`, makes `st` wait, then queues kernel `K_A` on `st`. The host continues immediately.\n2. Before `K_A` finishes, group 2’s `pick_victim` returns `s`, since `protect[s] == 0`.\n3. Group 2 queues `B → s` on `stc`. Nothing orders this copy after `K_A`, so `B` can overwrite `s` before `K_A` reads it, or while `K_A` reads it.\n4. `K_A` consequently reads `B`’s weights, or a mixture. The later event only orders `B`’s copy before `K_B`; it does not order `K_A` before `B`’s copy.\n\nWith `miss_stc=0`, copies and kernels share `st`, so `B`’s copy is stream-ordered after `K_A`. At 339 slots, the required misses fit without recycling an in-flight slot, so the race is never triggered; 107/11 slots force such reuse.\n\nSmallest correctness fix: drain compute before another group can reuse slots:\n\n```cpp\nrun_group(grp);\nif (cc) CK(cudaStreamSynchronize(st));\n```\n\nPlace this immediately after `run_group`, before releasing `tmp_sc`. It serializes groups when `cc` is enabled; an event-based `stc` wait could preserve more overlap.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 1589,
+    "tokens": 11443,
+    "seconds": 314.2,
+    "ttft": 5.6,
+    "tps": 37.1,
+    "thinking_chars": 46876
+   }
+  },
+  "prompt": "An LLM engine keeps some of a model's experts in a pool of VRAM slots. Missing experts are copied into slots and then used by GPU kernels. With a very small pool the engine gives different results than with a large one, with no error. CPU experts are switched off, and everything else is equal. 200 tokens, compared with the 1,398-slot run:\n\n| setting | slots | same first choice | rows with the same bits |\n|---|---|---|---|\n| large pool, second run | 1398 | 100 % | 200 / 200 |\n| small | 339 | 100 % | 200 / 200 |\n| smaller, two runs | 107 | 94.5 % / 95.5 % | 0 / 200 |\n| smallest, two runs | 11 | 87.5 % / 84.5 % | 0 / 200 |\n| smallest, NCX_MISS_STC=0 | 11 | 100 % | 200 / 200 |\n\nNCX_MISS_STC=0 makes `miss_stc` false. Below is the loop that handles missing experts. `st` is the compute stream, `stc` is the copy stream. `fetch_expert(g, slot, stream)` queues an asynchronous copy of expert g into the slot on that stream. `run_group(grp)` queues the kernels for those experts on `st` and does not wait. `pick_victim` returns a slot whose `protect` entry is 0.\n\n```cpp\n    std::vector<char> bg_protect((size_t)tier.nslots, 0);\n    if (decode_like) for (int e : resident) bg_protect[(size_t)tier.res[(size_t)(base_g + e)]] = 1;\n    size_t i = 0;\n    while (i < missing.size()) {\n        std::vector<int> grp;\n        std::vector<int> tmp_sc;\n        std::vector<char> protect((size_t)tier.nslots, 0);\n        const bool hot = decode_like && tier.nhot_active > 0;\n        // sp-moe: with the early launch the resident experts already run on `st`; the miss copies go to the copy stream NOW (the copy engine at full rate beside the resident kernels and the\n        // mixer) and the miss kernels wait for them by event. The slots of this layer's resident experts are protected (their kernels read them concurrently).\n        const bool cc = hot && pp.early && miss_stc;\n        if (cc) for (int e : resident) protect[(size_t)tier.res[(size_t)(base_g + e)]] = 1;\n        if (hot && sm120_overlap_on) {\n            for (int ps = 0; ps < tier.nhot_active; ++ps) {\n                const int pg = tier.slot_g[(size_t)ps];\n                if (pg >= 0 && ncx::sm120::overlap_supports_layer(pg / NEXP)) protect[(size_t)ps] = 1;\n            }\n        }\n        const int cap = hot ? tier.nhot_active : tier.nscratch;\n        while (i < missing.size() && (int)grp.size() < cap) {\n            const int e = missing[i++];\n            const int g = base_g + e;\n            const uint32_t bytes_g = pack.experts[(size_t)g].bytes;\n            int s = (hot && pool_heat) ? pick_victim_heat(protect, bytes_g) : pick_victim(protect, hot, bytes_g);\n            if (s < 0) {\n                if (hot) {\n                    const int ss = tier.nhot + (int)tmp_sc.size();\n                    if (ss < tier.nslots) {\n                        fetch_expert(g, ss, cc ? stc : st);\n                        tier.res[(size_t)g] = ss;\n                        tier.slot_g[(size_t)ss] = g;\n                        tmp_sc.push_back(ss);\n                        ++tier.misses;\n                        grp.push_back(e);\n                        continue;\n                    }\n                }\n                --i;\n                break;\n            }\n            if (hot && pool_heat) {\n                const int gv = tier.slot_g[(size_t)s];\n                const int ss = tier.nhot + (int)tmp_sc.size();\n                if (gv >= 0 && ss < tier.nslots) {\n                    const double dg = (double)tier.heat[(size_t)g] / (double)std::max<uint32_t>(1u, bytes_g);\n                    const double dv = (double)tier.heat[(size_t)gv] / (double)std::max<uint32_t>(1u, pack.experts[(size_t)gv].bytes);\n                    if (dg <= dv * (double)admit_margin) {\n                        fetch_expert(g, ss, cc ? stc : st);\n                        tier.res[(size_t)g] = ss;\n                        tier.slot_g[(size_t)ss] = g;\n                        tmp_sc.push_back(ss);\n                        ++tier.misses;\n                        grp.push_back(e);\n                        continue;\n                    }\n                }\n            }\n            protect[(size_t)s] = 1;\n            bg_protect[(size_t)s] = 1;\n            const int gv = tier.slot_g[(size_t)s];\n            if (gv >= 0) {\n                tier.res[(size_t)gv] = -1;\n                if (hot) tab_dirty[(size_t)(gv / NEXP)] = 1;\n            }\n            fetch_expert(g, s, cc ? stc : st);\n            if (pp_on && !hot && s + 1 > pp_stg_used_hi) pp_stg_used_hi = s + 1;\n            tier.res[(size_t)g] = s;\n            if (hot) tab_dirty[(size_t)l.moe_slot] = 1;\n            tier.slot_g[(size_t)s] = g;\n            tier.last[(size_t)s] = tier.clock++;\n            if (hot) vlru.touch(s, g);\n            ++tier.misses;\n            if (!hot) ++tier.scratch_fetch;\n            grp.push_back(e);\n        }\n        if (grp.empty()) { std::fprintf(stderr, \"expert pool deadlock\\n\"); std::exit(7); }\n        if (cc) {\n            CK(cudaEventRecord(ev_copy, stc));\n            CK(cudaStreamWaitEvent(st, ev_copy, 0));\n        }\n        run_group(grp);\n        for (int ss : tmp_sc) {\n            const int g = tier.slot_g[(size_t)ss];\n            if (g >= 0) tier.res[(size_t)g] = -1;\n            tier.slot_g[(size_t)ss] = -1;\n        }\n        if (!hot) {  // scratch slots are not kept: forget them so the next batch may reuse them\n            for (int e : grp) {\n                const int g = base_g + e;\n                const int s = tier.res[(size_t)g];\n                tier.res[(size_t)g] = -1;\n                tier.slot_g[(size_t)s] = -1;\n```\n\nFind the bug and give the exact order of events that makes a kernel read wrong weights. Explain why a pool of 339 slots is fine. Then give the smallest fix as code. Under 350 words plus code.",
+  "facts": "A write-after-read race. Kernels of group i wait for their copies (ev_copy), but the copies of group i+1 on stc do not wait for the kernels of group i on st. `protect` is new for each group, so group i+1 may pick the slots of group i and overwrite them while they are still being read. It only happens when the missing experts do not fit in one group, so with 339 slots there is only one group. A fix that was tested by the reporter (small pools then match bit for bit): after run_group(grp), `if (cc && i < missing.size()) { cudaEventRecord(ev, st); cudaStreamWaitEvent(stc, ev, 0); }`. A fix that waits only in the other direction, or only changes ev_copy, does not help. Synchronizing st before the next group also works but is slower."
+ },
+ "stale-draft-rows": {
+  "kind": "Strata debugging",
+  "public": true,
+  "score": {
+   "big": 7.67,
+   "qwen4": 7.17,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.33,
+     "reason": "Accurately explains the stale-cache bug, rewind invalidation fix, and safe workaround concisely, with only minor imprecision about restore leaving stale mappings and calling disabling speculative decoding merely partial."
+    },
+    "qwen4": {
+     "correct": 6,
+     "useful": 7,
+     "concise": 8,
+     "score": 7.0,
+     "reason": "Gets the core stale-KV bug and concrete fix right, but invents a spurious 30% nonresident-fraction explanation for row 2, contradicts itself on cleared versus stale slots after restore, and presents restarting between chats as a full workaround."
+    }
+   },
+   "grok": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 6,
+     "useful": 7,
+     "concise": 8,
+     "score": 7.0,
+     "reason": "The stale tok_to_slot story and the four-row outline are mostly right, but speculation-off is wrongly called only partial and the smallest fix adds an unneeded restore-flag change plus a vague reload."
+    },
+    "qwen4": {
+     "correct": 6,
+     "useful": 8,
+     "concise": 8,
+     "score": 7.33,
+     "reason": "The host-only overwrite and invalidate-on-rewind fix match the bug and the workarounds are usable, but the 30% tail-fraction story is invented and row 4 wrongly blames leftover slots after the cache was cleared."
+    }
+   }
+  },
+  "answers": {
+   "big": {
+    "text": "The VRAM cache is stale, not coherent with host RAM. A rejected speculative guess rewinds the position counter, but the old VRAM slot and its `tok_to_slot` entry remain. Replacement K/V rows are written only to host RAM, so subsequent reads can still hit the old slot and condition the model on the rejected old name. Restore also clears cache data and then re-enables `hot_cache_engaged`, allowing stale mapping/state to affect later chats.\n\n- **29,768 tokens, fresh start:** below the resident limit and no prior cache state, so no stale hits.\n- **46,733 tokens, first run:** overflow engages the cache; rejected lookups create stale slots, producing 26 bad lines.\n- **46,733 tokens, again:** stale state survives from the earlier run, producing more hits—88 bad lines.\n- **29,768 tokens afterward:** prompt length no longer matters because hot-cache state remains engaged; stale slots cause 75 bad lines.\n- **`resident 0`:** all rows remain in VRAM, so there is no host/VRAM cache split and no stale-cache path.\n\n**Smallest fix:** on every position rewind, invalidate or bypass affected VRAM slots and `tok_to_slot` entries until the replacement host rows are loaded. On restore, clear the mapping too, and leave hot cache disabled until it is rebuilt.\n\n**Today:** use `resident 0`/disable the hot cache—the table’s safe setting. Disabling prompt lookup/speculative decoding, or restarting between chats, is only a partial workaround. Costs are additional VRAM and possibly a smaller usable context, slower generation, and reload/restart overhead; none fixes the underlying bug.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 399,
+    "tokens": 5524,
+    "seconds": 150.3,
+    "ttft": 2.05,
+    "tps": 37.3,
+    "thinking_chars": 21944
+   },
+   "qwen4": {
+    "text": "1. **Bug: stale hot KV after rewind/rejection.**  \nThe host copy is authoritative, but the VRAM “hot” cache is consulted through `tok_to_slot`. New K/V go to host only; on a rejected draft the position counter is rewound and the next write overwrites the same host positions, but the VRAM slot/table still points at the rejected row. So the model silently attends to the rejected old-name K/V instead of the corrected token. `restore()` makes this worse: it clears the cache but sets `hot_cache_engaged = true`, so the engine treats cleared/stale slots as valid and does not rebuild them.\n\nFit:\n- **29,768 fresh:** total sequence stays within the resident window; no selected/hot-cache staleness is exposed. 0 wrong.\n- **46,733 first:** only the portion beyond the resident window is cache-managed; rejected old-name rows survive in some slots. 26/90 is roughly the nonresident fraction, `1 - 32768/46733 ≈ 30%`.\n- **46,733 again:** previous run has left more rejected rows/slot mappings behind; reusing the same long prefix hits stale hot entries far more often. 88/90.\n- **29,768 same beginning after long runs:** short prompt shares a prefix with the long one, but `restore()` cleared state yet left `hot_cache_engaged = true`; stale slots from the longer sequence are used for the shorter one. 75/90.\n\n2. **Smallest fix:** on any rewind/rejection, invalidate/unmap hot slots for positions `>= new_len` and clear/refresh `tok_to_slot`; in `restore()`, do not set `hot_cache_engaged = true` after clearing—set it false or repopulate before engaging. Equivalently: never let a host-only overwrite leave a valid-looking VRAM slot for a rewound position.\n\n3. **No-code workaround:** disable the partial-resident option (`resident 0`, all rows in VRAM), or disable prompt lookup/speculative decoding, or restart/clear state between long chats. Costs: more VRAM and possible OOM for long contexts; disabling speculation costs throughput; restarting loses prefix-cache warmth and recomputes prompts.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 447,
+    "tokens": 12517,
+    "seconds": 214.2,
+    "ttft": 1.77,
+    "tps": 58.9,
+    "thinking_chars": 49311
+   }
+  },
+  "prompt": "An LLM engine can keep the K/V rows (the memory of past tokens) of only the first N positions in VRAM (\"resident\", N = 32,768 here). The full set is in host RAM. Once a chat is longer than N, the VRAM area becomes a cache of selected rows, with a table `tok_to_slot` that says which token position is in which slot.\n\nWith this option on, some long answers are wrong. No error is logged. Task: repeat 90 short lines with one name changed. The engine also guesses ahead (\"prompt lookup\" proposes tokens copied from the prompt, a draft model proposes others), and the big model checks each guess.\n\n| prompt | resident 32768 | resident 0 (all rows in VRAM) |\n|---|---|---|\n| 29,768 tokens, fresh start | 0 of 90 lines wrong | 0 |\n| 46,733 tokens | 26 of 90 wrong | 0 |\n| 46,733 tokens, again | 88 of 90 wrong | 0 |\n| 29,768 tokens, same beginning, right after the runs above | 75 of 90 wrong | 0 |\n\nIn the wrong lines the old name is still there: the name that prompt lookup proposes and the model rejects.\n\nWhat we know from the code: new rows are written to host RAM only. When a guess is rejected, the position counter goes back and the next step writes other tokens at the same positions. When a chat is rewound to an earlier point, the restore function clears the cache and then sets `hot_cache_engaged = true`.\n\n1. Explain the bug, and how it fits each of the four rows.\n2. What is the smallest fix? \n3. What can someone do today without changing code, and what might it cost?\nUnder 350 words.",
+  "facts": "A row of a rejected guess stays in the VRAM cache. The next step rewrites that position in host RAM only, tok_to_slot still points to the old row, and attention reads the stale one. Fix that is now in the project: forget the cached copy of every row that is about to be rewritten (clear tok_to_slot and slot_tok for those positions) before writing. Writing the new row to its slot as well would also work. Row 1 is right because the cache is not in use below 32,768. Row 4 is wrong because the restore turns the cache mode on again even though the prompt is short. Workaround: --kv-resident 0 (or drafting off); cost: all rows take VRAM, so fewer experts fit, or a smaller context. Clearing the cache only on a chat rewind is not enough."
+ },
+ "private-2 (X reply draft)": {
+  "kind": "X reply draft",
+  "public": false,
+  "score": {
+   "big": 7.5,
+   "qwen4": 9.66,
+   "winner": "qwen4",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 6,
+     "concise": 9,
+     "score": 7.67
+    },
+    "qwen4": {
+     "correct": 10,
+     "useful": 10,
+     "concise": 10,
+     "score": 10.0
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 6,
+     "useful": 7,
+     "concise": 9,
+     "score": 7.33
+    },
+    "qwen4": {
+     "correct": 10,
+     "useful": 9,
+     "concise": 9,
+     "score": 9.33
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 223,
+    "tokens": 358,
+    "seconds": 21.2,
+    "ttft": 15.75,
+    "tps": 65.6,
+    "thinking_chars": 1120
+   },
+   "big": {
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 209,
+    "tokens": 1684,
+    "seconds": 45.7,
+    "ttft": 1.32,
+    "tps": 38.0,
+    "thinking_chars": 5983
+   }
+  }
+ },
+ "redirect-port-8080": {
+  "kind": "web config",
+  "public": true,
+  "score": {
+   "big": 10.0,
+   "qwen4": 8.83,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": true
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 10,
+     "useful": 10,
+     "concise": 10,
+     "score": 10.0,
+     "reason": "Accurate, directly actionable, and tightly written, meeting every constraint with the exact fix, a single curl check, and a clear explanation of why port_in_redirect off falls short."
+    },
+    "qwen4": {
+     "correct": 8,
+     "useful": 9,
+     "concise": 8,
+     "score": 8.33,
+     "reason": "Correct root cause and fix, but it breaks the one-command limit with two curl commands, cites nginx 1.11.10 instead of 1.11.8 for absolute_redirect, and assumes an nginx reverse proxy for its alternative."
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 10,
+     "useful": 10,
+     "concise": 10,
+     "score": 10.0,
+     "reason": "It correctly explains the 301 absolute URL, applies absolute_redirect off, shows the outside curl result Location: /game/, and rightly discards port_in_redirect off because the scheme stays http."
+    },
+    "qwen4": {
+     "correct": 9,
+     "useful": 10,
+     "concise": 9,
+     "score": 9.33,
+     "reason": "The cause and absolute_redirect off fix are right and usable, but it misstates the directive as needing nginx 1.11.10 and adds a second proof command the task did not ask for."
+    }
+   }
+  },
+  "answers": {
+   "big": {
+    "text": "Nginx generates the redirect itself. For `/game`, `try_files` finds the `game` directory; nginx requires a trailing slash and returns `301`. Since `absolute_redirect` and `port_in_redirect` default to `on`, and the backend sees plain HTTP plus the proxy’s `Host` header, it builds `Location: http://example.com:8080/game/`. The browser then bypasses the HTTPS proxy and tries the container port directly.\n\nSmallest fix—emit a relative redirect:\n\n```nginx\nserver {\n    listen 8080;\n    server_name _;\n    root /usr/share/nginx/html;\n    index index.html;\n    absolute_redirect off;\n\n    location / {\n        try_files $uri $uri/ =404;\n    }\n}\n```\n\nNow `Location: /game/` is resolved against `https://example.com`, keeping the request on the proxy.\n\nCheck from outside:\n\n```sh\ncurl -sSI https://example.com/game\n```\n\nExpected output, other headers omitted:\n\n```text\nHTTP/2 301\nlocation: /game/\n```\n\nAlternative: use `port_in_redirect off`. I would not use it alone: it removes `:8080` but still emits an absolute `http://` redirect, so HTTPS can still break.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 204,
+    "tokens": 2634,
+    "seconds": 71.0,
+    "ttft": 1.38,
+    "tps": 37.8,
+    "thinking_chars": 10177
+   },
+   "qwen4": {
+    "text": "## Why\n\n`/game` is a directory, not a file. After `try_files $uri/` matches it, nginx's own directory/index handling emits a 301 to append the slash — and it builds that `Location` as an **absolute** URL from what it knows locally: the scheme it terminated (plain HTTP, since the proxy→container hop is HTTP) and its own listen port (8080). It has no knowledge that TLS ends at the proxy or that the browser is on 443. Hence `http://example.com:8080/game/`.\n\n## Smallest fix — one line in the container\n\n```nginx\nserver {\n    listen 8080;\n    root /usr/share/nginx/html;\n    index index.html;\n    absolute_redirect off;   # nginx >= 1.11.10\n    location / { try_files $uri $uri/ =404; }\n}\n```\n\nnginx then sends `Location: /game/`; the browser resolves it against the URL it already has (https, 443).\n\n## Proof from outside\n\n```console\n$ curl -sSI https://example.com/game | grep -iE '^(HTTP|location)'\nHTTP/2 301\nlocation: /game/\n$ curl -sS -o /dev/null -w '%{http_code}\\n' -L https://example.com/game\n200\n```\n\n## Alternative\n\n`proxy_redirect http://example.com:8080/ /;` at the proxy. I'd only use it if I can't touch the image: it patches one upstream's `Location` strings, and any other self-generated redirect (or a new host/port) slips through. `absolute_redirect off` fixes the class of bug at the source.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 235,
+    "tokens": 5270,
+    "seconds": 88.5,
+    "ttft": 0.93,
+    "tps": 60.2,
+    "thinking_chars": 18329
+   }
+  },
+  "prompt": "A static site runs in an nginx container that listens on port 8080. A reverse proxy in front of it handles HTTPS for https://example.com and passes requests to the container. A small browser game lives in the folder /game/.\n\n- https://example.com/game/ works.\n- https://example.com/game (no slash at the end) sends the browser to http://example.com:8080/game/ , which cannot be reached.\n\nnginx config in the container:\n\n```nginx\nserver {\n    listen 8080;\n    server_name _;\n    root /usr/share/nginx/html;\n    index index.html;\n    location / {\n        try_files $uri $uri/ =404;\n    }\n}\n```\n\nExplain why this happens. Give the smallest fix, and one command that proves it from outside, with the output you expect. Mention one alternative and why you would or would not use it. Under 200 words plus code.",
+  "facts": "nginx adds the missing slash with a 301 and by default builds an absolute URL from its own scheme (http) and listen port (8080). Smallest fix, used by us: `absolute_redirect off;` in the server block, which sends `Location: /game/`. `port_in_redirect off;` alone is not enough: it removes :8080 but the scheme stays http. Check: curl -sI https://example.com/game shows 301 and Location: /game/ ."
+ },
+ "private-3 (game code)": {
+  "kind": "game code",
+  "public": false,
+  "score": {
+   "big": 9.33,
+   "qwen4": 6.33,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": true
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 9,
+     "useful": 9,
+     "concise": 10,
+     "score": 9.33
+    },
+    "qwen4": {
+     "correct": 6,
+     "useful": 7,
+     "concise": 5,
+     "score": 6.0
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 10,
+     "useful": 9,
+     "concise": 9,
+     "score": 9.33
+    },
+    "qwen4": {
+     "correct": 7,
+     "useful": 8,
+     "concise": 5,
+     "score": 6.67
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 455,
+    "tokens": 13505,
+    "seconds": 206.8,
+    "ttft": 1.77,
+    "tps": 65.9,
+    "thinking_chars": 27659
+   },
+   "big": {
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 423,
+    "tokens": 12566,
+    "seconds": 340.7,
+    "ttft": 2.02,
+    "tps": 37.1,
+    "thinking_chars": 37974
+   }
+  }
+ },
+ "slower-after-update": {
+  "kind": "research",
+  "public": true,
+  "score": {
+   "big": 8.33,
+   "qwen4": 8.5,
+   "winner": "tie",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.33,
+     "reason": "Accurate and tightly written on the mechanism and 24 GB/128K rules, though it misattributes short-context regressions to other reports, calls the 3060 issue prefill-only, and gives a slightly less specific test plan."
+    },
+    "qwen4": {
+     "correct": 7,
+     "useful": 9,
+     "concise": 9,
+     "score": 8.33,
+     "reason": "Strong, concrete test plan and a sharp P40/Pascal catch, but it misstates the 3060 prefill drop as 'lost prefill (30%)' and 'prefill-only' and assumes without evidence that auto_kv_resident_cells is only an engine function."
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.33,
+     "reason": "It gets the cause and the 24 GB/128K exemption right and offers a usable P40 plan, but loosely treats short-context slowdown as a reported pattern and is thinner on protocol, the launcher caveat, and the P40 gap."
+    },
+    "qwen4": {
+     "correct": 9,
+     "useful": 9,
+     "concise": 8,
+     "score": 8.67,
+     "reason": "It correctly ties the slowdown to one isolated KV-residency result, shows 24 GB/128K is off in 0.1.97 and in the 0.1.99 check, and gives a runnable A/B plan, with only a slightly overstated 16K cliff and a vague catch-all."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "**(1) Cause.** Automatic KV residency. The 0.1.97 launcher injects `--kv-resident`, replacing \"elastic KV\" with \"streamed DSA KV\": only N cells stay in VRAM, the rest are paged from pinned host RAM. Evidence is **strong for that reporter** — matched pairs, a changed startup log line, degradation onset above the 16,384-cell threshold, and `--kv-resident 0` recovering 42.7% long-context decode and 12.8% wall time on the same build. Evidence is **weak as a general explanation**: one isolated system, a 10 GB card, and the other reports don't isolate it — the 2×3060 case lost *prefill* (30%), the opposite of mbroeken's prefill gain.\n\n**(2) Would we be hit?** Probably not. The rule table marks 24 GB @ 128K as off in both the engine rule and the launcher, and 0.1.99 asserts `auto_kv_resident_cells(24.0, 131072) is None`. So: 0.1.97 likely unaffected; 0.1.99 unaffected at 128K *by that function*. Caveats: the same table shows the launcher passing 32,768 at 24 GB/256K where the rule says \"off\" — launcher and engine policy can disagree, and the test exercises only the engine function, not what the launcher passes. Confirm from the real startup log, not the assertions.\n\n**(3) Unexplained.** Why launcher ≠ engine rule; whether 0.1.99's launcher consults that function; the prefill-only regression on the 3060s; interaction with drafting/DMTP; whether P40 (Pascal, no bf16) even uses the `kv=bf16` path shown in those logs; and everything else that changed 0.1.96→0.1.99.\n\n**(4) Test plan.**\n1. Install 0.1.99; capture launch args and the KV log line. If `--kv-resident` appears, set `kv_resident: 0` before benchmarking.\n2. A/B 0.1.96 vs 0.1.99 (plus 0.1.99+kv0 if needed): prompts ~8K, 30K, 60K and one ~120K; cold and cache-hit; temp 0, fixed seed, fixed output length; 5 runs, median; report prefill and decode separately.\n3. Repeat with drafting off to check interaction.\n4. Move only if 0.1.99 is within ~3% of 0.1.96 at 8K and 60K with no regression elsewhere; otherwise stay on 0.1.96 and record `kv_resident: 0` as the known escape hatch.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 2119,
+    "tokens": 2710,
+    "seconds": 49.3,
+    "ttft": 3.58,
+    "tps": 59.3,
+    "thinking_chars": 6250
+   },
+   "big": {
+    "text": "1. **Likely cause:** 0.1.97’s automatic KV-residency policy. On affected systems, the launcher adds `--kv-resident`, switching from elastic KV to streamed DSA KV with host-RAM involvement; decode then deteriorates as context grows. Evidence is **fairly strong for that mechanism**: startup logs, controlled comparisons, and `--kv-resident 0` restoring long-context decode by 42.7%. It is **not conclusive as a universal explanation**, since only one report provides detailed controlled results, and other reports mention prefill or short-context regressions.\n\n2. **Your setup:** Based on the supplied rules, **no** in either version. A 24 GB card at 128K is off in 0.1.97. In 0.1.99, `auto_kv_resident_cells(24.0, 131072)` returns `None`; automatic residency appears only at 512K in the shown tests. Your 60K prompts do not alter the configured 128K context rule. This does not rule out a different slowdown.\n\n3. **Unexplained:** The reported prefill-only degradation, short-context slowdown, hardware/OS differences, any drafting interaction, and whether 0.1.99 fixes or introduces other regressions. There is no 0.1.99 benchmark evidence yet.\n\n4. **Test plan:** On the same P40/Linux setup with drafting enabled, compare 0.1.96 and 0.1.99 using identical cold/cached prompts below 10K, at 60K, and near 128K. Fix seeds and output lengths; measure prefill/decode tokens/sec, wall time, and quality. Check startup logs for KV mode and confirm no automatic residency at 128K. Upgrade only if 0.1.99 matches or beats 0.1.96; otherwise stay on 0.1.96. Optionally compare 0.1.97 default versus `--kv-resident 0` diagnostically.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 1812,
+    "tokens": 2829,
+    "seconds": 83.8,
+    "ttft": 6.46,
+    "tps": 36.6,
+    "thinking_chars": 8386
+   }
+  },
+  "prompt": "We run NemoChonk 95B (Mistral 5 Nano) on a Tesla P40 24 GB with the Strata engine 0.1.96. Context is 128K tokens, drafting is on, on Linux. Most of our prompts are under 10,000 tokens; some reach 60,000. People report that engine 0.1.97 is slower. Below is what is known. A new version 0.1.99 has just come out; we have not run it.\n\n=== REPORT 1 (GitHub issue and comments) ===\n[Engine] nemochonk 0.1.97 way slower than 0.1.96\nby AgentGolem\nOn a RTX4090 (128GB Windows 10) I only get 60-70% Tok/s  after updating from  0.1.96 to 0.1.97 \n\n---\nCOMMENT by itsmariush 2026-12-30T12:56:26Z\nSame on 2x3060 12GB (32GB Linux). Prefil only 30% of 0.1.96. Also degrades fast in long context\n\n---\nCOMMENT by AgentGolem 2026-12-30T13:10:33Z\n> Same on 2x3060 12GB (32GB Linux). Prefil only 30% of 0.1.96. Also degrades fast in long context\n\nswitching back to 0.1.96 in the \"engine\" settings is working for me \n  \n\n---\nCOMMENT by mbroeken-oss 2026-12-30T14:10:59Z\nI'm seeing a very similar regression on Linux, particularly at longer context lengths.\n\n**Hardware and configuration**\n- NVIDIA RTX 3080 10 GB\n- 128 GB system RAM\n- Linux, CUDA 13\n- NemoChonk Nano 95B-A7B GSQ-RCO-IQ3_XXS\n- 262,144 context window\n- DMTP-5 enabled\n- Strata 0.2.44 → 0.2.46\n- Engine 0.1.96 → 0.1.97\n\nI compared 258 matched pairs of real-world requests before and after the upgrade, accounting for context length, prompt cache reuse and output length.\n\n**Median decode performance (tokens/sec)**\n\n| Context length | 0.1.96 | 0.1.97 | Change |\n|---|---:|---:|---:|\n| <16K | 81.4 | 79.1 | -2.8% |\n| 16–65K | 82.1 | 66.6 | -18.9% |\n| 65–96K | 78.0 | 57.6 | -26.2% |\n| >96K | 76.9 | 49.5 | -35.7% |\n\nAt longer contexts I'm getting approximately 64% of the previous decode performance, very close to what the OP reported.\n\n**Possible cause: automatic KV streaming**\n\nDespite keeping the same saved model settings, I noticed a difference in the actual engine launch arguments and startup logs.\n\n0.1.96:\n`[ncx] elastic KV ON (granule 2.0 MiB, ctx=262144, kv=bf16)`\n\n0.1.97:\n`[ncx] streamed DSA KV ON (explicit (--kv-resident))`\n\nThe new launcher automatically adds `--kv-resident 16384` on my hardware, whereas the previous version didn't.\n\nThis means the new configuration keeps only 16,384 KV cells resident in VRAM and uses pinned host RAM for the full context.\n\nThe performance degradation appears to correlate with context length beyond that threshold.\n\nI'm testing 0.1.97 with `--kv-resident 0` against both the default 0.1.97 configuration and 0.1.96 to isolate this variable.\n\nCould the new automatic KV residency policy be responsible for this regression? Particularly on systems where elastic KV previously worked well, it might be worth reconsidering the default.\n\nInterestingly, prefill performance actually improved overall on my system. The regression I'm seeing is specifically in decode performance.\n\nHappy to share the controlled benchmark results once available.\n\n---\nCOMMENT by mbroeken-oss 2026-12-30T14:47:40Z\nI've isolated the regression on my system and found a workaround that restores performance without downgrading.\n\n**Hardware**\n- RTX 3080 10 GB\n- 128 GB RAM\n- Linux, CUDA 13\n- NemoChonk Nano 95B-A7B GSQ-RCO-IQ3_XXS\n- 262,144 context window\n- DMTP-5 enabled\n\nThe new launcher automatically adds `--kv-resident 16384` on my hardware, enabling streamed DSA KV instead of elastic KV.\n\nI ran a controlled comparison with identical prompts, generation limits, temperature (0), seed and cache reuse across three configurations.\n\n**Decode performance (tokens/sec)**\n\n| Test | 0.1.96 | 0.1.97 default | 0.1.97 --kv-resident 0 |\n|---|---:|---:|---:|\n| 8.5K context | 79.0 | 72.6 | 78.3 |\n| 116K context, cold | 73.6 | 60.1 | 82.4 |\n| 116K context, cached #1 | 75.2 | 49.9 | 70.5 |\n| 116K context, cached #2 | 72.1 | 52.2 | 74.5 |\n| Long-context median | 73.6 | 52.2 | 74.5 |\n| Total wall time | 89.15s | 90.05s | 78.55s |\n\nAll long-context tests generated exactly 640 tokens. Both cached tests reused exactly 114,688 tokens. Generated text differed between runs, so these are throughput measurements rather than a quality comparison.\n\n**Workaround**\n\nSet `--kv-resident 0` (or `\"kv_resident\": 0` in the run configuration) and restart the engine.\n\nStartup logs before:\n`[ncx] streamed DSA KV ON (explicit (--kv-resident))`\n\nAfter:\n`[ncx] elastic KV (--kv-grow) ON`\n\nThis improved median long-context decode performance by 42.7% on the same 0.1.97 engine and reduced total benchmark wall time by 12.8%.\n\nI've kept 0.1.97 with KV streaming disabled. The full 256K context window and DMTP-5 remain enabled.\n\nIt might be worth revisiting the automatic KV residency policy, especially for GPUs where elastic KV already works well.\n\nWould be interesting to see whether others experiencing this regression get similar results with `--kv-resident 0`.\n\n=== TABLE FROM ANOTHER ISSUE (rules in 0.1.97, read from the source by a contributor) ===\n| card | context | engine's own rule | what the launcher passes as --kv-resident |\n|---|---|---|---|\n| 12 GB | 128K | off | 16,384 |\n| 16 GB | 128K | off | 32,768 |\n| 16 GB | 256K | off | 32,768 |\n| 24 GB | 256K | off | 32,768 |\n| 32 GB | 1M | 16,384 | nothing (the engine then turns it on itself) |\n\"24 GB at 128K, and 32 GB up to 512K, are off in both.\"\n\n=== TEST IN 0.1.99 ===\nassertIsNone(auto_kv_resident_cells(24.0, 131072))\nassertIsNone(auto_kv_resident_cells(24.0, 262144))\nassertEqual(auto_kv_resident_cells(24.0, 524288), 16384)\n\nQuestions: (1) What is the most likely cause of the slowdown, and how strong is the evidence? (2) Would our setup have been hit by it in 0.1.97? In 0.1.99? (3) What is still unexplained? (4) Give a short test plan to decide whether to move from 0.1.96 to 0.1.99. Under 350 words.",
+  "facts": "Most likely cause: the launcher in 0.1.97 adds --kv-resident by itself, so K/V rows beyond that number come from host RAM. One user isolated it with a controlled run (RTX 3080 10 GB, long-context median 52.2 by default, 74.5 with --kv-resident 0, 73.6 on 0.1.96). It is one machine; the first reporter and the two-3060 user have not confirmed it. Our setup (24 GB, 128K) is off in both rules in 0.1.97 and also off in 0.1.99, so this cause should not have hit us. Unexplained: the prompt speed drop to 30% on two RTX 3060s (the 3080 user saw prompts get faster), and whether the original reporter has the same cause. All cards in the reports are newer than a P40. We have not measured any of this on a P40."
+ },
+ "commits-for-two-cards": {
+  "kind": "long summary",
+  "public": true,
+  "score": {
+   "big": 8.5,
+   "qwen4": 6.17,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": true
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 9,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.67,
+     "reason": "Accurately isolates cdd2b19da and sticks cleanly to relevant bug fixes within the word limit, missing only a few notable fixes like 04a7b45f8, c43cf1994, and shared server fixes."
+    },
+    "qwen4": {
+     "correct": 7,
+     "useful": 8,
+     "concise": 7,
+     "score": 7.33,
+     "reason": "Offers strong hardware-grouped coverage including 04a7b45f8 and c43cf1994, but dilutes section 2 with many non-bug-fix features, lists unrelated GPU hashes in section 1, and mislabels dd0f3afd2 as a fix."
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.33,
+     "reason": "It limits the generation hit to cdd2b19da and accurately lists the NemoChonk and q4_lite fixes that can apply on these cards, while still including a two-GPU freeze and omitting the drafting-default and setup-without-MTP fixes."
+    },
+    "qwen4": {
+     "correct": 4,
+     "useful": 6,
+     "concise": 5,
+     "score": 5.0,
+     "reason": "It correctly flags cdd2b19da and the main NemoChonk CUDA fixes, but it files the P100 sm_60 commit under their generation and treats layer-split, CI, vision features, and other non-fixes as bugs for these two single-GPU Linux setups."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "## 1) Commits naming our card generation (Pascal / sm_61)\n\n- **cdd2b19da** — ncx: opt‑in FP32 trunk scratch (`NCX_TRUNK_F32`) keeps the cuBLAS prefill path working on **Pascal sm_61**. Directly ours.\n- **8baf4b900** — ncx: opt‑in FP16 HFMA2 decode experts, named for **Tesla P100 (sm_60)** — same Pascal family, but not sm_61.\n\nNothing else names sm_61/sm_60. Volta sm_70 (3fffedabf), Turing sm_75 (214cc4599, 1fa33e018, 0f4d27fd2), sm_80+/Ampere/Ada/Blackwell (3a0641e4f, 238ad2d52, 43a8c2095, 8b949a429, 564d47050) are other silicon.\n\n## 2) Fixes that could affect our two setups (ncx + q4_lite, CUDA/Linux)\n\n**ncx (P40):** 71af31864 two‑GPU freeze (IQ verify buffers before graph capture); 36f06d8c2, ca267529c, 1df93868b `--kv-resident` K/V correctness + 18% auto rule; 4d478439f, 215219d28, 768ab7d6d DMTP‑5 ring re‑seed / recreate / draft‑off; 25ea2c0b2 `.strata` rejected at `--model-path`; c43cf1994 drafting default follows the actual card; fcb33a708 tool‑arg brace, 11203f8ae `tool_choice=none`; 31831f617 unnamed `<SPECIAL_n>` sampling; c354f2981, 9d5f9929a MTP capture spikes / failed batch copies; 562b90e8d, 4b86827e5, 18871951d, e74dd5bce vision scratch and VRAM borrow; e8c6d7dcd cold‑KV SSD spill (128K); 4e7a133a1 long‑context top‑k.\n\n**q4_lite (1080 Ti):** 94b142f1d draft‑logit VRAM sizing; 9efd06db2, e590919b8 two‑card layer‑split pricing/ranking; e3f9a195b, 16c82703b, 012899d5c tight‑RAM `--batch` and 16 GB Linux OOM; 3c6f02830, 965ae966b, 177e1136f null‑expert guard, elastic KV spill, OOM backoff, tight‑VRAM restore, MTP OOM fallback; 94cdf8a72 system‑prompt checkpoint; 1273b0a93 multi‑GPU card dicts; 04a7b45f8 256 MiB BankedSlabs cap on ≤12 GiB cards + DF2_TREE16_CAL gating; c2dd6efdb elastic ExpertCache; b2f155e9c Tree‑16 verify.\n\n**Shared:** bbb7eddf7, db02747cb queue fairness; 2ebf612d3, edb51738c launcher flag handling; e924adbc4, 20a7332ef vision; 7fb923aaa, 80cedecd1 spill messages.\n\n## 3) Big changes not concerning us\n\nHy4.1‑Flash, Glimmer, DeepSeek‑V4.1, Inkling2, Blackwell sm120, SYCL/Xe2, HIP/RDNA, Metal/Mac, Windows desktop/Win32 work, x86 CPU kernels, merges and version bump.\n\n## 4) What I can't tell\n\nWhether sm_60 opt‑ins actually enable on sm_61; whether GGUF‑only fixes (7167588a2, 0c18797ac, dd0f3afd2) touch our `.strata` path; which new features are default‑on vs env‑gated on Pascal, and their speed/parity; whether our 35B uses dflash2/MTP; CUDA toolkit versions; whether 128K actually reaches the new spill tiers.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 10835,
+    "tokens": 9793,
+    "seconds": 157.4,
+    "ttft": 12.58,
+    "tps": 67.6,
+    "thinking_chars": 19769
+   },
+   "big": {
+    "text": "### 1. Changes naming your card generation\n- `cdd2b19da` — opt-in `NCX_TRUNK_F32` keeps NemoChonk cuBLAS prefill on **Pascal sm_61**. No other commit explicitly names sm_61/Pascal.\n\n### 2. Bug fixes that could affect your setups\n- `36f06d8c2` — ncx `--kv-resident` loses rewritten K/V rows in VRAM.\n- `31831f617` — ncx serve can sample unnamed `<SPECIAL_n>` placeholders.\n- `4d478439f` — DMTP-5 ring is not re-seeded after post-photo checkpoint resume.\n- `fcb33a708` — extra brace in NemoChonk tool-argument arrays.\n- `25ea2c0b2` — NemoChonk `.strata` files rejected as unknown models.\n- `215219d28` — placeholder `drafting='off'` drops DMTP-5 on recreation.\n- `1df93868b` — auto `--kv-resident`/`--kv` fixes (#12307, #12280, #12313).\n- `71af31864` — IQ verify buffers allocated before graph capture; fixes two-GPU freeze.\n- `11203f8ae`, `bd892c956` — NemoChonk `tool_choice='none'` and verifier/tensor-iteration fixes.\n- `3c6f02830`, `177e1136f`, `965ae966b` — q4_lite null-expert/OOM/KV-spill, MTP/spec/alias, and tight-VRAM restore fixes.\n- `e3f9a195b`, `94cdf8a72` — q4_lite tight-RAM batch check and system-prompt checkpoint fixes.\n- `16c82703b`, `012899d5c` — broad Qwen4 control fixes, including Linux OOM, KV wipe, and stale-card environment; applicability is unclear.\n\n### 3. Big unrelated changes\nBlackwell/sm120 and other-card kernels, HIP/Metal/SYCL/Intel/Windows paths, GGUF-only NemoChonk work, and Hy4.1-Flash/DeepSeek/Glimmer/Inkling changes.\n\n### 4. Cannot tell\nWhether your flags or paths trigger these fixes, Qwen4’s format/draft configuration, whether the opt-in sm_61 scratch is enabled, or actual performance/correctness impact; broad bundles and generic engine fixes cannot be mapped reliably.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 9354,
+    "tokens": 12559,
+    "seconds": 374.5,
+    "ttft": 31.62,
+    "tps": 36.6,
+    "thinking_chars": 42677
+   }
+  },
+  "prompt": "Below are all 176 commit messages between two versions of Strata (0.2.46 to 0.2.47), an engine for running AI models at home. We run two cards on Linux: a Tesla P40 with NemoChonk 95B (the engine part is called \"ncx\" or \"nemochonk\"; file format .strata, with a DMTP-5 draft model, 128K context) and a GTX 1080 Ti with Qwen4 35B (the engine part is called \"q4_lite\"). Both cards are Pascal, sm_61. Newer NVIDIA generations are Turing sm_75, Volta sm_70, Ampere sm_80/86, Ada sm_89, Blackwell sm_120.\n\nFrom these messages only, write a list for us: (1) changes that name our card generation, (2) bug fixes that could affect one of our two setups, with the commit id, (3) big changes that do not concern us, one line in total, (4) what you can not tell from commit messages. Do not list a change as ours if it is limited to another card, system or model. Under 400 words.\n\n=== COMMITS ===\n\n### c1b1c9d22 Burntgogi\ntests(terminal): import Glimmer verifier by package name in archive tests (#12254)\n\nFixes #12209\n\n### 2c3522b68 Sushil Satapathy\ntests(tools): fix MSVC env test path matching on POSIX (#12224)\n\n### 7fb923aaa Burntgogi\nengine(spill): show SSD spill threshold with margin in rejection messages (#12256)\n\nFixes #12206\n\n### 80cedecd1 Burntgogi\nengine(spill): clarify completed image retention in BackgroundWriter (#12257)\n\nFixes #12207\n\n### 9d5f9929a Burntgogi\nengine(serve): identify failed batch MTP copies and empty draft errors (#12258)\n\nRefs #12200\n\n### 3976f37d6 TobbyTravel\nengine(glimmer): fix RAM spikes of nearly 3x the slot-cache limit (#12260)\n\n### 756fbf53d ALENOC\nengine(glimmer/hip): speed up prefill and decode on Linux gfx1030 (#12315)\n\nCombines and tunes gfx1030 prefill, wide DP4A, short host draft, and batched elastic KV mapping (crediting #11436, #11292, #11329, #11175).\n\n### ca7976a61 InB4DevOps\n[Engine] Accelerate NemoChonk MXFP4 expert decode on GB10 (#11815)\n\n### 7167588a2 macintog\n[Engine] Fix v0.2.45 ncx regression that can garble CUDA GGUF IQ output with --tmax < 128 (#12342)\n\n### 36f06d8c2 Federico Marras\n[Engine] NemoChonk ncx: --kv-resident forgets the VRAM copy of rewritten K/V rows (#12303)\n\nCloses #12302\n\n### 31831f617 tsar\n[Engine] ncx serve: never sample unnamed <SPECIAL_n> placeholder tokens (#12029)\n\n### 4d478439f Sanker\n[Engine] ncx: re-seed rolling DMTP-5 ring when resuming from post-photo checkpoints (#12193)\n\nCloses #12045\n\n### 0c18797ac ericwanderlust\n[Engine] Bound CUDA staging for NCX GGUF dense uploads on Linux (#12151)\n\n### fcb33a708 Burntgogi\n[Engine] Repair an extra brace between NemoChonk tool argument array objects (#11931)\n\nCloses #11587\n\n### 768ab7d6d router0mail\n[TUI] setup, NemoChonk: a setup run without --mtp keeps the draft layer off (#12178)\n\n### 25ea2c0b2 forsaken\n[TUI] launch --model-path: the NemoChonk .strata files were refused as an unknown model (#11705)\n\n### c43cf1994 forsaken\n[TUI] NemoChonk: the drafting default of a start follows the card it runs on, not the biggest card (#11706)\n\n### f3c99007f Ruben Torney\nengine(dsv41,quant/x86): sm_80+ PTX MMA/WMMA prefill, AVX2 dot/Q1_0 decode, and multi-GPU borrow/DMA pipeline (#11236)\n\n### e45a5043b Zachary Blasczyk\nengine(nemochonk/metal,tools): split standalone Metal drafter leak fix, ISA guard upgrades, and CPU force_isa reset from #11742\n\n### 3d094ce4e Niko1221\nengine(quant/x86): keep plain single-row IQ1_M kernel to avoid Skylake-X regression\n\n### e924adbc4 persano\nstrata-vision: an allocation that fails ends in an ERR line, not in a crash code (#12339)\n\nCloses #12339\n\n### ca267529c Baptiste Rajaut\n[Engine] NemoChonk ncx: keep indexer keys in VRAM under --kv-resident by default (#12312)\n\n### d3a9dcb31 Niko1221\ncmake(geometry): define STRATA_Q4_LITE=1 exclusively for q4_lite builds\n\n### 71af31864 IronicDeGawd\n[Engine] ncx: allocate the IQ verify buffers before graph capture (fixes two-GPU freeze) (#11576)\n\n### c34be4ec0 hillclimb\n[Engine] ncx: read each expert's weights once per 64 pairs in INT8 grouped prefill (sm_86) (#11597)\n\n### cace6579e doplerer\n[Engine] ncx: read the experts of the VRAM pool ahead of their copies while loading (#12228)\n\n### f7da6c28f doplerer\n[Engine] ncx: prefetch the next rows in the 4-row AVX-512 CPU expert loop (#12249)\n\n### 3fffedabf aleesposito85\n[Engine] ncx: sm_70 FP16 WMMA grouped expert kernels for NemoChonk packs (bit-identical) (#11306)\n\n### 214cc4599 이시유\n[Engine] ncx: single-stage SMEM (PP_STAGES=1) in ncx_pp_trunk for Turing sm_75 (#11384)\n\n### 8baf4b900 Tom75321\n[Engine] ncx: opt-in FP16 HFMA2 decode experts for Tesla P100 (sm_60) (#11799)\n\n### cdd2b19da Lyes SBAHI\n[Engine] ncx: opt-in FP32 trunk scratch keeps the cuBLAS prefill path on Pascal sm_61 (NCX_TRUNK_F32) (#12173)\n\n### 9fad03da3 ushitommy\nengine(ncx/hip): add RDNA4 Wave32 BF16 WMMA chunk-16 WY GDP prefill scan (#12289)\n\n### d30f27aee ushitommy\nengine(ncx/hip): add RDNA4 Wave32 BF16 WMMA DSA indexer and MQA prefill kernels (#12291)\n\n### 7240220c3 kugichka\nq4s/avx2: SIMD unpack for Q4S codes 4/5/6 (#11844)\n\n### bf45e7844 ushitommy\nengine(ncx/hip): add RDNA4 fused 6-codec GSQ-RCO IQ MoE grouped prefill kernels (#12292)\n\n### 45ea81fe1 abenzerps\n[Engine] ncx: fix T>=2 GDP FMA/onorm parity on HIP and align spec CPU gating (#11836)\n\n### c354f2981 Alon-W\n[Engine] ncx(spec2): guard mtp_step_ms and mtp_draft_ms EMA against one-time graph-capture spikes (#11696)\n\n### 2e58a0aab Oxel40\n[Engine] ncx: on AMD, let drafting use the CPU experts when they are faster (#11592)\n\n### a0343b6f0 Alon-W\n[Engine] ncx(hip): bit-exact fused lm_head greedy argmax + DMTP-5 DONTNEED (#11912)\n\n### 80d637fbc Alon-W\n[Engine] ncx(hip): 3x multi-block k_expert_combine for decode/verify (#11923)\n\n### 7b7600a35 Dragan Zakic\n[TUI] nemochonk_kind: skip NVML card checks on SYCL mixed-GPU hosts (#11816)\n\n### 94b142f1d itswakkana\ndflash2(q4_lite): count allocated draft logits in VRAM sizing (#12282)\n\n### 8b949a429 Lyra\ncuda(q4_lite): relax AD102 SM count guard from == 114 to >= 114 (#12126)\n\n### 718c21f79 hillclimb\n[Engine] ncx: right-looking solve and wider scan blocks in the GDP prefill (sm_86) (#11598)\n\n### 1fa33e018 oberdfr\n[Engine] ncx: enable INT8 tensor-core grouped prefill experts on Turing (sm_75) (#10661)\n\n### 52c492c3a Alon-W\n[Engine] ncx(hip): keep GGUF Q8_0 MoE latent projections native (-118 MiB VRAM, +75 hot experts) (#12032)\n\n### b8f750b6d Dragan Zakic\n[TUI] Monitor the cards a SYCL start actually runs on, not the NVIDIA card beside them (#9823) (#11811)\n\n### 6520952a1 Steven Beverly\ndrafting plan: check a Mac's Qwen4 GGUF draft layer by its Metal layout (#12328)\n\nValidate the metal backend with mtp_files_missing(gguf=True, metal=True), matching serve/qwen4_kind.py.\n\nCloses #12327\nCloses #12328\n\n### d34ec3fb4 Alon-W\n[Engine] ncx: add NCX_NO_TTM_CAP override to Linux HIP 85% TTM pages_limit cap (#11606)\n\n### ea83a03d6 Alon-W\n[Engine] ncx(hip): pipelined 256 MiB pinned-arena O_DIRECT expert loader (#11913)\n\n### 20a7332ef Niko1221\nvision(own): cleanroom Qwen4 HF smart_resize_hf/direct bicubic (F26) and UNLOAD/RELOAD commands\n\n### 2ad9c1f62 pnaaberi\nproject-saves: look up only requested paths in selected checkpoint diffs (#12323)\n\nCloses #12323\n\n### 9ec582091 awpsec\n[Engine] Fix Hy4.1 Flash restarts when the server disables drafting\n\nAfter repeated exits the server removed --draft dfly but kept the DFly model, so Hy4 rejected every restart. Drop the dependent DFly and MTP options and use the explicit --draft off form from the Hy4 Flash launcher. Other families keep their existing arguments.\n\nApplied from PR #12319 (native-merge candidate).\n\n### f0a7f4a8f iAprilMay\nple(q4_lite): send row madvise hints for unlocked table in decode windows (#11078)\n\n### 67c2a95ce Lil' Sassy\ncore(q4_lite): cap only CUDA-pinned complement prefix under WDDM (#12191)\n\nCloses #12163\n\n### 0f4d27fd2 Strata Contributor\ncuda(q4_lite): Turing (sm_75) 5-8 column and prefetch tables for native_mmvq_il (#12147)\n\n### 39ba2b510 Niko1221\nengine(dsv41): retain picture conversations in STRATA_DS4_SLOT_KEEP and chunk reads with pictures (#12306)\n\nFixes #12306\n\n### 02a2bc703 Niko1221\nengine(dsv41): probe CPU-vs-PCIe before shrinking VRAM on DS4_STREAM=1 and reclaim unused landing slots (#11365)\n\nRefs #11365\n\n### acde2216c Sean\n[Engine] fix hy4-flash CUDA graph capture of deferred Engram H2D copy\n\nAlways pre-wait and pre-upload Engram rows before whole-pass CUDA graph capture or replay, and prevent token graph capture when inline deferred Engram H2D copies are active.\n\nApplied from Draft PR #12334 (native-merge candidate).\n\n### b2dfc5f3f noahark\nserve: add caller attribution and live queue inspection to Monitor (#11627)\n\nCloses #11627\n\n### f1a94f0b3 Sugoi-TI\n[Engine] ncx: opt-in peer-side sum of expert rows in prefill (NCX_PEER_SUM) (#11172)\n\n### e3f9a195b Jeremy Levartovsky\nprogram(q4_lite): count expert arena in --batch RAM check when RAM is tight (#12089)\n\n### 4e7a133a1 MEs\n[Engine] ncx: long-context sparse top-k fast paths (#11444)\n\n### 16c82703b Niko1221\nfix(qwen4-control): fix P0 crash fallback, 15 Unsloth KeyError, PLE reuse size check, 16 GB Mac default, and 16 GB Linux OOM (F1, F11, F12, F23, F27)\n\n### 562b90e8d ppkrol\n[Engine] ncx: halve the GPU picture encoder's scratch (#11496)\n\n### 9efd06db2 remulocosta\nlayer-split(q4_lite): price packed decode copies, last card head, and first card late reserve (#12182)\n\n### 4b86827e5 defijoker\n[Engine] ncx: borrow elastic hot pool VRAM for GPU vision scratch (#10680)\n\n### e590919b8 Niko1221\nlayer-split(q4_lite): rank partial splits by routed hit mass and window time (#12247)\n\nCloses #12247\n\n### 06c9d1c4b Niko1221\nhy4_flash: clamp max_new after reply canonicalization across all backends\n\nAdd max_prompt_tokens budget guard to ReplyLedger::canonicalize() across CUDA, Metal, HIP, and SYCL; re-clamp max_new post-canonicalize in CUDA & Metal serve paths (plus dfly_loop defense-in-depth); add 5% Hy4 canonicalization pad + zero-token reactive retry in server.py; extend context-budget.mjs overflow matcher.\n\n### c2dd6efdb Niko1221\ncore(q4_lite): STRATA_Q4_LITE-gated VmmUnified and non-VMM BankedSlabs elastic ExpertCache\n\n### baf02c949 Sven Meyer\n[Engine] ncx: add AVX-VNNI (vpdpwssd/vpdpbusd), 2-row M=1, and hoisted Q8_K for GGUF IQ CPU experts (#11446)\n\n### 012899d5c Niko1221\nfix(qwen4-control): fix Z1 warmup KV wipe, Halo GGUF fast mode, locale draft vocab, A2 prefill, stale card env, SYCL fatal phrases, L3 drafting, and L4/E1 spill (F2, F4, F7, F8, F15, F28, L3, L4, E1)\n\n### 0fe727fe6 Sven Meyer\n[Engine] ncx: add row-major AVX-VNNI (vpdpbusd) & sparse MXFP4 CPU expert kernels (#10604)\n\n### dd0f3afd2 ppkrol\n[Engine] ncx: read the draft layer and the vision projector from GGUF (#11454)\n\n### 94cdf8a72 mstrent\nserve(q4_lite): keep system prompt checkpoint after template header and gate split on repeat (#12162)\n\n### 084dba1a5 Niko1221\nengine(glimmer): fix multimodal slot-cache restore (#12314), default Tier-2 SSD KV spill (E12), Wide-24/32 suffix verify (E9), and mixed prefill+decode interleaving (E7)\n\nFixes #12314\n\n### e0eaeeae0 Niko1221\nfix(downloads): wire hf-mirror in download_source.arrange and DSv4.1/Glimmer ModelScope mirrors (#12187)\n\n### 8251b4bfa pnaaberi\nci(backends): pass Q4S tier to Q4-Lite --expert-support checks (#12347)\n\n### 2ebf612d3 Burntgogi\nfix(launch): preserve hand-edited think_eos_ban across launcher restarts (#12003)\n\nCloses #11947\n\n### bbb7eddf7 erkineren\nfix(serve): give the turn to the request that waited longest (#11411)\n\nCloses #4271\nCloses #9922\n\n### e46a04a06 Niko1221\nengine(inkling2/hip): expand elastic VRAM expert cache to 25% (up to 2 GiB) and eliminate host-blocking DMA sync stalls (#12288)\n\nFixes #12288\n\n### b2f155e9c Stuart Chapin\ndflash2(q4_lite): calibrated Tree-16 selector and GPU exp-race tree verification (#12062)\n\n### ca275ce62 Niko1221\ncmake: define STRATA_Q4_LITE=1 for q4_lite geometry fence\n\n### 5793f1d16 ppkrol\n[Engine] ncx: load split GGUF models with MXFP4 experts (UD-Q4_K_XL) (#11455)\n\n### 97637889d Christian Schmitt\nhip: use separate residency-table stream only for layer splits (#12304)\n\n### 43a8c2095 sanastasiou\ncuda/qsa(q4_lite): INT8 m16n8k32 Tensor Core prompt attention for --kv q4_0 (#12344)\n\n### 2e54a782d YOUR NAME\nfix(nemochonk): support Intel Arc Alchemist XMX and ESIMD DPAS\n\n### 3383e56bf Niko1221\nhy4_flash: fix dual-GPU peer bugs (#12333, #12341) and Linux VRAM vendor check (#12308)\n\n- #12333: skip DraftGraph capture when enqueue_body invokes peer_lm->lm_head_prefill, preallocate multi-row LM prefill buffers at peer init, fix partial-alloc cleanup, and guard lm_head_prefill against stream capture.\n- #12341: keep Main-first GPU order in server.py ordered_gpus() for --hy4-peer-device / arch=hy4-flash (never reverse RTX 5090 + 4080 to 1,0), preallocate MoE prefill scratch before attn scratch in peer_tier.cu so attn aliases cleanly + raise default peer reserve_mib to 448 MiB, accept --gpu-roles and --split-engine auto in hy4_flash.defaults(), and skip Qwen apply_split_engine for local hy4-flash GGUF.\n- #12308: derive GPU vendor strictly from the selected GPU + hip in setup.py install_hy4_flash_gguf (never relabel NVIDIA as AMD when a Ryzen iGPU exists), and credit own_strata_vram_gb in hy4_flash.available_vram_gib().\n\n### fec7f23e7 6Xkljk8Vj7Tk1k4\ndecode: batch window GDN state commit under STRATA_GDN_SPLIT=1 (#12091)\n\n### 238ad2d52 sanastasiou\nprefill/ampere_i8(q4_lite): persistent non-Q8_0 W_i8 cache and cached cublasLt layouts (#12345)\n\n### 3a0641e4f sanastasiou\ncuda/qsa(q4_lite): FP16-H16 QSA block selection for sm_80+ (#12346)\n\n### b54356c76 fredme01\ngfx11: keep HC_Q8 off by default on Windows gfx1101 (#11936 adapted)\n\n### 3b438cee5 Niko1221\nhip(q4_lite): F6/F25/F29 fixes, ByNeed coalescing, 16GB w16 reserve, p1a/pp890 wiring, rocBLAS auto-discovery (L8), strict_timestamps=False\n\n### 97666d912 Niko1221\nhy4_flash: support dual SQ .strata + GGUF CUDA packaging (#12158)\n\n- Register strata-hy4-gguf in shape_engine.EXTRA_PROGRAMS['hy4'] and add tools/packaging/hy4/build_cuda.py to build & package both strata-hy4 (legacy SQ .strata) and strata-hy4-gguf (Hy4.1-Flash GGUF) in one CUDA shape package.\n- Update hy4_flash.find_engine/installed_engine, setup.py, and server _component_exe() to select strata-hy4-gguf for arch=hy4-flash GGUF configs while preserving strata-hy4 for legacy SQ .strata configs.\n- Emit a clear actionable message in hy4flash_gguf/engine.cpp when a .strata pack is passed to the GGUF binary.\n\n### edb51738c Joe H.\nfix(launch): warn and drop unknown --set names instead of fabricating engine flags (#11824)\n\n### 48445937c Niko1221\nvision: universal all-GPU dynamic elastic vision across 6 in-process engines\n\n### db02747cb router0mail\nfix(serve): keep unread queue waiters behind active conversations instead of evicting them (#11324)\n\n### 5bc97dec8 Niko1221\ndesktop/host: replace all host PowerShell spawns with native Win32 bridge (#12270)\n\nAdd native Win32/COM shell bridge in strata-desktop (IFileOpenDialog, IFileSaveDialog, DXGI, D3DKMT, PDH GPU/disk counters, NVMe IOCTL, DirectWrite fonts, SHGetKnownFolderPath, cfgmgr32, NtQueryInformationProcess, MultiByteToWideChar, ShellExecuteExW runas, and --stop-install-dir for NSIS). Remove powershell-utf8.mjs, windows-poll.mjs, global PSExecutionPolicyPreference=Bypass, inline C# Add-Type, NSIS PowerShell killer, and START-HERE.bat Invoke-WebRequest cradle.\n\n### 1273b0a93 ambu50\nfix(setup): preserve multi-GPU card dicts for Qwen4 GGUF and main-route installs (#8082, #8011)\n\n### 0cce33d54 Niko1221\nfix(glimmer): use host_ram.total_physical_bytes for E12 SSD spill\n\n### a94d6c894 Matthias Kesenheimer\nnemochonk: HIP peer-pool for two-card starts (host-staged, pool + RAM) (#12165)\n\n### 4f139a8e2 Niko1221\nmetal(q4_lite): propagate STRATA_Q4_LITE=1 into Metal shader prelude\n\n### 812713839 Ralf Waldukat\nmetal: fix divergent barrier in gemv_fq8/mma when KS>1 && RS>1 (#11954)\n\n### 53f7726ff Ralf Waldukat\nmetal: sort NaN below -Inf in qsa okey (#11956)\n\n### 90ff70db5 Niko1221\nfix(dsv41): guard CUDA-only set_tc_kernel helpers for Metal compile\n\n### 307f1399f Niko1221\nhy4_flash: fix consecutive SWA ring rewind (#12174) and prefill borrow/chunk OOM (#12199)\n\n- #12174: track monotonic surviving physical SWA ring floor across consecutive rewinds in CUDA (KvCache::ring_valid_lo), HIP/legacy CUDA (ConvCache::live_ring_min/ck_ring_min), and Metal (live_ring_hi/FastSwaEntry::ring_hi) so a second rewind cannot reuse overwritten physical slots; add deterministic 8192->4300->512 unit test.\n- #12199: restore prefill-borrow exact decode pools against max(reserve_bytes, reuse.n) and pass full live arena reserve on return; cap preferred_prefill_chunk at 1024 on 31-32 GiB GPUs to prevent rope_norm OOM while keeping 2048 for >=47 GiB GPUs.\n\n### 3c6f02830 Niko1221\ncore(q4_lite): fail-loud null-expert guard, elastic KV spill, SidePreserve max_new, OOM backoff, transient 0-MiB guard (F3/F5/F10/F14/F19)\n\n### 969406293 hayashikentarou\nmetal: opt-in FP16 streaming MoE kernels for GSQ-RCO IQ2/IQ3 (#12057)\n\n### 59142cc9f Dragan Zakic\n[Engine] nemochonk(sycl): 2-GPU layer-split, --parallel multi-slot serving, and NCSY_PIPE_PP (#11812 #11825 #11876)\n\n### 8e8464693 hayashikentarou\nmetal: fix split MoE overlap with KQP and add opt-in STRATA_ROUTE_TAIL_SKIP (#12066)\n\n### b09785546 Niko1221\ntest(qwen4-control): wire Qwen4 into release grid, refresh pins, and add L3 integration tests (L1, B19, B20)\n\n### d7adb7c92 Jacko-K\nmetal(q4_lite): stream Qwen4 .strata experts in bounded arena on tight-RAM Macs (#11766 adapted)\n\n### 177e1136f Niko1221\ncore(q4_lite): fix dead nv_defaults + CI reader gate, --spec-min-p vs SPEC_COST, MTP OOM fallback, --prefill-head-alias relayout, --direct-native split tensors, Win >100K chunk guard (F15/F17/F20/F21/#12340/#12320)\n\n### ee6c62248 Niko1221\nnemochonk(ncx): guard POSIX_FADV_DONTNEED for macOS Metal build\n\n### d5cdd6355 Niko1221\nvision: universal all-GPU elastic policy in control and serve (flash_next untouched)\n\n### 11203f8ae Niko1221\nserve(nemochonk): omit prompt tools on tool_choice='none' without logit_bias (Fixes #12326)\n\n### 32177240b Niko1221\nmetal(q4_lite): fix #12336 side-request prefix zero, F16 context reserve/dtype f16/lazy fq8, L14 monolithic experts\n\n### 6aaf841d8 Niko1221\nEliminate Harness AMSI triggers, add CLI fast-path & shell selector, fix EPERM session link (#12270)\n\n### 215219d28 Niko1221\nlaunch(nemochonk): stop placeholder drafting='off' from dropping DMTP-5 on recreate (Fixes #12332)\n\n### 965ae966b Niko1221\ncore/program(q4_lite): E9 wide suffix-copy verify, E7 prefill yield & batch planner defaults, E12 cold-KV SSD spill, #8817 tight-VRAM restore guard\n\n### b25b8b5c5 Niko1221\nfix(glimmer): raise E9 can_wide32 threshold to 18/20 so 14-17 tok bursts use Wide-24\n\n### 2b1c5a5f2 Niko1221\nMigrate Terminal Python PowerShell queries to native Win32 ctypes & add AV CI guard (#12270)\n\n### 1df93868b Niko1221\nnemochonk: unify auto --kv-resident to 18% rule and pass --kv to ncx (Fixes #12307, #12280, #12313)\n\n### 8a84bdd66 Niko1221\nhy4-flash: add optional 33.2 GiB IQ4_NL Engram choice for GSQ-RCO\n\n### 564d47050 Niko1221\ncuda/sm120_v3(q4_lite): mount isolated Wave-3 Qwen4 headers + 30b fleet settings, fix CUDA 13/MSVC/GB10/laptop blockers, wire 0-env default-ON qwen4_sm120_ops\n\n### 0ac0f3436 Niko1221\nFix Engines Refresh (#12311), Docker GPU_ROLES scoping (#12331), and install subtitle phrasing\n\n### 8bf4f2ffb Niko1221\nhy4-flash: add Certified 132 B INT8 Indexer Pool with 100% exact top-K parity (W2-1)\n\n### eb2dec219 Niko1221\nnemochonk(hip): guard CUDA-only k_topk_det_fast_nt in launch_topk_det_fast_impl\n\n### 07bd4239d Niko1221\nEnable Mac NemoChonk Vision UI & engine wiring (#12287) and opt-in local /api escape hatch (#12310)\n\n### 3519b66e2 Niko1221\nnemochonk(metal): lower METAL_MIN_MACOS to 26, enable Metal Vision (#12287), remove dead r2/r4 Metal PSOs\n\n### 4da5146d7 Niko1221\nperf(glimmer/hip): promote #12315 RDNA2 prefill/DP4A/taps to default-ON on Linux gfx103x\n\n### b1ce48275 Niko1221\ncore(q4_lite): use WeightKind enum in native_dense split-tensor synthesis (#12320)\n\n### 2fd3943ee Niko1221\nhy4-flash: add 3-zone tiered --kv-resident DSA gather, 6.8 MiB DFly VRAM slab (W2-2) and E12 DSA cold-KV SSD spill\n\n### 4555830c1 Niko1221\nFix wide chat column width (#12309), Monitor layout & pop-out (#12338), and minimize-to-tray / start-minimized (#12318)\n\n### f19fd5d8f Niko1221\nhip(q4_lite): guard R9700 WMMA dense & shared-expert kernels against Q8_0 in-place packing (Gate #3)\n\n### c31b266d8 Niko1221\nhy4flash: Wave-2 lossless speedups (2-bit DFly LM-head, 512t HC transition, sm86 XOR MLA, T>0 gate/sampler, turn-end ckpt, E9 W32)\n\n### bd892c956 Niko1221\nfix(core,nemochonk): expose Verifier::refresh_slot_offsets and iterate NcxPack::tensors vector\n\n### d86dcd807 Niko1221\nFix Win32 hardware timeout retry, non-ASCII registry guard, French NBSP, Monitor button order, and AV-clean tests\n\n### e860533fd Dragan Zakic\nsycl(q4_lite): per-context pinned handoff staging for multi-GPU layer split (#11925)\n\n### 6118c9c89 Niko1221\nhy4flash: isolated Blackwell Wave-3 sm120_v3 xl_sm120 IQ2/IQ3/IQ4_XS MoE drop-in (CUDA 13/MSVC/GB10 safe, 0 two_cards)\n\n### db595ca05 xiangyuT\nsycl(q4_lite): keep GDN Wave-2 and Qwen4 Q8_1 quantizer consistent across verify widths (#11965)\n\n### e3600a201 Niko1221\nsycl(q4_lite): fix F13 per-device RoPE cache & >262K ctx, F22 BF16 head, F24/#12321 Xe CAT & CCS timeout\n\n### af58b0ee2 Niko1221\nhip(q4_lite): wire L7 calibrated STRP auto-upgrade & staging, refresh hip_spill_baseline.json\n\n### b7e22e6d2 Niko1221\nhy4flash: fix CUDA 12.8 build details (SessionDiskStore move, act_size, sm86 SMEM <=48KB, orig_reserve, indexer.hpp)\n\n### 18871951d Niko1221\nvision(nemochonk): in-place expert-pool tail borrow and immediate Host-RAM re-seed for zero-VMM elastic GPU vision\n\n### 4eb9306ab Niko1221\ncore(q4_lite): allow STRATA_EXPERT_CACHE_BANKED=1 diagnostic verification of non-VMM BankedSlabs\n\n### 7c41a6578 Niko1221\nhip(q4_lite): use fabsf on signed Q4_0 V scales in Strix Halo WMMA prompt attention (Gate #3)\n\n### e74dd5bce Niko1221\nnemochonk(ncx): Universal ALL-GPU Dynamic Elastic Vision, WDDM TDR & AMD reserve, PCI/UUID logs, host pin cleanup (Fixes #12150, #12046, #10396, #11745, #11278)\n\n### 71b5c0a56 Niko1221\nnemochonk(sycl): fix Linux Arc Pro B70 2nd-req DEVICE_LOST (BCS/CCS barrier, exact chunk cap, cgroup RAM, kv-grow slot sync) (Fixes #12329)\n\n### 6c8bef56e Maciej F\nnemochonk(sycl): adaptive decaying-heat VRAM expert cache + spare pinned slab exchange (#11874)\n\n### 64c798ff2 Niko1221\nhy4_flash: Wave-2/3 silicon-driven optimizations (batch 3-zone gather, GPU sampler, 32-CTA hc_transition, M=1 xl_sm120 PDL, TC prefill)\n\n### d539b6847 Niko1221\ncuda/defaults(q4_lite): static per-stream sm120_v3 scratch pool, zero-regression E2E Wave-3 dispatch, and 0-env default-ON Tree-16 on >=20GB sm_86/sm_89\n\n### 4c2cbea4d Niko1221\nhy4_flash: reject hc_transition_v2 per silicon, gate E9 wide verify for kv-resident overflow, upgrade sm120_v3 to ActQ16 + unit parity, fix ConvCache3Tier #12174\n\n### 77e512d65 Niko1221\nhy4flash (#12158): pass explicit default args to k_router_topk_w32 for CUDA SQ build\n\n### 1a012a361 Niko1221\nhy4_flash: keep DFly verify_exact uniform Q8_1 for 100% lossless parity; add E12 SSD prefill sub-batch gather\n\n### 720bfec88 Niko1221\nhy4_flash: disable CUDA graph capture on E12 SSD spill; force uniform Q8_1 on DFly 1-token steps\n\n### 98199f731 Niko1221\nnemochonk(cuda): isolated Wave-3 sm120_v3 xl routed decode with 0-ULP whole-pass parity (+13.4% plain / +10.5% spec on RTX 5090)\n\n### 11bc60135 Niko1221\nnemochonk(ncx): E9 wide lossless suffix-copy verify up to T=32 with MT=16 single-pass trunk and Wave-3 xl\n\n### e8c6d7dcd Niko1221\nnemochonk(ncx): E12 DSA-indexed cold-KV SSD spill tier with coalesced selective top-K reads and unit test\n\n### dd4291f21 Niko1221\nMerge v0247/l3-qwen4-control into v0247/rc-integration\n\n### 3296ea60d Niko1221\nMerge v0247/l1-av-app into v0247/rc-integration\n\n### b4e71a8b3 Niko1221\nMerge v0247/l2-elastic-vision into v0247/rc-integration\n\n### 258814649 Niko1221\nMerge v0247/l4-qwen4-cuda into v0247/rc-integration\n\n### b96c0a434 Niko1221\nMerge v0247/l5-qwen4-hip-metal-sycl into v0247/rc-integration\n\n### f42d5ac2b Niko1221\nMerge v0247/l6-nemochonk into v0247/rc-integration\n\n### cf50907a2 Niko1221\nMerge v0247/l7-hy4-flash into v0247/rc-integration\n\n### 0bf90563e Niko1221\nMerge v0247/l8-ds4-glimmer-inkling into v0247/rc-integration\n\n### b1ec1900f Niko1221\nchore(rc-integration): deduplicate STRATA_Q4_LITE geometry fence, remove last OutputEncoding preamble, and tighten AV guard\n\n### 441332ec2 Niko1221\nfix(serve): pass intel=True to card_free_mib only for Intel cards (keeps 2-arg mocks and #11811 working)\n\n### b0b453b27 Niko1221\nfix(launch): preserve caller_detail in WEB_SETTINGS_KEYS, keep flash_next vision fence in catalog, and align #12199 hy4 pool tests\n\n### a07435d17 Niko1221\nsycl: fence Wave-3/Wave-4 Xe2 kernels strictly to q4_lite geometry\n\n### 1299b48b6 Niko1221\ndsv41(sycl): promote Xe2 Wave-4 prompt MoE, Q5_K verify GEMM, and fused LM head\n\nWire cleanroom Wave-4 Xe2 Battlemage (bmg-g31/bmg-g21, GRF128, 0 B spills) ESIMD XMX kernels into strata-dsv41 default-ON (0 env vars):\n- xe2_prompt_moe_gemm: 1-launch persistent chunked prompt MoE with WG-leader spin-waits (gave_up=0) and DSV41 clamped SwiGLU, replacing per-expert W3_SET launches that hit Windows WDDM's 256 ze_event_pool ceiling (L0 error 40).\n- xe2_verify_gemm_q5_k: in-place load-time Q5_K panel repack (0 B persistent extra VRAM) + XMX DPAS verify/decode GEMM.\n- xe2_fused_head_sample: 1-launch fused Q5_K LM head + greedy argmax for output.weight (N>=65536), with markov_add invalidation for 100% lossless DSpark speculative parity.\nVerified on Arc Pro B70 (1.25.gguf + dspark.gguf): +20.7% 128-tok prefill, +11.7% plain decode, +26.1% DSpark decode (-24.2% verify, 48/48 bit-exact, 0 B spill across 1206 kernels).\n\n### 561c4db04 Niko1221\nsycl(q4_lite): promote Xe2 Wave-4 fused LM head and fix F13 QsaState* null check\n\n- Promote Wave-4 xe2_fused_head_sample (Q6_K, Q5_K, RawQ4_K; Q8_0 stays on SyclBitplaneHead) C++ default-ON under STRATA_Q4_LITE fence (0 symbols in flash_next), with >=20 GiB total-VRAM guard for extra packed copies so tight 12-16 GiB cards preserve full expert VRAM residency.\n- Verified on Arc Pro B70 (bmg-g31 + bmg-g21 AOT, 0 B spills across 732 matched kernels, 64/64 bit-exact greedy tokens): Q4_K_S Q6_K plain 136.08 -> 137.03 tok/s (+0.7%), MTP 108.22 -> 108.50 (+0.3%); Q3_K_XXS Q5_K plain 140.15 -> 142.12 (+1.4%), MTP 115.82 -> 116.87 (+0.9%).\n- Fix icx 2026.2 compile error in Lane 5 F13 cherry-pick (verify.cpp:1455: ss.qsa_states is a raw QsaState*, not a vector).\n\n### 30cc510d8 Niko1221\nsycl(q4_lite): declare Verifier::refresh_slot_offsets and force-refresh Wave-3 MoE pointers on BankedSlabs regrow\n\n### 04a7b45f8 Niko1221\nv0.2.47 RC polish: silicon P0 parity/stability fixes, ALL-GPU elastic vision, and launch plan speedup\n\n- Hy4.1-Flash: default sm120_v3_xl (ActQ16) OFF on PRO 6000 parity/KLD regression and enforce verify_exact on DFly 1-row fallback steps\n- NemoChonk CUDA: clamp auto E9_WIDE_VERIFY to max_t on GB10 for 100% DMTP-5 parity, disable sm120 Q8_0 planar KV by default, and auto-engage --kv-resident / shrinkable POOL when 512K FULL exceeds VRAM budget\n- NemoChonk SYCL: fix async q.memcpy host buffer lifetimes in complete_active_promos (2*kPromoPin staging + sync), trim_one_expert_chunk, and restore_trimmed_expert_chunks (fixes 128K kv-grow DEVICE_LOST)\n- Qwen4 (STRATA_Q4_LITE-fenced): gate auto DF2_TREE16_CAL off under --draft-conf > 0 or --spec < 8, clamp Metal verify window to kWindowMaxT (fixes --spec 8 --draft dflash2), and cap BankedSlabs to 256 MiB on <= 12 GiB cards\n- Elastic Vision & Control: reset CUDA/HIP primary context on strata-vision UNLOAD for true 0 MiB idle VRAM, raise serve elastic ask headroom to 384 MiB and fall back to CLI --vram-reserve-mib, enable ALL-GPU dynamic elastic Vision on NemoChonk (0.00 GiB idle VRAM holdback) and DeepSeek-V4.1 (drop auto --vision-resident), and use /fp:precise for WIN32/MSVC SYCL vision\n- Launch & Tests: add deepseek41 shorthand resolver, eliminate repeated disk/feed scans in Runner.plan() (22x faster), and align Hy4.1 Mac 128 GB & NemoChonk/DeepSeek-V4.1 elastic-vision tests\n\n### 03bfd7fa6 Niko1221\nrelease: bump versions and manifest to v0.2.47 (engine/control 0.1.99)",
+  "facts": "The only commit that names our generation is cdd2b19da (#12173): opt-in FP32 trunk scratch for Pascal sm_61, NCX_TRUNK_F32, faster prompts for NemoChonk; off unless switched on. (8baf4b900 is for the Tesla P100, sm_60, a different Pascal chip. 1fa33e018 is for Turing.) Fixes that can matter for NemoChonk on CUDA: 36f06d8c2 (#12303, --kv-resident with drafting gave wrong answers), 1df93868b (one rule for automatic --kv-resident), 31831f617 (never sample placeholder tokens), 215219d28 (drafting setting dropped on recreate). 7167588a2 (#12342) is about GGUF files with --tmax below 128; our 95B is a .strata file. No commit names the GTX 1080 Ti or the P40."
+ },
+ "thread-12173-summary": {
+  "kind": "long summary",
+  "public": true,
+  "score": {
+   "big": 8.67,
+   "qwen4": 8.17,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 9,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.67,
+     "reason": "Accurate, crisp, and comfortably under 350 words while hitting every required point including ibbobud's greedy divergence, but it leaves out practical details like the NCX_PP_CHUNK=4096 slowdown, baseline card-to-card variance, and the specific HIP pointer issue."
+    },
+    "qwen4": {
+     "correct": 9,
+     "useful": 9,
+     "concise": 8,
+     "score": 8.67,
+     "reason": "Accurate and rich in actionable detail—capturing the NCX_PP_CHUNK=4096 slowdown, card-to-card baseline variance, and specific HIP aliasing concern—though it omits ibbobud's greedy divergence and runs close to the 350-word cap."
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 9,
+     "concise": 9,
+     "score": 8.67,
+     "reason": "Speeds, who measured them, the off-vs-on quality split, non-identical text, and the vram-reserve workaround are accurate and immediately usable, with only the memory finder and the still-open merge left out."
+    },
+    "qwen4": {
+     "correct": 7,
+     "useful": 8,
+     "concise": 8,
+     "score": 7.67,
+     "reason": "The table, attributions, KLD, and reserve flag match the thread, but it falsely says the 12GB stall quietly loses the speedup even though those runs still got faster, and it never says the PR itself is still unmerged."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "## Status summary — PR #12173, `NCX_TRUNK_F32`\n\n**What it does.** New opt-in env switch in the ncx CUDA engine (one file, `ncx_main.cu`, +30/−3). On Pascal sm_61/62 (Tesla P40, GTX 1080 Ti, TITAN Xp) — cards without a fast FP16 path — IQ/qsub/q8 trunk weights with M > 8 were refused FP32 scratch and fell into a 4-row GEMV loop that re-reads the whole weight matrix per 4 rows. The switch adds a dedicated lazily-grown FP32 buffer so the existing cuBLAS SGEMM path is used. Default path unchanged; sm_60 is better served by the FP16 route in #12109.\n\n**Prompt speed (tok/s, off → on):**\n\n| Card / who measured / pack | 4K | 16K |\n|---|---|---|\n| 1x P40 — lyesrock, IQ3_S | 120.6 → 242.2 | 119.6 → 238.2 |\n| 2x P40 — lyesrock, IQ3_S | 146.6 → 434.2 | 145.2 → 431.3 |\n| 1x P40 — randomchaos7800-hub, IQ2_XXS | 122.5 → 249.9 | 122.2 → 248.0 |\n| 1x 1080 Ti — randomchaos7800-hub, IQ2_XXS | 154.1 → 284.0 | 152.8 → 277.7 |\n| 1x TITAN Xp — ibbobud, IQ3_S | 147.7 → 209.2 | 147.4 → 208.9 |\n| 2x TITAN Xp — ibbobud, IQ3_S | 167.4 → 252.2 | 166.4 → 250.0 |\n\nDecode unchanged everywhere; on Qwen3.8-Flash (fast path already applies) no change.\n\n**Quality.** lyesrock saw byte-identical 48-token greedy output, but randomchaos found text differs on 3/5 prompts (P40) and 4/5 (1080 Ti) against main — though main itself differs card-to-card on 3/5. Their golden run vs main: mean KLD 0.00134, p99 0.0172, top-1 98.49%, changes only where top two tokens were within 0.50 logprob. ibbobud's teacher check (dual Xp, non-canonical fixture): ppl 7.436 → 7.432, top-1 81.34 → 81.72, within noise; 97.8% position agreement. Verdict: rounding drift, not a different engine.\n\n**Memory problem (ibbobud).** On 12 GB Xp, scratch growth stalled at 145 MiB with silent GEMV fallback — quietly losing the speedup. `--vram-reserve-mib 640` let it reach 204 MiB (costing 107 primary hot slots); 1024 gave zero failures.\n\n**Open.** Golden-36 vs BF16 and greedy/speculative lossless parity unrun; HIP compile untested (ibbobud flags a possible restrict-pointer aliasing issue for RDNA2); sm_60/62, other packs, release binaries untested; fallback logging still wanted; `NCX_PP_CHUNK=4096` interaction costs prefill (250 → 187). Stays opt-in.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 5320,
+    "tokens": 2170,
+    "seconds": 42.3,
+    "ttft": 7.94,
+    "tps": 63.1,
+    "thinking_chars": 3153
+   },
+   "big": {
+    "text": "**Status:** `NCX_TRUNK_F32=1` is opt-in (off by default) and gives IQ/qsub/q8 trunk weights a dedicated FP32 scratch, keeping cuBLAS SGEMM instead of the slow 4-row GEMV loop on sm_61 Pascal cards (P40, GTX 1080 Ti, TITAN Xp). Only `ncx_main.cu` changed; decode was unchanged.\n\n**Prompt prefill, tok/s (representative off → on runs):**\n\n| Card / setup / measurer | 4K | 16K |\n|---|---:|---:|\n| P40 ×2, IQ3_S — lyesrock | 146.6 → 434.2 | 145.2 → 431.3 |\n| P40 ×1, IQ3_S — lyesrock | 120.6 → 242.2 | 119.6 → 238.2 |\n| P40 ×1, IQ2_XXS — randomchaos7800-hub | 122.5 → 249.9 | 122.2 → 248.0 |\n| GTX 1080 Ti ×1, IQ2_XXS — randomchaos7800-hub | 154.1 → 284.0 | 152.8 → 277.7 |\n| TITAN Xp ×1, IQ3_S — ibbobud | 147.70 → 209.15 | 147.40 → 208.90 |\n| TITAN Xp ×2, IQ3_S — ibbobud | 167.35 → 252.15 | 166.40 → 249.95 |\n\n**Quality:** lyesrock’s IQ3_S checks found 6/6 needles and byte-identical 48-token greedy outputs. randomchaos7800-hub’s 10,240-position comparison against main showed switch-off identical, switch-on mean KLD 0.00134/top-1 98.49%, but longer greedy text diverged from main (3/5 P40, 4/5 1080 Ti). ibbobud’s non-Golden-36 TITAN Xp fixture found no regression (97.8% off/on agreement), also with greedy divergence. Text is therefore not always identical; this is rounding drift, not proven parity.\n\n**Memory:** on 12 GiB TITAN Xp, the default reserve stalled scratch growth at 145 MiB and repeatedly fell back to GEMV. `--vram-reserve-mib 640` (or 1024 in later tests) allowed the 204 MiB scratch without failures, at the cost of primary hot slots.\n\n**Open:** canonical Golden-36/BF16 and speculative lossless parity, HIP/RDNA2 review, sm_60/62, other packs and release binaries; failed-growth logging was requested.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 4624,
+    "tokens": 5683,
+    "seconds": 169.8,
+    "ttft": 16.42,
+    "tps": 37.0,
+    "thinking_chars": 16850
+   }
+  },
+  "prompt": "Below is a full GitHub pull request thread. Write a status summary for someone who has not read it and has two minutes. Cover: what the change does and for which cards, the speed results per card (one table, prompt speed only, off and on), what was found about answer quality and about text no longer being identical, the memory problem that was found and the setting that avoids it, and what is still open. Say who measured what. Under 350 words.\n\n=== THREAD ===\n# [Engine] ncx: opt-in FP32 trunk scratch keeps the cuBLAS prefill path on Pascal sm_61 (NCX_TRUNK_F32)\nby lyesrock\n**The title must start with its area: [Engine], [GUI], [TUI], [Benchmark], [Docs] or [Other], for example \"[Engine] fix decode stop on long prompts\" or \"[GUI] keep the model list after a tab switch\".**\n\n## Problem and result\n\nOn Tesla P40 (sm_61) the GSQ-RCO IQ3_S NemoChonk GGUF prefills at ~146 tok/s flat from 4K to 16K. `NCX_PROF=1` puts the GDP input projections first (~45% of prefill). Cause: for IQ/qsub/q8 trunk weights with M > 8, `qlin()` dequantises into `d_wscratch`, `bf16_f32_scratch()` then refuses (`w == d_wscratch`), and `nc_bf16_linear()` falls into its 4-row GEMV loop, which re-reads the whole weight matrix once per 4 rows (M/4 weight passes per GEMM). Same fallback chain as #12109, but on sm_61 the FP16 trunk route is not an option (Pascal GP102 runs FP16 at a fraction of FP32), so the fix is to give those calls their own FP32 scratch and keep the existing cuBLAS SGEMM path.\n\nWith `NCX_TRUNK_F32=1` on 2x Tesla P40 (ABBA on one binary via the toggle, same day): 4K prefill 147.7 -> 431.7 tok/s, 16K 145.7 -> 426.0 tok/s, 16K time-to-first-token 111.5 s -> 38.2 s, decode unchanged (chat ~50.6, agent ~47.7). On 1x Tesla P40 (single card, ABBA with a B/A/B sandwich): 4K prefill 122.2 -> 189.5 tok/s, 16K 121.1 -> 186.9 tok/s, 16K time-to-first-token 133.9 s -> 86.8 s, decode unchanged (chat ~41, agent ~40.7).\n\n## Related discussion\n\n#12109 — same fallback on Tesla P100 (sm_60), where the author enables the existing FP16 trunk path; complementary to this change (sm_61/62 have no fast FP16). No maintainer scope issue needed: focused bug fix, 1 file, +30/-3, opt-in, default path unchanged.\n\n## Scope and cleanroom\n\nOnly `engine/src/nemochonk/ncx/ncx_main.cu` (nemochonk CUDA engine); no unrelated engines or areas touched. `python tools/check_no_ggml.py --sources`: 73 files carry provenance wording, 0 problems. `python tools/check_no_mmq.py <built ncx binary>` and `python tools/check_no_ggml.py <built ncx binary>`: bytes CLEAN, nm CLEAN. AI assistance: prepared by a coding agent under the account owner's direction; the owner reviewed the diff and ran the hardware measurements on his rig.\n\n## Approach\n\n`bf16_f32_scratch()` already hands the cuBLAS FP32 path a scratch on sm < 70 (PR #10399) whenever the weights are not `d_wscratch` itself. `trunk_f32_scratch()` adds a dedicated lazily-grown FP32 buffer for exactly the refused case, with the same guard set (`M > 8`, `bf16_f32_stream` active, main stream only); on allocation failure the existing GEMV fallback stays. The three trunk dequant sites (iq, qsub, q8) route through the `bf16_linear` wrapper, which now falls back to this scratch. One switch, `NCX_TRUNK_F32=1`, opt-in, symmetric to `NCX_F16_TRUNK` in #12109; no other env vars, no cleanup, no abstractions. The path changes accumulation order vs the GEMV fallback on sm < 70 only when opted in, so it stays strictly opt-in; Golden-36 results are welcome as a follow-up.\n\n## Validation\n\n**Passed:**\n\n- Source build: `cmake --build . --target ncx -j8` in a standalone nemochonk build dir, nvcc cuda_12.9.r12.9, driver 580.196.11, Ubuntu Linux, candidate commit `550ee73dc` (base `464a7bde8` = main). Links clean.\n- 2x Tesla P40 24 GB, ABBA on one binary via the toggle, `terminal/tools/strata_bench.py --url http://127.0.0.1:8080 --runs 2` per arm, A = unset (off), B = `NCX_TRUNK_F32=1`: candidate binary A 4K 147.7 / 16K 145.7 tok/s (TTFT 16K 111.5 s, chat decode 50.6, agent 47.7) vs B 4K 431.7 / 16K 426.0 tok/s (TTFT 16K 38.2 s, chat decode 50.5, agent 47.6). An earlier four-arm ABBA (`--runs 2`, pre-commit tree, same toggle and B code path on sm_61) reproduced to <0.3% within arms: A 147.45/147.20 and 145.55/145.60, B 430.15/429.85 and 424.60/424.10.\n- 1x Tesla P40 24 GB (`--gpus 1 --gpu-ids 0`), same tool, A/B/A/B plus a B-A-B sandwich: A 4K 122.2 (n=2) / 122.05 (n=2) / 122.5, 16K 121.1 / 121.3 tok/s; B 4K 189.5 (n=2) / 189.9, 16K 186.9 (n=2) / 187.0 tok/s; TTFT 16K 133.9 s (A) -> 86.8 s (B); chat decode 37.8-42.1 (A) vs 41.2-41.3 (B), agent decode ~40.6 vs ~40.8. Run-to-run spread <1% on prefill.\n- Cleanroom checks as listed in Scope.\n- Quality spot checks with the path on: needle 6/6 found (4K and 16K x depths 10/50/90, `terminal/tools/needle_bench.py`), greedy temperature-0 completions on three prompts (short, ~1.5K-word, ~3.2K-word) byte-identical between off and on.\n\n**Failed:** none observed.\n\n**Not run:**\n\n- Golden-36 KLD/top-1 vs BF16 and greedy/speculative lossless parity: no runner available on this rig; the path therefore stays opt-in.\n- HIP compile of `ncx_main.cu` (the file is shared CUDA/HIP; the new code is inside `#if !defined(STRATA_USE_HIP)` and returns nullptr on HIP, but no ROCm toolkit here to build it). SYCL and Metal do not compile this file.\n- sm_60 and sm_62 hardware; other quant packs; release (non-source) binaries.\n\n## Quality and parity\n\nGolden-36 KLD/top-1 and lossless greedy/speculative parity: not run (see above) — the path stays opt-in; measured evidence below. What was measured: greedy temperature-0 completions on three prompts (short, ~1.5K-word, ~3.2K-word; 48 tokens each) were byte-identical with the path off and on, and needle recall at 4K/16K x depths 10/50/90 found 6 of 6 with the path on.\n\n## Limits\n\nThe scratch grows to the largest `N*K + M*(K+N)` floats (~192 MB at tmax 1024 on this model); on a 24 GB P40 the elastic expert pool absorbs it (observed in the single-card runs). On sm_60 the FP16 route of #12109 should be faster; this switch still leaves those cards better off than the GEMV loop if that change does not land. One rig, one model, source build only.\n\n\n\n---\nCOMMENT by randomchaos7800-hub 2026-12-29T00:48:15Z\nTested `550ee73dc` on one Tesla P40 and on one GTX 1080 Ti. **Prompts are about twice as fast on both, and decode is unchanged.**\n\nNemoChonk GSQ-RCO IQ2_XXS (GGUF), tok/s, one run per number, each a fresh start:\n\n| | P40, off | P40, on | 1080 Ti, off | 1080 Ti, on |\n|---|--:|--:|--:|--:|\n| 4K prefill | 122.5, 122.8 | 249.9, 250.0 | 154.1, 154.1 | 284.0, 282.5 |\n| 16K prefill | 122.2 | 248.0 | 152.8 | 277.7 |\n| decode, 128 tokens | 46.5 | 46.4, 46.4 | 51.9 | 52.4, 51.3 |\n\nYou couldn't run a KLD check, so I ran `ncx golden` on 10,240 positions of plain text against `464a7bde8` with the same pack. **This isn't Golden-36 vs BF16.** It only shows how far the switch moves the results from main.\n\n| vs main | mean KLD | p99 | top-1 |\n|---|--:|--:|--:|\n| main again (P40), main with `--tmax 512` (both cards) | 0 | 0 | 100% |\n| PR, switch off (both cards) | 0 | 0 | 100% |\n| PR, `NCX_TRUNK_F32=1` (both cards) | 0.00134 | 0.0172 | 98.49% |\n\nThe top-1 changes are at 155 positions where the top two tokens were within 0.50 in log probability.\n\nGreedy text, five prompts, up to 128 tokens: with the switch on, three of five differ from main on the P40 (first at token 46, 54 and 84) and four of five on the 1080 Ti (2, 46, 61 and 115). So I don't see the byte-identical output you got with 48 tokens on IQ3_S. For scale, main on the 1080 Ti differs from main on the P40 in three of the five. The passphrase in a 3.6K prompt was found in every run.\n\nOne thing for the docs: `NCX_PP_CHUNK=4096` works against this switch here. On the P40, 4K drops from 250 to 187 and 16K from 248 to 186.\n\nSetup: both commits built with `CMAKE_CUDA_ARCHITECTURES=61`, CUDA 12.9, g++ 14. `--ctx 32768 --ram-gib 30.48`. Linux, nvdriver (an open source kernel driver) with NVIDIA's 580.178.04 userspace. Not run: two cards, IQ3_S, Golden-36.\n\nLogs, scripts and scores: https://github.com/randomchaos7800-hub/inference-research/tree/master/pascal-p40-1080ti/pr12173-prompt-speed-20261228\n\n\n---\nCOMMENT by lyesrock 2026-12-29T20:33:35Z\n@randomchaos7800-hub Thanks for running this on both cards. The numbers match what I see on my P40 pair: prefill roughly doubles and decode stays put.\n\nThe golden KLD run is a good addition. Mean KLD of 0.00134, top-1 changes only where the top two tokens were within 0.50 in log probability, and greedy text differences inside the card-to-card spread that plain main already shows (three of five prompts differ between P40 and 1080 Ti on main). That reads to me as numerically near-transparent rather than a different engine.\n\nOn NCX_PP_CHUNK=4096: good catch, it does work with the switch but costs prefill on P40 (250 -> 187 tok/s at 4K). I'll note that interaction in the PR description so nobody combines the two expecting a win.\n\nStatus: merged current main (v0.2.46) into the branch to clear the conflict. Only ncx_main.cu was touched, and the diff against main is exactly this switch. Build verified with CUDA 12.9 and CMAKE_CUDA_ARCHITECTURES=61, same toolchain as your runs. I still want a runtime re-test of the merged tree on my own hardware; GPUs are busy right now, I'll post numbers here once I have them.\n\n\n---\nCOMMENT by lyesrock 2026-12-29T21:36:30Z\nRe-ran the A/B on our side with the merged tree (main v0.2.46 + this branch), NemoChonk Nano 95B GSQ-RCO IQ3_S, ncx bench mode, same prompt sizes as your runs. Single Tesla P40:\n\n| | off | on |\n|---|--:|--:|\n| 4K prefill | 120.6 tok/s | 242.2 tok/s |\n| 16K prefill | 119.6 tok/s | 238.2 tok/s |\n| decode (128 tok) | 40.3 tok/s | 39.8 tok/s |\n\nTwo P40s:\n\n| | off | on |\n|---|--:|--:|\n| 4K prefill | 146.6 tok/s | 434.2 tok/s |\n| 16K prefill | 145.2 tok/s | 431.3 tok/s |\n| decode (128 tok) | 50.0 tok/s | 49.8 tok/s |\n\nSo the ~2x reproduces on our hardware and on IQ3_S (your pack was IQ2_XXS), decode stays put, and with two cards the switch nearly triples prefill (there the experts fit fully in VRAM, hit rate 1.000 both ways). Your off numbers were 122.5 / 122.2 single card, ours 120.6 / 119.6, so the baseline matches too.\n\nFor reference, the same switch on Qwen3.8-Flash IQ3_S across both P40s (HTTP bench, merged build): 470 -> 474 tok/s at 4K and 563 -> 564 at 16K, i.e. no change where the DP4A/BF16-FP32 fast path already applies. The switch only moves the IQ fallback line, which your KLD results also point at.\n\nThanks again for the golden/KLD work, it covered the parity question properly.\n\n\n---\nCOMMENT by randomchaos7800-hub 2026-12-29T22:07:20Z\nThanks. If your GPUs stay busy, I can re-run the merged tree on our P40 and 1080 Ti and post the numbers here.\n\n\n---\nCOMMENT by ibbobud 2026-12-29T23:27:08Z\nThanks for this, nice find. I checked 4d07355be against main 60ae5d102 and against my dual-GPU peer-pool branch (#10548, f0c79ac7a). Both merge cleanly, and from a static read the new FP32 scratch lives only on the primary GPU and stays separate from the peer expert buffers, so the two should stack.\n\nTwo small things from the review:\n1. If `trunk_f32_scratch()` fails to allocate (or to grow, since the new buffer is allocated before the old one is freed), it silently falls back to the GEMV loop. On 12 GB cards that could quietly lose the speedup. A one-line log of the peak size and of any fallback would make that visible.\n2. Untested, static only: with `NCX_TRUNK_F32` off, the qsub/q8 sites now go through the `bf16_linear` wrapper. On the HIP FP16 path that wrapper can pass `d_wscratch` as both input and output to `launch_bf16_to_h`, whose kernel uses restrict-qualified pointers. Might be worth a look for RDNA2.\n\nI'm grabbing the IQ3_S GGUF now to add TITAN Xp (12 GB, sm_61) numbers, single and dual card, off/on, and combined with #10548. Will post them here when done.\n\n\n---\nCOMMENT by ibbobud 2026-12-30T01:32:07Z\nI tested 4d07355be on 12 GiB TITAN Xp cards (sm_61, CUDA 12.9) with NemoChonk Preview GSQ-RCO IQ3_S. Each row compares `NCX_TRUNK_F32` unset → 1 on the same binary, ABBA with fresh servers and `strata_bench.py --runs 2` per arm. Context 32K, Tmax 1024, speculation off. Dual used `--peer-pool --peer-staged`. Medians in tok/s.\n\n| Base + this PR | 4K prefill | 16K prefill | Chat decode | Agent decode |\n|---|---:|---:|---:|---:|\n| 60ae5d102 single | 147.70 → 209.15 | 147.40 → 208.90 | 39.70 → 40.30 | 39.75 → 39.20 |\n| 60ae5d102 dual | 167.35 → 252.15 | 166.40 → 249.95 | 38.75 → 37.95 | 49.90 → 49.80 |\n| #10548 f0c79ac7a dual, `NCX_PEER_PP=1` | 169.35 → 250.20 | 168.90 → 252.00 | 38.50 → 38.25 | 49.10 → 49.60 |\n\nNo crashes, but a cudaMalloc trace showed scratch growth stalling at 145 MiB with repeated GEMV fallback. In a separate three-prompt dual check, `--vram-reserve-mib 640` let scratch reach 204 MiB without failures, costing 107 primary hot slots.\n\nGreedy outputs (3 prompts × 48 tokens) repeated exactly within each setting. Off vs on matched 0/3 single, 1/3 dual and 1/3 with #10548. I’d keep this opt-in and log the first failed growth request and retained capacity.\n\n\n---\nCOMMENT by ibbobud 2026-12-30T02:13:02Z\nFollow-up with a quality check. This is main + #12173 only, on the same IQ3_S GGUF, dual TITAN Xp. Each arm ran in a fresh process, ABBA, with `--vram-reserve-mib 1024`. The allocation probe showed 0 failed scratch growths in every arm, so the full 204 MiB buffer was in use.\n\n| `NCX_TRUNK_F32` | off | on |\n|---|---:|---:|\n| Teacher top-1 agreement | 81.34% | 81.72% |\n| Teacher KL | 0.0923 | 0.0931 |\n| Next-token accuracy | 59.01% | 58.99% |\n| Perplexity | 7.436 | 7.432 |\n\nThe repeats matched exactly, and off and on agreed at 97.8% of 30,988 token positions. All deltas are within noise, so I see no sign of a quality regression. Greedy parity still differs with the fallback gone: 0/3 on dual (first differing tokens 1, 27, 8) and 1/3 on single. That points to normal rounding drift from the new path, not the allocation issue.\n\nCaveat: I didn't have the canonical Golden-36 teacher locally. This used a Compact teacher fixture plus 30 technical passages, about 30.7K predictions, so treat it as \"no harm seen,\" not proof. I'd still keep it opt-in and log the first failed scratch growth, since at the default reserve it silently falls back.",
+  "facts": "lyesrock wrote the change and measured one and two Tesla P40s (IQ3_S). randomchaos7800-hub measured one P40 and one GTX 1080 Ti (IQ2_XXS) and compared outputs with main (mean KLD 0.00134, 98.49% same top choice). ibbobud measured one and two TITAN Xp and did the quality check against a teacher model (no loss seen; not the official Golden-36). Single-card P40: 122 to 250 and 120.6 to 242.2 at 4K; lyesrock's first single-card result was lower, 122.2 to 189.5. Two P40s 147.7 to 431.7, later 146.6 to 434.2. 1080 Ti 154 to 284. TITAN Xp 147.7 to 209.2 single, 167.4 to 252.2 dual. Memory: the extra buffer can fail to grow and silently falls back to the slow path; --vram-reserve-mib 640 (or 1024 in the later check) avoids it. NCX_PP_CHUNK=4096 together with the switch is slower (250 to 187). Open in the thread as given: logging the failed allocation, the HIP pointer question, Golden-36, and the merge itself."
+ }
+}

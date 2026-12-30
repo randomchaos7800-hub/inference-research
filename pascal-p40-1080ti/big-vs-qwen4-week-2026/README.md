@@ -7,7 +7,8 @@ Two models run all day on one old PC: **big** is NemoChonk 95B on a Tesla P40 (2
 | | Jobs | big, score | Qwen4, score | big better | Qwen4 better | Ties | big ahead by 1.0+ | big, average seconds (tok/s) | Qwen4, average seconds (tok/s) |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | 2026-12-29 | 10 | 8.42 | 7.53 | 5 | 1 | 4 | 3 | 178.14 (37.25) | 83.25 (68.31) |
-| **All** | 10 | 8.42 | 7.53 | 5 | 1 | 4 | 3 | 178.14 (37.25) | 83.25 (68.31) |
+| 2026-12-30 | 10 | 8.47 | 7.23 | 8 | 1 | 1 | 5 | 173.8 (37.28) | 91.21 (61.73) |
+| **All** | 20 | 8.44 | 7.38 | 13 | 2 | 5 | 8 | 175.97 (37.27) | 87.23 (65.02) |
 
 Scores are 1 to 10. A tie is a gap of 0.25 or less. Seconds are from sending the job to the last word, including the thinking.
 
@@ -31,6 +32,33 @@ Scores are 1 to 10. A tie is a gap of 0.25 or less. Seconds are from sending the
 - `thread-12112-summary`: Grok preferred big, Gemini preferred Qwen4. Qwen4's summary covers the text problem better; big's has fewer mistakes in the numbers. It took big six times as long.
 
 **Mistakes worth knowing:** big wrote that a Tesla P40 has HBM memory (it is GDDR5; Grok's comment calling it GDDR5X is also wrong). Qwen4 invented a browser function, `cache.putAll`, in the service worker job, and a wave that "reverses" in the game-curve job. Both misread a line in the release notes.
+
+## 2026-12-30
+
+| Job | big | Qwen4 | Better | big, seconds | Qwen4, seconds |
+|---|--:|--:|---|--:|--:|
+| chipset-link-lost (driver log) | 8.16 | 6.33 | big | 101.9 | 25.3 |
+| private-1 (driver log) | 7.33 | 6.5 | big | 86.1 | 20.9 |
+| small-pool-wrong-answers (Strata debugging) | 9.17 | 4.67 | big | 314.2 | 86.2 |
+| stale-draft-rows (Strata debugging) | 7.67 | 7.17 | big | 150.3 | 214.2 |
+| private-2 (X reply draft) | 7.5 | 9.66 | Qwen4 | 45.7 | 21.2 |
+| redirect-port-8080 (web config) | 10.0 | 8.83 | big | 71.0 | 88.5 |
+| private-3 (game code) | 9.33 | 6.33 | big | 340.7 | 206.8 |
+| slower-after-update (research) | 8.33 | 8.5 | tie | 83.8 | 49.3 |
+| commits-for-two-cards (long summary) | 8.5 | 6.17 | big | 374.5 | 157.4 |
+| thread-12173-summary (long summary) | 8.67 | 8.17 | big | 169.8 | 42.3 |
+
+**Changed since day 1:** the bench driver went from nvdriver v3.6.8 to v3.6.9 at about 19:20 on 12-29. On the evening of 12-29, from about 17:28 to 18:27, big was down. That was our own mistake, not the model: we started a GPU test without choosing a card, and it ran on big's Tesla P40.
+
+**Where the judges disagreed (2 of 10):**
+- `stale-draft-rows`: Gemini preferred big, Grok preferred Qwen4 by a little. We read both. Both find the bug and a fix that should work. Both also wrongly suggest restarting between chats helps, although a fresh long chat already fails in the table. Close to a tie.
+- `private-1` (driver log): Gemini preferred big, Grok preferred Qwen4. Both get the main point, that the card was stuck and needed a reboot. Qwen4 guesses at the wrong kind of driver.
+
+**What big did better:** `small-pool-wrong-answers` was the clearest win. Big found the real race in the code. Qwen4 blamed other parts of the loop and gave a much longer patch. We ran neither fix. In `private-3` (game code) both got all the main numbers right, but Qwen4 added wrong side figures and a long section nobody asked for. In `commits-for-two-cards`, Qwen4 listed many changes that are not bug fixes or are only for two cards.
+
+**What Qwen4 did better:** the X reply. Big wrote that the owner has never run his card at full load, which is false and was not in the task.
+
+**Other requests during the run:** both models also serve our normal traffic. One Qwen4 request from another program made Qwen4's X reply wait about 14 of its 21.2 seconds. Our own status check sent one 1-token request to each model: big's ran between two jobs and delayed the last one (`thread-12173-summary`) by about 1 second at most, and Qwen4's ran while Qwen4 had no job. We left all times as measured.
 
 ## How it works
 - Rules, fixed before the first job ran: [`RULES.md`](RULES.md). Script: [`run.py`](run.py).

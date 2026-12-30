@@ -9,3 +9,4 @@
 - An empty or cut-off answer is judged as it is. A judge that fails is retried twice, then the job is reported as "one judge".
 - Jobs marked private (unpublished code, drafts) keep prompt and answers out of the public receipt; their scores still count and are labelled.
 - Jobs are picked by Claude before either model answers, and never dropped for the result.
+- 12-29 ~19:20: bench driver changed v3.6.8 -> v3.6.9 (home 1). Day 1 was on v3.6.8. Say so in the day 2 receipt. Also note the 95B outage 12-29 evening (about 17:28-18:27) was caused by home 3's unpinned unit test, not by the model.
