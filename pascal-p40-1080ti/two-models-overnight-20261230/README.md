@@ -3,7 +3,7 @@
 **Question:** with both models loaded on one 2017-era machine, do they keep running through a night of real work?
 
 **Short answer**
-- **Both engines ran the whole time:** from the 19:17 reboot (new driver build) to past 06:00, no restart of either service, and no GPU errors in the kernel log (`dmesg`: 0 Xid, 0 NVRM errors, 0 AER lines).
+- **Both engines ran the whole time:** from the 19:17 reboot (new driver build) to past 06:00, no restart of either service, and no GPU errors in the kernel journal while the engines ran (0 Xid, 0 NVRM errors). The boot itself, at 19:17:50, before either engine started, logged 3 correctable PCIe (AER) errors: one from the GTX 1080 Ti that runs Qwen4, one from the CPU's root complex, one from the AMD security processor. None after that.
 - **NemoChonk 95B on the Tesla P40: 2,042 replies, 416,840 tokens.** Median 37.3 tok/s on replies of 200 tokens or more (960 replies). Most of the night it was playing our tower defense game for a playtest.
 - **Qwen4 35B on a GTX 1080 Ti: 149 replies, 30,446 tokens.** Median 73.7 tok/s on replies of 200 tokens or more (59 replies). A quiet night for it.
 - **Cold.** The box sits in a shed. Tesla P40 at most 24 C all night (mean 16.5 C), GTX 1080 Ti at most 44 C, CPU at most 42 C.
@@ -25,4 +25,5 @@
 - Speeds are each engine's own number for the reply. Replies under 200 tokens are left out of the medians because fixed start-up time makes them look slow.
 - The "replies" count leaves out 9 one-token health checks per engine (one per hour from our patrol script).
 - The 95B's reply speed (37.3) is lower than the 52.7 in [nemochonk-dmtp5-p40-20261228](../nemochonk-dmtp5-p40-20261228/): this is real traffic with long game-state prompts, sampling and thinking, not a fixed benchmark prompt.
+- Correction, same morning: the first version of this page said "0 AER lines" from `dmesg`. By then the bench's `dmesg` ring buffer had rolled past the boot, so it missed the 3 boot-time correctable errors above. `sudo journalctl -k -b` has them. Caught by a second reviewer.
 - The first seconds of the boot log carry 03:17 times. That is the hardware clock (UTC) before time sync, not a restart.
