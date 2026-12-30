@@ -1,0 +1,31 @@
+From 1d9d9b618136db9780eef309f5178235cb14a1b5 Mon Sep 17 00:00:00 2001
+From: Dino Vitale
+Date: Tue, 29 Dec 2026 17:06:54 -0800
+Subject: [PATCH] [Engine] ncx: use the borrowed prefill chunk by default on
+ Pascal sm_61
+
+---
+ engine/src/nemochonk/ncx/ncx_main.cu | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/engine/src/nemochonk/ncx/ncx_main.cu b/engine/src/nemochonk/ncx/ncx_main.cu
+index be59895e0..3ff88d8d1 100644
+--- a/engine/src/nemochonk/ncx/ncx_main.cu
++++ b/engine/src/nemochonk/ncx/ncx_main.cu
+@@ -950,11 +950,11 @@ struct Engine {
+         f(d_router); f(d_topk_ids); f(d_topk_wts); f(d_latent); f(d_zroute); f(d_znorm);
+         f(xs.zp); f(xs.zh); f(xs.h); f(xs.a); f(xs.y); f(xs.aq); f(xs.as); f(d_final_h); f(d_pairs);
+     }
+-    // sp-pp-pool: the borrowed prefill chunk + deferred prefill experts are measured on Ampere / Ada / Blackwell / Volta / RDNA3 pool cards; Turing / Pascal keep the old prefill unless NCX_PP_CHUNK / NCX_PP_DEFER ask
++    // sp-pp-pool: the borrowed prefill chunk + deferred prefill experts are measured on Ampere / Ada / Blackwell / Volta / Pascal sm_61 / RDNA3 pool cards; Turing and sm_60 keep the old prefill unless NCX_PP_CHUNK / NCX_PP_DEFER ask
+     bool pp_cls_ok(const char* env) const {
+         if (std::getenv(env)) return true;
+         return arch.cls == ncx::ArchClass::AMPERE || arch.cls == ncx::ArchClass::ADA || arch.cls == ncx::ArchClass::BW_SMALL || arch.cls == ncx::ArchClass::BW_BIG
+-               || arch.cls == ncx::ArchClass::VOLTA || arch.cls == ncx::ArchClass::RDNA4 || arch.cls == ncx::ArchClass::RDNA3 || arch.cls == ncx::ArchClass::RDNA2;
++               || arch.cls == ncx::ArchClass::VOLTA || arch.cls == ncx::ArchClass::PASCAL || arch.cls == ncx::ArchClass::RDNA4 || arch.cls == ncx::ArchClass::RDNA3 || arch.cls == ncx::ArchClass::RDNA2;
+     }
+     int idx_tile() const {
+         if (max_ctx >= 524288) return 8;
+-- 
+2.56.1
+
