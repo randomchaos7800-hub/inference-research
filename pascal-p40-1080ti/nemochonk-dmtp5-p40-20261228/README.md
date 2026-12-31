@@ -15,6 +15,7 @@ Tokens per second. Each number is one run: the median of five different question
 - Environment: `NCX_SPEC_MTP=1`
 - Engine flags: `--dmtp5 NemoChonk-Nano-95B-A7B-DMTP5.strata --spec 1`
 - The log must say both `DMTP-5 loaded` and `speculative decode on`.
+- **For requests with a temperature above 0** (the server default is 1.0), also `NCX_SPEC_SAMPLED=1`. See the 12-31 section below.
 - Forced: add `NCX_SPEC_MTPGATE=0`. Normally the engine measures whether drafting pays and pauses it when it does not. With default settings it paused most of the time in the first answer (10 of 247 steps used a draft).
 
 ## Reading it
@@ -161,6 +162,21 @@ Not on their own. The contributor's second build ([`b89e65824`](https://github.c
 - Keeping the CPU out cost about 9% with drafting on (45.0 against 49.7). These are single runs of 256 tokens on one prompt, so treat the speeds as rough.
 - The usual setting starts from a different calculation, so its text differing from the first row is expected. It is not a quality result.
 - Not tested: other prompts, long prompts, sampling.
+
+## Drafting only runs at temperature 0 on Pascal, unless you ask (2026-12-31)
+Asked on Strata [#12379](https://github.com/Niko1221/Strata/issues/12379): the draft file loads, the log says `speculative decode on`, and the speed doesn't change. **We should have said this in the steps above: every speed on this page is at temperature 0.**
+
+Our always-on server, same card, pack and settings (`NCX_SPEC_MTP=1`, tuned), two prompts of 250 tokens, order 0, default, default, 0:
+
+| Request | tok/s | Drafted tokens |
+|---|--:|--:|
+| `temperature: 0` | 58.8, 52.6, 63.9, 54.6 | 179 to 221 each |
+| No temperature sent (the server then uses 1.0) | 38.1, 37.4, 38.2, 38.4 | **0** |
+
+- **Why:** the engine drafts a request with a temperature above 0 only if its card profile allows it, and the Pascal profile doesn't (`spec_sampled` in `ncx_arch.hpp`, the same in v0.2.47 and v0.2.48). `NCX_SPEC_SAMPLED=1` turns it on.
+- **The `MTP_STATS` log line has no switch.** It appears after a reply that used the draft model, so no line means no draft was used.
+- **We have not run `NCX_SPEC_SAMPLED=1` ourselves yet.** Someone else did, on a P40 with the Ultra pack ([#12112](https://github.com/Niko1221/Strata/issues/12112#issuecomment-8154931234)): at temperature 1.0 about 33 tok/s without drafting, 45 to 47 with it and `NCX_SPEC_MTPGATE=0`, and no gain without that second setting. One of their four runs gave 32.7, during a large download.
+- Script: `harness/temperature_check.py`. Output: `runs/temperature-check-20261231.txt`.
 
 ## Setup
 - Strata engine `strata-nemochonk` 0.1.96, `--ctx 131072 --ram-gib 30.48 --prefix-cache 0`. DMTP5 file SHA-256 `af6e03223b72cf75...`.
