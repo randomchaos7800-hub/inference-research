@@ -3,7 +3,7 @@
 # Stock NVIDIA driver loaded (/sys/module/nvidia): pin to the --bdf cards by UUID and drop to --user.
 # nvidia_rs loaded: run the real launcher unchanged. (12-31 stock mode)
 set -euo pipefail
-if [ ! -d /sys/module/nvidia ]; then exec /usr/bin/python3 /home/dino/nvdriver/tools/rmapi_namespace_launcher.py "$@"; fi
+if [ -d /sys/module/nvidia_rs ]; then exec /usr/bin/python3 /home/dino/nvdriver/tools/rmapi_namespace_launcher.py "$@"; fi
 bdfs=(); user=""
 while [ $# -gt 0 ]; do
   case "$1" in

@@ -40,3 +40,14 @@ The fix is to read the sensor as a signed value and accept -40 to 125 °C. It's 
 - `kernel-frozen-boot-tail.log`: the last kernel lines before the freeze.
 - `speed-stock-0502.log`: the first replies on stock, from the model servers' own logs.
 - `stock-mode-switch.md`: what changed for stock and how to switch back. `gpu-launch`: the shim.
+
+## Update, 05:43: back on our driver, fix tested cold
+Our driver lane shipped the fix as nvdriver v3.6.10 (commit `b95b44b5`, srcversion `2B56D1A07B02805547AB255`). The temperature is now read as a signed value and accepted from -40 to 125 °C. A reading of 0 °C or below no longer counts as overheating; a missing reading still locks the card.
+
+- 05:34, clean shutdown plus a 30 s power cycle, shed still 32 °F. First open of the P40 was at 2 °C, so that boot didn't test the edge.
+- To test it, we stopped the 95B and let the P40 idle on our driver. Its temperature went from 1 °C to **0 °C at 05:41:02**, reported cleanly (v3.6.9 returned "No data available" there). No overheat lock anywhere in the boot (`kernel-p40-v3610-boot.log`: no `4c470242`).
+- 05:41:12, the 95B started with the P40 at 0 to 1 °C, and answered correctly at 05:42:10.
+- Not tested: below 0 °C. The card bottomed out at 0 °C on our driver this time.
+- One mistake of ours on the way back: our stock-mode scripts detected "stock driver loaded" by `/sys/module/nvidia`, which our driver also creates. Fixed before the reboot: they now check that `nvidia_rs` isn't loaded (`gpu-launch` here is the fixed version).
+
+Files added: `kernel-p40-v3610-boot.log` (the P40's kernel lines on v3.6.10), `p40-temp-v3610-1hz.log` (watchdog log from 05:35, our driver's hwmon).
