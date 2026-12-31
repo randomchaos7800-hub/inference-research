@@ -42,7 +42,7 @@ The fix is to read the sensor as a signed value and accept -40 to 125 °C. It's 
 - `stock-mode-switch.md`: what changed for stock and how to switch back. `gpu-launch`: the shim.
 
 ## Update, 05:43: back on our driver, fix tested cold
-Our driver lane shipped the fix as nvdriver v3.6.10 (commit `b95b44b5`, srcversion `2B56D1A07B02805547AB255`). The temperature is now read as a signed value and accepted from -40 to 125 °C. A reading of 0 °C or below no longer counts as overheating; a missing reading still locks the card.
+Our driver lane shipped the fix as nvdriver v3.6.10 (commit `b95b44b5`, module sha256 `0462c813...6c99`, build ID `6c755017...fcae36`; v3.6.9 was build ID `8fbf6060...e8b6`. srcversion doesn't change for Rust-only builds, so it can't tell them apart). The running module's build ID matches the installed v3.6.10 file. The temperature is now read as a signed value and accepted from -40 to 125 °C. A reading of 0 °C or below no longer counts as overheating; a missing reading still locks the card.
 
 - 05:34, clean shutdown plus a 30 s power cycle, shed still 32 °F. First open of the P40 was at 2 °C, so that boot didn't test the edge.
 - To test it, we stopped the 95B and let the P40 idle on our driver. Its temperature went from 1 °C to **0 °C at 05:41:02**, reported cleanly (v3.6.9 returned "No data available" there). No overheat lock anywhere in the boot (`kernel-p40-v3610-boot.log`: no `4c470242`).
