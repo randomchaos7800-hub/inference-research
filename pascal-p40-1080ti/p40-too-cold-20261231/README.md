@@ -51,3 +51,6 @@ Our driver lane shipped the fix as nvdriver v3.6.10 (commit `b95b44b5`, module s
 - One mistake of ours on the way back: our stock-mode scripts detected "stock driver loaded" by `/sys/module/nvidia`, which our driver also creates. Fixed before the reboot: they now check that `nvidia_rs` isn't loaded (`gpu-launch` here is the fixed version).
 
 Files added: `kernel-p40-v3610-boot.log` (the P40's kernel lines on v3.6.10), `p40-temp-v3610-1hz.log` (watchdog log from 05:35, our driver's hwmon).
+
+## Update, 08:27: merged upstream
+The fix merged into nvdriver as [#5276](https://github.com/nvdriver/nvdriver/pull/5276) at 08:27 PT (16:27 UTC), about four hours after the freeze, after CodeRabbit, OpenAI Astra and xAI Grok all approved the exact head.
