@@ -1,0 +1,27 @@
+#!/bin/bash
+# gpu-launch: same arguments as rmapi_namespace_launcher.py (--gpu-node, --bdf N=BDF, --user U:G, -- cmd).
+# Stock NVIDIA driver loaded (/sys/module/nvidia): pin to the --bdf cards by UUID and drop to --user.
+# nvidia_rs loaded: run the real launcher unchanged. (12-31 stock mode)
+set -euo pipefail
+if [ ! -d /sys/module/nvidia ]; then exec /usr/bin/python3 /home/dino/nvdriver/tools/rmapi_namespace_launcher.py "$@"; fi
+bdfs=(); user=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --bdf) bdfs+=("${2#*=}"); shift 2 ;;
+    --gpu-node) shift 2 ;;
+    --user) user="$2"; shift 2 ;;
+    --) shift; break ;;
+    *) echo "gpu-launch: unknown option $1" >&2; exit 2 ;;
+  esac
+done
+[ ${#bdfs[@]} -gt 0 ] || { echo "gpu-launch: no --bdf" >&2; exit 2; }
+uuids=""
+for b in "${bdfs[@]}"; do
+  u=$(/usr/bin/nvidia-smi --query-gpu=uuid --format=csv,noheader -i "$b") || { echo "gpu-launch: no GPU at $b" >&2; exit 2; }
+  uuids="${uuids:+$uuids,}$u"
+done
+export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES="$uuids"
+if [ -n "$user" ] && [ "$(id -u)" = 0 ]; then
+  exec /usr/bin/setpriv --reuid "${user%:*}" --regid "${user#*:}" --init-groups -- "$@"
+fi
+exec "$@"
