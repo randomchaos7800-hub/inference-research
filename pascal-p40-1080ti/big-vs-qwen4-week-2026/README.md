@@ -8,7 +8,8 @@ Two models run all day on one old PC: **big** is NemoChonk 95B on a Tesla P40 (2
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | 2026-12-29 | 10 | 8.42 | 7.53 | 5 | 1 | 4 | 3 | 178.14 (37.25) | 83.25 (68.31) |
 | 2026-12-30 | 10 | 8.47 | 7.23 | 8 | 1 | 1 | 5 | 173.8 (37.28) | 91.21 (61.73) |
-| **All** | 20 | 8.44 | 7.38 | 13 | 2 | 5 | 8 | 175.97 (37.27) | 87.23 (65.02) |
+| 2026-12-31 | 10 | 7.8 | 7.52 | 6 | 3 | 1 | 3 | 208.9 (37.23) | 61.94 (66.58) |
+| **All** | 30 | 8.23 | 7.43 | 19 | 5 | 6 | 11 | 186.95 (37.25) | 78.8 (65.54) |
 
 Scores are 1 to 10. A tie is a gap of 0.25 or less. Seconds are from sending the job to the last word, including the thinking.
 
@@ -59,6 +60,42 @@ Scores are 1 to 10. A tie is a gap of 0.25 or less. Seconds are from sending the
 **What Qwen4 did better:** the X reply. Big wrote that the owner has never run his card at full load, which is false and was not in the task.
 
 **Other requests during the run:** both models also serve our normal traffic. One Qwen4 request from another program made Qwen4's X reply wait about 14 of its 21.2 seconds. Our own status check sent one 1-token request to each model: big's ran between two jobs and delayed the last one (`thread-12173-summary`) by about 1 second at most, and Qwen4's ran while Qwen4 had no job. We left all times as measured.
+
+## 2026-12-31
+
+| Job | big | Qwen4 | Better | big, seconds | Qwen4, seconds |
+|---|--:|--:|---|--:|--:|
+| p40-will-not-start (driver log) | 7.83 | 6.0 | big | 127.2 | 21.0 |
+| oom-kills-the-big-one (system log) | 7.0 | 6.67 | big | 337.3 | 163.9 |
+| chat-parking-stalls (Strata debugging) | 7.17 | 8.5 | Qwen4 | 337.5 | 92.4 |
+| two-cards-slower-prompts (Strata debugging) | 8.33 | 7.83 | big | 143.4 | 34.4 |
+| private-1 (X reply draft) | 9.17 | 9.17 | tie | 34.6 | 14.5 |
+| private-2 (game code) | 8.5 | 8.0 | big | 333.5 | 123.2 |
+| private-3 (game data) | 8.5 | 6.17 | big | 186.0 | 28.5 |
+| patch-for-our-card (research) | 5.33 | 7.5 | Qwen4 | 133.6 | 34.3 |
+| release-0248-for-us (long summary) | 7.83 | 8.17 | Qwen4 | 299.4 | 71.7 |
+| thread-12598-summary (long summary) | 8.34 | 7.17 | big | 156.5 | 35.5 |
+
+**Big was down overnight, before this day's run:** from 00:48:58 to 01:47:22 on 12-31 (Pacific). The machine ran out of memory and the system killed big's engine four times (00:48:58, 01:42:14, 01:43:01, 01:43:51). The cause was our own setup, not the model: a third small model on the same machine was allowed to keep up to 8 GB of old prompts in RAM, and the three together needed more than the 62 GB there is. That limit is now 1 GB. No job of this comparison ran in that hour. One request to big failed (503); none was passed on to Qwen4.
+
+**Big was down a second time, from 04:15:52 to 05:01:38.** The whole machine froze and was power-cycled. After that the Tesla P40 did not start under nvdriver v3.6.9: no temperature reading, and CUDA could not open the card. A warm reboot did not help. The cause of the failed start was cold: at 0 °C or below nvdriver took the temperature for a missing reading and locked the card as if it were too hot ([details](https://github.com/randomchaos7800-hub/inference-research/tree/master/pascal-p40-1080ti/p40-too-cold-20261231)). The freeze itself is still unexplained. No job of this comparison ran in that time.
+
+**Two planned stops followed:** 05:28:34 to 05:37:07 (installing the driver fix) and 05:37:20 to 05:42:10 (a cold test of it). Qwen4 was down from about 04:15 to 04:35, then for a few minutes around 04:39, 04:57 and 05:34.
+
+**Changed since day 2: the graphics driver.** Day 3 runs on nvdriver v3.6.10, which has the fix for the cold P40. Day 1 ran on v3.6.8, day 2 on v3.6.9. The bench ran NVIDIA's own driver only from about 05:00 to 05:34 on 12-31, and no job of this comparison ran on it.
+
+The running driver was checked by its build ID, `6c7550174c26...`, against the installed v3.6.10 file. Nothing ran on the third card during the run.
+
+**Where the judges disagreed (3 of 10).** We read both answers:
+- `oom-kills-the-big-one`: Gemini preferred Qwen4 by a little, Grok preferred big. Both do the memory math right, name the small model's server as the trigger, and explain why the big model was killed instead. Neither finds the actual cause, the server's cache of old prompts in RAM. Big guesses at a memory leak and wants to protect production completely from being killed, which is risky. Qwen4 starts with a memory limit for the small server, which is the better first step. Close to a tie.
+- `private-2` (game code): Gemini preferred big, Grok preferred Qwen4 by a little. Both get every number right. Grok marked big down for a wrong counterexample, but the example is right. Qwen4's answer is three times as long.
+- `release-0248-for-us`: Gemini preferred Qwen4, Grok preferred big. Qwen4 gives the only numbers that were measured on our kind of card. Big says that they exist but not what they are.
+
+**What big did better:** `private-3` (game data). Qwen4 called levels fine although a test bot loses 35 % of its runs there. In `thread-12598-summary`, Qwen4 called a cause proven that is only a difference between two logs. In `p40-will-not-start`, Qwen4 added technical details that are not in the task. Both suggested never locking a card whose temperature can't be read, which would remove the protection.
+
+**What big did worse:** `patch-for-our-card` is its lowest score of the day. It advised skipping the draft word list because we don't have one. That is the reason to try it, and it was the biggest gain in the write-up. It also took the other person's speed for ours. In `chat-parking-stalls` big needed 337 seconds against 92 and scored lower.
+
+**Other requests during the run:** the two models also serve our normal traffic. A few short requests from other programs went to Qwen4. None of them delayed a job of this comparison; two of them waited for ours. Big had no other traffic.
 
 ## How it works
 - Rules, fixed before the first job ran: [`RULES.md`](RULES.md). Script: [`run.py`](run.py).

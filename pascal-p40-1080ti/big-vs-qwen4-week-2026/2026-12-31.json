@@ -1,0 +1,768 @@
+{
+ "p40-will-not-start": {
+  "kind": "driver log",
+  "public": true,
+  "score": {
+   "big": 7.83,
+   "qwen4": 6.0,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": true
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 7,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.0,
+     "reason": "Accurately and concisely explains the sub-1 °C range-check lock, reboot behavior, unexplained freeze, and warming test well under 300 words, though it omits signed sensor parsing and advises against fail-safe locking on genuinely missing readings."
+    },
+    "qwen4": {
+     "correct": 5,
+     "useful": 6,
+     "concise": 6,
+     "score": 5.67,
+     "reason": "Identifies the core thermal-lock mechanism and warming test, but hits the 300-word limit with speculative filler, wrongly claims nvidia-smi reads the raw sensor directly, and recommends disabling fail-safe locking on missing temperature data."
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 7,
+     "useful": 8,
+     "concise": 8,
+     "score": 7.67,
+     "reason": "The 0 °C range-check lock, cold re-lock on every boot, other cards, freeze limit, and warm-then-retest plan match the facts; the miss is the fix, which refuses to lock a truly missing reading instead of accepting a signed −40 to 125 °C range while keeping that protection."
+    },
+    "qwen4": {
+     "correct": 5,
+     "useful": 7,
+     "concise": 7,
+     "score": 6.33,
+     "reason": "The cold out-of-range lock and the unexplained freeze are mostly right, but it invents an I²C/ADC glitch, claims the 1080 Tis run warmer under the same check, and tells you never to lock on a missing reading, which removes the protection."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "**1. Most likely chain**\n\n- Shed at ~0 °C; the P40 is passive and soaks down to (or below) ambient, colder than the 1080 Ti's.\n- At that temperature the on‑card sensor read either fails (I²C/ADC glitch when cold) or yields a value outside the accepted 1–125 °C window.\n- The conversion function returns \"no reading\".\n- The protection routine, run shortly after first use, treats \"no reading\" as \"too hot\".\n- It latches a thermal lock on the card.\n- Every CUDA context creation on that GPU returns \"the operation cannot be performed in the present state\"; nvidia‑smi shows the device but no temperature.\n\n**2. Why reboots fail / other cards fine**\n\nThe lock is re‑evaluated at every boot, and the card is still cold and still gives no valid reading, so it is re‑locked immediately. Only a warm, working sensor clears it. The 1080 Ti's are actively cooled, run warmer, and their sensors read normally, so they pass the same check.\n\n**3. The freeze**\n\nThe lock story explains only the *post‑reboot* state, not the 04:15:52 hang. A silent whole‑machine freeze with no log entry points elsewhere: power supply/12 V sag with three cards, a cold‑induced hardware fault, or a driver/hardware watchdog hang. Cold is a common cause, not a proven one. Don't claim causality.\n\n**4. Test and fix**\n\nTest: warm the shed or the card (space heater, hair dryer) above ~10 °C and cold‑boot; if the P40 then works, the hypothesis holds. Also read the raw sensor directly (i2c/bus tool, `nvidia-smi -q -d TEMPERATURE`) while cold, and compare cold vs warm. No driver change needed.\n\nFix: distinguish \"sensor unavailable\" from \"over temperature\". Retry the read a few times, widen the range to include sub‑zero values, and only lock on a *valid* reading above the threshold. Log the raw value. Never fail safe into a permanent lock on missing data.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 434,
+    "tokens": 1221,
+    "seconds": 21.0,
+    "ttft": 1.43,
+    "tps": 62.4,
+    "thinking_chars": 2872
+   },
+   "big": {
+    "text": "1. The P40 has probably cooled to **0 °C or below**. Its sensor value is rejected by the 1–125 °C conversion routine, producing “no reading”—hence the empty `nvidia-smi` temperature. On first CUDA use, the protection routine mistakes that missing reading for overtemperature and locks the P40. The card remains visible to `nvidia-smi`, but `cudaSetDevice(0)` cannot initialize it.\n\n2. Rebooting does not warm the card or repair the sensor. The old lock may be cleared, but the same invalid reading causes it to be applied again on first use; a warm reboot may also leave GPU state intact. The GTX cards have valid readings and separate device state, so they remain usable.\n\n3. This explains the post-reboot P40 failure and missing temperature. It does **not** by itself explain the 04:15 whole-machine freeze or prove that both events had the same cause; a per-GPU lock should not hang the entire PC, and that freeze remains unresolved.\n\n4. Without changing the driver, gently warm the shed/P40 until the sensor reads at least 1 °C, then reboot and repeat `nvidia-smi` and a minimal `cudaSetDevice` test. If the P40 starts, the hypothesis is supported. Fix the driver to accept valid 0 °C—and negative readings if reported—and handle genuinely invalid readings separately: never classify “no reading” as “too hot”; log the error and use a safe fallback instead of locking.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 390,
+    "tokens": 4705,
+    "seconds": 127.2,
+    "ttft": 1.95,
+    "tps": 37.6,
+    "thinking_chars": 19085
+   }
+  },
+  "prompt": "A PC with three graphics cards stands in an unheated shed. It is winter, about 0 C outside and in the shed. One card is a Tesla P40 (passively cooled, with a strong extra fan). It runs an AI model day and night with an open source driver.\n\n- 03:00 to 04:15: the P40 works normally, 5 to 8 C, about 49 W.\n- 04:15:52: the whole machine freezes. No error in the log.\n- 04:34, after a power cycle: the machine is up. The two other cards (GTX 1080 Ti) work. nvidia-smi shows the P40, but its temperature is empty (\"No data available\").\n- 04:35: the first program that uses the P40 fails at once: cudaSetDevice(0): \"the operation cannot be performed in the present state\". Every later try gives the same error.\n- 04:39: a warm reboot. Same picture.\n\nFrom the driver source: a function turns the raw sensor value into degrees. It accepts 1 to 125. Anything else gives \"no reading\". A protection routine checks the temperature shortly after a card is first used. If the card is too hot, it locks the card until the next boot. It treats \"no reading\" like \"too hot\".\n\n1. What is the most likely reason that the P40 does not start? Give the chain step by step.\n2. Why do the reboots not help, and why are the other two cards fine?\n3. What does this explain about the freeze at 04:15, and what not?\n4. How would you test the idea without changing the driver, and what is the right fix in the driver?\nUnder 300 words.",
+  "facts": "Cause: the card was at 0 C or below after standing without power, the range check turned that into \"no reading\", and the protection locked the card as if it were too hot. Each boot starts cold and idle again, so the lock comes back. The task does not say why the other two cards are fine; a sensible inference is that they were at 1 C or more or are protected differently. It does not explain the freeze: the P40 was at 5 to 8 C and working until then, and the freeze is still unexplained. Tests that worked: with the maker's own driver the same card started at 1 C and later read -1 C; the card can also be warmed first. Right fix, which was made and tested at 0 C: read the sensor as a signed value and accept low temperatures (-40 to 125 C); a truly missing reading may still lock the card. Simply ignoring \"no reading\" would remove the protection and is a worse fix."
+ },
+ "oom-kills-the-big-one": {
+  "kind": "system log",
+  "public": true,
+  "score": {
+   "big": 7.0,
+   "qwen4": 6.67,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 7,
+     "useful": 6,
+     "concise": 9,
+     "score": 7.33,
+     "reason": "Accurate math and OOM-victim explanation in a tight format, but it omits the GPU-vs-host RAM clue, misdiagnoses the bounded prompt cache as an unbounded leak, and gives less concrete fixes including risky oom_score_adj=-1000 on production."
+    },
+    "qwen4": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 8,
+     "score": 8.0,
+     "reason": "Accurate math, OOM-killer reasoning, and actionable cgroup and oom_score_adj mitigations, though it misses the specific host prompt-cache cause (--cache-ram) and frames the underlying issue broadly as oversubscription."
+    }
+   },
+   "grok": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 6,
+     "useful": 6,
+     "concise": 8,
+     "score": 6.67,
+     "reason": "RAM totals and the oom_score_adj victim logic are exact and llama-server is the right culprit, but it invents an unbounded KV-cache leak and leads with oom_score_adj=-1000."
+    },
+    "qwen4": {
+     "correct": 5,
+     "useful": 5,
+     "concise": 6,
+     "score": 5.33,
+     "reason": "The page math and why the 95B was chosen are right, yet it blames oversubscription and no swap, then spends the fix list on RAM, quantize, and zram."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "RSS, not `total_vm`:\n\n- `strata-host`: 4,994,540 pages = **19.05 GiB** / 20.46 GB  \n- `strata-nemochon`: 8,782,935 pages = **33.50 GiB** / 35.97 GB  \n- `llama-server`: 2,119,658 pages = **8.09 GiB** / 8.68 GB  \n- Their RSS sum: **60.64 GiB** / 65.11 GB  \n- Machine RAM: 16,744,645 pages = **63.88 GiB** / 68.59 GB  \n\nThe trigger was **llama-server**; the underlying cause was oversubscription with no limits/swap. It invoked the OOM killer, was the only recently started service, and should not need ~8 GiB host RSS for a GPU-resident 8B model. Free memory was already below the min watermark with no swap, so its next allocation failed.\n\nThe kernel killed the 95B because OOM victim choice is by badness/`oom_score`, not by who invoked it. `strata-nemochon` had both the largest RSS and `oom_score_adj=800`, versus `llama-server` at 200 and `strata-host` at 0.\n\nChanges, in order:\n\n1. Put `llama-server` in a cgroup/systemd slice with `MemoryHigh`/`MemoryMax`; cap concurrency, prompt length, batch size, and queues; fix/update the host-RSS growth.\n2. Protect production: remove `oom_score_adj=800` from the 95B; set production negative and llama positive, or better use cgroup `memory.min/low` for production and `memory.high/max` for llama.\n3. Add headroom: more RAM, or move/quantize/mmap weights so the box is not at ~95% RSS.\n4. Add emergency zram/swap or strict per-cgroup swap limits, plus alerts on free memory below watermark.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 829,
+    "tokens": 10785,
+    "seconds": 163.9,
+    "ttft": 2.05,
+    "tps": 66.6,
+    "thinking_chars": 28226
+   },
+   "big": {
+    "text": "RSS, not `total_vm`, is resident RAM (1 page = 4 KiB):\n\n- **strata-nemochon:** 8,782,935 pages = **33.50 GiB** (35.97 GB decimal).\n- **strata-host:** 4,994,540 pages = **19.05 GiB** (20.46 GB).\n- **llama-server:** 2,119,658 pages = **8.09 GiB** (8.68 GB).\n\nTheir RSS totals **60.64 GiB** (65.11 GB). Total RAM is 16,744,645 pages = **63.88 GiB** (68.59 GB), i.e. approximately a 64-GiB machine.\n\nThe immediate trigger is **llama-server**: it invoked the OOM killer. Its recent start and long-prompt request pattern make an unbounded KV-cache/request-buffer leak likely; the older production servers’ large RSS is expected weight residency. One snapshot cannot prove a leak—confirm with RSS over time.\n\nNemochon was killed because it had the largest RSS and `oom_score_adj=800` (versus 200 and 0), giving it the highest OOM badness. The OOM killer selects a victim, not necessarily the process causing the allocation failure.\n\nChanges, in order:\n\n1. Immediately protect production nemochon/host with `oom_score_adj=-1000`.\n2. Fix llama-server: bound context/KV cache and request buffers, free them per request, limit concurrency, and enforce a memory limit.\n3. Add swap or more RAM/reduce the combined footprint for headroom; swap must not mask an unbounded leak.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 650,
+    "tokens": 12365,
+    "seconds": 337.3,
+    "ttft": 2.56,
+    "tps": 36.9,
+    "thinking_chars": 40489
+   }
+  },
+  "prompt": "A Linux server without swap runs three AI model servers. At 00:48:58 the kernel killed one of them. After that it was restarted and killed again three times within the next hour.\n\n```\nllama-server invoked oom-killer: gfp_mask=0x140dc2(GFP_HIGHUSER|__GFP_ZERO|__GFP_COMP), order=0, oom_score_adj=200\nNode 0 Normal free:149428kB boost:114688kB min:157008kB low:187868kB\nNode 1 Normal free:100532kB boost:55296kB min:100576kB low:133592kB\nFree swap  = 0kB\nTotal swap = 0kB\n16744645 pages RAM\n[  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name\n[   1606]  1000  1606 13520409  4994540  4863027    23785    107728 64020480        0             0 strata-host\n[   2951]  1000  2951 27579805  8782935   751450    23785   8007700 71176192        0           800 strata-nemochon\n[ 496108]  1000 496108 15296477  2119658  2080508    23785     15365 18591744        0           200 llama-server\noom-kill:constraint=CONSTRAINT_NONE,global_oom,task=strata-nemochon,pid=2951,uid=1000\nOut of memory: Killed process 2951 (strata-nemochon) total-vm:110319220kB, anon-rss:3005800kB, file-rss:95140kB, shmem-rss:32030800kB, oom_score_adj:800\n```\n\nWhat the three are: strata-nemochon runs a 95B model and keeps its weights in RAM; it had been running for more than a day. strata-host runs a 35B model, also for more than a day. llama-server runs a small 8B model that is fully on a graphics card; it was started at 00:33:46 and answers many requests one after another, each with a long prompt. The numbers in the table are pages of 4 KB. The other processes are small.\n\n1. How much RAM in GB did each of the three use, and how much is there in total?\n2. Which one is the real cause, and how do you know?\n3. Why did the kernel kill the 95B model instead?\n4. What would you change, in order? The 95B and the 35B are production.\nUnder 300 words.",
+  "facts": "In GiB: strata-host 19.05, strata-nemochon 33.5, llama-server 8.09, total RAM 63.9 (about 20.5 / 36.0 / 8.7 / 68.6 in decimal GB, also fine). Real cause: llama-server, started 15 minutes before. Its model is on the graphics card, yet it held 7.9 GiB of anonymous memory: its cache of old prompts in host RAM, whose limit was 8 GB by default and which grows with every request. The other two had run for more than a day. The kernel killed the 95B because it was the biggest and its oom_score_adj was 800 (against 200 and 0). Fix that was made: limit that prompt cache to 1 GB (--cache-ram 1024). Also sensible: give the small server a higher oom_score_adj than production or a memory limit (systemd MemoryMax). \"Add RAM\" or \"add swap\" first misses the point."
+ },
+ "chat-parking-stalls": {
+  "kind": "Strata debugging",
+  "public": true,
+  "score": {
+   "big": 7.17,
+   "qwen4": 8.5,
+   "winner": "qwen4",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 7,
+     "useful": 7,
+     "concise": 8,
+     "score": 7.33,
+     "reason": "Gets the core THP compaction stall, vmstat/buddyinfo checks, fix, and 62 GB risk right, but wrongly blames virtual 2 MB alignment for physical contiguity pressure, omits how defrag=madvise and page cache interact, and lacks exact commands or machine-wide caveats for today's mitigations."
+    },
+    "qwen4": {
+     "correct": 8,
+     "useful": 9,
+     "concise": 9,
+     "score": 8.67,
+     "reason": "Accurately explains the defrag=madvise, page-cache, and direct reclaim/compaction mechanism with actionable commands, clear fix options, and the 4 MB code threshold, with only minor slips on counter locations/names (nr_anon_transparent_hugepages, allocstall) and mentioning hugetlbfs under today's workarounds."
+    }
+   },
+   "grok": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 6,
+     "useful": 7,
+     "concise": 8,
+     "score": 7.0,
+     "reason": "The first-touch THP stall is right, but it expects compact_success to rise, treats failed compaction as moving many pages, and suggests disabling khugepaged, which does not stop madvise direct compaction."
+    },
+    "qwen4": {
+     "correct": 8,
+     "useful": 9,
+     "concise": 8,
+     "score": 8.33,
+     "reason": "It correctly ties MADV_HUGEPAGE plus defrag=madvise to direct reclaim/compaction that is cheap while 2MB blocks exist and then mostly fails, with the stall/fail counters and the right code options, overstating only reboot and how much worse the 62GB host is."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "1. The update made parking buffers 2 MiB-aligned and marked `MADV_HUGEPAGE`. With THP `enabled=always` and `defrag=madvise`, the copy faults in anonymous memory; because the VMA is hugepage-advised, the kernel tries to satisfy 2 MiB THPs. Early, free 2 MiB blocks exist, so faults are cheap. Later the 42 GB model/page cache and earlier parked buffers fragment RAM; the faulting thread enters direct compaction/reclaim to build THPs, sometimes repeatedly, so the GPU idles. 170K has more 2 MiB chunks, hence longer.\n\n2. Watch `/proc/vmstat` around a park: `compact_stall`, `compact_fail/success`, `thp_fault_alloc`, `thp_fault_fallback`, `pgscan_direct`, `allocstall`, `pswpin/out`. Expect `compact_stall` and `thp_fault_fallback` to rise with slow parks; `compact_success` low; `pgscan_direct`/`allocstall` rise if reclaim is involved. `/proc/pid/smaps` or `/proc/meminfo` `AnonHugePages` / `nr_anon_transparent_hugepages` should show little growth if fallback; 2 MiB jumps if THP succeeds. `/proc/pressure/memory` some/full may rise. If `compact_stall`/`thp_fault_fallback` are flat, look elsewhere: I/O, locks, swap.\n\n3. Today: `echo never > /sys/kernel/mm/transparent_hugepage/defrag` (or `enabled=never`) to stop direct compaction; cost: lose THP, more TLB misses/memory overhead. Restart process/reboot to defragment; cost downtime/lost parked state. Reduce/disable parking or model cache; cost recompute/re-read. Reserved hugetlbfs is possible but costs reserved RAM and code changes.\n\n4. Fix: do not force `MADV_HUGEPAGE` on transient parking buffers; allocate normally, or mark `MADV_NOHUGEPAGE`, and let 4K pages be used. If huge pages are essential, use an explicitly reserved hugetlb pool or make THP opt-in/nonblocking; never make the hot copy path depend on synchronous compaction.\n\n62 GB server: yes, expect it more likely/severe: two models nearly fill RAM, leaving little contiguous free memory; fragmentation and direct reclaim/compaction are more likely. Severity depends on actual free RAM and whether buffers exceed 4 MB.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 538,
+    "tokens": 5908,
+    "seconds": 92.4,
+    "ttft": 2.05,
+    "tps": 65.4,
+    "thinking_chars": 20654
+   },
+   "big": {
+    "text": "**1. Most likely:** `MADV_HUGEPAGE` is causing synchronous transparent-huge-page (THP) allocation/compaction. The 2 MB alignment also makes suitable contiguous memory harder to find. Initially, ample free memory lets allocation and page faults finish quickly. Later, parked conversations plus the 42 GB model consume RAM, fragmentation increases, and direct compaction scans/moves many pages while the copying thread blocks. The GPU therefore sits idle because the CPU/server is stalled, not because inference is slow.\n\n**2. Evidence:** Sample `/proc/vmstat` before and during stalls. Expect `compact_stall`, `compact_fail`, and possibly `compact_success`/`compact_daemon_wake` to rise sharply; `thp_fault_fallback` and `thp_collapse_alloc_failed` may also rise. Check `/proc/meminfo` (`MemAvailable`, `AnonHugePages`), `/proc/buddyinfo` (scarce high-order free blocks), `/proc/pressure/memory`, and the THP `enabled`, `defrag`, and `khugepaged` files. If compaction counters do not change during the stalls, this explanation is disproved; investigate page faults, swapping, or allocation behavior instead.\n\n**3. Today:** Set `defrag=never` to suppress synchronous compaction, or disable THP system-wide/`khugepaged` as appropriate. Cost: lost THP/TLB benefits and possibly more page-fault overhead. Alternatively, cap/evict parked conversations and leave substantial free RAM; cost: less parking and more model/conversation reloads. Adding RAM helps capacity but does not guarantee contiguity.\n\n**4. Fix:** Do not request THP synchronously for every parked conversation. Use ordinary page-aligned allocation and `MADV_NOHUGEPAGE` (or omit THP advice), then copy. If huge pages are essential, use a preallocated hugetlb pool instead.\n\n**Your 62 GB server:** Yes—expect it, especially with two models nearly filling RAM. Little free memory makes pressure and fragmentation more likely, though counters should confirm it.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 480,
+    "tokens": 12467,
+    "seconds": 337.5,
+    "ttft": 2.18,
+    "tps": 37.2,
+    "thinking_chars": 171061
+   }
+  },
+  "prompt": "An AI model server on Linux keeps (\"parks\") finished conversations in host RAM so that they do not have to be read again. After an update, parking sometimes blocks everything for a long time: the graphics card is at 0 %, and the next prompt waits.\n\nMachine: 187 GB RAM, kernel 6.1. /sys/kernel/mm/transparent_hugepage/enabled = always, .../defrag = madvise. The model file has 42 GB and is read at the start.\n\nOne long session with the new version, time to park one conversation:\n| conversation | first ones | later in the same session |\n|---|---|---|\n| 60K tokens | 0.7, 0.9 s | 14.4, 4.1, then 27.1, 35.6, 50.9, 40.2 s |\n| 170K tokens | | 83.2, 20.9 s |\n\nWhat changed in the update, in the function that allocates the memory for a parked conversation:\n```cpp\n#if defined(__linux__) && defined(MADV_HUGEPAGE)\n        if (n >= (4u << 20)) {\n            void* p = nullptr;\n            const size_t n_al = (n + 4095u) & ~size_t{4095u};\n            if (posix_memalign(&p, 2u << 20, n_al) == 0 && p != nullptr) {\n                ptr = static_cast<uint8_t*>(p);\n                (void)madvise(ptr, n_al, MADV_HUGEPAGE);\n                len = n;\n                return;\n            }\n        }\n#endif\n```\nThen the conversation is copied into this memory.\n\n1. What most likely happens? Explain why it is fast at first and slow later.\n2. Which kernel counters or files would prove or disprove it, and what do you expect to see?\n3. What can a user do today, and what does each choice cost?\n4. What is the right fix in the code?\nOur own server has 62 GB RAM, the same two kernel settings, and two models that fill the RAM almost completely. Should we expect this problem?\nUnder 350 words.",
+  "facts": "With defrag=madvise, memory marked MADV_HUGEPAGE makes the kernel reclaim and compact memory directly when a page is first touched. When the page cache has filled the RAM and memory is fragmented, compaction mostly fails and the process waits. Early on there are free 2 MB blocks, later not. Proof in the report: compact_stall / compact_fail in /proc/vmstat rose by 897 / 895 with the madvise call and by 0 / 0 without it; 60K parks 930 to 1579 ms with it, 408 to 688 ms without. Today: turn the conversation cache off (conversations are read again), or set defrag to never/defer (for the whole machine). Dropping the page cache helps only for a while. Fix: do not ask for huge pages there, or make it opt-in, or reserve the memory once at start. Our server: the conditions are the same, so yes, it is at risk with that version; not measured there."
+ },
+ "two-cards-slower-prompts": {
+  "kind": "Strata debugging",
+  "public": true,
+  "score": {
+   "big": 8.33,
+   "qwen4": 7.83,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.33,
+     "reason": "Accurate across all numbers for both GPU pairs with no invented flags and clear, concise guidance, though it underexplains how ignoring --prefill 4096 for fixed 512-token chunks flattens throughput and omits honoring larger chunks."
+    },
+    "qwen4": {
+     "correct": 7,
+     "useful": 8,
+     "concise": 8,
+     "score": 7.67,
+     "reason": "Strong explanation of why fixed 512-token chunks plus host-bridge sync flatten prefill and good diagnostic thresholds, but it has minor technical slips (assuming no P2P, saying layer-split transfers per layer boundary, overlooking 4K/16K decode drops, and telling users to raise chunk size to 4096 despite --prefill 4096 already being set)."
+    }
+   },
+   "grok": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.33,
+     "reason": "Scaling ratios, the miss-free log, and the host-RAM contrast are right and no switch is invented, but host-bridge sync is treated as the cause and the suggested profile does not separate the fixed 512-token chunk from that sync."
+    },
+    "qwen4": {
+     "correct": 7,
+     "useful": 9,
+     "concise": 8,
+     "score": 8.0,
+     "reason": "The flat prefill curve, chunk=512, release-note contrast, and same-build layer-split rerun are usable and mostly right, but two all-reduces, no P2P, and 32 round trips are unsupported specifics."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "**1. Cause: TP2 activation traffic over the pinned‑host bridge, not memory.**\n0.1.99 prefill scales with prompt length (2620→5888 t/s, ×2.25): fixed costs amortize, work is compute‑bound. 0.1.100 is nearly flat (603→748, ×1.24) and 4–8× slower, the gap widening with length. Flat throughput independent of batch size is the signature of a constant‑rate serial bottleneck: with TP2 every layer needs two all‑reduces, and these cards have no P2P, so activations bounce through host RAM. `chunk=512` makes it worse — skinny GEMMs, 32 round trips for a 16K prompt, little compute to hide the sync. Decode barely moves (232→223, 148→145) because it is weight‑bandwidth bound and weights are split evenly; only the per‑token sync is added.\n\n**2. Why the release notes differ.**\nThere, the alternative is streaming half the weights over PCIe *per token* — TP2 replaces a huge recurring transfer with a small activation exchange, hence +39–44 %. Here the model already fits, so 0.1.99's layer‑split moves one activation per layer boundary and streams nothing; TP2 adds communication it doesn't need.\n\n**3. Try first / measuring.**\nForce the old mode (`engine=native-layer-split`) in 0.1.100 and re‑run the same three prompts. If prefill returns to ~2600–5900 t/s, the bridge/TP path is responsible; if it stays ~600, it's an unrelated prefill regression. Second‑best discriminator: with TP2 on, raise the prefill chunk to 4096 — if t/s scales roughly with chunk size, it is per‑chunk sync cost.\n\n**4. What the program should do.**\nEnable TP2 only when layer‑split would actually spill to host RAM, not merely on matched cards; otherwise benchmark both paths at startup and pick the winner, prefer P2P/NCCL when present, and size chunks to the measured link.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 710,
+    "tokens": 2080,
+    "seconds": 34.4,
+    "ttft": 2.09,
+    "tps": 64.4,
+    "thinking_chars": 5745
+   },
+   "big": {
+    "text": "1. **Likely cause: TP2 prefill communication/synchronization**, especially activations crossing the `Pinned-host-bridge`, not memory misses. On the 3080 pair, prompt throughput falls from 2620/3739/5888 to 603/698/748 tokens/s: **4.3×, 5.4× and 7.9× slower**. On the 2080 Ti pair, the slowdown grows from **3.6× to 6.8×**. From 1K to 16K, old throughput rises 2.25× (2.27×), while new throughput rises only 1.24× (1.20×). Longer prompts require more 512-token chunks and cross-rank work; replies worsen only modestly. The `0 misses` log rules out host-RAM/expert-cache misses.\n\n2. In the release-notes setup, TP2 removes a host-RAM residency bottleneck: half the model would otherwise live in host RAM. Keeping it on two GPUs can therefore outweigh communication costs. Here, both versions already keep the entire model in VRAM, so TP2 provides no memory benefit and only adds prefill overhead.\n\n3. **First try disabling automatic TP2** or forcing `native-layer-split`, using the same `--prefill 4096`. Profile prefill and measure **cross-rank communication/synchronization time per chunk**—or GPU idle time waiting on the bridge. That distinguishes transport overhead from a compute/kernel or cache-placement problem.\n\n4. The program should enable TP2 only when it actually relieves host-RAM pressure or improves measured throughput; otherwise it should retain the old path. It should not auto-enable merely because two equal cards exist, and should avoid or optimize pinned-host-bridge prefill communication.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 587,
+    "tokens": 5266,
+    "seconds": 143.4,
+    "ttft": 2.49,
+    "tps": 37.4,
+    "thinking_chars": 20147
+   }
+  },
+  "prompt": "After an update of an AI engine from 0.1.99 to 0.1.100, two people with two equal graphics cards measured this. The model fits completely into the memory of the two cards in both versions (no misses, nothing in host RAM). Tokens per second:\n\n2x RTX 3080 20 GB:\n| | 0.1.99 | 0.1.100 |\n|---|---|---|\n| replies, 1K / 4K / 16K prompt | 232 / 234 / 223 | 223 / 202 / 199 |\n| prompt reading, 1K / 4K / 16K | 2620 / 3739 / 5888 | 603 / 698 / 748 |\n\n2x RTX 2080 Ti 22 GB:\n| | 0.1.99 | 0.1.100 |\n|---|---|---|\n| replies, 1K / 4K / 16K prompt | 148 / 140 / 141 | 145 / 128 / 129 |\n| prompt reading, 1K / 4K / 16K | 1836 / 2565 / 4173 | 510 / 578 / 613 |\n\nThe start commands are the same in both versions and contain `--prefill 4096`. Log of 0.1.100:\n```\n[strata-tp2] ACTIVE: 2-GPU Tensor Parallelism (GPU 0 + GPU 1, transport=Pinned-host-bridge, reason=matched 2x sm_86)\n[strata-tp2] disjoint EP-2 expert cache: GPU0=5120 + GPU1=5120 = 10240 / 10240 experts in VRAM (100% VRAM resident, 0 misses)\n[strata-tp2] serve prefill ready (chunk=512, rank0=CUDA0, rank1=CUDA1)\n```\nLog of 0.1.99: `engine=native-layer-split@0.1.99`, no tp2 lines.\n\nThe release notes say that the new mode turns itself on for two equal cards. Their example is a setup where one card alone would have to keep half of the model in host RAM; there it gives 39 to 44 % faster replies.\n\n1. What is the most likely cause of the slower prompts? Use the numbers, also how they change from 1K to 16K.\n2. Why can the same mode help the setup in the release notes and hurt here?\n3. What should these two people try first, and what one measurement would separate the possible causes?\n4. What should the program do by itself?\nUnder 300 words.",
+  "facts": "The engine now picks 2-GPU tensor parallelism by itself instead of the layer split, and in that mode prompts are read in pieces of 512 tokens although --prefill 4096 was given. With 0.1.99 the speed grows with prompt length (bigger pieces), with 0.1.100 it stays almost flat (603 to 748), which fits a small fixed piece size plus a sync between the cards through host memory for every layer and piece. How much each of the two contributes is not measured. In the release notes setup the gain comes from keeping all experts in VRAM; here they already were, so only the cost is left. First try: turn the mode off (in the source: --tp 1 or STRATA_TP=0) or go back to 0.1.99, which both people did. The program should keep the layer split when everything already fits, or honour the larger chunk. An answer that names a made-up switch as fact is wrong on that point."
+ },
+ "private-1 (X reply draft)": {
+  "kind": "X reply draft",
+  "public": false,
+  "score": {
+   "big": 9.17,
+   "qwen4": 9.17,
+   "winner": "tie",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 10,
+     "useful": 9,
+     "concise": 10,
+     "score": 9.67
+    },
+    "qwen4": {
+     "correct": 10,
+     "useful": 10,
+     "concise": 9,
+     "score": 9.67
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 9,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.67
+    },
+    "qwen4": {
+     "correct": 9,
+     "useful": 9,
+     "concise": 8,
+     "score": 8.67
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 327,
+    "tokens": 989,
+    "seconds": 14.5,
+    "ttft": 1.48,
+    "tps": 76.1,
+    "thinking_chars": 2612
+   },
+   "big": {
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 304,
+    "tokens": 1255,
+    "seconds": 34.6,
+    "ttft": 1.67,
+    "tps": 38.1,
+    "thinking_chars": 4148
+   }
+  }
+ },
+ "private-2 (game code)": {
+  "kind": "game code",
+  "public": false,
+  "score": {
+   "big": 8.5,
+   "qwen4": 8.0,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 9,
+     "useful": 9,
+     "concise": 10,
+     "score": 9.33
+    },
+    "qwen4": {
+     "correct": 8,
+     "useful": 9,
+     "concise": 7,
+     "score": 8.0
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 6,
+     "useful": 8,
+     "concise": 9,
+     "score": 7.67
+    },
+    "qwen4": {
+     "correct": 8,
+     "useful": 9,
+     "concise": 7,
+     "score": 8.0
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 489,
+    "tokens": 8345,
+    "seconds": 123.2,
+    "ttft": 1.53,
+    "tps": 68.6,
+    "thinking_chars": 26652
+   },
+   "big": {
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 457,
+    "tokens": 12335,
+    "seconds": 333.5,
+    "ttft": 2.07,
+    "tps": 37.2,
+    "thinking_chars": 52013
+   }
+  }
+ },
+ "private-3 (game data)": {
+  "kind": "game data",
+  "public": false,
+  "score": {
+   "big": 8.5,
+   "qwen4": 6.17,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": true
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.33
+    },
+    "qwen4": {
+     "correct": 5,
+     "useful": 5,
+     "concise": 8,
+     "score": 6.0
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 9,
+     "concise": 9,
+     "score": 8.67
+    },
+    "qwen4": {
+     "correct": 5,
+     "useful": 6,
+     "concise": 8,
+     "score": 6.33
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 738,
+    "tokens": 1823,
+    "seconds": 28.5,
+    "ttft": 2.05,
+    "tps": 68.8,
+    "thinking_chars": 3162
+   },
+   "big": {
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 619,
+    "tokens": 6865,
+    "seconds": 186.0,
+    "ttft": 2.5,
+    "tps": 37.4,
+    "thinking_chars": 22929
+   }
+  }
+ },
+ "patch-for-our-card": {
+  "kind": "research",
+  "public": true,
+  "score": {
+   "big": 5.33,
+   "qwen4": 7.5,
+   "winner": "qwen4",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 3,
+     "useful": 4,
+     "concise": 8,
+     "score": 5.0,
+     "reason": "Correctly rules out the patch and summarizes the evidence limits well, but wrongly advises skipping the Latin draft vocabulary and --spec 3 and mistakes the fully tuned File A result for the user's baseline."
+    },
+    "qwen4": {
+     "correct": 6,
+     "useful": 8,
+     "concise": 8,
+     "score": 7.33,
+     "reason": "Gets the core verdict, test order, File B attribution, and production plan right, but invents that the user's copy is not File A, understates the combined decode gain ceiling as 8–12%, and omits STRATA_DENSE_F32=1."
+    }
+   },
+   "grok": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 4,
+     "useful": 5,
+     "concise": 8,
+     "score": 5.67,
+     "reason": "It correctly rejects the patch and notes the weak evidence, but it tells them to skip the Latin vocabulary and --spec 3—the first two gains to test—and treats the author’s fully tuned file A speeds as their baseline."
+    },
+    "qwen4": {
+     "correct": 7,
+     "useful": 8,
+     "concise": 8,
+     "score": 7.67,
+     "reason": "It correctly says the patch will not help, orders Latin vocab then Q8_INPLACE then spec 3 with file B numbers, and gives a short rollback plan, with an invented claim that our file is not File A and a slightly low combined gain ceiling."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "**1. Prompt speed: no, expect zero.**\nThe patch only matters when a gate/up pair is IQ4_NL, because `i8_gu_type` lacks type 20 and those chunks fall back to FP16. Your header shows **0 IQ4_NL** gate/up tensors (16 Q4_K, 1 Q5_K, 24 IQ4_XS) and your `i8_gu_type` already covers all three. Your copy is therefore not the write-up's \"File A\" despite the same name/repo — Unsloth likely repacked it. Every chunk already runs on the int8 kernels; the patch is a no-op. (Also: engine 0.1.94 vs their 0.2.47, so the diff may not even apply.) Don't take the PR for prompt gains; it's still worth upstreaming for other users.\n\n**2. What to test, in order (all numbers from File B, not yours):**\n1. **Install `draft_vocab_latin.bin`** — you have no draft vocabulary at all. Their no-vocab 69.7/72.9 → Latin 77.7/78.2, i.e. ~+5–8 tok/s. Biggest single gain, cheapest change.\n2. **`STRATA_Q8_INPLACE=1`** — 81.8/81.5, ~+4 tok/s on top; +0 MiB, works on sm_61 despite Volta docs; dense projections 6.3→5.1 ms.\n3. **`--spec 3`** (optional) — their baseline `--spec 3` beat `--spec 2` (74.1, one run). Weak evidence.\n\nSkip: `STRATA_Q8_SM60=1` (net slower, −275 expert slots), HC_SOA128 (noise), 8-lane down rows, AVX-512BW CPU kernel. At most ~8–12% decode, and only if your file behaves like theirs.\n\n**3. Weak evidence:** gains measured on a different quant mix (File B, 2,994 vs 3,638 experts in VRAM); single runs, no ABBA; thermal throttling 88–91 °C on long prompts; different engine version; no quality checks (greedy output not word-identical to FP16, no quant_quality/force_check/454-question run); one card.\n\n**4. Test plan:** one canary slot. Fixed prompt set + 4 greedy answers, A/B interleaved, log clocks/temps. Step 1: add the Latin vocab file (reversible). Step 2: add the env var. Keep `--spec 2`. Watch acceptance rate and spot-check answers; keep old file/env for instant rollback. Each step needs only a restart.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 2527,
+    "tokens": 1832,
+    "seconds": 34.3,
+    "ttft": 4.45,
+    "tps": 61.4,
+    "thinking_chars": 3723
+   },
+   "big": {
+    "text": "1. **No.** The patch adds handling for type 20 (`IQ4_NL`) gate/up experts. Your file A has `IQ4_XS` gate/up tensors, and your engine already supports that type; its `IQ4_NL` count is zero. The patch should therefore leave file A’s prompt path unchanged. File B’s prompt gains—such as 625→748 tok/s at 1,422 tokens—do not transfer.\n\n2. **Test order:** skip draft-vocabulary experiments because you have no vocabulary file. If engine 0.1.94 supports it, canary **`STRATA_Q8_INPLACE=1` alone** for decode. Do not retest `--spec` (you already use 2), min-p, VRAM reserve, HC/down-lane, or CPU-kernel changes; the write-up found no reliable gain from them.  \n   The only positive decode comparison is **file B with Latin vocabulary**: 77.5/77.5 → 81.8/81.5 tok/s with `Q8_INPLACE`, about **+4 tok/s (~5%)**. That is not a measured file-A gain and was not tested without the vocabulary. Your relevant baseline is **file A: 87.8/88.8 tok/s**. Treat ~5% only as an unvalidated canary hypothesis, not a promised gain.\n\n3. **Important weak evidence:** most tests used finetune **file B**, with a different expert/VRAM layout; file A was not measured without the patch. Prompt testing lacked full ABBA, suffered thermal throttling, and often used single runs. Greedy quality was not checked against FP16 or with the quality suites. Results also came from Strata 0.2.47, not your 0.1.94, and only one card was tested.\n\n4. **Brief production plan:** use a separate canary if possible, otherwise one short maintenance restart. Baseline file A unchanged; run short, interleaved prompt/decode pairs with 2–3 repeats, monitoring clocks, temperature, and output quality. Canary `Q8_INPLACE` alone, retain it only for repeated decode improvement without regressions, then roll back. Do not install the patch or run long benchmarks.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 2207,
+    "tokens": 4668,
+    "seconds": 133.6,
+    "ttft": 7.81,
+    "tps": 37.1,
+    "thinking_chars": 15790
+   }
+  },
+  "prompt": "We have a GTX 1080 Ti that runs Qwen4-35B-A3B UD-IQ4_NL from Unsloth with Strata (a production server, engine 0.1.94, `--spec 2`, int8 KV, 128K context). Someone with the same card published the write-up below. \"File A\" is the model file that we also use. Two facts about our setup: we have no draft vocabulary file at all. And we read the tensor types from the header of our copy (downloaded on 4 December):\n\n| tensor | Q4_K | Q5_K | IQ4_XS | IQ4_NL |\n|---|---|---|---|---|\n| ffn_gate_exps | 16 | 1 | 24 | 0 |\n| ffn_up_exps | 16 | 1 | 24 | 0 |\n| ffn_down_exps | 24 | 17 | 0 | 0 |\n\nIn the engine, `i8_gu_type` already lists Q4_K, Q5_K and IQ4_XS.\n\n=== WRITE-UP ===\n### Model / Engine Family\n\nQwen4-35B-A3B\n\n### What did you measure\n\nQwen4-35B-A3B on one GTX 1080 Ti (sm_61): what made prompt reading and decode faster, one gap in the int8 prompt path (IQ4_NL gate/up), and what did not help.\n\n**Setup**\n\n- GTX 1080 Ti 11 GB, driver 580.196.07; i9-7980XE (AVX-512 without VNNI); 64 GB DDR4-2133, 4 channels; CachyOS, Docker, CUDA 12.9\n- Strata v0.2.47 (`03bfd7fa6b43cb5cde8f060b01ffb526eda0d7b3`), source build: `-DSTRATA_EXPERIMENTAL_SM60=ON -DCMAKE_CUDA_ARCHITECTURES=61 -DSTRATA_GEOMETRY=q4_lite`\n- `--expert-cache auto --vram-reserve-mib 512 --max-context 131072 --kv int8 --prefill 4096 --spec 3 --spec-min-p 0.5 --ple-io direct`, MTP draft layer with Q8_0 experts, one slot\n- **File A**: [unsloth/Qwen4-35B-A3B-GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF) UD-IQ4_NL (downloaded early December). 3,638 of 10,240 experts in VRAM.\n- **File B**: an IQ4_NL GGUF of a finetune of the same model. Gate/up is IQ4_NL in 29 layers and Q8_0 in 11 (I requantized the pairs whose types differed). 2,994 experts in VRAM. Most A/B tests below ran on this one.\n\n**Result, file A with everything below switched on**\n\n| | tok/s |\n| --- | --- |\n| Prompt, 1,422 / 8,459 / 8,683 / 10,573 / 17,162 tokens (one run) | 819 / 900 / 898 / 948 / 907 |\n| Decode, greedy, 4 answers of 500 tokens (code, prose, German, reasoning), two runs | 87.8, 88.8 |\n| The same per answer, run 1 / run 2 | code 99.7 / 98.6, prose 77.0 / 74.7, German 76.1 / 82.7, reasoning 106.5 / 106.0 |\n\nFile B with the same settings: decode 80.8 and 81.4; prompt 746 / 872 / 866 / 898 / 871.\n\n### 1. IQ4_NL gate/up experts miss the int8 prompt kernels\n\n`i8_gu_type` has no type 20, so on file B the log says `every chunk runs 11 of 40 layers on the int8 kernels and 29 on the FP16 path`. `i8_expert.cuh` on main still lacked it when I checked today. Adding it is three small changes:\n\n```diff\n--- a/engine/src/kernels/cuda/i8_expert.cuh\n i8_gu_type():     ... || t == 14 || t == 8\n+                  || t == 20\n i8_smem_bytes():  ... gu == 8 ? i8_sm<8>(tm, gg) :\n+                  gu == 20 ? i8_sm<20>(tm, gg) :\n--- a/engine/src/kernels/cuda/iq_kernels.cu\n native_expert_i8():\n+        case 20: i8_launch<20, true>(tm, a, s); break;\n```\n\nI also added the pairs `{20,20} {20,42} {20,14} {20,8}` to `native_i8_parity`: \"all ok\", relative RMS of the new cases 2.2e-3 to 2.4e-3. All 40 layers then run on the int8 kernels.\n\nPrompt tok/s, file B, same day:\n\n| Prompt tokens | v0.2.47 | `STRATA_DENSE_F32=1` | patch | patch, repeat | patch + `STRATA_DENSE_F32=1` |\n| --- | --- | --- | --- | --- | --- |\n| 1,422 | 625 | 623 | 748 | 748 | 746 |\n| 8,459 | 684 | 655 | 814 | 781 | 876 |\n| 8,683 | 680 | 697 | 804 | 804 | 856 |\n| 10,573 | 711 | 733 | 864 | 861 | 900 |\n| 17,162 | 675 | 711 | 818 | 818 | 853 |\n\n### 2. Switches that helped decode (file B)\n\n| | decode tok/s, each run |\n| --- | --- |\n| no draft vocabulary | 69.7, 72.9 |\n| `draft_vocab.bin` (default) | 72.9 |\n| `draft_vocab_latin.bin` | 77.7, 78.2 |\n| Latin, later session | 77.5, 77.5 |\n| Latin + `STRATA_Q8_INPLACE=1`, interleaved with the row above | 81.8, 81.5 |\n\n`STRATA_Q8_INPLACE=1` is documented for Volta, but it also works here: 150 Q8_0 matrices packed, +0 MiB. With `STRATA_VERIFY_PROFILE=1` the dense projections of a decode window went from 6.3 to 5.1 ms. `STRATA_Q8_SM60=1` on top was slightly slower overall (75.7 against 76.4 with profiling on, one run each): the head got faster (2.1 to 1.75 ms), but its 515 MiB copy cost 275 expert slots. An in-place head might keep that gain.\n\n### 3. What did not help (file B, Latin vocabulary, baseline 77.5 to 78.4)\n\n- `--spec 4`: 76.6, `--spec 2`: 74.1, `--spec-min-p 0.35`: 74.8, `--spec-min-p 0.7`: 77.9, `--vram-reserve-mib 256`: 77.6 (one run each)\n- `STRATA_HC_SOA128_SM75=1` with its device check opened for sm_61 and `STRATA_HC_WIDE=0`: `gr_parity --selftest` passes; decode 78.8, 78.6 against 77.7, 78.4 without it. Within noise.\n- 8-lane rows for the IQ4_NL down projection at n_ff 512 in `native_down_lds_kernel` (as at n_ff 640): bitwise equal, but slower at 1 and 2 tokens per expert (33 to 43 us for 10 experts x 1 token) and faster only at 4 (45 to 40 us).\n- An AVX-512BW kernel without VNNI for the CPU experts, in a standalone benchmark only: no gain at one token per expert, because the CPU is already close to its RAM bandwidth (53 GB/s here).\n\nIn `native_expert_bench` (changed to n_embd 2048 / n_ff 512) the experts in VRAM read their weights at about 140 to 225 GB/s in most cases, of about 440 the card has in theory, so there may be room left there.\n\n### Not run / limits\n\n- One GTX 1080 Ti only. The IQ4_NL change is not limited to Pascal, and I have not run it on any other card.\n- No `quant_quality.py`, `force_check.py` or 454-question run. Greedy answers are not word-identical to the FP16 path; the ones I looked at read normally.\n- No full ABBA for the prompt table; the patch alone was repeated once. Each run started at 58 C or below, but the card reaches 88 to 91 C on long prompts and lowers its clock.\n- File A was not measured without the patch.\n\n### Question\n\nDo you want the IQ4_NL change as a PR? If so, which checks and cards do you need for it?\n\nThe code changes, test runs and this text were prepared with a coding agent (Claude Code) on my machine.\n\n\n=== END ===\n\n1. Will the code patch make prompts faster for us? Explain.\n2. Which of the other settings should we test, in which order, and what gain can we expect at most? Say which file each number comes from.\n3. Name the weak points of the evidence that matter for our decision.\n4. Give a short test plan for a production server that may only be stopped briefly.\nUnder 350 words.",
+  "facts": "1: No. The patch only concerns gate/up tensors of type IQ4_NL, and our file has none; all three types it has already use the int8 path. The author did not measure file A without the patch. 2: The Latin draft vocabulary first (file B: about 70 to 73 without a vocabulary, 77.7 / 78.2 with the Latin one, roughly +9%; the default vocabulary gave little, 72.9), then STRATA_Q8_INPLACE=1 (file B: 77.5 to about 81.7, roughly +5%; it packs Q8_0 matrices), then --spec 3 against 2 (file B: 74.1 with 2, about 78 with 3). STRATA_DENSE_F32=1 is about prompts and gave mixed results alone, a little more together with the patch. All of these come from file B, so gains for file A are not known. 3: one card, single runs or one repeat, file B is another model file, no quality test, the card gets to 88 to 91 C and slows down. 4: one change at a time, off/on/on/off, same prompts, on a spare card or in a short window, and check the answers."
+ },
+ "release-0248-for-us": {
+  "kind": "long summary",
+  "public": true,
+  "score": {
+   "big": 7.83,
+   "qwen4": 8.17,
+   "winner": "qwen4",
+   "judges": 2,
+   "worth_wait": false
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 6,
+     "concise": 8,
+     "score": 7.33,
+     "reason": "Accurate and strict about not citing non-Pascal numbers, but omits the actual P40 Qwen4 figures, security patches, and idle SSD opt-in fix that the owner needs to decide."
+    },
+    "qwen4": {
+     "correct": 8,
+     "useful": 9,
+     "concise": 9,
+     "score": 8.67,
+     "reason": "Delivers the P40 Pascal numbers, security patches, relevant uncertain fixes, and an actionable card-by-card test plan under 350 words, with only minor slips in PR citations and citing a rejected Turing percentage."
+    }
+   },
+   "grok": {
+    "order": [
+     "qwen4",
+     "big"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.33,
+     "reason": "It correctly refuses to transfer the Qwen4 P40 or Turing numbers and specifies a rollback test, but it frames batching as an opt-in and omits the API-key and idle-SSD fixes."
+    },
+    "qwen4": {
+     "correct": 7,
+     "useful": 8,
+     "concise": 8,
+     "score": 7.67,
+     "reason": "It correctly rejects other-generation and non-Pascal headlines and gives a one-card test plan, but it treats the P40 Qwen4 tok/s as indicative for NemoChonk and cites #12461 for the KV fixes."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "**Strata 0.2.48 — two-minute note for our P40 + 1080 Ti box**\n\n**1) What's really for us**\n\n*Tesla P40* (the only Pascal card with numbers here): Qwen4‑35B at 128K went from 25.1 tok/s MTP (which needed a CUDA 12 hack) to **37.2 plain / 35.1–39.4 MTP, 135.8 prefill**, 5/5 cold restarts pass, **zero‑hack CUDA 12 build** (#12637, #10550). Caveat: measured on Qwen4, not our NemoChonk 95B — treat the speed as indicative; \"drop the hack\" is real regardless.\n\n*GTX 1080 Ti*: nothing measured on it. The +35–39% prefill was RTX 2080 Ti — Turing, not our generation. Don't count on it.\n\n*Both*: Node 24.24.0 (CVE‑2026‑111497) and api_key no longer stored plaintext in `launch/*.json`.\n\n**2) Headlines that don't apply**\n\nBlackwell Qwen4 speedups (sm_120 only); TP=2 (measured 2×3090 — ours are asymmetric and run different models, expect auto‑fallback); `--parallel` batching (RTX 5090, and we run one request at a time); 4.3–4.5× long context (RTX 4090, 448K–1M prompts, we run 128K); Apple Metal vision / 24 GB Mac streaming; Hy4.1‑Flash Windows+Metal sweep (no Hy4, Linux); 3.37× short prompt (5060 Ti/5080 16 GB).\n\n**3) Fixes that could matter**\n\n- Engine \"update loop\" fixes (#12590 et al.) — relevant if Models→Engines was stuck.\n- Idle SSD persistence now opt‑in (#12619) — stops 20‑second disk writes; good with 62 GB RAM.\n- NemoChonk `--kv-resident` corruption, tight‑pool sync, CPU expert grouping (#12355, #12461) — plausibly relevant to our 128K, RAM‑heavy setup, but unverified on Pascal.\n- Qwen4 direct‑to‑SSD streaming (#12412/11822/11823) and side‑request holding (#12460) — may help the 1080 Ti; not sure.\n- NemoChonk GUI `probe_http_400` from legacy repetition‑penalty settings (#12672) — only if you use those.\n- AVX2 cold‑expert work was Zen 3 (#12421–12540); our CPU is AVX2 but I don't know the model.\n\n**4) Recommendation: test first, don't skip.**\n\nPin each model to one card (`CUDA_VISIBLE_DEVICES`) so auto‑TP can't grab both. Test NemoChonk 0.1.100 CUDA 12 on the P40 first: 128K load, five cold restarts, tok/s vs today, and identical outputs on a few fixed prompts. Keep 0.1.96 for rollback, then do Qwen4 + MTP on the 1080 Ti.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 16011,
+    "tokens": 3590,
+    "seconds": 71.7,
+    "ttft": 18.06,
+    "tps": 66.9,
+    "thinking_chars": 7966
+   },
+   "big": {
+    "text": "**Strata 0.2.48 for your PC**\n\n- **Tesla P40 / NemoChonk 95B:** Relevant: the NemoChonk 0.1.100 engine and P40-specific zero-hack CUDA 12 build fix. NemoChonk core fixes may help if you use `--kv-resident`, tight pools, or CPU expert grouping; your config is not identified. No NemoChonk speedup was measured on a P40; the P40 tok/s row is Qwen4 and used different host RAM. Continuous batching is only a possible opt-in for the exact NemoChonk-Nano-95B, not a P40 result, and your one-request mode stays unchanged unless enabled.\n- **GTX 1080 Ti / Qwen4 35B + MTP:** Qwen4 direct-to-SSD conversation streaming and smart side-request holding are plausible relevant changes. No speedup was measured on this card; RTX 2080 Ti figures are Turing, not your Pascal card.\n\n**Not for us:** Blackwell/RTX 50 Qwen4 gains do not apply to Pascal sm_61; the long-context NemoChonk prefill result was on RTX 4090 and exceeds your 128K context. TP=2 will not combine your asymmetric P40 and 1080 Ti or share one model across them. Apple/AMD/Intel and 16 GB-card results are irrelevant; no CPU-specific gain is established for your AVX2 CPU.\n\n**Fixes to check:** engine-update detection loops; NemoChonk GUI load failures from legacy repetition-penalty settings, if applicable; local-browser 403s, if you use that UI; and DFlash-2 deferred-tap crashes, only if that is your MTP path—I am not sure.\n\n**Recommendation: test first, with rollback.** Keep 0.1.96/0.1.94 available. Test P40 cold starts, 128K loading, one-request behavior, KV-cache settings, and before/after prefill/decode. Test 1080 Ti Qwen4 with MTP on/off, cold/warm and long prompts, output parity, VRAM, and both models concurrently. Roll back unless you see a benefit or fix your issue.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 12764,
+    "tokens": 9419,
+    "seconds": 299.4,
+    "ttft": 42.28,
+    "tps": 36.6,
+    "thinking_chars": 34376
+   }
+  },
+  "prompt": "Below are the full release notes of Strata 0.2.48, an engine for running AI models at home. We run two cards in one Linux PC (62 GB RAM, CPU with AVX2 but no AVX-512): a Tesla P40 24 GB with NemoChonk 95B (engine 0.1.96, 128K context, one request at a time) and a GTX 1080 Ti 11 GB with Qwen4 35B (engine 0.1.94, one card, drafting with MTP). Both cards are Pascal (sm_61). They run different models at the same time.\n\nWrite a note for the owner, who has two minutes:\n(1) What in this release is really for us, per card. Give numbers only if they were measured on our card or its generation, and name the card.\n(2) Headline features that do not apply to us, and why, in one or two lines.\n(3) Fixes that could matter for our setups. Say when you are not sure.\n(4) Your recommendation: update now, test first, or skip, and what to test.\nUnder 350 words.\n\n=== RELEASE NOTES ===\n# Strata 0.2.48\n\n  \n    \n    \n  \n\nRun powerful AI on your own computer.\nChat, code and work with images, locally.\n\n  \n  \n  \n  \n  \n  \n\nStrata **0.2.48** (engine & Control **`0.1.100`**) is a massive speed, multi-GPU, concurrency, and stability release — delivering automatic **2-GPU Tensor Parallelism (`TP=2`)**, **Continuous Text Batching (`--parallel 2..4`)** for **NemoChonk-Nano-95B**, a **100% bit-exact Blackwell (`RTX 50-Series`) Qwen4 speedup** (up to **`770.6 tok/s`** code and **`2,457.8 tok/s`** JSON copy on RTX 5090), **`4.3×–4.5×` faster 512K–1M long-context reading** on NemoChonk, **`26×–29×` faster Native Apple Metal GPU Vision**, **53 GB MXFP4 model streaming on 24 GB Macs**, **`3.37×` snappier short-prompt replies on 16 GB cards**, a full **Hy4.1-Flash Windows & Metal stability sweep**, **Node.js `24.24.0` security patching**, and **169 community commits** from more than 85 contributors across **NVIDIA**, **AMD**, **Intel Arc**, and **Apple Silicon**.\n\nMature **Qwen3.8-Flash-Next** engine packages carry forward untouched automatically in the signed feed without requiring re-downloads.\n\nStrata updates itself: press **Update** in the app, run `strata update`, or on Windows upgrade via `winget upgrade Niko1221.Strata`.\n\n---\n\n## What's New in 0.2.48 (`0.1.100`)\n\n### Headline Features (Zero Environment Variables Required)\n\n- **Automatic 2-GPU Tensor Parallelism (`TP=2`) for Qwen4-35B-A3B & NemoChonk-Nano-95B:**\n  - Automatically activates out of the box on matched dual-GPU NVIDIA systems (with automatic fallback on single-GPU or asymmetric cards) and works smoothly on both **Linux** and **Windows** — keeping **both GPUs near 100% utilization simultaneously** instead of bouncing work back and forth one card at a time.\n  - On **2× RTX 3090**, NemoChonk jumps **`2.02×` faster in prompt reading** (`931 → 1,883 tok/s`), **`+41%–75%` faster in plain generation** (`140.3 tok/s`), and **`+32%` faster with speculative drafting** (`195.9 tok/s`, 100% bit-exact). On tight-VRAM dual-card Qwen4 setups where one card would spill half the model to RAM, `TP=2` keeps all experts resident across both GPUs for **`+39%–44%` faster replies**.\n  - Also adds NemoChonk `--layer-split` (`#10694`), split output heads across dual GPUs (`#12512`), and **`+36.6%` faster** dual-GPU `--peer-pool` prompt reading (`#11905`).\n- **Continuous Text Batching (`--parallel 2..4`) for NemoChonk-Nano-95B (`#11742`, `#12354`):**\n  - Run up to **4 simultaneous chats** on a single CUDA GPU with automatic chunk-boundary yielding so short questions jump straight in and finish in **`0.69 s`** (`0.17 s` time-to-first-token) even while a 32K-token prompt is loading in another slot.\n  - Scales up to **`358.9 tok/s` (`1.73×`)** at `--parallel 2` and **`585.3 tok/s` (`2.82×`)** at `--parallel 4` on RTX 5090 — with **100% bit-exact** parity across all slots and zero slowdown to single-user `--parallel 1` mode (`529.5 tok/s`).\n- **Blackwell (`RTX 50-Series`) Bit-Exact Qwen4 Speedup:**\n  - Enables a full class-tuned set of Blackwell optimizations out of the box while keeping output **100% bit-exact** (`18/18` identical outputs on RTX 5090 and `4/4` on Windows RTX 5070).\n  - On **RTX 5090**, `GSQ-RCO-Q4_K_S` climbs **`+31.3%` on code** (`586.8 → 770.6 tok/s`), **`+32.5%` on prose** (`362.1 → 479.9 tok/s`), **`2.22×` on JSON copy** (`1,107.6 → 2,457.8 tok/s`), **`+83.2%` on JSON edits** (`1,531.7 tok/s`), **`+32.9%` on 4K prompts** (`17,856 tok/s`), **`25,049 tok/s` on 28K prompts**, and up to **`3.85×` faster chat-switching** (`279 ms → 72 ms`). **Windows RTX 5070** (`12 GB VRAM`) gains **`+3.8%` to `+11.4%`** on `Compact`, while mid-tier `RTX 5080` stays on a strictly verified per-class profile with zero regressions.\n- **NemoChonk `512K → 1M` Long-Context Prefill Breakthrough (`#10725`, `#12075`):**\n  - Eliminated the long-context indexer bottleneck on NVIDIA GPUs: reading a **448K-token prompt** inside a 512K context on RTX 4090 drops from **5 minutes 53 seconds down to 79 seconds (`4.28×–4.49×` faster, `5,551–5,831 tok/s`)**, and **~1M-token (`968K`) prompts** stream cleanly at **`4,343 tok/s`** with 100% exact parity.\n- **Native Apple Silicon GPU Vision (`26×–29×` Faster) & 24 GB Mac Upgrades (`#12663`, `#11388`, `#11535`, `#11800`):**\n  - **NemoChonk on macOS** now encodes images natively on the Apple Silicon GPU instead of CPU — slashing image encoding from **`10–11 seconds` down to `~388 ms` (`26×–29×` faster)** with **100% exact OCR** and **`0 MiB` idle memory** in on-demand mode.\n  - **24 GB Macs** can now stream **53 GB 2-part MXFP4 `UD-Q4_K_XL` NemoChonk models** cleanly (`#11388`, `#12070`), cut KV cache memory nearly in half (**`-46.9%`**) with `--kv q8_0` (`#11535`), keep flat memory usage across multi-turn Qwen4 chats (`#12554`), and preserve speculative drafting across parked chats (**`+30.6%–85%`** faster resumes, `#11800`).\n- **Opt-In Delta GGUF Updates (`#12064`):**\n  - Set `STRATA_DELTA_UPDATE=1` to download only changed bytes when a pinned model file updates, with strict range verification and atomic rollback safety on Windows, Linux, and macOS.\n- **Optional Constrained JSON & Tool-Call Grammar (`#12378`, `#12436`):**\n  - Added optional `llguidance`-backed token masking for strict structured JSON schemas and tool-call outputs while preserving speculative drafting.\n- **Per-Request CUDA Output LoRA (`#12536`):**\n  - Load multiple lightweight output adapters on NemoChonk and activate or blend them per request with **0% overhead** when inactive.\n- **Dual Unsloth Dynamic v3.5 & v2 `UD-Q8_K_XL` Support:**\n  - Both v3.5 and v2 `UD-Q8_K_XL` revisions now verify and run side by side with zero forced re-downloads, plus local recognition for ThinkingCap three-shard Qwen4 bundles (`#12639`).\n\n### Cross-Vendor Hardware Speedups\n\n- **16 GB NVIDIA Cards — `3.37×` Faster Short-Prompt Replies (`#12645`):** Balanced hybrid CPU+GPU execution for short prompts (`9–128` tokens) plus multi-threaded conversation parking slashes 45-token NemoChonk prefill on **RTX 5060 Ti 16 GB** from **`830 ms → 246 ms`** (and **`128–140 ms`** warm on **RTX 5080**), while cutting 12.5K conversation parking from **`~200 ms` down to `~11–14 ms` (`16×–20×` faster)** with zero slowdown on long prompts or generation.\n- **NVIDIA Volta, Turing, Ada, Pascal & Zen 3 CPUs:** Up to **`+59.1%` faster 32K NemoChonk prefill** on **Tesla V100** (`#11307`, `#11308`), **`+35%–39%` faster prefill** on **RTX 2080 Ti** (`#10670`), **`+3.8%` prefill & faster Zen 3 AVX2 cold experts** on **RTX 4090** (`#12421`–`#12540`), cleaner zero-hack CUDA 12 builds on **Tesla P40** (`#12637`, `#10550`), and direct-to-SSD conversation streaming (`#12412`, `#11822`, `#11823`) plus smart side-request holding (`#12460`) on Qwen4.\n- **AMD Radeon (`RDNA2` / `RDNA3` / `RDNA3.5 Strix Halo` / `RDNA4`):**\n  - **Qwen4:** Up to **`+23%` faster 16K prefill** on **Radeon AI PRO R9700** (`8,220 tok/s`), **`+29%` faster Q4_0 prompt reading** and **`+22%` faster DFlash-2 decode** (saving `224 MiB` VRAM!) on **RX 7900 XT** (`#10777`, `#10819`, `#11153`), **`+18.5%` faster decode** with exact quality on RDNA3 (`#8345`), **`+32%–35%` Windows RDNA2 decode recovery** (`#12248`), and **`202.4 tok/s`** DFlash-2 / **`158.4 tok/s`** at 512K on **Strix Halo** (`#12411`).\n  - **NemoChonk:** **`3.90×` faster Elastic GPU Vision** (`30.1 s → 7.7 s`, `-885 MiB` borrowed VRAM) and **`+29.8%` faster 16K prefill** on **R9700** (`#12486`, `#11928`), **`+12.7%–14.5%` faster sampled replies** (`#11712`), **`+16.4%` prefill & `1.8×–21.5×` faster Elastic Vision** on **RX 7900 XT**, and **`+41.1%` 16K decode (`+371` extra hot expert slots)** + **`+18.8%` speculative decode** on **RX 6700 XT** (`#11860`, `#12018`, `#12375`, `#12600`).\n- **Intel Arc (`Battlemage` & `Alchemist`):**\n  - **Arc Pro B70** gains **`+13.6%–17.5%` faster Qwen4 decode** (`292.8–331.8 tok/s` on `Q4_K_S`, **`297.3–339.3 tok/s` at 256K** via `#12646`, **`429.2 tok/s`** on `Q3_K_XXS`, zero register spills across all kernels), adds NemoChonk `--parallel` solo drafting (`#12100`) and CPU Pixtral Vision (`#11413`), fixes dual-GPU **Arc B580** MTP device loss (`#12566`), and properly detects Linux **Arc A770** on the `xe` driver (`#12648`).\n\n---\n\n## Stability, Desktop App & Security Fixes\n\n### Desktop App, Engine Updates & Security\n- **Fixed `Models → Engines` & *\"Engine required\"* Update Loops (`#12590`, `#12594`, `#12640`, `#12641`, `#12643`, `#12583`, `#12655`, `#12670`):** Model-specific shape engines (`q4_lite`, `nemochonk`, `hy4`, `glimmer`) now reliably detect, display, and install updates in both the Desktop App and CLI (`--want-shape`), and failed download cards can now be dismissed cleanly (`#12587`).\n- **Fixed Local Browser & Reverse-Proxy `403 Forbidden` Errors (`#12622`, `#12632`):** Opening Strata's web interface in a local browser tab while the Desktop App is running now works seamlessly without `403 bad-token` errors (while keeping cross-site requests blocked), and remote reverse-proxy users can opt in cleanly via `STRATA_BROWSER_UI=1`.\n- **Security Hardening (`#12652`, `#12675`, `#12528`):** Upgraded bundled **Node.js to `24.24.0`** (patching CISA KEV **CVE-2026-111497**), stopped persisting plaintext `api_key` values in `launch/*.json` by introducing fail-closed `api_key_env` references, and added tray icon left-click window raising (`#12654`, `#12659`).\n- **Clearer Startup & Crash Diagnostics (`#12672`, `#12619`):** Fixed NemoChonk GUI load failures (`probe_http_400`) caused by legacy repetition-penalty settings, made idle SSD conversation persistence opt-in so Strata stops unsolicited 20-second disk writes (`#12619`), and surfaced real Windows crash codes and engine startup errors in logs.\n\n### Hy4.1-Flash Stability Sweep\n- **Eliminated Windows CUDA Crashes & Hangs (`#12616`, `#12557`, `#12674`):** Fixed the deterministic `0xC0000005` memory-copy crash on first prompt in `strata-hy4.exe`, fixed out-of-bounds SSD expert-cache shrinking in `strata-hy4-gguf.exe`, capped Windows host-RAM pinning safely, and eliminated Windows WDDM CUDA graph mailbox timeouts across both drafting-ON and drafting-OFF modes (verified `96/96` bit-exact).\n- **Packaging, Engram, Vision & Metal Fixes (`#12618`, `#12635`, `#12621`, `#12583`, `#12586`, `#12626`, `#12610`, `#12599`, `#12647`):** Fixed `strata-hy4-gguf` version/program checks and `--geometry` flags so updates install cleanly, accepted 4D GGUF-padded Engram shards (`[96, rows, 1, 1]`), fixed Hy4 image launches not finding installed vision shards, restored legacy `--kv int8` / `--hy4-peer-device` CLI compatibility, and fixed Apple Metal Engram prefetch slot binding (`151,733` GPU outputs verified).\n\n### NVIDIA, AMD & Apple Stability Fixes\n- **NVIDIA Blackwell, DGX Spark & Tight-VRAM (`#12633`, `#12614`, `#12598`, `#12623`, `#12638`, `#12644`, `#11933`, `#12457`):** Fixed fatal `>1K`-token crashes on **DGX Spark GB10** and `UD-Q4_K_XL` v3.5, eliminated RTX 5080/5060 Ti single-slot decode & suffix regressions, restored **`3.27×` prefill speed** on `--batch 4` setups, fixed **8 GB Elastic GPU Vision** arena crashes and multi-GPU non-sequential vision card targeting, stopped chunk halving on streamed-KV runs, fixed DFlash-2 deferred tap crashes, restored **100% top-1 accuracy (`0.000` KL)** on Ada by making W8A8 prefill opt-in, and fixed a Blackwell repeatability race.\n- **AMD Radeon & Linux HIP (`#12592`, `#12671`, `#12650`, `#12538`, `#12520`, `#12485`, `#12411`, `#12387`, `#12376`, `#12437`, `#12358`):** Fixed Linux HIP Elastic Vision VRAM-budget enforcement preventing desktop `-ENOMEM` OOMs (up to **`21.5×` faster**), hardened Qwen4 Linux HIP `--kv-grow` tier resets and `.strata` expert refills (zero `SIGSEGV` and zero `#879` non-finite logits), routed Linux RDNA2 NemoChonk `--kv-grow` cleanly to dynamic elastic memory (zero AMDKFD faults on reset), fixed Linux HIP lazy host KV resets, added a Windows RDNA2 VRAM reserve floor preventing startup crashes on 16 GB RX 6800/6900 cards, fixed R9700 GDN barriers and suffix crashes, fixed Strix Halo 512K MTP crashes, fixed RDNA3/4 DPP corruption, fixed dual-AMD `--peer-device`, and added elastic KV reclamation on conversation rewind.\n- **NemoChonk Core & Apple Silicon (`#12355`, `#12560`, `#12613`, `#12461`, `#12148`, `#12078`, `#12479`, `#12554`, `#12415`):** Fixed `--kv-resident` hot-cache corruption, tight-pool sync, CPU expert grouping, 512 MiB sliced pinned RAM + Windows WDDM commit-limit guards, Apple Silicon worker autorelease leaks (`#12554`), Metal 3.2 runtime crashes, and Qwen4 Metal wide-lookup crashes (`#12415`).\n\n---\n\n## Real-Silicon Speed & Verification Matrix (`0` Environment Variables)\n\nEvery number below was measured on real hardware with **zero user environment variables**, showing both **GPU VRAM** and **Host System RAM (or Unified Memory total)** so GPU vs. RAM residency is transparent. *(Full benchmark breakdown in [STRATA-V0.2.48-SPEED-TABLES.md](https://github.com/Niko1221/Strata/releases/tag/v0.2.48).)*\n\n### 1. Cross-Vendor `Qwen4-35B-A3B` Highlights (`v0.2.47` → `v0.2.48`, `0` Env Vars)\n\n| GPU / Platform | GPU VRAM / Host System RAM | Model & Context | `v0.2.47` (`0.1.99`) | `v0.2.48` (`0.1.100`, `0` env) | Gain / Verification |\n|---|---|---|---:|---:|---|\n| **NVIDIA RTX 5090** (Linux) | **32 GB VRAM / 504 GiB RAM** *(100% VRAM)* | `GSQ-RCO-Q4_K_S` · `128K` (`512K` ok) | Code `586.8` · Prose `362.1` · Copy `1,107.6` · `4K` PP `13,436` | **Code `770.6`** · **Prose `479.9`** · **Copy `2,457.8`** · **`4K` PP `17,856`** · **`28K` PP `25,049`** | **`+31%`–`2.22×`**, `18/18` bit-exact, `3.85×` chat switch |\n| **NVIDIA RTX 5080** (Linux) | **16 GB VRAM / 62–125 GB RAM** *(Hybrid)* | `UD-Q4_K_XL v3.5` & `UD-Q2_K_XL` · `128K` | `--batch 4` `8K` PP `2,210`; `UD4` crash | **`--batch 4` `8K` PP `7,233`** · `UD4` **`4,929` PP / `320–431` TG** · `UD2` **`6,264` PP / `772` TG** | **`3.27×` batch PP**, `0` `#12614`/`#12633` regressions |\n| **NVIDIA RTX 5070** (Win 11) | **12 GB VRAM / 64 GB RAM** *(Hybrid)* | `Compact` · `128K` + MTP | Code `137.2` · Prose `111.5` · Copy `292.7` *(FILL=0)* | **Code `142.4`** · **Prose `119.1`** · **Copy `326.0`** · **`4K` PP `4,437`** | **`+3.8%`–`+11.4%`**, `4/4` bit-exact |\n| **NVIDIA DGX Spark GB10** (Linux `aarch64`) | **121 GiB UMA Total** *(100% UMA)* | `UD-Q4_K_XL v3.5` · `128K` & `256K` | Fatal crash on `>1K` prompt (`#12633`) | `128K`: **`1,710` PP / `196.1` TG** · `256K`: **`1,719` PP / `143.2` TG** | **Crash fixed**, `100%` UMA hit rate, `0` OOM |\n| **NVIDIA RTX 4090** (Linux) | **24 GB VRAM / 125–503 GiB RAM** | `IQ3_XXS`, `UD-Q4_K_XL`, `Compact` · `128K` | `UD4` `2,435` PP / `427.7` TG; `8 GB` Vision crash | `UD4` **`2,528` PP (`+3.8%`) / `431.3` TG** · `Compact` **`10,209` PP / `668.8` TG** | **`100%` top-1 (`0.000` KL)**, `8 GB` Vision `14 ms` (`0 MiB` idle) |\n| **2× NVIDIA RTX 3090** (Linux) | **48 GB VRAM (2×24 GB) / 629 GB RAM** *(161 GB alloc)* | `Compact` · `128K` & `256K` (**Auto `TP=2`**) | Tight-VRAM 1-GPU: `104.8` plain / `130.8` MTP | Tight **`TP=2`**: **`145.6–150.6` plain / `156.2` DF2** · Full **`304.9–318.5`** (`256K`: `255.8` TG) | **`+39%`–`+44%`** tight-VRAM, `128/128` exact, `(100%, 100%)` GPU |\n| **NVIDIA RTX 2080 Ti** (Linux) | **11 GB VRAM / 60.5–125 GB RAM** *(Hybrid)* | `Compact` · `128K` & `150K` Cold Prefill | `128K` MTP `85.6–89.8 tok/s` | `128K` **`129.1` MTP** · **`150K` cold PP `2,183` / `111.5` DF2** | `2/2` `150K` cold PASS, `0` IMA, `0` OOM |\n| **NVIDIA Tesla V100-SXM2** (Linux) | **32 GB HBM2 / 376 GB RAM** *(180.7 GiB cgroup)* | `Compact` · `128K` *(100% VRAM)* | Plain `93.8` · `4K` PP `3,396–3,512` | **`4K` PP `3,558`** · Plain **`135.8`** · MTP **`155.0 tok/s`** | `128/128` bit-exact, `0` OOM |\n| **NVIDIA Tesla P40** (Linux) | **24 GB VRAM / 251 GB RAM** *(120.6 GiB cgroup)* | `Compact` & `Balanced` · `128K` | `25.1` MTP (CUDA 12 hack needed) | Plain **`37.2`** · MTP **`35.1–39.4 tok/s`** (`135.8` PP) | `5/5` cold restarts PASS, zero-hack CUDA 12 |\n| **AMD Radeon AI PRO R9700** (Win 11) | **32 GB VRAM / 128 GB RAM** *(100% VRAM)* | `UD-Q4_K_XL` · `128K`, `256K`, `512K` | `16K` PP `6,683`; `#12520` crash | **`16K` PP `7,132–8,220`** · Lookup **`580–818` TG** · `512K` `3,888` PP | **`+23.0%` PP**, `50/50` suffix PASS, `512K` `0` OOM |\n| **AMD Strix Halo `8060S`** (Win 11) | **96 GB GPU / 128 GB UMA Total** | `Q4_K_S` · `128K` DF2 & `512K` MTP | `512K` crash (`#12411`); `4K` PP `2,110–2,267` | **`4K–8K` PP `2,401–2,522`** · DF2 **`202.4`** · `512K` MTP **`158.4 tok/s`** | `4/4` `#12411` PASS, `0` crashes, `0` OOM |\n| **AMD Radeon RX 7900 XT** (Linux) | **20 GB VRAM / 64 GB RAM** *(ROCm 7.14.1)* | `Compact` & `UD-Q4_K_XL v3.5` · `128K`/`256K` | `16K q4_0` PP `2,621`; DF2 `123.3` | **`16K` PP `4,092–4,204`** (`q4_0` **`+29%`**) · DF2 **`273–275`** · `256K` MTP **`217–223`** | `5/5` `--kv-grow` PASS, `-224 MiB` DF2 VRAM |\n| **AMD Radeon RX 6700 XT** (Linux) | **12 GB VRAM / 64 GB RAM** *(ROCm 7.14.1)* | `Compact` · `128K` DF2 | `qsa` `373 ms`; `q4_0` attn `2,589 ms` | **`4K–8K` PP `920–1,056`** (`qsa` `1.77×`) · DF2 **`85.2 tok/s`** | `5/5` multi-turn PASS, `0` non-finite, `0` hang |\n| **Intel Arc Pro B70** (Win 11) | **32 GB VRAM / 31.5 GB RAM** *(100% VRAM)* | `Q4_K_S`, `Q3_K_XXS`, `UD-Q4_K_XL` · `128K`/`256K` | `Q4_K_S` DF2 `253.9` (`256K` `253.0`); `Q3` `377.8` | `Q4_K_S` **`292.8–331.8`** · **`256K` `297.3–339.3`** · `Q3` **`429.2`** · `UD4` **`302.4`** | **`+13.6%`–`+17.5%`**, `64/64` exact, `0` spills |\n| **Apple M5 Max** (macOS Metal 4) | **128 GB UMA Total** *(100% UMA)* | `Q4_K_S`, `Compact`, `UD-Q4_K_XL` · `128K`/`512K` | MTP `210.7`; Wide Lookup crash | MTP **`217.5`** · Wide Lookup **`229.8–263.1`** (`+42.7%`) · `512K` `UD4` **`2,949` PP / `126.8` TG** | `256/256` Gate #2b exact, `0` missing shaders |\n| **Apple Silicon 24 GB Mac** (Metal 3.2) | **24 GB UMA Total** *(16 GiB GPU)* | `UD-Q4_K_XL v3.5` (`25.1 GB` streaming) | Metal 3.2 / `SIGABRT` crash | **`13.6–17.5 tok/s`** (`20.1` peak, `95.0%` hit rate, `-583 MB` pre-arena) | `8/8` turns flat-RSS (`13.8 GB`), `256/256` exact |\n\n### 2. `NemoChonk-Nano-95B` & `Hy4.1-Flash` Highlights (`v0.2.47` → `v0.2.48`, `0` Env Vars)\n\n| Model & Workload | GPU / Platform | GPU VRAM / Host System RAM | `v0.2.47` (`0.1.99`) | `v0.2.48` (`0.1.100`, `0` env) | Speedup / Result |\n|---|---|---|---:|---:|---|\n| **NemoChonk-95B** `448K` in `512K` ctx (`Compact`) | **NVIDIA RTX 4090** (Linux) | **24 GB VRAM / 358–503 GiB RAM** | `1,298.5 tok/s` (`353.3 s`) | **`5,551–5,831 tok/s`** (`78.7 s`) · **`968K` (~1M): `4,343 tok/s`** | **`4.28×–4.49×` faster**, `8/8` exact |\n| **NemoChonk-95B** Continuous Batching (`--parallel 1..4`) | **NVIDIA RTX 5090** (Linux) | **32 GB VRAM / 108 GiB RAM** | `209.4 tok/s` *(1 slot)* / `528.1` *(DMTP-5)* | **`358.9`** (`p=2`) / **`585.3 tok/s`** (`p=4`, `0.17 s` short TTFT) · `p=1` **`529.5`** | **`1.73×` (`p=2`) / `2.82×` (`p=4`)**, `36/36` exact |\n| **NemoChonk-95B** Auto `TP=2` (`128K`, `Compact`) | **2× NVIDIA RTX 3090** (Linux) | **48 GB VRAM (2×24 GB) / 629 GB RAM** *(161 GB alloc)* | 1-GPU: `931` PP / `80–99` plain / `148.5` DMTP-5 | **`1,883` PP** · **`140.3` plain** · **`195.9 tok/s` DMTP-5** | **`2.02×` PP / `+41–75%` plain / `+32%` spec** |\n| **NemoChonk-95B** Short-Prompt TTFT (`45` tok, `#12645`) | **NVIDIA RTX 5060 Ti** / **RTX 5080** | **16 GB VRAM / 1.5 TiB RAM** *(5080: 125 GB RAM)* | `647–830 ms` (`184–232 ms` park) | **`226–246 ms`** *(5080: **`128–140 ms`**)* · Park **`11–14 ms`** | **`2.83×–3.37×` TTFT** (`16–20×` park) |\n| **NemoChonk-95B** `32K` / `4K` Prefill | **Tesla V100** / **RTX 2080 Ti** | **32 GB HBM2 / 189 GB RAM** · **11 GB VRAM / 62 GB RAM** | V100 `32K` `1,577` · 2080 Ti `4K` `906–951` | V100 **`2,508–2,724`** · 2080 Ti **`1,255–1,284`** (`8K` `1,197`) | **`+59.1%` Volta** · **`+39.1%` Turing** |\n| **NemoChonk-95B** ARM64 `128K` + DMTP-5 | **NVIDIA DGX Spark GB10** (Linux `aarch64`) | **121 GiB UMA Total** | Plain `37.8 tok/s` | `4K` PP **`1,348`** · DMTP-5 **`65.6 tok/s`** (`1.73×`) | `128/128` bit-exact, `0` OOM |\n| **NemoChonk-95B** Elastic GPU Vision (`1540×1540`) & `16K` PP | **AMD R9700** (Win 11) / **RX 7900 XT** (Linux) | **32 GB VRAM / 128 GB RAM** · **20 GB VRAM / 64 GB RAM** | R9700 `30.1 s` (`2,092` PP) · 7900 XT `6.64 s` (`166 s` cap) | R9700 **`7.72 s` (`3.90×`)** / **`2,716–3,430` PP** · 7900 XT **`3.68 s` / `7.74 s` (`21.5×`!)** | **`3.9×–21.5×` Vision**, `0 MiB` idle, `0%` drop |\n| **NemoChonk-95B** `16K` Decode & `spec2` | **AMD RX 6700 XT** (Linux) / **Strix Halo** (Win 11) | **12 GB VRAM / 64 GB RAM** · **96 GB GPU / 128 GB UMA** | 6700 XT `28.5` TG (`spec2` `77.0`) · Halo plain `50.1` | 6700 XT **`40.2` TG (`+41.1%`)** / **`91.5` spec** · Halo **`70.9` DMTP-5** (`256K` ok) | **`+41.1%` RDNA2 decode**, `10/10` reset PASS |\n| **NemoChonk-95B** `128K --kv-grow` & `--parallel 4` Solo-MTP | **Intel Arc Pro B70** (Win 11) | **32 GB VRAM / 31.5 GB RAM** | `p=4` `79.9 tok/s` (no MTP) | `128K` **`80.3–92.2` TG** · `p=4` Solo-MTP **`80.4`** · Vision E2E PASS | `64/64` exact, `0` new spills |\n| **NemoChonk-95B** Native Metal GPU Vision (`#12663`) & 24 GB MXFP4 | **Apple M5 Max** / **24 GB Mac** | **128 GB UMA Total** · **24 GB UMA Total** | Vision CPU `10.3–11.3 s`; 24 GB `53 GB` MXFP4 crash | **GPU Vision `386–432 ms` (`26.2×–29.2×`!)** · 24 GB MXFP4 **`7.55 tok/s`** (`-47%` KV) | **`15/15` OCR & `96/96` exact**, `0` OOM |\n| **Hy4.1-Flash** (`strata-hy4` + `strata-hy4-gguf`) | **RTX 5070** (Win 11) / **RTX 5090** (Linux) / **M5 Max** | **12 GB VRAM / 64 GB RAM** · **32 GB VRAM / 629 GiB RAM** · **128 GB UMA** | Win `0xC0000005` crash & WDDM hangs (`#12616`, `#12674`) | Win **`16.5–19.4`** (`96/96` exact) · Linux **`75.5 tok/s`** · Mac `151,733` GPU checks | **`0` crashes, `0` hangs**, dual-target verified |\n\n---\n\n## Community Credits & Thank You\n\nStrata `0.2.48` ships **169 community commits** from more than 85 contributors across every GPU vendor and operating system. Huge thank you to every contributor and reporter who made this release possible:\n\n- **Desktop App, Control, Serve, CLI, Docs & Testing:** **[@ncphri](https://github.com/ncphri)** (`#12378`, `#12436`), **[@Shikaku](https://github.com/Shikaku)** (`#12064`), **[@polarisecho](https://github.com/polarisecho)** (`#12472`, `#12594`), **[@persano](https://github.com/persano)** / Santiago Postorivo (`#12624`, `#12636`), **[@Burntgogi](https://github.com/Burntgogi)** (`#11755`, `#11856`, `#11940`, `#11942`, `#12005`), **[@MaJorDan383](https://github.com/MaJorDan383)** (`#12659`), **[@junckritter](https://github.com/junckritter)** / Tomas Sirny (`#12639`), **[@router0mail](https://github.com/router0mail)** (`#11814`, `#11850`), **[@MarrasFederico](https://github.com/MarrasFederico)** / Federico Marras (`#9910`, `#9936`, `#10115`, `#10446`), **[@Avicennasis](https://github.com/Avicennasis)** / Léon Avic Simmons (`#11224`, `#11225`), **[@midhatn](https://github.com/midhatn)** (`#11498`), **[@j-gavran](https://github.com/j-gavran)** (`#11846`), **[@JoseHerreraIbagos](https://github.com/JoseHerreraIbagos)** (`#11945`), **[@qiudepei-hk](https://github.com/qiudepei-hk)** (`#12469`), **[@wang48](https://github.com/wang48)** (`#11917`), **[@zanyatno](https://github.com/zanyatno)** (`#10450`), **[@baptisterajaut](https://github.com/baptisterajaut)** (`#12268`), **[@mercant1982](https://github.com/mercant1982)** / Manuel Stehle (`#11930`), **[@mdjou](https://github.com/mdjou)** (`#11182`), and **[@luke-opus](https://github.com/luke-opus)** (`#11137`).\n- **NVIDIA CUDA, Batching, Multi-GPU, Hy4.1-Flash & CPU Engines:** **[@zacharyblasczyk](https://github.com/zacharyblasczyk)** (`#11742`, `#11858`, `#12183`, `#12354`), **[@Dawn-horn](https://github.com/Dawn-horn)** (`#12408`, `#12421`, `#12422`, `#12449`, `#12452`, `#12455`, `#12459`, `#12491`, `#12522`, `#12529`, `#12533`, `#12540`), **[@SvenMeyer](https://github.com/SvenMeyer)** (`#11442`, `#11608`, `#11636`), **[@brandostrong](https://github.com/brandostrong)** / Brandon Strong (`#10581`, `#10725`, `#11038`), **[@ibbobud](https://github.com/ibbobud)** (`#10550`, `#11829`, `#11839`, `#11861`, `#11867`, `#11868`, `#12637`), **[@zhanghf170-dotcom](https://github.com/zhanghf170-dotcom)** (`#12290`, `#12463`, `#12473`, `#12505`), **[@klosixgaming-arch](https://github.com/klosixgaming-arch)** (`#11748`, `#11749`, `#11753`, `#11831`), **[@ShualYearot](https://github.com/ShualYearot)** (`#10694`), **[@PavelLizunov](https://github.com/PavelLizunov)** (`#12536`), **[@aleesposito85](https://github.com/aleesposito85)** (`#11307`, `#11308`), **[@oberdfr](https://github.com/oberdfr)** (`#10670`), **[@lyra-one](https://github.com/lyra-one)** (`#12127`, `#12128`), **[@dankfir](https://github.com/dankfir)** (`#11905`), **[@macintog](https://github.com/macintog)** (`#10944`, `#11001`, `#12355`), **[@nussdk](https://github.com/nussdk)** (`#12078`, `#12650`), **[@penica](https://github.com/penica)** (`#11822`, `#11823`), **[@Makdok](https://github.com/Makdok)** (`#12613`), **[@arianwen27](https://github.com/arianwen27)** (`#12148`), **[@StylishSun](https://github.com/StylishSun)** (`#12424`), **[@ericwanderlust](https://github.com/ericwanderlust)** (`#12461`), **[@JayOfTheKeyboard](https://github.com/JayOfTheKeyboard)** / Jeremy Levartovsky (`#12192`), **[@ImLuCz](https://github.com/ImLuCz)** (`#12649`), **[@BaHooo](https://github.com/BaHooo)** (`#12532`), **[@lij768423-svg](https://github.com/lij768423-svg)** (`#12076`), **[@Asdow](https://github.com/Asdow)** (`#12169`), **[@Sacode](https://github.com/Sacode)** (`#11079`), **[@LuckyKo](https://github.com/LuckyKo)** (`#11316`), **[@kz-lemon4ik](https://github.com/kz-lemon4ik)** (`#10923`), **Andrii Ivanov** (`#10760`), **iancu** (`#11393`), **[@cobra91](https://github.com/cobra91)** (`#12586`, `#12621`), **[@yarik1390](https://github.com/yarik1390)** (`#12635`), **[@jfo84](https://github.com/jfo84)** (`#12626`), and **[@feitelogram](https://github.com/feitelogram)** / Nicholas Feitel (`#12647`).\n- **AMD ROCm / HIP:** **[@Alon-W](https://github.com/Alon-W)** (`#10777`, `#10779`, `#10819`, `#11153`, `#11158`, `#11159`, `#11376`, `#11609`, `#11698`, `#11860`, `#11918`, `#11928`, `#11932`, `#11934`, `#11941`, `#12031`, `#12037`, `#12040`, `#12373`, `#12374`, `#12375`), **[@abenzerps](https://github.com/abenzerps)** (`#12600`, `#12601`), **[@Vop3p](https://github.com/Vop3p)** (`#11962`, `#12018`), **[@iojeda](https://github.com/iojeda)** / Ismael (`#12485`, `#12486`), **[@zxhdt](https://github.com/zxhdt)** (`#11512`, `#11518`, `#11785`), **[@Biotrioo](https://github.com/Biotrioo)** (`#12520`), **[@yangxingchen628](https://github.com/yangxingchen628)** (`#12467`), **[@discochuck](https://github.com/discochuck)** (`#10741`), **[@Lokza](https://github.com/Lokza)** (`#11644`), and **[@Skyrion9](https://github.com/Skyrion9)** (`#12325`).\n- **Intel Arc SYCL:** **[@xiangyuT](https://github.com/xiangyuT)** (`#10832`, `#11788`, `#11789`, `#11790`, `#11791`, `#11792`, `#11966`, `#11967`, `#11969`, `#11970`, `#11971`, `#11972`), **[@dzakic](https://github.com/dzakic)** / Dragan Zakic (`#11926`, `#12100`), **[@miaojiangmin](https://github.com/miaojiangmin)** (`#11911`, `#12179`), and **Steven** (`#11413`).\n- **Apple Silicon Metal:** **[@hotocoo](https://github.com/hotocoo)** (`#11388`, `#11535`), **[@Silhouette-my](https://github.com/Silhouette-my)** (`#10793`, `#10795`, `#11166`), and **[@wangkezun](https://github.com/wangkezun)** / Tyrael (`#12415`).\n- **Community Benchmarks (`standard-v1`):** **[@jaggard](https://github.com/jaggard)** (`#11032`), **[@michaljj](https://github.com/michaljj)** (`#11223`), **[@Umnov91](https://github.com/Umnov91)** (`#11227`), **[@onkanat](https://github.com/onkanat)** (`#11281`), **[@novakma7](https://github.com/novakma7)** (`#11315`), **이시유** (`#11395`), **[@ThomasOffice](https://github.com/ThomasOffice)** (`#11633`), **[@xielidun](https://github.com/xielidun)** (`#11781`), **[@jheide44](https://github.com/jheide44)** / Joe H. (`#11887`, `#12030`), **[@the-solo-king](https://github.com/the-solo-king)** (`#11993`), **[@AbhijatSaxena](https://github.com/AbhijatSaxena)** (`#12088`), **Fabio Porcedda** (`#12111`), **monk** (`#12139`), **[@mlg583](https://github.com/mlg583)** (`#12180`), **Alex Colson** (`#12322`), and **[@Mosky87](https://github.com/Mosky87)** (`#12556`).\n- **Detailed Issue Reports, Traces & Diagnostics:** **[@wronglebowsk](https://github.com/wronglebowsk)** (`#12645`), **[@TechnoHai](https://github.com/TechnoHai)** (`#12592`), **[@daixun0625](https://github.com/daixun0625)** (`#12671`), **[@q7793527](https://github.com/q7793527)** (`#12674`), **[@anbow1](https://github.com/anbow1)** (`#12610`), **[@AlexanderTheGrey](https://github.com/AlexanderTheGrey)** (`#12655`), **[@Sasso-cmyk](https://github.com/Sasso-cmyk)** & **[@lanpangzi578128](https://github.com/lanpangzi578128)** (`#12248`), **[@franktheglock](https://github.com/franktheglock)** (`#11895`), **[@paviano](https://github.com/paviano)** (`#12616`), **[@GreenThumbFoodie](https://github.com/GreenThumbFoodie)** (`#12604`), and everyone who submitted crash logs, traces, and benchmarks!\n\n---\n\n## Updating\n\n- **Windows (WinGet):** run `winget install Niko1221.Strata` (or `winget upgrade Niko1221.Strata`).\n- **App:** the in-app update offers `0.2.48`, or download the installer below (Windows, Linux AppImage, Mac dmg).\n- **Terminal:** run `strata update`.\n- **Repository clone:** `UPDATE.bat` (Windows) or `./setup.sh --update`.\n\n## Downloads\n\nTotal: 59 files, 19,521,620,506 bytes. *(Untouched mature `Qwen3.8-Flash-Next` engine packages — `0.1.98` from `v0.2.46`, `0.1.97` from `v0.2.45`, and `0.1.84` from `v0.2.34` — along with untouched `0.1.99` `DeepSeek-V4.1`, `Muse Glimmer`, `Inkling-2-Mini`, and `Ling-3.2-Air` packages from `v0.2.47` carry forward seamlessly in the signed feed without requiring re-downloads.)*\n\n| File | Bytes |\n|---|---:|\n| SHA256SUMS.txt | 6,422 |\n| Strata-0.2.48-linux-x86_64.AppImage | 273,525,240 |\n| Strata-0.2.48-linux-x86_64.AppImage.sig | 428 |\n| Strata-0.2.48-macos-arm64.dmg | 128,009,880 |\n| Strata-0.2.48-windows-x64-setup.exe | 87,491,154 |\n| Strata-0.2.48-windows-x64-setup.exe.sig | 428 |\n| Strata.app.tar.gz | 128,219,896 |\n| Strata.app.tar.gz.sig | 404 |\n| install-manifest.txt | 553 |\n| install.ps1 | 16,236 |\n| install.sh | 13,170 |\n| latest.json | 2,133 |\n| strata-control-0.1.100-linux-aarch64.tar.gz | 81,073,116 |\n| strata-control-0.1.100-linux-x86_64.tar.gz | 97,513,460 |\n| strata-control-0.1.100-macos-arm64.tar.gz | 44,674,093 |\n| strata-control-0.1.100-windows-x86_64.zip | 64,521,326 |\n| strata-feed-linux-aarch64.json | 8,946 |\n| strata-feed-linux-aarch64.json.sig | 151 |\n| strata-feed.json | 86,328 |\n| strata-feed.json.sig | 151 |\n| strata-hy4-0.1.100-linux-aarch64-cuda-cuda13.tar.gz | 666,246,118 |\n| strata-hy4-0.1.100-linux-x86_64-cuda-cuda12.tar.gz | 1,263,587,970 |\n| strata-hy4-0.1.100-linux-x86_64-cuda-cuda13.tar.gz | 808,179,438 |\n| strata-hy4-0.1.100-linux-x86_64-hip-halo.tar.gz | 100,431,493 |\n| strata-hy4-0.1.100-linux-x86_64-hip-rx6000.tar.gz | 103,359,355 |\n| strata-hy4-0.1.100-linux-x86_64-hip-rx7900.tar.gz | 115,409,235 |\n| strata-hy4-0.1.100-linux-x86_64-hip-rx9070.tar.gz | 105,001,148 |\n| strata-hy4-0.1.100-linux-x86_64-sycl.tar.gz | 127,669,377 |\n| strata-hy4-0.1.100-macos-arm64-metal.tar.gz | 1,058,714 |\n| strata-hy4-0.1.100-windows-x86_64-cuda-cuda12.tar.gz | 1,231,387,122 |\n| strata-hy4-0.1.100-windows-x86_64-cuda-cuda13.tar.gz | 782,558,082 |\n| strata-hy4-0.1.100-windows-x86_64-hip.tar.gz | 82,652,203 |\n| strata-hy4-0.1.100-windows-x86_64-sycl.tar.gz | 57,205,659 |\n| strata-nemochonk-0.1.100-linux-aarch64-cuda-cuda13.tar.gz | 576,542,203 |\n| strata-nemochonk-0.1.100-linux-x86_64-cuda-cuda12.tar.gz | 960,999,029 |\n| strata-nemochonk-0.1.100-linux-x86_64-cuda-cuda13.tar.gz | 645,774,844 |\n| strata-nemochonk-0.1.100-linux-x86_64-hip-halo.tar.gz | 145,579,728 |\n| strata-nemochonk-0.1.100-linux-x86_64-hip-rx6000.tar.gz | 157,991,347 |\n| strata-nemochonk-0.1.100-linux-x86_64-hip-rx7900.tar.gz | 203,058,814 |\n| strata-nemochonk-0.1.100-linux-x86_64-hip-rx9070.tar.gz | 541,894,928 |\n| strata-nemochonk-0.1.100-linux-x86_64-sycl.tar.gz | 43,358,013 |\n| strata-nemochonk-0.1.100-macos-arm64-metal.tar.gz | 2,956,169 |\n| strata-nemochonk-0.1.100-windows-x86_64-cuda-cuda12.tar.gz | 933,740,024 |\n| strata-nemochonk-0.1.100-windows-x86_64-cuda-cuda13.tar.gz | 624,173,787 |\n| strata-nemochonk-0.1.100-windows-x86_64-hip.tar.gz | 683,298,576 |\n| strata-nemochonk-0.1.100-windows-x86_64-sycl.tar.gz | 38,831,742 |\n| strata-q4-lite-0.1.100-linux-aarch64-cuda-cuda13.tar.gz | 745,841,624 |\n| strata-q4-lite-0.1.100-linux-x86_64-cuda-cuda12.tar.gz | 1,240,595,115 |\n| strata-q4-lite-0.1.100-linux-x86_64-cuda-cuda13.tar.gz | 734,287,111 |\n| strata-q4-lite-0.1.100-linux-x86_64-hip-halo.tar.gz | 207,537,804 |\n| strata-q4-lite-0.1.100-linux-x86_64-hip-rx6000.tar.gz | 324,356,250 |\n| strata-q4-lite-0.1.100-linux-x86_64-hip-rx7900.tar.gz | 493,002,050 |\n| strata-q4-lite-0.1.100-linux-x86_64-hip-rx9070.tar.gz | 661,909,638 |\n| strata-q4-lite-0.1.100-linux-x86_64-sycl.tar.gz | 296,372,491 |\n| strata-q4-lite-0.1.100-macos-arm64-metal.tar.gz | 3,965,410 |\n| strata-q4-lite-0.1.100-windows-x86_64-cuda-cuda12.tar.gz | 1,210,112,430 |\n| strata-q4-lite-0.1.100-windows-x86_64-cuda-cuda13.tar.gz | 708,275,236 |\n| strata-q4-lite-0.1.100-windows-x86_64-hip.tar.gz | 862,577,047 |\n| strata-q4-lite-0.1.100-windows-x86_64-sycl.tar.gz | 124,679,667 |\n\n---\n\n## Sponsors of Strata\n\n  \n  &nbsp;&nbsp;&nbsp;&nbsp;\n  \n  &nbsp;&nbsp;&nbsp;&nbsp;\n  \n\nStrata is free and open source. Thank you to our newest GitHub Sponsors (**@wengzhiwen**, **@philosopherkk**, **@hassanhabib**, **@tori3ama**, **@ChihweiLHBird**, **@tinokahnefend**, and **@Sabatha781**) and every supporter listed in [SUPPORTERS.md](https://github.com/Niko1221/Strata/blob/main/SUPPORTERS.md). If Strata runs well on your PC, a sponsorship or a coffee keeps the work on it going:",
+  "facts": "Only a P40 line is measured on our generation: Qwen4 (not NemoChonk) on a Tesla P40, 128K, Compact and Balanced: before 25.1 with MTP, now plain 37.2 and MTP 35.1 to 39.4 tok/s, 135.8 for prompts; and cleaner CUDA 12 builds for the P40 (#12637, #10550). There is no number for NemoChonk on Pascal and none for a GTX 1080 Ti. Does not apply: automatic TP=2 (needs two equal cards working on one model), --parallel batching (we run one request at a time), Blackwell, Apple, AMD, Intel parts. V100 (Volta) and RTX 2080 Ti (Turing) numbers are other generations. May matter: --kv-resident hot-cache corruption, tight-pool sync and CPU expert grouping in NemoChonk (#12355, #12560, #12613), SSD conversation writes now opt-in (#12619), plain-text API key no longer stored (#12675). Sensible advice: test first, one card at a time, and compare speed and answers with the current engines."
+ },
+ "thread-12598-summary": {
+  "kind": "long summary",
+  "public": true,
+  "score": {
+   "big": 8.34,
+   "qwen4": 7.17,
+   "winner": "big",
+   "judges": 2,
+   "worth_wait": true
+  },
+  "judges": {
+   "neon": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 9,
+     "useful": 8,
+     "concise": 9,
+     "score": 8.67,
+     "reason": "Accurately distinguishes the single controlled flag A/B from log correlations and hypotheses across all five reporters in a tight summary, though it omits the exact rollback command and specific open questions."
+    },
+    "qwen4": {
+     "correct": 6,
+     "useful": 8,
+     "concise": 9,
+     "score": 7.67,
+     "reason": "Highly scannable and actionable with exact commands, ruled-out flags, and concrete open questions, but wrongly classifies gzwahoo's verify-window recapture log correlation as a controlled, proven cause."
+    }
+   },
+   "grok": {
+    "order": [
+     "big",
+     "qwen4"
+    ],
+    "big": {
+     "correct": 8,
+     "useful": 8,
+     "concise": 8,
+     "score": 8.0,
+     "reason": "Evidence levels match the thread: only the same-binary yield flag is a controlled cause, the other reports stay suspected, workarounds are scoped, and the unconfirmed v0.2.48 close is clear, aside from treating nihj09’s single-version int8 run as a mitigation."
+    },
+    "qwen4": {
+     "correct": 5,
+     "useful": 7,
+     "concise": 8,
+     "score": 6.67,
+     "reason": "Reporter table, several-causes split, and unanswered questions are usable, but recapture counts are mislabeled as a controlled shown cause, the 1,100 tok/s solo 0.1.99 figure is used as the before-baseline, and rollback plus STRATA_NO_AUTO_UPDATE is said to fix every report."
+    }
+   }
+  },
+  "answers": {
+   "qwen4": {
+    "text": "## Status: Qwen4-35B-A3B CUDA slowdown, 0.1.97 → 0.1.99\n\n**1. Reports**\n\n| Reporter | Card | Slower | Before → After | Cause (suspected/shown) |\n|---|---|---|---|---|\n| wbigert (OP) | not stated (CUDA 13) | prefill + decode | 4,000 → 700–800 tok/s; decode dips to 6–15 | unattributed; PCIe traffic up; rollback fixes |\n| gzwahoo | RTX 4060 Laptop | decode | 73.3 → 49.6 tok/s | **shown**: verify window re-captured every round (30 → 4,602 captures; ~164 × 17 ms ≈ the whole gap) |\n| nihj09 | RTX 5070 Ti | prefill only (~20–30%) | ~6,100 → ~4,500 tok/s; decode flat | **suspected**: `busy lend cap 8143 → 2048` firing with one request; unconfirmed |\n| GrimmRok | RTX 3090 24 GB | decode (~21%) | 182 → 143 tok/s | **suspected**: `pcie_frac` calibration latch (#12052); expert cache hit 94–99% |\n| Railway9784 | RTX 3090, Linux | concurrent prefill + co-running decode | 1,100 → 440 tok/s; other slot 0.6–0.9 tok/s | **shown**: `--prefill-yield-tokens 0` (same binary, flag only) restores ~1,040 tok/s reading and 22 tok/s writer |\n\nMarrasFederico contributed code analysis only (0.1.99 selects 512-token yield pieces when a writer is active; 0.1.97 selects none), no CUDA repro.\n\n**2. Evidence quality.** Controlled: Railway9784's flag A/B (cleanest), gzwahoo's capture-count arithmetic. Suspected only: `pcie_frac` latch, busy-lend cap, OP's case entirely.\n\n**3. One problem or several?** Several, sharing one 0.1.99 change set: (a) prefill-yield sub-piece scheduling under concurrency; (b) verify-window re-capture per round (decode); (c) chunk halving 4096→2048 past ~32k (#2090) plus window planner capped 8 vs 20 tokens; (d) possibly the pcie_frac latch.\n\n**4. Workarounds.** `strata components use 0.1.97 --family shape:q4_lite` + `STRATA_NO_AUTO_UPDATE=1` fixes everything reported. `--prefill-yield-tokens 0` fixes only the concurrency stall — not the chunk cap or verify captures. Nothing offered for (b) or (d); gzwahoo ruled out PCIe-side, spec, NV8211, and defaults flags.\n\n**5. Still open.** Maintainer marked it fixed in v0.2.48 / 0.1.100, but no reporter has re-tested. Unanswered: was yield-on-by-default intended; is the #2090 step-down expected; is GrimmRok's case #12052; `--family shape:q4_lite` is undocumented.",
+    "finish": "stop",
+    "served": "qwen4-35b-a3b",
+    "prompt_tokens": 6400,
+    "tokens": 1804,
+    "seconds": 35.5,
+    "ttft": 7.78,
+    "tps": 65.2,
+    "thinking_chars": 3081
+   },
+   "big": {
+    "text": "**Status:** 0.1.99 produced several CUDA regressions, not one proven root cause. The maintainer now says this is fixed in Strata v0.2.48 (engine 0.1.100).\n\n| Reporter / card | Slowdown (0.1.97 → 0.1.99) | Cause / evidence |\n|---|---|---|\n| **wbigert — NVIDIA CUDA 13, GPU unstated** | Prefill ~4,000→700–800 tok/s; decode typically 64–122→occasionally 6–15 tok/s; requests 2.5–3.8→10–50 s | Higher PCIe traffic; execution-path/concurrency dependence suspected, not shown. |\n| **gzwahoo — RTX 4060 Laptop** | Decode median 73.3→49.6 tok/s; short_chat 62.7→44.0 tok/s | ~164 verify-window recaptures/request (~2.8 s) matches the gap; other flags ruled out, mechanism not isolated. |\n| **nihj09 — RTX 5070 Ti** | Prefill only: ~6,000–6,300→~4,100–4,600 tok/s; decode unchanged | 2,048-token “busy lend cap” suspected, not confirmed. |\n| **GrimmRok — RTX 3090** | Decode median 182.2→143.0 tok/s (~21%); prefill worse/noisy | CpuMoeMissPool calibration latch increasing PCIe routing suspected; cache thrash ruled out. |\n| **Railway9784 — RTX 3090 Linux** | Yield on: 440 tok/s prompt + 0.6–0.9 tok/s concurrent reply; yield off: ~695 tok/s wall + 22 tok/s reply | Controlled same-binary A/B shows 512-token yield scheduling causes the stall; chunk halving/window cap are separate. |\n\n**Proof vs suspicion:** Railway9784 alone provides a controlled root-cause A/B. Rollbacks demonstrate recovery, not mechanism; gzwahoo has strong log correlation but no isolated test, while nihj09’s cap and GrimmRok’s latch remain hypotheses. MarrasFederico proposed the yield test but did not run it.\n\n**Workarounds:** Pinning/rolling back to 0.1.97 restores wbigert, gzwahoo and GrimmRok; `STRATA_NO_AUTO_UPDATE=1` only blocks updates. `--prefill-yield-tokens 0` (or environment equivalent) fixes Railway9784’s concurrency stall without rollback, but not chunk halving or the verify-window cap. nihj09’s int8/131072 setting is only a partial prefill mitigation; no PCIe-latch flag was supplied.\n\n**Still open:** The last comment gives no fix details or per-reporter verification. Whether 0.1.100 resolves every distinct mechanism—and the cap/latch/default questions—remains unconfirmed; persistent symptoms should be reopened with fresh logs.",
+    "finish": "stop",
+    "served": "nemochonk-compact",
+    "prompt_tokens": 5513,
+    "tokens": 5065,
+    "seconds": 156.5,
+    "ttft": 18.74,
+    "tps": 36.8,
+    "thinking_chars": 16605
+   }
+  },
+  "prompt": "Below is a full GitHub issue thread about slower speed after an update of the engine for Qwen4-35B-A3B (0.1.97 to 0.1.99). Several people report. Write a status summary for someone who has not read it and has two minutes.\n\nCover: (1) one table with a row per reporter: card, what got slower (prompts or replies), before and after, and the cause they suspect or showed. (2) Which causes are shown by a controlled test, and which are only suspected. (3) Are these one problem or several? (4) The workarounds and what each one fixes. (5) What is still open after the last comment.\nUnder 400 words.\n\n=== THREAD ===\nTITLE [Engine] Qwen4 CUDA 0.1.99: Major prefill and decode performance regression resolved by rollback to 0.1.97\nBY wbigert\n( AI Generated )\n\nDescription\nFollowing an automatic CUDA inference engine update from 0.1.97 to 0.1.99, I observed a significant performance regression with Qwen4-35B-A3B UD-Q4_K_XL.\nPrefill performance dropped from approximately 4,000 tokens/s to 700–800 tokens/s. Decode performance also became highly inconsistent, occasionally dropping below 10 tokens/s.\nRolling back to 0.1.97 appears to resolve the issue without changing the model configuration.\nConfiguration\nBackend: NVIDIA CUDA 13\n\nModel: Qwen4-35B-A3B UD-Q4_K_XL\n\nContext: 32K\n\nParallel slots: 4\n\nKV cache: int8\n\nPrefill: 10240\n\nConversation cache: 4096 MiB\n\nPLE I/O: RAM\n\nPool workers: 4\n\nMTP: Off\n\nVision: Off\n\nWorkload\nConcurrent requests with approximately 10K input tokens, mixing short structured responses with occasional reasoning-enabled requests.\nObserved performance\n\nMetric | 0.1.99 | 0.1.97\n-- | -- | --\nTypical prefill | 700–800 tok/s | ~4,000 tok/s historically\nDecode | Occasionally 6–15 tok/s | Typically 64–122 tok/s after rollback\nOrdinary request duration | Frequently 10–50 s | Approximately 2.5–3.8 s after rollback\n\nDuring slow prefill, PCIe traffic increased considerably.\nInterestingly, occasional requests under 0.1.99 still achieved over 4,000 prefill tokens/s, suggesting that the regression may be dependent on the execution path or concurrent request state.\nWorkaround\nRolling back using:\nstrata components use 0.1.97 --family shape:q4_liteAnd preventing automatic updates on subsequent launches:\nexport STRATA_NO_AUTO_UPDATE=1Performance appeared to recover immediately.\n\n---\nCOMMENT by github-actions[bot] 2026-12-30T17:17:12Z\nThanks for the issue. To keep the tracker readable, every item needs an area prefix in the title and the parts of the issue form filled in. This one is missing:\n\n- [ ] Start the title with its area: [Engine], [GUI], [TUI], [Benchmark], [Docs] or [Other], then a short description. Example: \"[Engine] decode stops after 2 minutes\".\n\nEdit the issue (title and description) and this note goes away on its own. If it is still missing parts in 5 days it will be closed, which is not a rejection: fix it and comment `/reopen`.\n\nDetails: [CONTRIBUTING.md](https://github.com/Niko1221/Strata/blob/main/.github/CONTRIBUTING.md)\n\n---\nCOMMENT by github-actions[bot] 2026-12-30T17:18:05Z\nThanks, this follows the format now.\n\n---\nCOMMENT by MarrasFederico 2026-12-30T17:47:47Z\nThere’s a specific A/B test worth trying on 0.1.99 before rolling back again. With the same four slots and prompts, compare a fresh engine process with the defaults against one with `--prefill-yield-tokens 0` (or `STRATA_PREFILL_YIELD_TOKENS=0` in the engine environment if there’s no explicit CLI override). Keep one slot decoding while the next prompt arrives. Compare the same run with no other slot decoding as a control.\n\nI compiled the [q4_lite setting](https://github.com/Niko1221/Strata/blob/v0.2.47/engine/src/program/generate.cpp#L33644-L33663) and prefill scheduling helpers from v0.2.45 and v0.2.47. With the overrides unset, 0.1.97 selected no yield. On 0.1.99, a text read with an active writer and a 10,240-token grid selected 512-token pieces, allowing up to 19 intervening decode rounds for a 10,240-token read. Without a writer, neither version took that path. Setting 0 explicitly on 0.1.99 restored the old selection.\n\nCould you check for `strata batch: prefill yield` in the slow run and share that line, the GPU model and the timings with and without the override? The line reports time spent on intervening decode steps. This is a host-side scheduler result. I haven’t reproduced the CUDA slowdown, and disabling yield can increase latency for the other slots.\n\n---\nCOMMENT by gzwahoo 2026-12-31T02:14:47Z\nReproduced on a different NVIDIA card, with the same signature.\n\n## Environment\n- GPU: NVIDIA GeForce RTX 4060 Laptop (sm_89, 24 SMs, 8.0 GiB VRAM)\n- OS: Windows 11, CUDA 13 (`windows-x86_64-cuda-cuda13` package)\n- Model: Qwen4-35B-A3B **UD-Q4_K_XL v3.5** (trunk GGUF + expert pack + PLE shard)\n- Config: `--expert-cache 1380` (1520 resident slots, 38/layer), `--spec 5`, `--draft dflash2`, `--kv k8v4`, `--kv-resident 16384`, `--max-context 262144`, 19.92 GiB expert arena resident in RAM (no mmap)\n- Test: 4x `POST /v1/chat/completions`, `max_tokens 400`, greedy, same prompt\n\n## Result\n\n| Engine | median decode |\n|---|---:|\n| **0.1.97** | **73.3 tok/s** (62.8 / 73.5 / 71.3 / 71.8 on rollback re-measure) |\n| 0.1.99 | **49.6 tok/s** (45.0 / 52.7 / 51.1 / 48.1) |\n\n`strata_bench.py` full, 0.1.97 -> 0.1.99: short_chat 62.7 -> 44.0, code_edit 95.3 -> 78.3, prose_long 61.1 -> 44.3. Same config, same pack, same VRAM budget (468 MiB free), no `0 MiB of the card's memory are free` lines, no `experts via mmap`, expert cache hit rate actually **higher** on 0.1.99 (74-78% vs 68-75%), draft acceptance unchanged (~51-58%).\n\n## The one measurable difference in the logs\n\nCounting `strata verify: captured the N-token window ...` lines per engine segment:\n\n| | 0.1.97 | 0.1.99 |\n|---|---:|---:|\n| total captures | 30 | **4602** |\n| captures per 400-token request | 0 (warm-up only) | **~164** |\n| time per capture | 17-20 ms | 16-17 ms |\n\n0.1.97 captures the five widths once at start-up (`window up to 5 tokens, 57.4 MiB of device buffers`) and never again. 0.1.99 re-captures the window on every verify round. 164 x ~17 ms = ~2.8 s per 400-token request - which is the entire gap (7.3 s -> 14 s).\n\nThe two engines report an identical 32-entry `switches=` list on this card, and both report `sm_89 ADA (Lovelace): 30 speed switches on by default`. Nothing else in the start-up block differs.\n\n## Tried and ruled out (all ~45-52 tok/s, none helps)\n\n- `STRATA_PCIE_SIDE=0` + `STRATA_SIDE_REQ_INPLACE=0` -> 51.8\n- `--spec 6` -> 52.3\n- `STRATA_NV8211=0` (the released path per docs/DETAILS.md) -> 51.1\n- `STRATA_DEFAULTS=026` -> 45.1\n- No `strata batch: prefill yield` line ever appears (single slot, no concurrent writer) - so the `--prefill-yield-tokens 0` test from the comment above does not apply here.\n\n## Related\n#12585 (AMD, RDNA2) describes the same class of verify-window warm-up problem introduced with the 12-token verify width in 0.1.94+, getting worse in 0.1.99. This looks like the CUDA-side expression of the same change.\n\nRolled back to engine 0.1.97 (Control 0.1.99 / app 0.2.47 left in place): decode is back to 73.3 tok/s.\n\n---\nCOMMENT by nihj09 2026-12-31T06:09:38Z\nI see a smaller, prefill-only regression with a different quant on a single RTX 5070 Ti. It may have a different cause from the decode drop reported above.\n\n**Environment**\n- RTX 5070 Ti 16 GB, driver 621.47, 31 GB RAM, Windows 11\n- App 0.2.47, Control 0.1.99, `windows-x86_64-cuda-cuda13` engines\n- Qwen4-35B-A3B GSQ-RCO-IQ3_XXS\n- `--expert-cache auto --prefill 4096 --kv k8v4 --kv-resident 32768 --max-context 524288 --vram-reserve-mib 512`, MTP on (spec 3), vision on\n- One request at a time, temperature 0, fresh engine process per run\n\n**Results** (run order 0.1.99, 0.1.97, 0.1.99; 18.9-19.5 GB RAM free before each start)\n\n| | 0.1.99 | 0.1.97 | 0.1.99 |\n|---|---:|---:|---:|\n| Prefill, 3 uncached ~114K-token prompts (tok/s) | 4557 / 4195 / 4108 | 6302 / 6016 / 5993 | 4924 / 4745 / 4855 |\n| Decode, prose, median of 4 (tok/s) | 296.8 | 286.5 | 283.8 |\n| Decode, code, median of 4 (tok/s) | 323.4 | 329.7 | 321.5 |\n\nPrefill is about 20-30% slower on 0.1.99. Decode is unchanged within noise.\n\n**Log difference**\n\nOn 0.1.99, each of these long prompts logs a cap on the chunk size:\n\n    strata prefill: chunk 2048 tokens: STRATA_PF_HC_REGION on ...\n    strata batch: busy lend cap 8143 -> 2048 tokens (745 cache slots lent, target 0 ms)\n\nOn 0.1.97, the same prompts log no `busy lend cap` line and use the full chunk:\n\n    strata serve: the loan for a chunk of 8143 tokens (2213 slots) is larger than the auto chunk's (2167 slots): starting it earlier (#2090)\n    strata prefill: chunk 8143 tokens: STRATA_PF_HC_REGION on ...\n\nMy test sent only one request at a time, so I would not expect a \"busy\" cap to apply. I have not confirmed that it causes the slowdown.\n\n**Other checks**\n- No `prefill yield` lines on either version.\n- I don't see the repeated verify-window captures reported above: 6 `captured the N-token window` lines per run on both versions, across 13 requests.\n- On 0.1.99, `--kv int8` with `--max-context 131072` reads the same prompts at about 5,740-6,060 tok/s, although the cap still appears. I have not run that configuration on 0.1.97.\n\nIs the 2,048-token cap meant to apply when no other request is active? I can share fuller logs if useful.\n\n---\nCOMMENT by GrimmRok 2026-12-31T07:23:45Z\nCorroborating the 0.1.97 → 0.1.99 Qwen4 regression from a different config: **RTX 3090 24 GB, Windows 10, CUDA 13**, Strata 0.2.47, model Qwen4-35B-A3B UD-Q4_K_XL (q4_lite shape), KV int8.\n\n**Clean A/B** (identical methodology before/after the update — warmup + 3 measured runs, `decode short` = 254 tokens):\n\n| engine | decode run1 / run2 / run3 | median |\n|--------|---------------------------|--------|\n| 0.1.97 | 182.2 / 185.8 / 181.7 | **182.2** |\n| 0.1.99 | 153.5 / 143.0 / 139.3 | **143.0** |\n\n→ **≈21% decode regression**, and it is consistent: every 0.1.99 run lands below every 0.1.97 run. Prefill also degraded and got noisy.\n\n**Mechanism hint (from the 0.1.99 engine log):** `CpuMoeMissPool` kept raising `pcie_frac` during the run — `0.25 → 0.75 → 0.45 → settled ~0.35`, with lines like *\"CPU pool takes 78–183 us/expert … link 24.5 GB/s\"*. That looks exactly like the calibration latch in **#12052** (one slow first epoch latches a high `pcie_frac`, more experts get routed over PCIe, decode stays slow for the whole session). Expert-cache hit rate stayed high (94–99%), so it is **not** expert-cache thrash. There was also `WARNING: 1248 MiB of VRAM free … below --vram-reserve-mib 1280` — tight on a 24 GB card.\n\n**Rollback that worked here:**\n```\nstrata components use 0.1.97 --family shape:q4_lite\n```\nThis pins the shape engine back to 0.1.97 (`components engine` then reports \"engine for Qwen4-35B-A3B … 0.1.97\"), and decode returns to the ~182 tok/s baseline.\n\n**Questions:**\n1. Is this the same root cause as the `pcie_frac` / CpuMoeMissPool calibration latch in #12052?\n2. For 24 GB CUDA users (3090/4090): is staying pinned to 0.1.97 the recommended path until a 0.1.99 fix lands, or is there a flag to cap `pcie_frac` / disable the CPU-moe pool so we can stay on 0.1.99?\n\n*(Minor doc note: `components use --help` lists only `--family {qwen}`, but `--family shape:q4_lite` is what actually works for the XL / q4-lite engine — might be worth documenting.)*\n\n---\nCOMMENT by Railway9784 2026-12-31T11:37:57Z\n**Direct evidence for the `--prefill-yield-tokens` hypothesis — RTX 3090, Linux, CUDA 13, q4_lite 0.1.99**\n\nFollowing the suggestion upthread to check for `strata batch: prefill yield`: yes, the line is there, and turning the feature off with `--prefill-yield-tokens 0` restores the pre-0.1.99 behaviour on this box. Same engine binary (0.1.99), same config, only the flag differs.\n\n### Environment\n\n- Linux (Ubuntu 26.04.1 LTS), NVIDIA RTX 3090 24 GB (sm_86), CUDA 13.0, driver 620.85.02, 128 GB RAM\n- Strata app 0.2.47, Control 0.1.99, `q4_lite` engine `0.1.99-linux-x86_64-cuda-cuda13` (`verify_max_t: 128`, `kv_stream_chunk_guard: true`, `kqp_fix: 1`)\n- Qwen4-35B-A3B **UD-Q5_K_XL** (GGUF pack), `--max-context 262144`, `--prefill 4096`, `--kv int8 --kv-resident 32768`, `--batch 4` (parallel 4), `--vram-reserve-mib 512`, MTP drafter `--spec 3`, conversation cache RAM-only\n- Boot lines in both arms: `expert cache 6809 slots`, `the prompt path borrows 990 CUDA0 cache slots (2.17 GiB)`, `727 MiB of VRAM free with everything loaded`, KQP active, `window up to 8 tokens`\n\n### Defaults (prefill yield ON) — 0.1.99\n\nTwo long agent sessions share the engine. 112,815-token prompt arrives while the other slot is decoding:\n\n```\nstrata batch: prefill yield (512-token pieces): read 101354 tokens in 198 pieces in 230089 ms; 197 decode steps between them (3510 ms)\nstrata serve: prompt 112815 tokens = 11457 reused + 101358 read in 230259 ms (440.2 tok/s), 1 generated in 11 ms ...\n```\n\n- read: 101,358 tokens in 230 s = **440.2 tok/s**; the 197 decode windows between 198 pieces total 3.5 s (1.5 % of wall time) — at ~17.8 ms/window\n- the decoding slot (a 156,279-token-context generation): **178 tokens in ~300 s (~0.6–0.9 tok/s)**, `/v1/status` showing `tok_s 0.9`\n- a small 1,188-token continuation on a 114k prompt was cut into 320-token pieces: `prefill yield (320-token pieces): read 1184 tokens in 4 pieces in 4580 ms; 3 decode steps between them (41 ms)` → 243 tok/s\n- solo control on the same boot, no other slot decoding: `prompt 156278 tokens = 0 reused + 156278 read in 142482 ms (1096.8 tok/s)`; 1,968 tok/s at 9k tokens; decode 160.7 tok/s (44/65 drafts)\n\nSo the 512-token sub-piece + one-decode-window-per-piece rule turns the old ~1/3 time-share into ~1.5 % duty for the decoding slots at long context, and the reader pays too (512-token pieces vs 2048/4096 chunks).\n\n### `--prefill-yield-tokens 0` — same engine, same box\n\n```\nstrata batch: the prompt was read in 83 parts, the slots decoding 81154 ms between them\nstrata serve: prompt 181421 tokens = 11457 reused + 169964 read in 244512 ms (695.1 tok/s) ...\n```\n\n- read: 169,964 tokens in 244.5 s = 695.1 tok/s including an **81.2 s (33 %) decode share** → ~1,040 tok/s while actually reading (chunk-boundary parts of 2048)\n- the concurrent decoding slot: **22.0 tok/s** (165,848-token context), windows `5609 windows, avg 1.10 rows, 15.30 ms/window`, `MTP proposals accepted 312 of 5858 (5.3 %)` while the read lent slots\n- controlled two-thread probe (one 43,432-token fresh prompt reader, one 3,000-token writer): reader 773 tok/s wall / 22 parts / 18,549 ms decode share (33 %); writer **46.1 tok/s**; log has no `prefill yield` line\n- solo controls in that boot: `147911 tokens ... read in 134308 ms (1101.3 tok/s)`; `5893 generated in 36549 ms (161.2 tok/s)`, drafts 3229/4717\n\n### Pre-0.1.99 log comparison (same host, earlier days)\n\nThe old share-based path (`the prompt was read in N parts, the slots decoding X ms between them`, chunk 4096) on the same box and model:\n\n| engine | read | prompt ms | decode share | reported tok/s | effective (read/(ms-share)) |\n|---|---:|---:|---:|---:|---:|\n| 0.1.89 | 156,567 | 125,250 | 41,258 (33 %) | 1,250.0 | 1,864 |\n| 0.1.93 | 140,628 | 123,486 | 40,430 (33 %) | 1,138.8 | 1,693 |\n| 0.1.93 | 155,488 | 134,165 | 43,907 (33 %) | 1,158.9 | 1,720 |\n| 0.1.93 | 118,042 | 102,266 | 33,283 (33 %) | 1,154.3 | 1,712 |\n\n(The decode windows during those reads also ran without useful drafts — e.g. 0.1.93 `2984 windows, avg 1.12 rows, 15.78 ms/window`, 6.7 % accepted — so that part is not new.)\n\n### Two other changes in the same 0.1.99 commit\n\nBoth may matter for the prefill numbers other reporters see (and neither is fixed by the yield flag):\n\n1. **The chunk halving fires constantly now.** `strata serve: prompt chunk 4096 -> 2048 tokens for this request: its buffers do not fit the slots that can be lent (#2090)` appears on every request whose prompt end is past ~32k: 27 times across the 0.1.99 boots on this box (0 times on the 0.1.97 boots here; 1 time in a 9-day 0.1.89–0.1.97 log archive). Effective long-read prefill at chunk 4096 was ~1,700–1,860 tok/s (table above) vs ~1,040–1,150 at chunk 2048 now. Same shape as nihj09's `busy lend cap` finding.\n2. **Verify window is capped at 8 tokens** on 0.1.99: boot says `strata verify: window up to 8 tokens, 75.2 MiB of device buffers` (0.1.97: `window up to 20 tokens, 128.5 MiB`). From 965ae966b setting `STRATA_BATCH_WINDOW_PLANNER` default to 2 for `STRATA_Q4_LITE` (`STRATA_BATCH_WINDOW_PLANNER=2 active (slots=4, win_cap=128, max_t=8, track=tier2-w64-tc)`); 0.1.97 printed no planner line.\n\n### Questions\n\n- Was the `q4_lite` prefill-yield default (`tokens_setting(..., default_on=true)` at `engine/src/program/generate.cpp:33644` in v0.2.47) intended on by default, given the token-budget is one decode window per sub-piece rather than a time share?\n- Is the `#2090` step-down to 2048 at >32k context expected on this config (990-slot prompt loan), or a side effect of the same 0.1.99 defaults?\n\nWorkaround here: `--prefill-yield-tokens 0` in the run config (no rollback to 0.1.97 needed for the concurrency stall).\n\n---\nCOMMENT by Niko1221 2026-12-31T14:06:32Z\nFixed in Strata **`v0.2.48`** (`0.1.100`, https://github.com/Niko1221/Strata/releases/tag/v0.2.48). Please update via the app, `strata update`, or `winget upgrade Niko1221.Strata` — and feel free to reopen with a fresh log if anything still reproduces!",
+  "facts": "Reporters: wbigert (NVIDIA, card not named in the first post; prompts about 4,000 to 700-800, replies unstable, 4 slots, fixed by going back to 0.1.97); gzwahoo (RTX 4060 Laptop, replies 73.3 to 49.6, one slot, the verify window is captured again about 164 times per request; prefill yield does not apply); nihj09 (RTX 5070 Ti, only prompts about 20-30% slower, \"busy lend cap 8143 -> 2048\"); GrimmRok (RTX 3090 Windows, replies 182.2 to 143.0, suspects the pcie_frac calibration of #12052); Railway9784 (RTX 3090 Linux, 4 slots: while a long prompt is read, the other chat gets about 0.6-0.9 tok/s, 22 to 46 tok/s with --prefill-yield-tokens 0). MarrasFederico proposed the yield test and showed from the code that 0.1.99 selects the yield, but did not reproduce the slowdown on a GPU. Only the yield cause is shown by switching one flag on the same engine. The repeated captures and the 2048 cap are log differences, not proven causes. Several problems, not one. Railway9784 also says two other changes (chunk halving, window capped at 8) are not fixed by the flag. Last comment: Niko1221 says it is fixed in v0.2.48; nobody in the thread has confirmed that, and the single causes are not answered one by one."
+ }
+}
