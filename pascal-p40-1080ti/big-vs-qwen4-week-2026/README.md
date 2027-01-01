@@ -1,8 +1,12 @@
-# Is the bigger model worth the wait? NemoChonk 95B against Qwen4 35B, one week of real jobs
+# Is the bigger model worth the wait? NemoChonk 95B against Qwen4 35B on 30 real jobs
 
-Two models run all day on one old PC: **big** is NemoChonk 95B on a Tesla P40 (2016), **Qwen4** is Qwen4 35B on a GTX 1080 Ti (2017). For seven days, 2026-12-29 to 2027-01-04, both get the same real jobs from our own work, and two other AI models grade the answers without knowing which is which.
+**Short answer: yes, when quality matters and you can wait.** In 30 jobs the big model's answer was better 19 times, Qwen4's 5 times, and 6 were ties. Average score 8.23 against 7.43 out of 10. The big model took 187 seconds per job on average, Qwen4 79.
 
-## So far
+**We stopped after three days, not seven.** The plan was 2026-12-29 to 2027-01-04. On 01-01 the owner of the machine decided that three days had answered the question and that the cards were better used on tests other people asked for. We had seen the results when we stopped, and no stopping rule was written beforehand, so treat the exact numbers with more care than a finished week. All 30 jobs we ran are here. None were dropped.
+
+Two models run all day on one old PC: **big** is NemoChonk 95B on a Tesla P40 (2016), **Qwen4** is Qwen4 35B on a GTX 1080 Ti (2017). Both got the same real jobs from our own work, and two other AI models graded the answers without knowing which was which.
+
+## Result
 
 | | Jobs | big, score | Qwen4, score | big better | Qwen4 better | Ties | big ahead by 1.0+ | big, average seconds (tok/s) | Qwen4, average seconds (tok/s) |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -12,6 +16,24 @@ Two models run all day on one old PC: **big** is NemoChonk 95B on a Tesla P40 (2
 | **All** | 30 | 8.23 | 7.43 | 19 | 5 | 6 | 11 | 186.95 (37.25) | 78.8 (65.54) |
 
 Scores are 1 to 10. A tie is a gap of 0.25 or less. Seconds are from sending the job to the last word, including the thinking.
+
+## By kind of job
+
+| | Jobs | big, score | Qwen4, score | big better | Qwen4 better | Ties | big, average seconds | Qwen4, average seconds |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Game code and data | 5 | 9.1 | 6.53 | 5 | 0 | 0 | 283 | 133 |
+| Driver and system logs | 6 | 7.61 | 6.58 | 5 | 0 | 1 | 143 | 59 |
+| Engine debugging | 6 | 7.92 | 7.14 | 4 | 1 | 1 | 236 | 105 |
+| Long summaries | 6 | 8.25 | 7.53 | 4 | 1 | 1 | 240 | 73 |
+| Research and config | 4 | 8.21 | 8.54 | 1 | 1 | 2 | 95 | 58 |
+| Short replies for X | 3 | 8.61 | 9.5 | 0 | 2 | 1 | 33 | 15 |
+
+Only 3 to 6 jobs per kind, so these rows are hints, not findings.
+
+- **Judges:** they picked opposite sides in 7 of 30 jobs. Each of those is discussed under its day.
+- **Clear wins:** big was ahead by a full point or more in 11 of 30 jobs.
+- **Chance:** if both were equally good, a split of 19 to 5 or more uneven would come up in less than 1 in 100 tries (sign test, ties left out, p = 0.007). That sum assumes a fixed number of jobs. We stopped after looking, so the real figure is weaker.
+- **How we use it now:** Qwen4 for quick and routine work, big for code, debugging and logs where a wrong answer costs more than two extra minutes.
 
 ## 2026-12-29
 
