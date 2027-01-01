@@ -45,6 +45,8 @@
 
 ## What might help the PR's author
 1. **A lopsided expert cache when the model doesn't fit.** With `--expert-cache auto` the first card got 1,959 experts and the second 4,897 to 4,899, while 3.1 to 3.3 GB stayed free on the first. `STRATA_TP2_PEER_OVERFLOW=1` can't fix it, because the second card is already full. The log prices 2,887 MiB for "draft head and buffers", and the cache line before it says the draft head needs 7 more MiB, so that memory may be counted twice. We did not check the source.
+
+   **Corrected later the same day: it is not counted twice.** The PR's author [found the cause](https://github.com/Niko1221/Strata/pull/12914) in our logs. v0.2.48 sets memory aside on the first card for the prompt chunk given with `--prefill` (we used 4096), by the formula 160 + chunk x 680 / 1024 = 2,880 MiB. TP=2 then reads in chunks of 512 or 1,024 and needs far less. 2,880 plus the 7 MiB for the draft head is the 2,887 in our log, and the formula is in `engine/src/program/generate.cpp` (lines 13878 to 13881 at v0.2.48). It happens with the PR's switches off too, so it is not caused by the PR. The author's workaround is `--prefill 1024` with the switches, or 512 without. **So the UD-IQ4_NL rows for TP=2 above ran with fewer experts on the first card than it had room for. We have not rerun them yet.**
 2. **The chunk step-down in `38225c96a` works.** With `--expert-cache 3200` the log says: `chunk=1024 leaves 34 MiB free on CUDA0 (need >= 263 MiB for verifier/drafter/graph headroom): trying a 512-token chunk`, then `serve prefill ready (chunk=512)`. All requests after it were right, in both runs. Only 154 MiB stayed free, so it was tight.
 3. The grouped INT8 path ran for all 40 layers, with no FP16 fallback, in every run with the switches.
 
