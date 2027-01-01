@@ -1,5 +1,7 @@
 # DeepSeek-V4.1-Flash-1214 on Strata v0.2.39, GTX 1080 Ti: loads, then hangs on the first request (2026-12-22)
 
+**Update 2027-01-01: solved.** With `DS4_WARM=0` in the environment the same model runs on the GTX 1080 Ti at 8.3 tok/s. Cause and numbers: [deepseek-v41-warm0-20270101](../../pascal-p40-1080ti/deepseek-v41-warm0-20270101/).
+
 **Status: no tok/s number. The shipped engine loads on a GTX 1080 Ti and then hangs on the first request.** Three attempts: the shipped binary twice (the second time with nothing else on a freshly rebooted card) and our own sm_61 build of the same tag once. Each time the engine reached READY in about 7 s, took a short prompt and never returned a token. The process waits inside libcuda for the GPU, in the first kernel launch (shipped binary) or in the first layer's event wait (our build). Killing the engine leaves the card unusable until the bench is rebooted. We have not found out why. Details under [What failed](#what-failed), what we try next under [Next](#next).
 
 **Question:** Strata v0.2.39 says DeepSeek-V4.1-Flash-1214 runs out of the box on NVIDIA Pascal, "GTX 1080 Ti ... via the CUDA 12 package". Does it, and how fast, on our two 2017 GTX 1080 Ti cards? Our last number for this model was 9.34 tok/s on 12-16 ([../dspark-mre-20261216/](../dspark-mre-20261216/)).

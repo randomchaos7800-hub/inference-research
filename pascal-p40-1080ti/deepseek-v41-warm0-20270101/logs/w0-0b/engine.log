@@ -1,0 +1,151 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-cjrq0oqc
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-cjrq0oqc/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-cjrq0oqc/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-cjrq0oqc/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-cjrq0oqc/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-cjrq0oqc/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-cjrq0oqc/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-cjrq0oqc/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-cjrq0oqc/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-cjrq0oqc/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-cjrq0oqc/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-cjrq0oqc/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-cjrq0oqc/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-cjrq0oqc/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-cjrq0oqc/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-cjrq0oqc/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-cjrq0oqc/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-cjrq0oqc/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-cjrq0oqc/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-cjrq0oqc/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-cjrq0oqc/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-cjrq0oqc/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-cjrq0oqc/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-cjrq0oqc/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-cjrq0oqc/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-cjrq0oqc/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-cjrq0oqc/dev/nvidia1 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-cjrq0oqc/dev/nvidia1, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-cjrq0oqc/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-cjrq0oqc/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-cjrq0oqc/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-cjrq0oqc/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-cjrq0oqc/dev/char/195:1 -> ../nvidia1
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-cjrq0oqc/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-cjrq0oqc/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-cjrq0oqc/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-cjrq0oqc/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-cjrq0oqc/proc-driver-nvidia/gpus/0000:0b:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-cjrq0oqc/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-cjrq0oqc/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-cjrq0oqc/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-cjrq0oqc/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp /bin/bash -c export CUDA_DEVICE_ORDER=PCI_BUS_ID LD_LIBRARY_PATH=/home/dino/work/r0101/dsv41 DS4_WARM=0; exec "$0" "$@" /home/dino/work/r0101/dsv41/strata-dsv41 --model /home/dino/models/dsv41-1214-gsq/DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00001-of-00005.gguf --max-context 131072 --eos 1 --engram /home/dino/models/dsv41-1214-gsq/DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf --dspark off --mmproj /home/dino/models/dsv41-1214-gsq/mmproj-DeepSeek-V4.1-Flash-1214-Q8_0.gguf --vision-mode cpu --serve
+exl3: CUDA0 decodes with v1.1.8's kernels
+exl3: CUDA0 gives a block 49152 bytes of shared memory, the several-activation kernels need 59392 - a verify window's tokens run one at a time there
+ds4: tensor parallel 2 -> 1: the experts' 256-value blocks split n_ff 2304 no other way (each GPU its own layers)
+ds4: the one-GPU decode path (in-place pulls, windows streamed, landings): on for now (NVIDIA, one GPU: kept if the PCIe lane's plan streams experts from RAM)
+ds4: vision tower (32 blocks) on CPU: 0 MiB (0 VRAM), up to 9189 patches, 0.5 s
+ds4: the experts VRAM leaves over (~81.1 GB) are read in place from the model's files (--mmap-experts off copies them into RAM) (39.1 GB of RAM free to keep them: the most-routed 0.0 GB read ahead; prompts in chunks of 32768)
+ds4: CPU lane: cores, 12 threads (measured, 4 experts x 1 token(s) a call: cores 1.23 ms, smt 1.21 ms, node 1.59 ms)
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/Q1_0 5001216 B: an expert 0.250 ms on the CPU lane (+0.067 a call), 0.612 streamed (+0.201 a request), 0.096 on the GPU, 1.52 from the disk -> of 0..6 picks in RAM it streams 0 0 0 0 1 1 1 (decode's check of streaming - picks all in RAM: being measured, some from the disk: being measured)
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/IQ1_S 5646336 B: an expert 0.294 ms on the CPU lane (+0.039 a call), 0.629 streamed (+0.141 a request), 0.094 on the GPU, 1.71 from the disk -> of 0..6 picks in RAM it streams 0 0 0 1 1 1 2 (decode's check of streaming - picks all in RAM: being measured, some from the disk: being measured)
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_S 6936576 B: an expert 0.458 ms on the CPU lane (+0.050 a call), 0.804 streamed (+0.181 a request), 0.099 on the GPU, 2.10 from the disk -> of 0..6 picks in RAM it streams 0 0 0 1 1 1 2 (decode's check of streaming - picks all in RAM: being measured, some from the disk: being measured)
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ2_XXS 7673856 B: an expert 0.438 ms on the CPU lane (+0.039 a call), 0.811 streamed (+0.324 a request), 0.114 on the GPU, 2.33 from the disk -> of 0..6 picks in RAM it streams 0 0 0 1 1 1 2 (decode's check of streaming - picks all in RAM: being measured, some from the disk: being measured)
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ2_XS 8042496 B: an expert 0.489 ms on the CPU lane (+0.034 a call), 0.926 streamed (+0.317 a request), 0.113 on the GPU, 2.44 from the disk -> of 0..6 picks in RAM it streams 0 0 0 1 1 1 2 (decode's check of streaming - picks all in RAM: being measured, some from the disk: being measured)
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_M 7213056 B: an expert 0.532 ms on the CPU lane (+0.056 a call), 0.775 streamed (+0.272 a request), 0.097 on the GPU, 2.19 from the disk -> of 0..6 picks in RAM it streams 0 0 0 1 1 2 2 (decode's check of streaming - picks all in RAM: being measured, some from the disk: being measured)
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/IQ2_XXS 6383616 B: an expert 0.335 ms on the CPU lane (+0.058 a call), 0.722 streamed (+0.127 a request), 0.109 on the GPU, 1.94 from the disk -> of 0..6 picks in RAM it streams 0 0 0 1 1 1 2 (decode's check of streaming - picks all in RAM: being measured, some from the disk: being measured)
+ds4: PCIe lane: CUDA0 IQ2_XS/IQ2_XS/IQ1_S 9148416 B: an expert 0.523 ms on the CPU lane (+0.029 a call), 1.025 streamed (+0.514 a request), 0.123 on the GPU, 2.77 from the disk -> of 0..6 picks in RAM it streams 0 0 0 0 1 1 1 (decode's check of streaming - picks all in RAM: being measured, some from the disk: being measured)
+ds4: PCIe lane: CUDA0 IQ2_XS/IQ2_XS/IQ2_XS 10254336 B: an expert 0.541 ms on the CPU lane (+0.049 a call), 1.142 streamed (+0.633 a request), 0.138 on the GPU, 3.11 from the disk -> of 0..6 picks in RAM it streams 0 0 0 0 1 1 1 (decode's check of streaming - picks all in RAM: being measured, some from the disk: being measured)
+ds4: PCIe lane: 40 layers on 1 GPU(s) stream some of a token's CPU-lane experts (2 reading threads; timed, 2164 ms)
+ds4: the one-GPU decode path: on - the PCIe lane streams CPU-lane experts from RAM on this GPU
+ds4: RAM store: 37.7 GB of RAM free after the GPU's weights: store sized 25.7 GB, not 32.1
+ds4: RAM store: up to 2500 slots of 10.3 MB (25.7 GB), policy 0, 8 reader threads, unbuffered reads
+ds4: prompt path: the chunked pass from 96 tokens, windows of 16 below
+ds4: CUDA0 layers [0, 39] + head: weights 5.86 GB, experts 16.74 GB (2269 of 15360 in VRAM), caches 0.12 GB, 572 MiB free
+ds4: 13091 routed experts on the CPU lane (83.6 GB, in place in the model's files), 12 threads
+maya ds4 serve: GEN <max_new> [keys] <ids>; GENI <max_new> [keys] <pictures> <ids>; STOP, QUIT
+maya ds4 serve: prompt 11 tokens = 0 reused + 11 read in 2490 ms (4.4 tok/s), 3 generated in 614 ms (4.89 tok/s); CPU lane 80.1% of the experts
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/IQ1_S 5646336 B: the CPU lane timed again in decode: an expert 0.620 ms (planned with 0.294; streamed 0.629) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/IQ1_S 5646336 B: the CPU lane timed again in decode: an expert 0.814 ms (planned with 0.620; streamed 0.629) -> of 0..8 picks in RAM it streams 0 0 1 2 2 3 3 4 4
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_S 6936576 B: the CPU lane timed again in decode: an expert 0.645 ms (planned with 0.458; streamed 0.804) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 2 3 3
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/IQ1_S 5646336 B: the CPU lane timed again in decode: an expert 0.674 ms (planned with 0.814; streamed 0.629) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/IQ1_S 5646336 B: decode measured the split against the CPU lane alone on requests with experts from the disk: 7.63 against 5.88 ms (+29.7%) -> it no longer streams them (kept for the next start)
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/IQ1_S 5646336 B: decode measured the split against the CPU lane alone on requests with every expert in RAM: 4.49 against 2.12 ms (+112.1%) -> it no longer streams them (kept for the next start)
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/IQ1_S 5646336 B: the CPU lane timed again in decode: an expert 0.566 ms (planned with 0.674; streamed 0.629) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/Q1_0 5001216 B: the CPU lane timed again in decode: an expert 0.948 ms (planned with 0.250; streamed 0.612) -> of 0..8 picks in RAM it streams 0 1 1 2 2 3 4 4 5
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_M 7213056 B: the CPU lane timed again in decode: an expert 0.993 ms (planned with 0.532; streamed 0.775) -> of 0..8 picks in RAM it streams 0 0 1 2 2 3 3 4 4
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ2_XS 8042496 B: the CPU lane timed again in decode: an expert 0.763 ms (planned with 0.489; streamed 0.926) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 2 3 3
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_S 6936576 B: the CPU lane timed again in decode: an expert 0.853 ms (planned with 0.645; streamed 0.804) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ2_XS 8042496 B: the CPU lane timed again in decode: an expert 1.010 ms (planned with 0.763; streamed 0.926) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_M 7213056 B: the CPU lane timed again in decode: an expert 1.269 ms (planned with 0.993; streamed 0.775) -> of 0..8 picks in RAM it streams 0 1 1 2 2 3 4 4 5
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_S 6936576 B: decode measured the split against the CPU lane alone on requests with every expert in RAM: 4.49 against 2.23 ms (+102.0%) -> it no longer streams them (kept for the next start)
+ds4: PCIe lane: CUDA0 IQ2_XS/IQ2_XS/IQ2_XS 10254336 B: the CPU lane timed again in decode: an expert 0.713 ms (planned with 0.541; streamed 1.142) -> of 0..8 picks in RAM it streams 0 0 0 1 1 1 2 2 3
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_S 6936576 B: decode measured the split against the CPU lane alone on requests with experts from the disk: 8.44 against 4.56 ms (+85.2%) -> it no longer streams them (kept for the next start)
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/Q1_0 5001216 B: decode measured the split against the CPU lane alone on requests with every expert in RAM: 5.31 against 3.43 ms (+55.0%) -> it no longer streams them (kept for the next start)
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/Q1_0 5001216 B: the CPU lane timed again in decode: an expert 1.235 ms (planned with 0.948; streamed 0.612) -> of 0..8 picks in RAM it streams 0 1 1 2 3 3 4 5 5
+maya ds4 serve: prompt 20 tokens = 0 reused + 20 read in 2935 ms (6.8 tok/s), 254 generated in 40349 ms (6.30 tok/s); CPU lane 32.9% of the experts
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/Q1_0 5001216 B: decode measured the split against the CPU lane alone on requests with experts from the disk: 7.60 against 4.79 ms (+58.8%) -> it no longer streams them (kept for the next start)
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_M 7213056 B: decode measured the split against the CPU lane alone on requests with every expert in RAM: 6.10 against 1.82 ms (+234.7%) -> it no longer streams them (kept for the next start)
+ds4: PCIe lane: CUDA0 IQ2_XS/IQ2_XS/IQ1_S 9148416 B: the CPU lane timed again in decode: an expert 0.783 ms (planned with 0.523; streamed 1.025) -> of 0..8 picks in RAM it streams 0 0 0 1 1 2 2 3 3
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_S 6936576 B: the CPU lane timed again in decode: an expert 0.670 ms (planned with 0.853; streamed 0.804) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 3
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/Q1_0 5001216 B: the CPU lane timed again in decode: an expert 0.687 ms (planned with 1.235; streamed 0.612) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 4 4
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_M 7213056 B: the CPU lane timed again in decode: an expert 0.999 ms (planned with 1.269; streamed 0.775) -> of 0..8 picks in RAM it streams 0 0 1 2 2 3 3 4 4
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_M 7213056 B: decode measured the split against the CPU lane alone on requests with experts from the disk: 8.37 against 5.31 ms (+57.8%) -> it no longer streams them (kept for the next start)
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/IQ2_XXS 6383616 B: the CPU lane timed again in decode: an expert 0.760 ms (planned with 0.335; streamed 0.722) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+ds4: PCIe lane: decode measured whole steps with the split against the CPU lane alone: 142.97 against 130.33 ms a token (+9.7%) -> it no longer streams (kept for the next start)
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_S 6936576 B: the CPU lane timed again in decode: an expert 0.520 ms (planned with 0.670; streamed 0.804) -> of 0..8 picks in RAM it streams 0 0 1 1 1 2 2 2 3
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ1_M 7213056 B: the CPU lane timed again in decode: an expert 0.774 ms (planned with 0.999; streamed 0.775) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/Q1_0 5001216 B: the CPU lane timed again in decode: an expert 0.381 ms (planned with 0.687; streamed 0.612) -> of 0..8 picks in RAM it streams 0 0 0 1 1 2 2 2 3
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ2_XS 8042496 B: the CPU lane timed again in decode: an expert 0.621 ms (planned with 1.010; streamed 0.926) -> of 0..8 picks in RAM it streams 0 0 0 1 1 2 2 2 3
+maya ds4 serve: prompt 21 tokens = 0 reused + 21 read in 2643 ms (7.9 tok/s), 256 generated in 32880 ms (7.79 tok/s); CPU lane 28.4% of the experts
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ2_XXS 7673856 B: the CPU lane timed again in decode: an expert 0.744 ms (planned with 0.438; streamed 0.811) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+ds4: PCIe lane: CUDA0 IQ2_XS/IQ2_XS/IQ2_XS 10254336 B: the CPU lane timed again in decode: an expert 1.082 ms (planned with 0.713; streamed 1.142) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+ds4: PCIe lane: CUDA0 Q1_0/Q1_0/IQ2_XXS 6383616 B: the CPU lane timed again in decode: an expert 0.424 ms (planned with 0.760; streamed 0.722) -> of 0..8 picks in RAM it streams 0 0 0 1 1 2 2 2 3
+maya ds4 serve: prompt 20 tokens = 0 reused + 20 read in 2151 ms (9.3 tok/s), 256 generated in 30722 ms (8.33 tok/s); CPU lane 26.4% of the experts
+ds4: PCIe lane: CUDA0 IQ2_XS/IQ2_XS/IQ2_XS 10254336 B: the CPU lane timed again in decode: an expert 0.814 ms (planned with 1.082; streamed 1.142) -> of 0..8 picks in RAM it streams 0 0 0 1 1 2 2 2 3
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ2_XS 8042496 B: the CPU lane timed again in decode: an expert 0.845 ms (planned with 0.621; streamed 0.926) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+maya ds4 serve: prompt 20 tokens = 0 reused + 20 read in 2263 ms (8.8 tok/s), 183 generated in 22523 ms (8.12 tok/s); CPU lane 26.1% of the experts
+ds4: PCIe lane: CUDA0 IQ1_S/IQ1_S/IQ2_XXS 7673856 B: the CPU lane timed again in decode: an expert 0.873 ms (planned with 0.744; streamed 0.811) -> of 0..8 picks in RAM it streams 0 0 1 1 2 2 3 3 4
+maya ds4 serve: prompt 17 tokens = 0 reused + 17 read in 1926 ms (8.8 tok/s), 256 generated in 29440 ms (8.70 tok/s); CPU lane 24.9% of the experts
+ds4: PCIe lane: CUDA0 IQ2_XS/IQ2_XS/IQ1_S 9148416 B: the CPU lane timed again in decode: an expert 0.639 ms (planned with 0.783; streamed 1.025) -> of 0..8 picks in RAM it streams 0 0 0 1 1 1 2 2 3
+maya ds4 serve: prompt 389 tokens = 0 reused + 389 read in 9858 ms (39.5 tok/s), 200 generated in 29819 ms (6.71 tok/s); CPU lane 20.3% of the experts
+maya ds4 serve: prompt 4096 tokens = 0 reused + 4096 read in 36177 ms (113.2 tok/s), 8 generated in 2274 ms (3.52 tok/s); CPU lane 7.3% of the experts
+maya ds4 serve: prompt 4096 tokens = 0 reused + 4096 read in 35268 ms (116.1 tok/s), 8 generated in 806 ms (9.92 tok/s); CPU lane 4.5% of the experts

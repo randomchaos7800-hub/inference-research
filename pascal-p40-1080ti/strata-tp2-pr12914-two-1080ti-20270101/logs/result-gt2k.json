@@ -1,0 +1,163 @@
+{
+ "tag": "gt2k",
+ "expert_cache": "auto",
+ "file": "GSQ-RCO IQ3_XXS",
+ "env": {
+  "STRATA_TP": "2",
+  "STRATA_TP2_PREFILL_I8": "1",
+  "STRATA_TP2_PER_LAYER_SPLIT": "1",
+  "STRATA_TP2_PEER_OVERFLOW": "1",
+  "STRATA_TP2_PREFILL_CHUNK": "2048"
+ },
+ "ctx": "131072",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 62.9,
+   "pn": 30,
+   "pp": 195.1,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.22,
+   "k": "ready",
+   "ok": true,
+   "temps": [
+    53,
+    56
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 89.3,
+   "pn": 39,
+   "pp": 206.6,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.28,
+   "k": "math",
+   "ok": true,
+   "temps": [
+    54,
+    56
+   ]
+  },
+  {
+   "text": "Let blue = B, then red = B + 6.\n\nB + (B + 6) = 30\n2B + 6 = 30\n2B = 24\nB = 12\n\nSo blue = 12 and red = 18.\n\nred=18 blue=12",
+   "n": 73,
+   "tg": 106.7,
+   "pn": 57,
+   "pp": 210.7,
+   "draft": 38,
+   "acc": 34,
+   "s": 0.97,
+   "k": "words",
+   "ok": true,
+   "temps": [
+    55,
+    57
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"\nlru_cache.py\n\nAn implementation of a Least Recently Used (LRU) cache with O(1) get, put, and delete operations.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass Node(Generic[K, V]):\n    \"\"\"Doubly-linked list node used internally by LRUCache.\"\"\"\n\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(\n        self,\n        key: Optional[K] = None,\n        value: Optional[V] = None,\n        prev: Optional[Node[K, V]] = None,\n        next: Optional[Node[K, V]] = None,\n    ) -> None:\n        self.key = key\n        self.value = value\n        self.prev = prev\n        self.next = next\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"\n    A Least Recently Used (LRU) cache.\n\n    The cache has a fixed maximum capacity. When the cache is full and a new\n    item is inserted, the least recently used item is evicted.\n\n    All operations \u2014 ``get``, ``put``, and ``delete`` \u2014 run in O(1) time\n    using a combination of a hash map and a doubly-linked list.\n\n    Usage:\n        cache: LRUCache[str, int] = LRUCache(capacity=3)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.put(\"c\", 3)\n        cache.get(\"a\")   # returns 1, marks \"a\" as most recently used\n        cache.put(\"d\", 4)  # evicts \"b\" (least",
+   "n": 400,
+   "tg": 111.0,
+   "pn": 51,
+   "pp": 211.4,
+   "draft": 215,
+   "acc": 196,
+   "s": 3.87,
+   "k": "code",
+   "ok": true,
+   "temps": [
+    56,
+    57
+   ]
+  },
+  {
+   "text": "# How the Printing Press Changed European Society\n\nWhen Johannes Gutenberg assembled his first movable-type printing press around 1440 in Mainz, he set in motion a transformation that would reshape every layer of European life. Before the press, books were copied by hand in monasteries, making them rare, expensive, and tightly controlled by religious and political authorities. Within fifty years, an estimated twenty million volumes circulated across the continent. This explosion of printed material did not merely increase access to information\u2014it fundamentally altered how Europeans thought, believed, and governed themselves.\n\nThe most immediate consequence was the democratization of knowledge. A merchant in Antwerp could now own a copy of the Bible, a university student in Bologna could consult classical texts previously available only in a handful of monasteries, and a craftsman could teach himself arithmetic or geometry. Literacy rates climbed steadily in the century following Gutenberg's innovation, not because schools multiplied overnight, but because printed materials created a practical demand for reading. The press made knowledge something one could possess rather than something one could only hear from a pulpit or a professor.\n\nReligion felt perhaps the most seismic shift. Martin Luther's Ninety-Five Theses, posted in 1717, might have been suppressed as another local dispute had the printing press not carried them across the Alps within weeks. Protestantism spread because printed pamphlets, translations of scripture, and polemical tracts reached audiences that no church hierarchy could intercept. The Reformation was, in a very real sense, a product of print technology.\n\nPolitical life changed too. Printed maps, laws, and newspapers fostered a sense of shared public discourse that eventually fed into revolutions and nationalism. The printing press did not single-handedly cause these upheavals, but it made them possible by creating citizens who could read, compare, and question authority in ways previously unimaginable.",
+   "n": 380,
+   "tg": 95.9,
+   "pn": 42,
+   "pp": 212.6,
+   "draft": 229,
+   "acc": 150,
+   "s": 4.18,
+   "k": "prose",
+   "ok": true,
+   "temps": [
+    57,
+    57
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n**Summary (~200 words):**\n\nThese notes cover Strata's server configuration, VRAM management, and API usage. The expert cache size (`--expert-cache N`) acts as a VRAM budget; if it exceeds available memory, Windows silently pages to system RAM, causing severe performance collapse. Users should keep the cache on `auto` or raise `--vram-reserve-mib` to prevent this. The startup log line reporting free VRAM is the key diagnostic indicator.\n\nFor sharing GPU resources with other programs, several opt-in options exist: `--idle-unload` unloads after inactivity, `--min-free-vram-mib` gates loading on available VRAM, `--before-load` runs a command before loading, and `--vram-elastic` lets the server shrink its expert cache between requests to free VRAM while continuing to serve (slower, CPU-computed experts). Lazy start defers engine loading until the first request. Expert cache profiles can be saved across restarts for faster subsequent loads.\n\nThe server exposes multiple API endpoints: OpenAI-compatible chat/completions, Anthropic Messages, Responses API, health/status/metrics endpoints, and Prometheus-compatible",
+   "n": 256,
+   "tg": 102.2,
+   "pn": 4257,
+   "pp": 818.2,
+   "draft": 150,
+   "acc": 118,
+   "s": 7.74,
+   "k": "read4k-1",
+   "ok": true,
+   "temps": [
+    58,
+    58
+   ]
+  },
+  {
+   "text": "The shed key code is **7174**.\n\n**Summary:**\n\nThese notes document Strata's configuration options for managing LLM inference servers. Key settings include thinking budget controls for Inkling-2-Mini (default budgets per effort level, budget capping of Claude Code's 31,999-token default, and image resolution limits to prevent CPU-side picture processing from stalling). The answer room feature wraps up thinking when a quarter of the output cap remains. Recovery mechanisms handle edge cases: reasoning loop detection, stop-token mid-thinking recovery, tool call markup retries, and undeclared tool call handling. Sampling defaults, max_tokens caps, and context-fitting behavior are configurable. Streaming delivers thinking, answer, and tool calls incrementally with keep-alives during long prompts. The tool call parser is highly forgiving\u2014repairing malformed JSON arguments, missing closing tags, and namespace variations\u2014while never guessing tool names. Undeclared tool calls are returned as text with metadata rather than executed. Additional features include OpenCC Chinese character conversion, MCP server integration, parallel batch decoding, engine readiness/silence timeouts, and network access controls.",
+   "n": 233,
+   "tg": 97.3,
+   "pn": 4229,
+   "pp": 839.4,
+   "draft": 139,
+   "acc": 102,
+   "s": 7.55,
+   "k": "read4k-2",
+   "ok": true,
+   "temps": [
+    59,
+    59
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes describe Strata, a local LLM inference server built on llama.cpp that exposes an OpenAI-compatible API. Key aspects include:\n\n**Context and model serving:** Supports 8K\u2013262K context windows, with experimental Ro",
+   "n": 64,
+   "tg": 99.4,
+   "pn": 17699,
+   "pp": 829.0,
+   "draft": 35,
+   "acc": 29,
+   "s": 22.05,
+   "k": "read16k",
+   "ok": true,
+   "temps": [
+    60,
+    60
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"\nBoundedPriorityQueue \u2014 a priority queue with a configurable maximum size.\n\nFeatures:\n  - Items are identified by ``(priority, value)`` where *lower* priority values\n    are served first (min-heap semantics).\n  - When the queue is full, ``push`` either **rejects** the new item or\n    **evicts** the lowest-priority item, depending on the chosen overflow policy.\n  - Optional duplicate rejection.\n\nUsage:\n    pq = BoundedPriorityQueue(maxsize=5, overflow_policy='reject')\n    pq.push(3, \"low importance\")\n    pq.push(1, \"urgent task\")\n    print(pq.pop())        # (1, 'urgent task')\n\"\"\"\n\nfrom __future__ import annotations\n\nimport heapq\nfrom typing import Any\n\n\nclass OverflowError(Exception):\n    \"\"\"Raised when a push would exceed the bound and policy is 'reject'.\"\"\"\n\n\nclass BoundedPriorityQueue:\n    \"\"\"A priority queue that never grows beyond *maxsize* elements.\n\n    Parameters\n    ----------\n    maxsize : int\n        Maximum number of items the queue may hold (must be \u2265 1).\n    overflow_policy : {'reject', 'evict'}\n        What to do when ``push`` is called on a full queue:\n\n        * ``'reject'`` \u2013 raise :pymeth:`OverflowError`.\n        * ``'evict'``  \u2013 silently discard the item with the **lowest** priority\n          (i.e. the one that would have been served last).  If the incoming\n          item has lower priority than every existing item it is itself rejected\n          gracefully by returning ``False``; otherwise it replaces the worst\n          element and returns ``True``.\n    allow_duplicates : bool\n        If ``False``, pushing a value that already exists in the queue raises\n        :p",
+   "n": 400,
+   "tg": 101.5,
+   "pn": 38,
+   "pp": 202.3,
+   "draft": 227,
+   "acc": 175,
+   "s": 4.15,
+   "k": "code-t1",
+   "ok": true,
+   "temps": [
+    61,
+    61
+   ]
+  }
+ ],
+ "started": "2027-01-01 01:54:10",
+ "start_s": 21.0,
+ "status": "ok",
+ "avail_end": 13.9
+}

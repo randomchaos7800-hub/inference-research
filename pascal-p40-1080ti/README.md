@@ -23,5 +23,7 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`qwen4-p40-32k-loaded-20261229/`](qwen4-p40-32k-loaded-20261229/): Qwen4 35B on the P40 with 32K already in the chat: 64.5 tok/s, against 62.6 in an empty chat.
 - [`p40-stock-vs-nvdriver-v368-20261229/`](p40-stock-vs-nvdriver-v368-20261229/): the P40 on nvdriver v3.6.8 against NVIDIA's own driver, same box and day: speed level, 51 against 47 W with the 95B loaded, 15.8 against 10.7 W with the card empty.
 - [`strata-pascal-prefill-default-20261229/`](strata-pascal-prefill-default-20261229/): faster prompt reading switched on by default for Pascal in Strata: works on the 1080 Ti; speed with the model in RAM and the P40 still to be tested.
+- [`strata-tp2-pr12914-two-1080ti-20270101/`](strata-tp2-pr12914-two-1080ti-20270101/): one Qwen4 over two 1080 Tis with Strata PRs #12889 and #12914: 107 to 111 tok/s on code when the model fits, against 90 to 100 for layer split. Direct card-to-card copies work, 6.8 GB/s, byte-exact.
+- [`deepseek-v41-warm0-20270101/`](deepseek-v41-warm0-20270101/): DeepSeek V4.1 Flash (476B) now runs on one GTX 1080 Ti (8.3 tok/s) and on the P40 (8.1) with `DS4_WARM=0`. It hung on 12-22.
 
 Earlier 1080 Ti work is in [`../gtx1080ti-nvdriver/`](../gtx1080ti-nvdriver/).

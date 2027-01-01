@@ -1,0 +1,159 @@
+{
+ "tag": "gls1",
+ "expert_cache": "auto",
+ "file": "GSQ-RCO IQ3_XXS",
+ "env": {
+  "STRATA_TP": "1"
+ },
+ "ctx": "131072",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 18.8,
+   "pn": 30,
+   "pp": 90.7,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.47,
+   "k": "ready",
+   "ok": true,
+   "temps": [
+    50,
+    54
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 77.1,
+   "pn": 39,
+   "pp": 120.5,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.42,
+   "k": "math",
+   "ok": true,
+   "temps": [
+    51,
+    55
+   ]
+  },
+  {
+   "text": "Let me define the variables and set up the equation.\n\nLet blue = b, then red = b + 6.\n\nTotal marbles: b + (b + 6) = 30\n\n2b + 6 = 30\n\n2b = 24\n\nb = 12\n\nSo blue = 12 and red = 12 + 6 = 18.\n\n**Check:** 18 + 12 = 30 \u2713 and 18 - 12 = 6 \u2713\n\nred=18 blue=12",
+   "n": 124,
+   "tg": 80.5,
+   "pn": 57,
+   "pp": 116.6,
+   "draft": 72,
+   "acc": 59,
+   "s": 2.04,
+   "k": "words",
+   "ok": true,
+   "temps": [
+    52,
+    57
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"\nLRU Cache Module\n\nImplements a Least Recently Used (LRU) cache with get, put, and delete operations.\n\"\"\"\n\nfrom typing import Any, Hashable, Optional\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A Least Recently Used (LRU) cache that evicts the least recently used item\n    when the cache exceeds its maximum capacity.\n\n    Attributes:\n        capacity: The maximum number of items the cache can hold.\n\n    Raises:\n        ValueError: If capacity is not a positive integer.\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        \"\"\"Initialize the LRU cache with a given capacity.\n\n        Args:\n            capacity: The maximum number of items the cache can hold. Must be > 0.\n\n        Raises:\n            ValueError: If capacity is less than or equal to 0.\n        \"\"\"\n        if not isinstance(capacity, int) or capacity <= 0:\n            raise ValueError(f\"Capacity must be a positive integer, got {capacity}\")\n        self.capacity: int = capacity\n        self._cache: OrderedDict[Hashable, Any] = OrderedDict()\n\n    def get(self, key: Hashable) -> Optional[Any]:\n        \"\"\"Retrieve the value associated with the given key.\n\n        If the key exists, it is marked as most recently used and its value is returned.\n        If the key does not exist, None is returned.\n\n        Args:\n            key: The key to look up.\n\n        Returns:\n            The value associated with the key, or None if the key is not in the cache.\n        \"\"\"\n        if key not in self._cache:\n            return None\n        # Move to end to mark as most recently used\n        self._cache.move_to_end(key)\n        return self._cache[key]\n\n    def put",
+   "n": 400,
+   "tg": 89.8,
+   "pn": 51,
+   "pp": 117.8,
+   "draft": 216,
+   "acc": 203,
+   "s": 4.9,
+   "k": "code",
+   "ok": true,
+   "temps": [
+    52,
+    58
+   ]
+  },
+  {
+   "text": "# How the Printing Press Changed European Society\n\nWhen Johannes Gutenberg assembled his movable-type printing press around 1440, he set in motion a transformation that would reshape every layer of European life. Before the press, books were hand-copied by monks and scribes, making them rare possessions of the church and aristocracy. Within fifty years, an estimated twenty million volumes circulated across the continent. This democratization of knowledge did not happen overnight, but its consequences rippled outward in ways Gutenberg could never have anticipated.\n\nThe most immediate effect was religious. Martin Luther's Ninety-Five Theses, posted in 1517, might have been dismissed as another academic quarrel had the printing press not carried them across Germany within weeks. Printed pamphlets allowed ideas to travel faster than authorities could suppress them, and the Protestant Reformation exploited this velocity to challenge papal authority across Christendom. The ability of ordinary laypeople to read scripture for themselves\u2014rather than relying on priestly interpretation\u2014became a theological principle with printing as its practical engine.\n\nBeyond religion, the press standardized language and fostered national identities. Printers chose which vernacular dialects to commit to paper, and those choices hardened into literary standards that helped people begin imagining themselves as members of coherent national communities rather than subjects of scattered feudal loyalties. Scientific knowledge also accelerated. Astronomers, anatomists, and engineers could publish findings that others would actually read, critique, and build upon, replacing the slow oral transmission of scholarly circles with a cumulative, verifiable body of published work.\n\nPerhaps most subtly, the printing press changed how Europeans related to authority itself. Once text could be reproduced without a gatekeeper's approval, the monopoly on truth that institutions once held began to erode. The press did not create the desire for change, but it gave that desire a mechanism\u2014and once a society learns to read freely, it rarely surrenders its curiosity again.",
+   "n": 396,
+   "tg": 74.9,
+   "pn": 42,
+   "pp": 125.0,
+   "draft": 240,
+   "acc": 155,
+   "s": 5.64,
+   "k": "prose",
+   "ok": true,
+   "temps": [
+    52,
+    59
+   ]
+  },
+  {
+   "text": "## Shed Key Code\n\n**7137**\n\n---\n\n## Summary\n\nThese notes document Strata, a local LLM inference server built on a llama.cpp-based engine. Key topics include:\n\n**Determinism & Reproducibility:** Achieving byte-identical outputs requires disabling prompt caching, adaptive swaps, PCIe fraction, and CPU prompt sharing, plus fixing expert cache slots and disabling route tail skip.\n\n**GPU Sharing & VRAM Management:** Several optional server features allow the model to release VRAM when idle (`--idle-unload`), check free VRAM before loading (`--min-free-vram-mib`), run a command before loading (`--before-load`), or elastically shrink the expert cache on demand (`vram_elastic`). Lazy start defers engine loading until the first request. Expert cache profiles can be saved and reused across restarts.\n\n**Expert Cache Budget:** The cache size is a budget compared against free VRAM. Over-sized caches on Windows silently page to system memory, collapsing speed. Users should keep `auto` sizing or raise `--vram-reserve-mib`.\n\n**API Endpoints:** The server exposes OpenAI-compatible chat/completions, Anthropic Messages, OpenAI Responses, Prometheus metrics,",
+   "n": 256,
+   "tg": 88.3,
+   "pn": 4257,
+   "pp": 811.8,
+   "draft": 149,
+   "acc": 120,
+   "s": 8.17,
+   "k": "read4k-1",
+   "ok": true,
+   "temps": [
+    53,
+    60
+   ]
+  },
+  {
+   "text": "The shed key code is **7174**.\n\n**Summary (~200 words):**\n\nThese notes document Strata's configuration options for managing LLM inference, focusing on thinking budgets, tool calls, and server behavior. Key settings include `inkling_thinking_budget` (per-level token budgets for Inkling-2-Mini), `inkling_budget_cap` (clamping Claude Code's default 31,999-token request to the level's budget), and `inkling_image_max_mp` (scaling large images down to avoid slow CPU decoding). The `answer_room` feature reserves a quarter of the output cap for wrapping up thinking before the answer begins. Recovery mechanisms like `reasoning_close_retry`, `think_eos_ban`, and `reasoning_loop_recovery` handle edge cases where the model gets stuck mid-thinking or repeats passages. Tool call handling is extensive: `tool_call_recovery` repairs malformed calls, `undeclared_tool_calls` controls whether unknown tool names are returned as calls or text, and `tool_markup_retry` re-prompts the model when it writes unrunnable markup. Streaming delivers thinking, answer, and tool calls incrementally with keep-alives during long prompts. Server settings cover `max_tokens` defaults,",
+   "n": 256,
+   "tg": 89.5,
+   "pn": 4229,
+   "pp": 791.4,
+   "draft": 159,
+   "acc": 120,
+   "s": 8.24,
+   "k": "read4k-2",
+   "ok": true,
+   "temps": [
+    53,
+    61
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes describe Strata, a local LLM inference server built on llama.cpp that exposes an OpenAI-compatible API. Key aspects include:\n\n**Context and model serving:** Supports 8K\u2013262K context natively, with experimental",
+   "n": 64,
+   "tg": 68.6,
+   "pn": 17699,
+   "pp": 1316.6,
+   "draft": 36,
+   "acc": 29,
+   "s": 14.43,
+   "k": "read16k",
+   "ok": true,
+   "temps": [
+    54,
+    63
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"\nBoundedPriorityQueue \u2014 a priority queue with a configurable maximum size.\n\nElements are stored as (priority, data) pairs internally so that ties in priority\ncan be broken deterministically via insertion order.  When the queue is full and a\nnew element arrives, either the lowest-priority item is evicted ('drop_new', 'drop_oldest'\nare also available strategies) or an exception is raised depending on the chosen policy.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport heapq\nfrom enum import Enum\nfrom typing import Any\n\n\nclass OverflowPolicy(Enum):\n    \"\"\"Strategies for handling insertion when the queue is at capacity.\"\"\"\n\n    RAISE = \"raise\"          # raise OverflowError\n    DROP_NEW = \"drop_new\"    # silently discard the incoming element\n    DROP_WORST = \"drop_worst\"  # evict the lowest-priority (highest number) element\n\n\nclass BoundedPriorityQueue:\n    \"\"\"A priority queue with a maximum capacity.\n\n    Lower numeric priority values are dequeued first (i.e. min-heap behaviour).\n\n    Parameters\n    ----------\n    max_size : int\n        The maximum number of elements the queue may hold. Must be \u2265 1.\n    overflow_policy : OverflowPolicy\n        What happens when an insertion would exceed ``max_size``.\n        Defaults to ``OverflowPolicy.DROP_WORST``.\n\n    Raises\n    ------\n    ValueError\n        If *max_size* is less than 1.\n\n    Examples\n    --------\n    >>> q = BoundedPriorityQueue(max_size=3)\n    >>> q.push(2, \"b\")\n    >>> q.push(1, \"a\")\n    >>> q.push(3, \"c\")\n    >>> q.pop()\n    ('a', 1)\n    \"\"\"\n\n    _counter: int  # tie-breaker so that equal",
+   "n": 400,
+   "tg": 82.4,
+   "pn": 38,
+   "pp": 76.4,
+   "draft": 224,
+   "acc": 177,
+   "s": 5.46,
+   "k": "code-t1",
+   "ok": true,
+   "temps": [
+    55,
+    65
+   ]
+  }
+ ],
+ "started": "2027-01-01 01:46:41",
+ "start_s": 34.0,
+ "status": "ok",
+ "avail_end": 13.1
+}

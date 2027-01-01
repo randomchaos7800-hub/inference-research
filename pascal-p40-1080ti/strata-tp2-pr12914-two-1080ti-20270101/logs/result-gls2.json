@@ -1,0 +1,159 @@
+{
+ "tag": "gls2",
+ "expert_cache": "auto",
+ "file": "GSQ-RCO IQ3_XXS",
+ "env": {
+  "STRATA_TP": "1"
+ },
+ "ctx": "131072",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 14.6,
+   "pn": 30,
+   "pp": 113.7,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.46,
+   "k": "ready",
+   "ok": true,
+   "temps": [
+    51,
+    56
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 80.3,
+   "pn": 39,
+   "pp": 137.6,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.38,
+   "k": "math",
+   "ok": true,
+   "temps": [
+    52,
+    57
+   ]
+  },
+  {
+   "text": "Let me define the variables and set up the equation.\n\nLet blue = b, then red = b + 6.\n\nTotal marbles: b + (b + 6) = 30\n\n2b + 6 = 30\n\n2b = 24\n\nb = 12\n\nSo blue = 12 and red = 12 + 6 = 18.\n\n**Check:** 18 + 12 = 30 \u2713 and 18 - 12 = 6 \u2713\n\nred=18 blue=12",
+   "n": 124,
+   "tg": 93.3,
+   "pn": 57,
+   "pp": 142.9,
+   "draft": 68,
+   "acc": 59,
+   "s": 1.74,
+   "k": "words",
+   "ok": true,
+   "temps": [
+    52,
+    58
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"\nLRU Cache Module\n\nImplements a Least Recently Used (LRU) cache with get, put, and delete operations.\n\"\"\"\n\nfrom typing import Any, Hashable, Optional\nfrom collections import OrderedDict\n\n\nclass LRUCache:\n    \"\"\"A Least Recently Used (LRU) cache that evicts the least recently used item\n    when the cache exceeds its maximum capacity.\n\n    Attributes:\n        capacity: The maximum number of items the cache can hold.\n\n    Raises:\n        ValueError: If capacity is not a positive integer.\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        \"\"\"Initialize the LRU cache with a given capacity.\n\n        Args:\n            capacity: The maximum number of items the cache can hold. Must be > 0.\n\n        Raises:\n            ValueError: If capacity is less than or equal to 0.\n        \"\"\"\n        if not isinstance(capacity, int) or capacity <= 0:\n            raise ValueError(f\"Capacity must be a positive integer, got {capacity}\")\n        self.capacity: int = capacity\n        self._cache: OrderedDict[Hashable, Any] = OrderedDict()\n\n    def get(self, key: Hashable) -> Optional[Any]:\n        \"\"\"Retrieve the value associated with the given key.\n\n        If the key exists, it is marked as most recently used and its value is returned.\n        If the key does not exist, None is returned.\n\n        Args:\n            key: The key to look up.\n\n        Returns:\n            The value associated with the key, or None if the key is not in the cache.\n        \"\"\"\n        if key not in self._cache:\n            return None\n        # Move to end to mark as most recently used\n        self._cache.move_to_end(key)\n        return self._cache[key]\n\n    def put",
+   "n": 400,
+   "tg": 99.5,
+   "pn": 51,
+   "pp": 149.2,
+   "draft": 216,
+   "acc": 203,
+   "s": 4.38,
+   "k": "code",
+   "ok": true,
+   "temps": [
+    53,
+    59
+   ]
+  },
+  {
+   "text": "# How the Printing Press Changed European Society\n\nWhen Johannes Gutenberg assembled his movable-type printing press around 1440, he set in motion a transformation that would reshape every layer of European life. Before the press, books were hand-copied by monks and scribes, making them rare possessions of the church and aristocracy. Within fifty years, an estimated twenty million volumes circulated across the continent. This democratization of knowledge did not happen overnight, but its consequences rippled outward in ways Gutenberg could never have anticipated.\n\nThe most immediate effect was religious. Martin Luther's Ninety-Five Theses, posted in 1517, might have been dismissed as another academic quarrel had the printing press not carried them across Germany within weeks. Printed pamphlets allowed ideas to travel faster than authorities could suppress them, and the Protestant Reformation became possible partly because ordinary people could read Scripture in their own language rather than relying on priestly interpretation. The church lost its monopoly on theological discourse, and with it, a crucial pillar of medieval social order.\n\nSecular knowledge expanded just as dramatically. Scientific ideas could be shared with precision\u2014diagrams, tables, and formulas reproduced identically across hundreds of copies. This encouraged the work of Copernicus, Vesalius, and later Newton, building a cumulative body of knowledge that fueled the Scientific Revolution. Literacy rates climbed steadily, especially among the emerging merchant class, who needed arithmetic, accounting skills, and access to practical manuals.\n\nPrinting also standardized language. Authors began writing in vernacular English, French, or German rather than Latin, and the mass production of texts helped codify spelling and grammar, strengthening national identities. A reader in London and a reader in Edinburgh gradually shared a common tongue in ways that had been impossible in the manuscript era.\n\nThe printing press did not single-handedly create modern Europe, but it made modernity possible by ensuring that ideas could no longer be contained. Once knowledge could be copied cheaply",
+   "n": 400,
+   "tg": 84.4,
+   "pn": 42,
+   "pp": 157.1,
+   "draft": 240,
+   "acc": 159,
+   "s": 5.02,
+   "k": "prose",
+   "ok": true,
+   "temps": [
+    53,
+    61
+   ]
+  },
+  {
+   "text": "## Shed Key Code\n\n**7137**\n\n---\n\n## Summary\n\nThese notes document Strata, a local LLM inference server built on a llama.cpp-based engine. Key topics include:\n\n**Determinism & Reproducibility:** Achieving byte-identical outputs requires disabling prompt caching, adaptive swaps, PCIe fraction, and CPU prompt sharing, plus fixing expert cache slots and disabling route tail skip.\n\n**GPU Sharing & VRAM Management:** Several optional server features allow the model to release VRAM when idle (`--idle-unload`), check free VRAM before loading (`--min-free-vram-mib`), or run a command before loading (`--before-load`). Lazy start defers engine initialization until the first request. An elastic VRAM mode lets users shrink the expert cache between requests to free memory for other programs. Expert cache profiles can be saved and reused across restarts.\n\n**Expert Cache Budgeting:** The cache size is a budget compared against free VRAM. Over-sized caches on Windows silently page to system memory, causing severe speed collapse. Users should monitor the startup VRAM line and use `--vram-reserve-mib` to prevent stalls.\n\n**API & Usage:** The server exposes OpenAI-compatible chat/complet",
+   "n": 256,
+   "tg": 89.9,
+   "pn": 4257,
+   "pp": 779.0,
+   "draft": 145,
+   "acc": 118,
+   "s": 8.35,
+   "k": "read4k-1",
+   "ok": true,
+   "temps": [
+    53,
+    61
+   ]
+  },
+  {
+   "text": "The shed key code is **7174**.\n\n**Summary (~200 words):**\n\nThese notes document Strata's configuration options for managing LLM inference, focusing on thinking budgets, tool calls, and server behavior. Key settings include `inkling_thinking_budget` (per-level token budgets for Inkling-2-Mini), `inkling_budget_cap` (clamping Claude Code's default 31,999-token request to the level's budget), and `inkling_image_max_mp` (scaling large images down to avoid slow CPU decoding). The `answer_room` feature reserves a quarter of the output cap for wrapping up thinking before the answer begins. Recovery mechanisms like `reasoning_close_retry`, `think_eos_ban`, and `reasoning_loop_recovery` handle edge cases where the model gets stuck mid-thinking or repeats passages. Tool call handling is extensive: `tool_call_recovery` repairs malformed calls, `undeclared_tool_calls` controls whether unknown tool names are returned as calls or text, and `tool_markup_retry` re-prompts the model when it writes unrunnable markup. Streaming delivers thinking, answer, and tool calls incrementally with keep-alives during long prompts. Server settings cover `max_tokens` defaults,",
+   "n": 256,
+   "tg": 90.2,
+   "pn": 4229,
+   "pp": 787.1,
+   "draft": 158,
+   "acc": 121,
+   "s": 8.25,
+   "k": "read4k-2",
+   "ok": true,
+   "temps": [
+    53,
+    63
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes describe Strata, a local LLM inference server built on llama.cpp that exposes an OpenAI-compatible API. Key aspects include:\n\n**Context and model serving:** Supports 8K\u2013262K context natively, with experimental",
+   "n": 64,
+   "tg": 84.4,
+   "pn": 17699,
+   "pp": 1324.2,
+   "draft": 36,
+   "acc": 29,
+   "s": 14.18,
+   "k": "read16k",
+   "ok": true,
+   "temps": [
+    55,
+    64
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"\nBoundedPriorityQueue \u2014 a priority queue with a configurable maximum size.\n\nElements are stored as (priority, data) pairs internally where *lower* values\nof `priority` indicate higher urgency (min-heap behaviour).  When the queue is\nfull and a new element arrives whose priority is *worse* than the current\nworst element, it is rejected.  If its priority is better, the worst element\nis evicted to make room.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport heapq\nimport itertools\nfrom typing import Any, Generic, Iterator, List, Optional, Tuple, TypeVar\n\nT = TypeVar(\"T\")\n\n\nclass BoundedPriorityQueueFullError(Exception):\n    \"\"\"Raised when a push operation is attempted on a full queue in strict mode.\"\"\"\n\n\nclass BoundedPriorityQueue(Generic[T]):\n    \"\"\"A priority queue that can hold at most *maxsize* items.\n\n    Each item must carry an integer or float *priority*.  Items with the\n    **lowest** numeric priority are considered the most important and are\n    dequeued first (min-heap semantics).\n\n    When the queue is already full:\n\n    * If ``strict=False`` (default), the new item replaces the current worst\n      item **only** when its priority is better (strictly lower) than that\n      worst item.  Otherwise the insertion is silently dropped and ``False``\n      is returned.\n    * If ``strict=True``, a :class:`BoundedPriorityQueueFullError` is raised\n      whenever the queue is full, regardless of the incoming priority.\n\n    Parameters\n    ----------\n    maxsize : int\n        Maximum number of elements the queue may hold (must be \u2265 1).\n\n    Attributes\n    ----------\n    maxsize : int\n        The configured capacity of the queue.\n    \"\"\"\n\n    def __init__(self, max",
+   "n": 400,
+   "tg": 92.1,
+   "pn": 38,
+   "pp": 84.0,
+   "draft": 226,
+   "acc": 181,
+   "s": 4.81,
+   "k": "code-t1",
+   "ok": true,
+   "temps": [
+    55,
+    66
+   ]
+  }
+ ],
+ "started": "2027-01-01 01:50:55",
+ "start_s": 27.0,
+ "status": "ok",
+ "avail_end": 13.1
+}

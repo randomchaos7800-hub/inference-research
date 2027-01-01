@@ -1,0 +1,164 @@
+{
+ "tag": "gp2p",
+ "expert_cache": "auto",
+ "file": "GSQ-RCO IQ3_XXS",
+ "env": {
+  "STRATA_TP": "2",
+  "STRATA_TP2_PREFILL_I8": "1",
+  "STRATA_TP2_PER_LAYER_SPLIT": "1",
+  "STRATA_TP2_PEER_OVERFLOW": "1",
+  "STRATA_TP2_PREFILL_CHUNK": "1024",
+  "STRATA_PEER_NO_P2P": "0"
+ },
+ "ctx": "131072",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 29.1,
+   "pn": 30,
+   "pp": 159.3,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.32,
+   "k": "ready",
+   "ok": true,
+   "temps": [
+    43,
+    45
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 42.3,
+   "pn": 39,
+   "pp": 132.8,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.46,
+   "k": "math",
+   "ok": true,
+   "temps": [
+    43,
+    45
+   ]
+  },
+  {
+   "text": "Let blue = B, then red = B + 6.\n\nB + (B + 6) = 30\n2B + 6 = 30\n2B = 24\nB = 12\n\nSo blue = 12 and red = 18.\n\nred=18 blue=12",
+   "n": 73,
+   "tg": 74.2,
+   "pn": 57,
+   "pp": 195.9,
+   "draft": 38,
+   "acc": 34,
+   "s": 1.29,
+   "k": "words",
+   "ok": true,
+   "temps": [
+    45,
+    46
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"\nlru_cache.py\n\nAn implementation of a Least Recently Used (LRU) cache with O(1) get, put, and delete operations.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass Node(Generic[K, V]):\n    \"\"\"Doubly-linked list node used internally by LRUCache.\"\"\"\n\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(\n        self,\n        key: Optional[K] = None,\n        value: Optional[V] = None,\n        prev: Optional[Node[K, V]] = None,\n        next: Optional[Node[K, V]] = None,\n    ) -> None:\n        self.key = key\n        self.value = value\n        self.prev = prev\n        self.next = next\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"\n    A Least Recently Used (LRU) cache that evicts the least recently used item\n    when the cache exceeds its capacity.\n\n    All operations \u2014 get, put, and delete \u2014 run in O(1) time using a\n    combination of a hash map and a doubly-linked list.\n\n    Usage:\n        cache: LRUCache[str, int] = LRUCache(capacity=3)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.get(\"a\")  # returns 1, marks \"a\" as most recently used\n        cache.put(\"c\", 3)\n        cache.put(\"d\", 4)  # evicts \"b\" (least recently used)\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:",
+   "n": 400,
+   "tg": 74.5,
+   "pn": 51,
+   "pp": 193.4,
+   "draft": 245,
+   "acc": 202,
+   "s": 5.65,
+   "k": "code",
+   "ok": true,
+   "temps": [
+    47,
+    48
+   ]
+  },
+  {
+   "text": "# How the Printing Press Changed European Society\n\nWhen Johannes Gutenberg assembled his movable-type printing press around 1440 in Mainz, he set in motion a transformation that would reshape every layer of European life. Before the press, books were hand-copied by monks and scribes, making them rare possessions of the church and aristocracy. Within fifty years, an estimated twenty million volumes circulated across the continent. This democratization of knowledge struck at the foundations of an order built on the monopoly of literacy and learning.\n\nThe most visible consequence was the Reformation. Martin Luther's theses, once they could be reproduced and scattered across Germany within weeks, exposed the limits of ecclesiastical authority. The press allowed ideas to travel faster than any institution could suppress them, and the religious wars that followed were, in part, wars over who controlled the means of interpretation. The Catholic Church and Protestant reformers alike recognized that printing was not a neutral tool but a combatant in the struggle for minds.\n\nScience felt the impact equally. Astronomers, anatomists, and natural philosophers could now share precise diagrams and data with colleagues in distant cities, replacing the slow, error-prone transmission of handwritten manuscripts. The Copernican revolution gained momentum partly because its mathematical tables could be printed identically in every copy, allowing other scholars to verify and build upon them.\n\nBeyond elite circles, the press gradually standardized vernacular languages, strengthening emerging national identities. Cheap pamphlets and almanacs reached merchants and artisans, cultivating a reading public that would eventually demand political representation. The printing press did not single-handedly cause modernity, but it made the conditions of modern thought\u2014widespread literacy, rapid communication, and the free circulation of ideas\u2014practically inevitable.",
+   "n": 358,
+   "tg": 62.7,
+   "pn": 42,
+   "pp": 194.5,
+   "draft": 218,
+   "acc": 139,
+   "s": 5.94,
+   "k": "prose",
+   "ok": true,
+   "temps": [
+    49,
+    50
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes cover Strata, a local LLM inference server built on a llama.cpp-based engine. Key topics include:\n\n**Determinism and reproducibility:** Setting `STRATA_IQ_MT_MIN=1` uses multi-token kernels for every group, making answers independent of drafting. For byte-identical repeats, additional flags like `--prompt-cache 0` and `--adapt-swaps 0` are needed, along with fixed expert slot counts.\n\n**GPU sharing and VRAM management:** Several optional server options let the model release VRAM when idle (`--idle-unload`), check free VRAM before loading (`--min-free-vram-mib`), or run a command before loading (`--before-load`). An elastic VRAM mode lets the expert cache shrink between requests so other programs can use the GPU. Expert cache profiles can be saved across restarts.\n\n**Expert cache sizing:** The cache is a budget of N times the largest expert blob. Over-sized caches on Windows silently page to system memory, causing severe speed collapse. Users should monitor the startup VRAM line and use `--vram-reserve-mib` to prevent stalls.\n\n**API endpoints:** The",
+   "n": 256,
+   "tg": 74.7,
+   "pn": 4257,
+   "pp": 789.0,
+   "draft": 158,
+   "acc": 128,
+   "s": 8.93,
+   "k": "read4k-1",
+   "ok": true,
+   "temps": [
+    52,
+    53
+   ]
+  },
+  {
+   "text": "The shed key code is **7174**.\n\n**Summary (~200 words):**\n\nThese notes document Strata's configuration options for managing LLM inference servers. Key settings include thinking budget controls for Inkling-2-Mini, where budgets are enforced per effort level (none through max), with automatic wrap-up when tokens run low. The `inkling_budget_cap` setting prevents Claude Code's default 31,999-token budget from exceeding the level's default. Image processing is capped at 0.8 MP on CUDA/CPU to avoid minutes-long CPU decoding. The `answer_room` feature reserves a quarter of the output cap for the answer after thinking completes.\n\nTool call handling is extensive: `tool_call_recovery` repairs malformed calls (98.3% success vs 92.9% without), `undeclared_tool_calls` controls whether unknown tool names become text or calls, and `tool_markup_retry` re-prompts the model once when markup is unreadable. Namespace resolution handles `__` and `_` separators flexibly.\n\nOther settings cover sampling defaults, `max_tokens` caps, OpenCC Chinese character conversion, `fit_max_tokens` (auto-shortening vs 400 error), engine readiness",
+   "n": 256,
+   "tg": 63.0,
+   "pn": 4229,
+   "pp": 808.7,
+   "draft": 160,
+   "acc": 112,
+   "s": 9.32,
+   "k": "read4k-2",
+   "ok": true,
+   "temps": [
+    55,
+    55
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes describe Strata, a local LLM inference server built on llama.cpp that exposes an OpenAI-compatible API. Key aspects include:\n\n**Context and model serving:** Supports 8K\u2013262K context natively, with experimental",
+   "n": 64,
+   "tg": 100.5,
+   "pn": 17699,
+   "pp": 811.0,
+   "draft": 35,
+   "acc": 29,
+   "s": 22.52,
+   "k": "read16k",
+   "ok": true,
+   "temps": [
+    60,
+    61
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"\nBoundedPriorityQueue \u2014 a priority queue with a configurable maximum size.\n\nElements are inserted via ``push``; when the queue exceeds its capacity, the\nlowest-priority element is evicted automatically.  Ties in priority are broken\nby insertion order (FIFO) so that equal-priority items remain deterministic.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport itertools\nimport heapq\nfrom typing import Any, Iterator, List, Tuple\n\n\nclass BoundedPriorityQueue:\n    \"\"\"A max-capacity priority queue that evicts the lowest-priority item when full.\n\n    Parameters\n    ----------\n    capacity : int\n        Maximum number of elements the queue may hold (must be > 0).\n    default_priority : int\n        Priority value assigned when none is supplied at ``push`` time.\n        Lower numbers indicate *higher* priority (i.e., item 1 leaves before\n        item 5).\n\n    Raises\n    ------\n    ValueError\n        If *capacity* is not a positive integer.\n\n    Examples\n    --------\n    >>> pq = BoundedPriorityQueue(capacity=3)\n    >>> pq.push(\"task-a\", priority=2)\n    >>> pq.push(\"task-b\", priority=1)\n    >>> pq.push(\"task-c\", priority=3)\n    >>> pq.pop()            # highest priority (lowest number) leaves first\n    'task-b'\n    >>> len(pq)\n    2\n    \"\"\"\n\n    # ------------------------------------------------------------------\n# Construction\n    # ------------------------------------------------------------------\n\n    def __init__(self, capacity: int, default_priority: int = 0) -> None:\n        if not isinstance(capacity, int) or capacity <= 0:\n            raise ValueError(\"capacity must be a positive integer\")\n        self.capacity: int = capacity\n        self.default_priority: int = default_priority\n        # Internal heap stores",
+   "n": 400,
+   "tg": 104.3,
+   "pn": 38,
+   "pp": 209.7,
+   "draft": 227,
+   "acc": 182,
+   "s": 4.04,
+   "k": "code-t1",
+   "ok": true,
+   "temps": [
+    60,
+    62
+   ]
+  }
+ ],
+ "started": "2027-01-01 02:15:31",
+ "start_s": 33.0,
+ "status": "ok",
+ "avail_end": 13.8
+}

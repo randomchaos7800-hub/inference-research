@@ -1,0 +1,159 @@
+{
+ "tag": "ls4",
+ "expert_cache": "auto",
+ "file": "UD-IQ4_NL",
+ "env": {
+  "STRATA_TP": "1"
+ },
+ "ctx": "131072",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 32.2,
+   "pn": 30,
+   "pp": 63.1,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.62,
+   "k": "ready",
+   "ok": true,
+   "temps": [
+    52,
+    56
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 50.7,
+   "pn": 39,
+   "pp": 113.2,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.48,
+   "k": "math",
+   "ok": true,
+   "temps": [
+    52,
+    57
+   ]
+  },
+  {
+   "text": "Let me define the variables:\n- Let b = number of blue marbles\n- Let r = number of red marbles\n\nFrom the problem:\n- r + b = 30 (total marbles)\n- r = b + 6 (6 more red than blue)\n\nSubstituting the second equation into the first:\n(b + 6) + b = 30\n2b + 6 = 30\n2b = 24\nb = 12\n\nTherefore: r = 12 + 6 = 18\n\nVerification: 18 + 12 = 30 \u2713 and 18 - 12 = 6 \u2713\n\nred=18 blue=12",
+   "n": 158,
+   "tg": 73.9,
+   "pn": 57,
+   "pp": 103.1,
+   "draft": 87,
+   "acc": 76,
+   "s": 2.71,
+   "k": "words",
+   "ok": true,
+   "temps": [
+    53,
+    58
+   ]
+  },
+  {
+   "text": "# LRU Cache Module with Unit Tests\n\n## `lru_cache.py`\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache implementation.\n\nProvides a fixed-capacity cache that evicts the least recently used\nitem when the cache is full. All operations (get, put, delete) run\nin O(1) time using a combination of a dictionary and a doubly-linked list.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass _Node(Generic[K, V]):\n    \"\"\"Doubly-linked list node used internally by LRUCache.\"\"\"\n\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(\n        self,\n        key: Optional[K] = None,\n        value: Optional[V] = None,\n    ) -> None:\n        self.key: Optional[K] = key\n        self.value: Optional[V] = value\n        self.prev: Optional[_Node[K, V]] = None\n        self.next: Optional[_Node[K, V]] = None\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"\n    A Least Recently Used (LRU) cache with O(1) get, put, and delete.\n\n    The cache has a fixed maximum capacity. When a new key-value pair is\n    added and the cache is at capacity, the least recently used entry is\n    evicted.\n\n    Usage::\n\n        cache: LRUCache[str, int] = LRUCache(capacity=3)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.get(\"a\")   # returns 1, marks \"a\" as recently used\n        cache.put(\"c\",",
+   "n": 400,
+   "tg": 75.6,
+   "pn": 51,
+   "pp": 95.0,
+   "draft": 225,
+   "acc": 196,
+   "s": 5.84,
+   "k": "code",
+   "ok": true,
+   "temps": [
+    53,
+    59
+   ]
+  },
+  {
+   "text": "# The Printing Press and the Transformation of European Society\n\nBefore Johannes Gutenberg assembled his first movable-type press around 1440, knowledge in Europe moved slowly through the hands of scribes, filtered by institutions that controlled access to written information. The printing press shattered that bottleneck. Within fifty years, an estimated twenty million volumes had been produced across the continent, and the consequences rippled through every layer of European life.\n\nThe most immediate effect was the democratization of knowledge. Books that once cost a laborer several years' wages became affordable to merchants, skilled artisans, and even prosperous farmers. Literacy rates climbed steadily over the following century, not because schools suddenly multiplied, but because printed materials created a practical incentive to read. A merchant who could calculate interest, a craftsman who could consult technical manuals, a devout layperson who could read scripture in the vernacular\u2014each gained a measure of independence from the elites who had monopolized learning.\n\nReligion felt perhaps the most seismic disruption. Martin Luther's Ninety-Five Theses might have been dismissed as another academic quarrel had it been hand-copied and circulated among a dozen scholars. Instead, printed pamphlets carried his arguments across the Holy Roman Empire in weeks. The Reformation succeeded partly because the press allowed ideas to travel faster than authorities could suppress them. The Catholic Church's eventual Counter-Reformation, too, depended on printed catechisms, devotional texts, and censored indexes\u2014proof that both sides understood the medium's power.\n\nGovernments and monarchs also adapted. Centralized states used printed decrees and standardized administrative documents to govern more efficiently, while the proliferation of printed vernacular literature helped forge shared linguistic identities that would later feed nationalism.\n\nThe printing press did not single-handedly create modern Europe, but it made modern Europe possible. By breaking institutional monopolies on information, it set in motion forces\u2014religious reform, rising literacy, political change\u2014that no single authority could contain.",
+   "n": 399,
+   "tg": 64.8,
+   "pn": 42,
+   "pp": 108.4,
+   "draft": 238,
+   "acc": 160,
+   "s": 6.55,
+   "k": "prose",
+   "ok": true,
+   "temps": [
+    53,
+    60
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes cover Strata, a local LLM inference server. Key topics include:\n\n**Determinism & Reproducibility:** Achieving byte-identical outputs requires disabling prompt caching, adaptive swaps, PCIe fraction, and CPU prompt share, plus using a fixed expert cache size and leaving route tail skip off.\n\n**GPU Sharing & VRAM Management:** Several opt-in features let the model release VRAM for other programs\u2014idle unloading after inactivity, minimum free VRAM checks before loading, and a `before_load` hook to run commands (like unloading another model) first. Lazy start defers engine loading until the first request. VRAM elastic mode lets you shrink the expert cache between requests to free memory while keeping the model loaded. Expert cache profiles can be saved and reused across restarts.\n\n**Expert Cache Budgeting:** The cache size must fit within free VRAM. Over-sized caches on Windows silently page to system memory, collapsing speed. The `--vram-reserve-mib` flag and `auto` sizing help prevent this.\n\n**API & Usage:** The server exposes OpenAI-compatible chat/completions, Anthropic Messages, and Responses APIs on port ",
+   "n": 256,
+   "tg": 66.1,
+   "pn": 4257,
+   "pp": 787.4,
+   "draft": 149,
+   "acc": 114,
+   "s": 9.31,
+   "k": "read4k-1",
+   "ok": true,
+   "temps": [
+    54,
+    62
+   ]
+  },
+  {
+   "text": "**Shed key code: 7174**\n\n**Summary:**\n\nThese notes document configuration options for Strata, a server that wraps a language model engine (likely llama.cpp-based) with extensive request handling, thinking/reasoning management, and tool-call parsing. Key settings include thinking budget controls (per-level defaults, budget caps, answer rooms that reserve tokens for wrapping up reasoning), image resolution limits for CPU-based vision, and various recovery mechanisms for malformed tool calls\u2014such as retrying unreadable markup, recovering calls written in alternative formats, and handling undeclared tool names by returning them as text. Streaming behavior sends thinking, answers, and tool calls incrementally with keep-alives during long prompts. The parser repairs common JSON slips in tool arguments (trailing commas, single quotes, Python booleans) and handles edge cases like missing closing tags or namespaced tool names. Additional settings cover sampling defaults, model aliases, max token caps, OpenCC Chinese character conversion, parallel request batching, engine readiness/silence timeouts, and network access controls. Many options can be set via environment variables, with config file values taking precedence.",
+   "n": 231,
+   "tg": 68.4,
+   "pn": 4229,
+   "pp": 756.5,
+   "draft": 136,
+   "acc": 96,
+   "s": 9.0,
+   "k": "read4k-2",
+   "ok": true,
+   "temps": [
+    54,
+    62
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes document Strata, a local LLM inference server built on llama.cpp that exposes an OpenAI-compatible API. It supports contexts up to 262K tokens natively, with experimental YaRN rope scaling for longer contexts. The server",
+   "n": 64,
+   "tg": 83.4,
+   "pn": 17699,
+   "pp": 1333.5,
+   "draft": 36,
+   "acc": 29,
+   "s": 14.1,
+   "k": "read16k",
+   "ok": true,
+   "temps": [
+    56,
+    65
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"Bounded priority queue implementation with docstrings and tests.\"\"\"\n\nimport heapq\nfrom itertools import count\nfrom typing import Any, List, Tuple\n\n\nclass BoundedPriorityQueue:\n    \"\"\"A priority queue with a maximum size limit.\n\n    When the queue is full and a new item is pushed, the lowest-priority\n    item is evicted if the new item has higher priority; otherwise the\n    new item is rejected.\n\n    Lower numerical values indicate *higher* priority (min-heap behaviour).\n\n    Attributes:\n        capacity: The maximum number of items the queue can hold.\n\n    Raises:\n        ValueError: If capacity is not a positive integer.\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        \"\"\"Initialise the bounded priority queue.\n\n        Args:\n            capacity: Maximum number of items allowed in the queue.\n\n        Raises:\n            ValueError: If *capacity* is not a positive integer.\n        \"\"\"\n        if not isinstance(capacity, int) or capacity <= 0:\n            raise ValueError(f\"capacity must be a positive integer, got {capacity!r}\")\n        self.capacity: int = capacity\n        # Each entry is (priority, insertion_order, item).\n        # insertion_order acts as a tie-breaker so that items with equal\n        # priority are dequeued in FIFO order.\n        self._heap: List[Tuple[int, int, Any]] = []\n        self._counter: int = 0  # monotonic tie-breaker\n\n    # ------------------------------------------------------------------\n    # Public API\n    # ------------------------------------------------------------------\n\n    def push(self, item: Any, priority: int) -> bool:\n        \"\"\"Add *item* with the given *priority*.\n\n        If the queue is at capacity and *priority* is **not** higher\n        (numerically lower) than the current lowest-p",
+   "n": 400,
+   "tg": 88.7,
+   "pn": 38,
+   "pp": 73.9,
+   "draft": 216,
+   "acc": 187,
+   "s": 5.04,
+   "k": "code-t1",
+   "ok": true,
+   "temps": [
+    56,
+    66
+   ]
+  }
+ ],
+ "started": "2027-01-01 01:55:28",
+ "start_s": 29.0,
+ "status": "ok",
+ "avail_end": 8.5
+}
