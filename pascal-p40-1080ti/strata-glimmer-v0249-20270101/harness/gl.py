@@ -11,7 +11,7 @@ args=['--model',str(M/model),'--ctx','32768','--parallel','1','--kv','auto','--s
 if 'draft' in kw: args+=['--draft',str(M/kw['draft'])]
 if 'suffix' in kw: args+=['--suffix',kw['suffix']]
 cmd=L+['env',f'LD_LIBRARY_PATH={P.parent}','CUDA_DEVICE_ORDER=PCI_BUS_ID',str(P)]+args
-err=open(O/'engine.log','w'); (O/'cmd.txt').write(' '.join(args)+'\n')
+err=open(O/'engine.log','w'); (O/'cmd.txt').write_text(' '.join(args)+'\n')
 p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=err,text=True,bufsize=1)
 stop=False; mx={'temp':0}
 def watch():
