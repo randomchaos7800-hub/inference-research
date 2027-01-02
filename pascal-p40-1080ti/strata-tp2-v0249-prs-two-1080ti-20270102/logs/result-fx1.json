@@ -1,0 +1,171 @@
+{
+ "tag": "fx1",
+ "prog": "fix",
+ "exe": "/home/dino/work/r0102/tp2fix/b/strata",
+ "expert_cache": "auto",
+ "file": "UD-IQ4_NL",
+ "env": {
+  "STRATA_TP": "2"
+ },
+ "ctx": "131072",
+ "prefill": "2048",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 60.1,
+   "pn": 30,
+   "pp": 105.2,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.35,
+   "k": "ready",
+   "t_end": 1798891627.1,
+   "ok": true,
+   "temps": [
+    53,
+    58
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 79.9,
+   "pn": 39,
+   "pp": 152.8,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.33,
+   "k": "math",
+   "t_end": 1798891627.4,
+   "ok": true,
+   "temps": [
+    54,
+    58
+   ]
+  },
+  {
+   "text": "Let me set up the equations.\n\nLet blue = B, red = R.\n\n- R + B = 30 (total marbles)\n- R = B + 6 (6 more red than blue)\n\nSubstituting: (B + 6) + B = 30 \u2192 2B + 6 = 30 \u2192 2B = 24 \u2192 B = 12\n\nSo R = 12 + 6 = 18.\n\nCheck: 18 + 12 = 30 \u2713 and 18 - 12 = 6 \u2713\n\nred=18 blue=12",
+   "n": 140,
+   "tg": 96.1,
+   "pn": 57,
+   "pp": 183.9,
+   "draft": 76,
+   "acc": 69,
+   "s": 1.77,
+   "k": "words",
+   "t_end": 1798891629.2,
+   "ok": true,
+   "temps": [
+    56,
+    59
+   ]
+  },
+  {
+   "text": "# LRU Cache Module with Unit Tests\n\n## `lru_cache.py`\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache implementation.\n\nProvides a fixed-capacity cache that evicts the least recently used\nitem when the cache is full. All operations (get, put, delete) run\nin O(1) time using a combination of a dictionary and a doubly-linked list.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass _Node(Generic[K, V]):\n    \"\"\"Doubly-linked list node used internally by LRUCache.\"\"\"\n\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(self, key: K, value: V) -> None:\n        self.key: K = key\n        self.value: V = value\n        self.prev: Optional[_Node[K, V]] = None\n        self.next: Optional[_Node[K, V]] = None\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"\n    A Least Recently Used (LRU) cache with O(1) get, put, and delete.\n\n    The cache has a fixed maximum capacity. When a new item is added and\n    the cache is at capacity, the least recently used item is evicted.\n\n    Usage::\n\n        cache: LRUCache[str, int] = LRUCache(capacity=3)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.get(\"a\")   # returns 1, marks \"a\" as recently used\n        cache.delete(\"b\")\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        \"\"\"\n        Initialize the",
+   "n": 400,
+   "tg": 93.3,
+   "pn": 51,
+   "pp": 176.8,
+   "draft": 219,
+   "acc": 196,
+   "s": 4.58,
+   "k": "code",
+   "t_end": 1798891633.7,
+   "ok": true,
+   "temps": [
+    56,
+    59
+   ]
+  },
+  {
+   "text": "# The Printing Press and the Transformation of European Society\n\nBefore Johannes Gutenberg assembled his first press around 1440, knowledge in Europe moved slowly through the hands of scribes, locked inside monasteries and courts. Books were rare, expensive, and controlled by institutional authority. The printing press shattered that monopoly with extraordinary speed. Within fifty years, an estimated twenty million volumes had been printed across the continent, and the consequences rippled through every layer of European life.\n\nThe most immediate effect was the democratization of knowledge. Texts that had cost a laborer months of wages became affordable. Literacy rates climbed steadily, especially in the Low Countries, England, and the German states. People who could once only hear scripture read aloud now studied it themselves, a shift that fed directly into the Protestant Reformation. Martin Luther's ideas spread across Europe not because of theological brilliance alone but because printed pamphlets could travel faster than any church council could respond.\n\nCommerce transformed alongside the press. Standardized information about navigation, accounting, and engineering allowed merchants and inventors to build on shared knowledge rather than isolated tradition. Cartographers produced more accurate maps, farmers circulated agricultural techniques in print, and physicians compared treatments across borders. A kind of collective intelligence emerged, accelerating scientific thinking that would culminate in the Scientific Revolution.\n\nPolitical structures shifted as well. Rulers found it harder to govern territories where printed ideas questioned divine right and papal authority. National languages gained prestige as books appeared in vernaculars rather than Latin alone, nurturing emerging senses of national identity.\n\nThe printing press did not single-handedly create modern Europe, but it made modernity possible. By breaking the grip of institutional gatekeepers on information, it changed who could think, who could argue, and who could act\u2014an irreversible change that no authority could undo.",
+   "n": 369,
+   "tg": 86.8,
+   "pn": 42,
+   "pp": 164.8,
+   "draft": 225,
+   "acc": 143,
+   "s": 4.51,
+   "k": "prose",
+   "t_end": 1798891638.3,
+   "ok": true,
+   "temps": [
+    57,
+    59
+   ]
+  },
+  {
+   "text": "**The shed key code is 7137.**\n\n---\n\nThese notes document Strata, a local LLM inference server. Key topics include:\n\n**Deterministic output:** To get byte-identical repeated answers, disable prompt caching, adaptive swaps, PCIe fraction, and CPU prompt share, use a fixed expert cache size, and keep route tail skip off.\n\n**GPU sharing:** Several opt-in mechanisms let the model release VRAM for other programs \u2014 idle unloading after inactivity, minimum free VRAM checks before loading, and pre-load commands. Lazy start defers engine loading until the first request. VRAM elasticity lets the expert cache shrink between requests while keeping the model loaded, computing experts on CPU. Expert cache profiles can be saved and reused across restarts.\n\n**Expert cache budgeting:** The cache size must fit within available VRAM. Over-sized caches on Windows silently page to system memory, collapsing performance. The `--vram-reserve-mib` flag and `auto` sizing help prevent this.\n\n**API endpoints:** The server exposes OpenAI-compatible chat/completions, Anthropic Messages, and Responses APIs, plus health, metrics (Prometheus-compatible), model properties, and slot status endpoints.\n\n**Thinking levels:**",
+   "n": 256,
+   "tg": 90.2,
+   "pn": 4257,
+   "pp": 421.7,
+   "draft": 149,
+   "acc": 120,
+   "s": 12.95,
+   "k": "read4k-1",
+   "t_end": 1798891651.2,
+   "ok": true,
+   "temps": [
+    59,
+    60
+   ]
+  },
+  {
+   "text": "**Shed key code: 7174**\n\n---\n\nThese notes document configuration keys for a Strata inference server (likely wrapping llama.cpp). Key settings include:\n\n- **Thinking budgets** for Inkling-2-Mini: per-level defaults (1,024\u201316,384 tokens), a budget cap that holds Claude Code's 31,999-token default to the level's budget, and an answer room that wraps up thinking when a quarter of the output cap remains.\n- **Image handling**: a megapixel cap (default 0.8 MP) scales down large images before CPU-side encoding, with extended silence timeouts for image requests.\n- **Tool call recovery**: multiple fallback parsers handle malformed or undeclared tool calls, argument repairs (trailing commas, single quotes, Python booleans), and a retry mechanism that re-prompts the model when markup is unreadable.\n- **Reasoning safeguards**: loop detection/recovery, repeat-token stopping, EOS-ban recovery for mid-thinking stop tokens, and a close-retry option.\n- **Operational settings**: engine readiness/silence timeouts, parallel batch slots, lazy loading, sleep prevention (Windows), OpenCC Chinese conversion, sampling",
+   "n": 256,
+   "tg": 86.4,
+   "pn": 4229,
+   "pp": 415.3,
+   "draft": 152,
+   "acc": 115,
+   "s": 13.16,
+   "k": "read4k-2",
+   "t_end": 1798891664.4,
+   "ok": true,
+   "temps": [
+    60,
+    60
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes document Strata, a local LLM inference server compatible with OpenAI's API. It serves one model per instance, supports contexts up to 262K tokens (extendable via RoPE scaling), and handles vision (images)",
+   "n": 64,
+   "tg": 89.5,
+   "pn": 17699,
+   "pp": 427.4,
+   "draft": 36,
+   "acc": 29,
+   "s": 42.18,
+   "k": "read16k",
+   "t_end": 1798891706.6,
+   "ok": true,
+   "temps": [
+    62,
+    62
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"Bounded priority queue implementation with full docstrings and tests.\"\"\"\n\nimport heapq\nfrom typing import Any, Optional\n\n\nclass FullError(Exception):\n    \"\"\"Raised when attempting to add an item to a full bounded priority queue.\"\"\"\n    pass\n\n\nclass EmptyError(Exception):\n    \"\"\"Raised when attempting to remove from an empty priority queue.\"\"\"\n    pass\n\n\nclass BoundedPriorityQueue:\n    \"\"\"A max-priority-queue with a fixed maximum size.\n\n    This implements a **max-heap** priority queue: the item with the\n    *highest* priority value is dequeued first.  The queue refuses to grow\n    beyond `capacity` and raises :class:`FullError` on overflow, and raises\n    :class:`EmptyError` when pop or peek is attempted on an empty queue.\n\n    Attributes:\n        capacity (int): Maximum number of elements the queue may hold.\n\n    Raises:\n        ValueError: If `capacity` is not a positive integer.\n\n    Examples:\n        >>> pq = BoundedPriorityQueue(capacity=3)\n        >>> pq.enqueue(2, \"medium\")\n        >>> pq.enqueue(5, \"high\")\n        >>> pq.enqueue(1, \"low\")\n        >>> pq.dequeue()\n        ('high', 5)\n    \"\"\"\n\n    def __init__(self, capacity: int) -> None:\n        \"\"\"Initialize the bounded priority queue.\n\n        Args:\n            capacity (int): Maximum number of elements. Must be > 0.\n\n        Raises:\n            ValueError: If *capacity* is not a positive integer.\n        \"\"\"\n        if not isinstance(capacity, int) or capacity <= 0:\n            raise ValueError(\"capacity must be a positive integer\")\n        self.capacity: int = capacity\n        # Store (-priority, sequence_number, item).\n        # Negating priority turns Python's min-",
+   "n": 400,
+   "tg": 88.1,
+   "pn": 38,
+   "pp": 84.0,
+   "draft": 237,
+   "acc": 188,
+   "s": 5.0,
+   "k": "code-t1",
+   "t_end": 1798891711.6,
+   "ok": true,
+   "temps": [
+    62,
+    61
+   ]
+  }
+ ],
+ "started": "2027-01-02 04:06:47",
+ "start_s": 19.0,
+ "status": "ok",
+ "avail_end": 38.4
+}

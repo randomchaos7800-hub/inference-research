@@ -9,6 +9,22 @@
 
 **Why it crashed.** At load the engine runs a warm-up (`warm_flow`) that uses prompt buffers. With experts in VRAM those buffers are lent out and still empty at that point, and only Pascal's conversion kernel reads through the empty pointer. @gabaldos found this in [Strata #12154](https://github.com/Niko1221/Strata/issues/12154); we read it in the v0.2.48 source too. `DS4_WARM=0` skips the warm-up. [#12142](https://github.com/Niko1221/Strata/pull/12142) guards the same spot.
 
+## Update 2027-01-02: PR #13008 fixes it without the setting
+[#13008](https://github.com/Niko1221/Strata/pull/13008) by @gabaldos skips the broken part of the warm-up. Same GTX 1080 Ti, no `DS4_WARM` set, both programs built by us from the same source, with and without the PR's change:
+
+| | v0.2.48 | v0.2.48 + #13008, two starts |
+|---|---|---|
+| First request | **crashes:** `an illegal memory access was encountered`, the engine exits | works |
+| Writing, five answers, median | | **9.2, 9.3 tok/s** |
+| 389-token prompt, reading / writing | | 52 / 7.9, 52 / 7.6 |
+| 4,096-token prompt, reading | | 120, 120, 120, 120 |
+| Passphrase in the 4K prompt | | found, 4 of 4 |
+| Driver faults | none | none |
+
+- Order: with, without, with. The crash took the engine down cleanly this time and the card worked right after it. On 12-22 it hung.
+- Don't compare these speeds with the table below. This time nothing else was running, so DeepSeek had about 60 GB of RAM instead of 40, and it is a different build.
+- PR head `b8c959ba1`, CUDA 12.9, sm_61. Logs in [logs/pr13008/](logs/pr13008/), build in [harness/build-pr13008.sh](harness/build-pr13008.sh).
+
 ## Results
 
 | | GTX 1080 Ti | Tesla P40 |

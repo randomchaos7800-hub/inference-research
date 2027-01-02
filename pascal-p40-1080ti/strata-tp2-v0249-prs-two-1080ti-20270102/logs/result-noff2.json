@@ -1,0 +1,172 @@
+{
+ "tag": "noff2",
+ "prog": "v49",
+ "exe": "/home/dino/work/r0102/tp2v49/b/strata",
+ "expert_cache": "auto",
+ "file": "UD-IQ4_NL",
+ "env": {
+  "STRATA_TP": "2",
+  "STRATA_NO_STRP_PROFILE": "1"
+ },
+ "ctx": "131072",
+ "prefill": "2048",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 44.5,
+   "pn": 30,
+   "pp": 101.8,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.35,
+   "k": "ready",
+   "t_end": 1798893237.6,
+   "ok": true,
+   "temps": [
+    53,
+    58
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 62.1,
+   "pn": 39,
+   "pp": 111.0,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.45,
+   "k": "math",
+   "t_end": 1798893238.1,
+   "ok": true,
+   "temps": [
+    54,
+    59
+   ]
+  },
+  {
+   "text": "Let me define the variables and set up equations.\n\nLet blue = B, then red = B + 6.\n\nTotal marbles: B + (B + 6) = 30\n\n2B + 6 = 30\n2B = 24\nB = 12\n\nSo blue = 12 and red = 12 + 6 = 18.\n\nQuick check: 18 + 12 = 30 \u2713 and 18 - 12 = 6 \u2713\n\nred=18 blue=12",
+   "n": 123,
+   "tg": 70.8,
+   "pn": 57,
+   "pp": 126.4,
+   "draft": 64,
+   "acc": 58,
+   "s": 2.19,
+   "k": "words",
+   "t_end": 1798893240.3,
+   "ok": true,
+   "temps": [
+    54,
+    59
+   ]
+  },
+  {
+   "text": "# LRU Cache Module with Unit Tests\n\n## `lru_cache.py`\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache implementation.\n\nProvides a fixed-capacity cache that evicts the least recently used item\nwhen the capacity is exceeded. All operations (get, put, delete) run in O(1)\ntime using a combination of a dictionary and a doubly-linked list.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass _Node(Generic[K, V]):\n    \"\"\"Doubly-linked list node used internally by LRUCache.\"\"\"\n\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(\n        self,\n        key: Optional[K] = None,\n        value: Optional[V] = None,\n    ) -> None:\n        self.key: Optional[K] = key\n        self.value: Optional[V] = value\n        self.prev: Optional[_Node[K, V]] = None\n        self.next: Optional[_Node[K, V]] = None\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"\n    A fixed-capacity LRU (Least Recently Used) cache.\n\n    When the cache is full and a new key is inserted, the least recently\n    used entry is evicted. Both ``get`` and ``put`` mark the accessed key\n    as most recently used.\n\n    Args:\n        capacity: Maximum number of entries the cache can hold.\n                  Must be a positive integer.\n\n    Raises:\n        ValueError: If *capacity* is not a positive integer.\n\n    Example:\n        >>> cache: LRUCache[str, int] = LRUCache(capacity=2)\n        >>> cache.put",
+   "n": 400,
+   "tg": 73.8,
+   "pn": 51,
+   "pp": 120.9,
+   "draft": 213,
+   "acc": 192,
+   "s": 5.85,
+   "k": "code",
+   "t_end": 1798893246.1,
+   "ok": true,
+   "temps": [
+    55,
+    59
+   ]
+  },
+  {
+   "text": "# The Printing Press and the Transformation of European Society\n\nBefore Johannes Gutenberg assembled his first press around 1440, knowledge in Europe moved slowly through the hands of scribes, filtered by institutions that controlled access to written information. The printing press shattered that bottleneck with extraordinary speed. Within fifty years, an estimated twenty million volumes had been produced across the continent, and the consequences rippled through every layer of European life.\n\nThe most immediate effect was the democratization of knowledge. Books that once cost a laborer several years' wages became affordable to merchants, skilled artisans, and even prosperous farmers. Literacy rates climbed steadily, particularly in the Dutch Republic, England, and the German states. A culture that had been the preserve of clergy and aristocracy began to spread into broader society, creating readers where there had been only listeners.\n\nThis flood of printed material also destabilized established authority. When Martin Luther posted his Ninety-Five Theses in 1517, the printing press ensured they traveled from Wittenberg to every major city in Europe within weeks. The Reformation succeeded partly because ideas could no longer be suppressed by a single ecclesiastical decree. Print allowed ordinary people to encounter scripture, debate doctrine, and form religious identities independent of Rome's mediation.\n\nEqually significant was the press's role in shaping scientific thought. Scholars in different countries could now consult the same diagrams, tables, and arguments, building on each other's work with a precision that manuscript culture had never permitted. Copernicus, Vesalius, and later Newton all depended on printed dissemination to establish and refine their theories.\n\nThe printing press did not single-handedly create the modern world, but it made modernity possible. By breaking institutional monopolies on information, it accelerated literacy, fueled religious upheaval, and laid the groundwork for the scientific revolution. Its greatest legacy was the principle that ideas, once set in type, could not easily be recalled\u2014a conviction that continues to shape",
+   "n": 400,
+   "tg": 65.8,
+   "pn": 42,
+   "pp": 123.2,
+   "draft": 233,
+   "acc": 166,
+   "s": 6.42,
+   "k": "prose",
+   "t_end": 1798893252.5,
+   "ok": true,
+   "temps": [
+    56,
+    59
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes document Strata, a local LLM inference server that exposes OpenAI-compatible and Anthropic-compatible APIs on `http://127.0.0.1:8080`. Key topics include:\n\n**Determinism and caching:** Environment variables like `STRATA_IQ_MT_MIN` and engine flags (`--prompt-cache 0`, `--adapt-swaps 0`) control reproducibility across runs.\n\n**GPU sharing:** Options like `--idle-unload`, `--min-free-vram-mib`, and `--before-load` let the model release VRAM for other programs. Lazy start defers engine loading until the first request. VRAM elasticity allows shrinking the expert cache between requests while keeping the model loaded. Expert cache profiles can persist across restarts.\n\n**Expert cache budgeting:** The cache size must fit within free VRAM; `auto` mode shrinks it if needed. Over-sized caches on Windows silently page to system memory, degrading performance. `--vram-reserve-mib` provides headroom.\n\n**API surface:** The server supports chat completions, text completions, Anthropic messages, and OpenAI Responses endpoints,",
+   "n": 256,
+   "tg": 68.4,
+   "pn": 4257,
+   "pp": 293.1,
+   "draft": 168,
+   "acc": 126,
+   "s": 18.29,
+   "k": "read4k-1",
+   "t_end": 1798893270.8,
+   "ok": true,
+   "temps": [
+    57,
+    60
+   ]
+  },
+  {
+   "text": "**Shed key code: 7174**\n\n---\n\nThese notes document Strata's configuration keys for a local LLM inference server. Key settings include:\n\n**Thinking/reasoning budgets:** Inkling-2-Mini gets per-level thinking budgets (1,024\u201316,384 tokens). A budget cap (#7133) holds Claude Code's default 31,999-token request to the level's budget. The answer room wraps up thinking when a quarter of the output cap remains. Recovery features handle loops (#728), stop-token mid-thinking (#5839), and retry closing thinking (#1053).\n\n**Image handling:** Inkling-2-Mini caps images at 0.8 MP on CUDA/CPU to avoid multi-minute CPU encoding times.\n\n**Tool calls:** Extensive parsing and recovery logic reads tool calls in varied formats (namespaced, drifted envelopes, missing closing tags, malformed JSON arguments). Undeclared tool calls stay as text with metadata. A markup retry (#tool_markup_retry) re-prompts the model once when a reply ends in unrunnable tool markup.\n\n**Server operations:** Settings cover engine readiness timeouts, silence detection, parallel",
+   "n": 256,
+   "tg": 67.1,
+   "pn": 4229,
+   "pp": 291.3,
+   "draft": 144,
+   "acc": 115,
+   "s": 18.35,
+   "k": "read4k-2",
+   "t_end": 1798893289.2,
+   "ok": true,
+   "temps": [
+    57,
+    60
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes document Strata, a local LLM inference server built on llama.cpp that exposes an OpenAI-compatible API. It supports contexts up to 262K tokens (extendable via YaRN rope scaling), vision/image input, MCP tool",
+   "n": 64,
+   "tg": 65.8,
+   "pn": 17699,
+   "pp": 302.0,
+   "draft": 37,
+   "acc": 28,
+   "s": 59.63,
+   "k": "read16k",
+   "t_end": 1798893348.8,
+   "ok": true,
+   "temps": [
+    59,
+    62
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"Bounded priority queue implementation with configurable capacity and eviction policy.\n\nThis module provides a thread-safe-like (but not internally synchronized) bounded\npriority queue that can hold at most `capacity` items. When the queue is full,\nthe lowest-priority item can be evicted to make room for new insertions.\n\nPriority Convention:\n    Lower numeric values represent HIGHER priority (e.g., priority 0 = highest).\n    Ties are broken by insertion order (FIFO among equal priorities).\n\"\"\"\n\nimport heapq\nimport itertools\nfrom typing import Any, List, Optional, Tuple\n\n\nclass BoundedPriorityQueue:\n    \"\"\"A fixed-capacity priority queue that evicts the lowest-priority item when full.\n\n    Attributes:\n        capacity: Maximum number of items the queue can hold at once.\n        size: Current number of items in the queue.\n        allow_replace: If True, incoming items with *lower* numeric priority values\n            (i.e., higher importance) will replace the lowest-priority item when full.\n            If False, the incoming item is rejected when the queue is full.\n\n    Time Complexity:\n        - push: O(log n) \u2014 heap insertion (+ possible eviction removal)\n        - pop:  O(log n) \u2014 extract-min from binary heap\n        - peek: O(1)\n        - __len__: O(1)\n\n    Example:\n        >>> q = BoundedPriorityQueue(capacity=3)\n        >>> q.push(\"low\", priority=10)\n        >>> q.push(\"high\", priority=1)\n        >>> q.pop()\n        'high'\n    \"\"\"\n\n    # Counter for tie-breaking (FIFO insertion order).\n    _counter: itertools.count\n\n    def __init__(self, capacity: int, allow_replace: bool = True) -> None:\n        \"\"\"Initialize a Bounded",
+   "n": 400,
+   "tg": 67.7,
+   "pn": 38,
+   "pp": 69.8,
+   "draft": 234,
+   "acc": 179,
+   "s": 6.46,
+   "k": "code-t1",
+   "t_end": 1798893355.3,
+   "ok": true,
+   "temps": [
+    60,
+    61
+   ]
+  }
+ ],
+ "started": "2027-01-02 04:33:35",
+ "start_s": 22.0,
+ "status": "ok",
+ "avail_end": 38.4
+}

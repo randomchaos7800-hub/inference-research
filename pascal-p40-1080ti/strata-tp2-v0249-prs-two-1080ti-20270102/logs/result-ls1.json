@@ -1,0 +1,171 @@
+{
+ "tag": "ls1",
+ "prog": "v49",
+ "exe": "/home/dino/work/r0102/tp2v49/b/strata",
+ "expert_cache": "auto",
+ "file": "UD-IQ4_NL",
+ "env": {
+  "STRATA_TP": "1"
+ },
+ "ctx": "131072",
+ "prefill": "4096",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 39.8,
+   "pn": 30,
+   "pp": 109.9,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.35,
+   "k": "ready",
+   "t_end": 1798891228.2,
+   "ok": true,
+   "temps": [
+    32,
+    28
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 69.6,
+   "pn": 39,
+   "pp": 139.6,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.38,
+   "k": "math",
+   "t_end": 1798891228.6,
+   "ok": true,
+   "temps": [
+    32,
+    29
+   ]
+  },
+  {
+   "text": "Let me define the variables:\n- Let b = number of blue marbles\n- Let r = number of red marbles\n\nFrom the problem:\n- r + b = 30 (total marbles)\n- r = b + 6 (6 more red than blue)\n\nSubstituting the second equation into the first:\n(b + 6) + b = 30\n2b + 6 = 30\n2b = 24\nb = 12\n\nTherefore: r = 12 + 6 = 18\n\nVerification: 18 + 12 = 30 \u2713 and 18 - 12 = 6 \u2713\n\nred=18 blue=12",
+   "n": 158,
+   "tg": 90.5,
+   "pn": 57,
+   "pp": 145.7,
+   "draft": 85,
+   "acc": 76,
+   "s": 2.14,
+   "k": "words",
+   "t_end": 1798891230.8,
+   "ok": true,
+   "temps": [
+    33,
+    31
+   ]
+  },
+  {
+   "text": "# LRU Cache Module with Unit Tests\n\n## `lru_cache.py`\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache implementation.\n\nProvides a fixed-capacity cache that evicts the least recently used\nitem when the cache exceeds its capacity. All operations (get, put,\ndelete) run in O(1) time using a combination of a dictionary and a\ndoubly-linked list.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass _Node(Generic[K, V]):\n    \"\"\"Doubly-linked list node used internally by LRUCache.\"\"\"\n\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(self, key: K, value: V) -> None:\n        self.key: K = key\n        self.value: V = value\n        self.prev: Optional[_Node[K, V]] = None\n        self.next: Optional[_Node[K, V]] = None\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"\n    A Least Recently Used (LRU) cache with O(1) get, put, and delete.\n\n    The cache has a fixed maximum capacity. When a new key-value pair is\n    added and the cache is at capacity, the least recently used entry is\n    evicted.\n\n    Usage::\n\n        cache: LRUCache[str, int] = LRUCache(capacity=3)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.get(\"a\")   # returns 1, marks \"a\" as most recently used\n        cache.delete(\"b\")\n    \"\"\"\n\n    def __init__(self, capacity: int) ->",
+   "n": 400,
+   "tg": 90.9,
+   "pn": 51,
+   "pp": 135.9,
+   "draft": 214,
+   "acc": 193,
+   "s": 4.78,
+   "k": "code",
+   "t_end": 1798891235.5,
+   "ok": true,
+   "temps": [
+    35,
+    33
+   ]
+  },
+  {
+   "text": "# The Printing Press and the Transformation of European Society\n\nBefore Johannes Gutenberg assembled his first movable-type press around 1440, knowledge in Europe moved slowly through the hands of scribes, filtered by institutions that controlled access to written information. The printing press shattered that bottleneck. Within fifty years, an estimated twelve million books had been produced in Europe\u2014a figure that would have taken scribes centuries to match. The consequences rippled outward far beyond the world of publishing.\n\nThe most immediate effect was the democratization of knowledge. Books that had cost a laborer months of wages\u2014bibles, legal codes, classical texts\u2014became affordable to merchants, skilled artisans, and even prosperous farmers. Literacy rates across Western Europe climbed steadily from the sixteenth century onward, not because governments mandated education, but because printed materials created a practical demand for reading. A merchant who could calculate interest, a craftsman who could consult a technical manual, a clergyman who could study scripture in its original language\u2014each represented a new kind of European, one less dependent on oral tradition and institutional gatekeeping.\n\nThe press also destabilized established authority in ways that proved difficult to contain. Martin Luther's Ninety-Five Theses, printed and reproduced with astonishing speed in 1517, might have been dismissed as another academic quarrel had it circulated only in manuscript. Instead, the pamphlet form carried his arguments across the Holy Roman Empire within weeks. The Reformation demonstrated that printed ideas could not be suppressed by excommunication or royal decree alone. Governments responded with licensing systems and censorship, but the principle had escaped the bottle: once knowledge could be replicated mechanically, no single institution could control the flow of thought.\n\nScience, too, was transformed. Scholars could now consult identical copies of astronomical tables, anatomical drawings, and mathematical proofs, building on each other's work with a precision that manuscript culture had never allowed. The Scientific Revolution rested on this foundation of reliable, reproducible information.",
+   "n": 400,
+   "tg": 79.9,
+   "pn": 42,
+   "pp": 130.1,
+   "draft": 239,
+   "acc": 160,
+   "s": 5.33,
+   "k": "prose",
+   "t_end": 1798891240.9,
+   "ok": true,
+   "temps": [
+    36,
+    34
+   ]
+  },
+  {
+   "text": "**The shed key code is 7137.**\n\n---\n\nThese notes document Strata, a local model serving engine with an HTTP API compatible with OpenAI, Anthropic, and vLLM conventions. Key topics include:\n\n**Determinism and caching.** Setting `STRATA_IQ_MT_MIN=1` uses multi-token kernels for every group, removing dependence on drafting. For byte-identical repeats, disable prompt cache, adapt-swaps, and PCIe fraction, fix expert slots, and leave route tail skip off.\n\n**GPU sharing.** Options like `--idle-unload`, `--min-free-vram-mib`, and `--before-load` let the model release VRAM for other programs. Lazy start defers engine loading until the first request. VRAM elastic mode shrinks the expert cache between requests to free memory while keeping the model loaded. Expert profiles can be saved across restarts.\n\n**Expert cache budgeting.** The cache size is a budget compared against free VRAM. Over-sized caches on Windows silently page to system memory, collapsing speed. Users should keep `auto` sizing or raise `--vram-reserve-mib`.\n\n**API and usage.** The server exposes chat completions, text completions, Anth",
+   "n": 256,
+   "tg": 88.1,
+   "pn": 4257,
+   "pp": 857.0,
+   "draft": 151,
+   "acc": 126,
+   "s": 7.89,
+   "k": "read4k-1",
+   "t_end": 1798891248.8,
+   "ok": true,
+   "temps": [
+    38,
+    36
+   ]
+  },
+  {
+   "text": "**Shed key code: 7174**\n\n---\n\nThese notes document configuration options for a Strata inference server (likely wrapping llama.cpp). Key settings include:\n\n**Thinking/reasoning budgets:** Controls for Inkling-2-Mini's thinking token budgets per effort level, budget caps that limit Claude Code's default 31,999-token request to the level's default, and an answer room that wraps up thinking when a quarter of the output cap remains.\n\n**Recovery mechanisms:** `reasoning_close_retry` closes thinking and continues when a reply ends mid-thought; `think_eos_ban` recovers from stop tokens mid-thinking; `reasoning_loop_recovery` restarts on repeated passages; `tool_call_recovery` reads tool calls in various malformed formats; `tool_markup_retry` rewrites a reply containing unrunnable tool markup.\n\n**Tool call handling:** Undeclared tool calls stay as text by default (with metadata), or can be returned as calls. Namespaced tools resolve through multiple naming conventions. The parser repairs common JSON slips in arguments.\n\n**Infrastructure:** `engine_ready_s` and `engine_silence_s` control timeouts; `parallel` sets batch slots; `fit_max_tokens",
+   "n": 256,
+   "tg": 86.8,
+   "pn": 4229,
+   "pp": 846.0,
+   "draft": 158,
+   "acc": 123,
+   "s": 7.97,
+   "k": "read4k-2",
+   "t_end": 1798891256.7,
+   "ok": true,
+   "temps": [
+    40,
+    38
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes document Strata, a local LLM inference server built on llama.cpp that exposes an OpenAI-compatible API. It supports contexts up to 262K tokens (extendable via YaRN rope scaling), vision/image input, MCP tool",
+   "n": 64,
+   "tg": 79.1,
+   "pn": 17699,
+   "pp": 1396.7,
+   "draft": 37,
+   "acc": 28,
+   "s": 13.6,
+   "k": "read16k",
+   "t_end": 1798891270.3,
+   "ok": true,
+   "temps": [
+    45,
+    42
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"\nbounded_priority_queue.py\n\nA bounded priority queue implementation that enforces a maximum size,\nraising an error when full upon insertion attempts.\n\"\"\"\n\nimport heapq\n\n\nclass BoundedPriorityQueueFullError(Exception):\n    \"\"\"Raised when attempting to add an item to a full bounded priority queue.\"\"\"\n    pass\n\n\nclass BoundedPriorityQueue:\n    \"\"\"A fixed-capacity priority queue backed by a min-heap.\n\n    Items are popped in ascending order of their implicit priority.\n    Lower values represent higher priority (i.e., `0` is popped before `10`).\n\n    The queue has a hard maximum size (*max_size*). Attempting to push onto a\n    full queue raises :pyclass:`BoundedPriorityQueueFullError`.\n\n    Parameters\n    ----------\n    max_size : int\n        The maximum number of items the queue may hold. Must be positive.\n\n    Raises\n    ------\n    ValueError\n        If *max_size* is not a positive integer.\n\n    Examples\n    --------\n    >>> q = BoundedPriorityQueue(max_size=3)\n    >>> q.push(5)\n    >>> q.push(1)\n    >>> q.push(3)\n    >>> q.pop()\n    1\n    >>> q.pop()\n    3\n    >>> q.pop()\n    5\n    \"\"\"\n\n    def __init__(self, max_size: int) -> None:\n        if not isinstance(max_size, int) or max_size <= 0:\n            raise ValueError(f\"max_size must be a positive integer, got {max_size!r}\")\n        self._max_size = max_size\n        self._heap: list = []\n\n    # -- Public properties ----------------------------------------------------\n\n    @property\n    def max_size(self) -> int:\n        \"\"\"Return the maximum capacity of the queue.\"\"\"\n        return self._max_size\n\n   ",
+   "n": 400,
+   "tg": 88.0,
+   "pn": 38,
+   "pp": 76.1,
+   "draft": 221,
+   "acc": 186,
+   "s": 5.05,
+   "k": "code-t1",
+   "t_end": 1798891275.4,
+   "ok": true,
+   "temps": [
+    46,
+    44
+   ]
+  }
+ ],
+ "started": "2027-01-02 04:00:03",
+ "start_s": 24.0,
+ "status": "ok",
+ "avail_end": 39.9
+}

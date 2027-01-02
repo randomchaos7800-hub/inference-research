@@ -1,0 +1,44 @@
+{
+ "exe": "/home/dino/work/r0102/tp2fix/b/strata",
+ "args": [
+  "--pack",
+  "/home/dino/engines/strata-data/iqnl/pack-trunk40",
+  "--native",
+  "/home/dino/engines/strata-data/iqnl/trunk40.gguf",
+  "--native-dense-gguf",
+  "/home/dino/engines/strata-data/iqnl/trunk40.gguf",
+  "--ple-gguf",
+  "/home/dino/llama/models/qwen4/UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf",
+  "--expert-profile",
+  "/home/dino/engines/strata-data/iqnl/expert-profile-40x256.bin",
+  "--expert-cache",
+  "auto",
+  "--prefill",
+  "2048",
+  "--max-context",
+  "131072",
+  "--kv",
+  "int8",
+  "--spec",
+  "2",
+  "--vram-reserve-mib",
+  "512",
+  "--mtp",
+  "/home/dino/engines/strata-data/iqnl/mtp-rt"
+ ],
+ "gpu": [
+  0,
+  1
+ ],
+ "tokenizer": "/home/dino/engines/strata-data/iqnl/pack-trunk40/tokenizer",
+ "model_name": "qwen4-35b-a3b",
+ "env": {
+  "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+  "STRATA_NO_ARENA_THP": "1",
+  "STRATA_PEER_NO_P2P": "1",
+  "LD_LIBRARY_PATH": "/home/dino/cuda-12.9/targets/x86_64-linux/lib:/home/dino/cuda-12.9/lib64",
+  "STRATA_TP": "2"
+ },
+ "log": "/home/dino/work/r0102/tc2/engine-fx2.log",
+ "cwd": "/home/dino/work/r0102/tp2fix/src/terminal"
+}

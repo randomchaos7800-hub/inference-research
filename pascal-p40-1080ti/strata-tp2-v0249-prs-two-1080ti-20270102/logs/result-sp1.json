@@ -1,0 +1,172 @@
+{
+ "tag": "sp1",
+ "prog": "v49",
+ "exe": "/home/dino/work/r0102/tp2v49/b/strata",
+ "expert_cache": "auto",
+ "file": "UD-IQ4_NL",
+ "env": {
+  "STRATA_TP": "2",
+  "STRATA_TP2_PER_LAYER_SPLIT": "1"
+ },
+ "ctx": "131072",
+ "prefill": "2048",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 58.3,
+   "pn": 30,
+   "pp": 140.9,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.26,
+   "k": "ready",
+   "t_end": 1798891512.3,
+   "ok": true,
+   "temps": [
+    53,
+    57
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 75.8,
+   "pn": 39,
+   "pp": 143.0,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.36,
+   "k": "math",
+   "t_end": 1798891512.6,
+   "ok": true,
+   "temps": [
+    54,
+    57
+   ]
+  },
+  {
+   "text": "Let me set up the equations.\n\nLet blue = B, so red = B + 6.\n\nTotal: B + (B + 6) = 30\n2B + 6 = 30\n2B = 24\nB = 12\n\nSo blue = 12 and red = 18.\n\nCheck: 18 + 12 = 30 \u2713 and 18 - 12 = 6 \u2713\n\nred=18 blue=12",
+   "n": 110,
+   "tg": 84.7,
+   "pn": 57,
+   "pp": 171.2,
+   "draft": 63,
+   "acc": 52,
+   "s": 1.63,
+   "k": "words",
+   "t_end": 1798891514.3,
+   "ok": true,
+   "temps": [
+    55,
+    57
+   ]
+  },
+  {
+   "text": "# LRU Cache Module with Unit Tests\n\n## `lru_cache.py`\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache implementation.\n\nProvides a fixed-capacity cache that evicts the least recently used\nitem when the capacity is exceeded. All operations (get, put, delete)\nrun in O(1) time using a combination of a dictionary and a doubly\nlinked list.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass _Node(Generic[K, V]):\n    \"\"\"Doubly linked list node used internally by LRUCache.\"\"\"\n\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(\n        self,\n        key: Optional[K] = None,\n        value: Optional[V] = None,\n    ) -> None:\n        self.key: Optional[K] = key\n        self.value: Optional[V] = value\n        self.prev: Optional[_Node[K, V]] = None\n        self.next: Optional[_Node[K, V]] = None\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"\n    A fixed-capacity LRU (Least Recently Used) cache.\n\n    When the cache is full and a new key is inserted, the least\n    recently used entry is evicted.\n\n    All public methods \u2014 ``get``, ``put``, and ``delete`` \u2014 operate\n    in **O(1)** average time.\n\n    Parameters\n    ----------\n    capacity : int\n        Maximum number of entries the cache can hold. Must be > 0.\n\n    Raises\n    ------\n    ValueError\n        If *capacity* is not a positive integer.\n\n    Examples\n    --------\n    >>> cache: LRUC",
+   "n": 400,
+   "tg": 83.5,
+   "pn": 51,
+   "pp": 162.6,
+   "draft": 213,
+   "acc": 192,
+   "s": 5.11,
+   "k": "code",
+   "t_end": 1798891519.4,
+   "ok": true,
+   "temps": [
+    56,
+    58
+   ]
+  },
+  {
+   "text": "# The Printing Press and the Transformation of European Society\n\nBefore Johannes Gutenberg assembled his first movable-type press around 1440, knowledge in Europe flowed through a narrow channel: the scriptorium. Monks copied manuscripts by hand, producing perhaps one book per year, and literacy remained the privilege of clergy and aristocracy. The printing press shattered that bottleneck with extraordinary speed. Within fifty years, an estimated twelve million volumes had been printed across the continent, a quantity that would have taken centuries to produce by hand.\n\nThe most immediate consequence was the democratization of knowledge. Books that once cost a laborer several years' wages became affordable to merchants, skilled artisans, and the emerging middle class. Universities expanded, reading rooms appeared in cities, and a culture of private study took root. Literacy rates across Western Europe climbed steadily over the following century, laying groundwork for the scientific revolution that would follow.\n\nEqually profound was the press's role in upending established authority. Martin Luther's Ninety-Five Theses, printed and reproduced across Germany within weeks, might have been suppressed had the old technology prevailed. The press turned religious dissent into a continental phenomenon, fragmenting the unified Christendom that had defined medieval political life. Rulers from Henry VIII of England to calvinist magistrates in Geneva recognized that controlling the church meant controlling the press\u2014or losing control entirely.\n\nThe printing press also standardized language and fostered national identity. Printers favored vernacular over Latin, and readers began to imagine themselves as part of shared linguistic communities rather than subjects of distant crowns. Newspapers, pamphlets, and broadsheets created what historians call a \"public sphere\"\u2014a space where ordinary people debated politics, commerce, and philosophy.\n\nIn short, the printing press did not merely transmit ideas; it restructured how Europeans thought about knowledge, authority, and community, making the modern world conceivable.",
+   "n": 382,
+   "tg": 83.7,
+   "pn": 42,
+   "pp": 169.8,
+   "draft": 233,
+   "acc": 148,
+   "s": 4.81,
+   "k": "prose",
+   "t_end": 1798891524.2,
+   "ok": true,
+   "temps": [
+    57,
+    58
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes document Strata, a local LLM inference server. Key topics include:\n\n**Deterministic output:** Setting `STRATA_IQ_MT_MIN=1` and disabling prompt cache, adapt swaps, and PCIe fraction ensures byte-identical repeats across runs.\n\n**GPU sharing:** Three optional mechanisms let the model release VRAM for other programs\u2014idle unloading after inactivity, minimum free VRAM checks before loading, and a `before_load` hook to run commands (like unloading another server) before the model loads. Manual `/unload` and `/load` endpoints are available. Lazy start defers engine initialization until the first request. VRAM elasticity lets the expert cache shrink between requests while keeping the model serving (slower, CPU-computed experts). Expert cache profiles can persist across restarts.\n\n**Expert cache budgeting:** The cache size must fit within free VRAM; oversized caches cause Windows to page to system memory, collapsing speed. The `--vram-reserve-mib` flag and `auto` sizing help prevent this.\n\n**API surface:** The server exposes OpenAI-compatible chat/completions, Anthropic Messages, and Responses endpoints, plus health,",
+   "n": 256,
+   "tg": 80.0,
+   "pn": 4257,
+   "pp": 395.4,
+   "draft": 150,
+   "acc": 116,
+   "s": 13.98,
+   "k": "read4k-1",
+   "t_end": 1798891538.2,
+   "ok": true,
+   "temps": [
+    58,
+    59
+   ]
+  },
+  {
+   "text": "**Shed key code: 7174**\n\n---\n\nThese notes document Strata's configuration keys for an LLM inference server. Key settings include:\n\n**Thinking/reasoning budgets:** `inkling_thinking_budget` sets per-level token budgets for Inkling-2-Mini; `inkling_budget_cap` limits Claude Code's default 31,999-token request to the level's budget. The answer room wraps up thinking when a quarter of the cap remains. `reasoning_close_retry` and `think_eos_ban` recover from mid-thinking stops.\n\n**Image handling:** `inkling_image_max_mp` (default 0.8 MP) scales down large images before CPU-side encoding, which is extremely slow.\n\n**Tool call handling:** `tool_call_recovery` repairs malformed tool calls; `undeclared_tool_calls` controls whether undeclared tool calls stay as text or become callable; `tool_markup_retry` re-prompts the model once when tool markup is unreadable.\n\n**Server operations:** `engine_ready_s` (900s) and `engine_silence_s` (300s) govern timeouts; `parallel` sets batch slots; `fit_max_tokens` auto-short",
+   "n": 256,
+   "tg": 80.7,
+   "pn": 4229,
+   "pp": 389.6,
+   "draft": 157,
+   "acc": 124,
+   "s": 14.05,
+   "k": "read4k-2",
+   "t_end": 1798891552.2,
+   "ok": true,
+   "temps": [
+    59,
+    60
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes document Strata, a local LLM inference server built on llama.cpp that exposes an OpenAI-compatible API. It supports contexts up to 262K tokens (extendable via YaRN rope scaling), vision/image input, MCP tool",
+   "n": 64,
+   "tg": 81.1,
+   "pn": 17699,
+   "pp": 401.1,
+   "draft": 37,
+   "acc": 28,
+   "s": 44.96,
+   "k": "read16k",
+   "t_end": 1798891597.2,
+   "ok": true,
+   "temps": [
+    61,
+    63
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"Bounded priority queue implementation with max-heap semantics.\"\"\"\n\nimport heapq\nfrom typing import Any\n\n\nclass BoundedPriorityQueue:\n    \"\"\"A priority queue with a fixed maximum capacity.\n\n    This class implements a min-heap-based priority queue that enforces\n    an upper bound on the number of elements. When the queue is full and\n    a new item is pushed, the lowest-priority (smallest) element is evicted\n    if the new element has higher priority than it.\n\n    Priority Convention:\n        Lower numerical values represent **higher** priority (min-heap).\n        For example, an item with priority 1 outranks an item with priority 5.\n\n    Tie-breaking:\n        When two items share the same priority, insertion order is preserved\n        using a monotonically increasing sequence number so that earlier-\n        inserted items are dequeued first (stable ordering).\n\n    Args:\n        max_size: The maximum number of elements the queue may hold.\n                  Must be a positive integer.\n\n    Raises:\n        ValueError: If *max_size* is not a positive integer.\n\n    Examples:\n        >>> q = BoundedPriorityQueue(max_size=3)\n        >>> q.push(\"medium\", 5)\n        >>> q.push(\"high\", 1)\n        >>> q.push(\"low\", 9)\n        >>> q.push(\"critical\", 0)       # evicts \"low\" (priority 9)\n        >>> q.pop()\n        ('critical', 0)\n        >>> len(q)\n        3\n    \"\"\"\n\n    def __init__(self, max_size: int) -> None:\n        if not isinstance(max_size, int) or max_size < 1:\n            raise ValueError(f\"max_size must be a positive integer, got {max_size!r}\")\n        self._max_size = max",
+   "n": 400,
+   "tg": 81.0,
+   "pn": 38,
+   "pp": 84.8,
+   "draft": 221,
+   "acc": 188,
+   "s": 5.39,
+   "k": "code-t1",
+   "t_end": 1798891602.6,
+   "ok": true,
+   "temps": [
+    61,
+    62
+   ]
+  }
+ ],
+ "started": "2027-01-02 04:04:53",
+ "start_s": 19.0,
+ "status": "ok",
+ "avail_end": 38.5
+}

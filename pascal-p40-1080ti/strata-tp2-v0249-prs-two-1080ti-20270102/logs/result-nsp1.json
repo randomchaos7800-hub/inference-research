@@ -1,0 +1,173 @@
+{
+ "tag": "nsp1",
+ "prog": "v49",
+ "exe": "/home/dino/work/r0102/tp2v49/b/strata",
+ "expert_cache": "auto",
+ "file": "UD-IQ4_NL",
+ "env": {
+  "STRATA_TP": "2",
+  "STRATA_NO_STRP_PROFILE": "1",
+  "STRATA_TP2_PER_LAYER_SPLIT": "1"
+ },
+ "ctx": "131072",
+ "prefill": "2048",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 48.0,
+   "pn": 30,
+   "pp": 102.7,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.34,
+   "k": "ready",
+   "t_end": 1798892967.9,
+   "ok": true,
+   "temps": [
+    52,
+    56
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 66.8,
+   "pn": 39,
+   "pp": 118.6,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.42,
+   "k": "math",
+   "t_end": 1798892968.3,
+   "ok": true,
+   "temps": [
+    53,
+    56
+   ]
+  },
+  {
+   "text": "Let blue = B, then red = B + 6.\n\nB + (B + 6) = 30\n2B + 6 = 30\n2B = 24\nB = 12\n\nSo red = 12 + 6 = 18.\n\nred=18 blue=12",
+   "n": 74,
+   "tg": 78.0,
+   "pn": 57,
+   "pp": 138.2,
+   "draft": 38,
+   "acc": 35,
+   "s": 1.36,
+   "k": "words",
+   "t_end": 1798892969.6,
+   "ok": true,
+   "temps": [
+    54,
+    57
+   ]
+  },
+  {
+   "text": "# LRU Cache Module with Unit Tests\n\n## `lru_cache.py`\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache implementation.\n\nProvides a fixed-capacity cache that evicts the least recently used\nitem when the cache is full. All operations (get, put, delete) run\nin O(1) time using a combination of a dictionary and a doubly-linked list.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass _Node(Generic[K, V]):\n    \"\"\"Doubly-linked list node used internally by LRUCache.\"\"\"\n\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(self, key: K, value: V) -> None:\n        self.key: K = key\n        self.value: V = value\n        self.prev: Optional[_Node[K, V]] = None\n        self.next: Optional[_Node[K, V]] = None\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"\n    A Least Recently Used (LRU) cache with O(1) get, put, and delete.\n\n    The cache has a fixed maximum capacity. When a new item is added and\n    the cache is at capacity, the least recently used item is evicted.\n\n    Usage::\n\n        cache: LRUCache[str, int] = LRUCache(capacity=3)\n        cache.put(\"a\", 1)\n        cache.put(\"b\", 2)\n        cache.get(\"a\")   # returns 1\n        cache.put(\"c\", 3)\n        cache.put(\"d\", 4)  # evicts \"b\" (least recently used)\n        cache.get(\"b\")  ",
+   "n": 400,
+   "tg": 79.7,
+   "pn": 51,
+   "pp": 135.9,
+   "draft": 213,
+   "acc": 192,
+   "s": 5.4,
+   "k": "code",
+   "t_end": 1798892975.0,
+   "ok": true,
+   "temps": [
+    55,
+    57
+   ]
+  },
+  {
+   "text": "**How the Printing Press Changed European Society**\n\nBefore Johannes Gutenberg assembled his first press around 1440, books in Europe were laborious hand-copied treasures, owned almost exclusively by monasteries, cathedrals, and aristocrats. A single Bible might take a scribe months to complete, making knowledge a privilege of the few. The printing press shattered that monopoly with extraordinary speed. Within fifty years, an estimated twelve million volumes circulated across the continent\u2014more books than the previous millennium had produced.\n\nThe most immediate consequence was the democratization of knowledge. Printed texts grew cheaper and more accessible, giving rise to a literate merchant class, a growing middle population of scholars, and eventually widespread public education. Reading was no longer confined to clergy and nobles; artisans and traders could consult manuals, scientific treatises, and vernacular literature.\n\nReligion felt perhaps the most seismic shift. Martin Luther's Ninety-Five Theses, printed and reproduced in weeks, traveled from Wittenberg to every major city in Germany. The press made possible the mass distribution of scripture in vernacular languages, undermining the Church's role as sole interpreter of God's word. The Protestant Reformation spread not by military force but by ink on paper\u2014a transformation no papal decree could reverse.\n\nPolitically, printing enabled the standardization of information. Governments issued proclamations, maps, and legal codes that reached uniform copies across vast territories, strengthening centralized states and fostering shared national identities. Scientists building on one another's published work accelerated the Scientific Revolution, replacing isolated speculation with cumulative, verifiable knowledge.\n\nCulturally, the press nurtured a public sphere where ideas circulated, clashed, and evolved. It rewarded vernacular writing, enriching languages like English, French, and German with literature that once would have been unimaginable outside elite Latin circles.\n\nThe printing press did not single-handedly create modern Europe, but it made modernity possible\u2014dissolving older structures",
+   "n": 400,
+   "tg": 67.3,
+   "pn": 42,
+   "pp": 131.7,
+   "draft": 246,
+   "acc": 153,
+   "s": 6.31,
+   "k": "prose",
+   "t_end": 1798892981.4,
+   "ok": true,
+   "temps": [
+    56,
+    57
+   ]
+  },
+  {
+   "text": "**The shed key code is 7137.**\n\n---\n\nThese notes cover Strata, a local LLM inference server. Key topics include:\n\n**Determinism & Reproducibility:** Setting `STRATA_IQ_MT_MIN=1` uses multi-token kernels for every group, removing dependence on drafting. For byte-identical repeats, disable prompt cache, adapt-swaps, and PCIe fraction, fix expert slots, and leave route tail skip off.\n\n**GPU Sharing & VRAM Management:** Several opt-in options let the model release VRAM when idle (`idle_unload`), check free VRAM before loading (`min_free_vram_mib`), or run a command before loading (`before_load`). Lazy start defers engine loading until the first request. VRAM elastic mode lets you shrink the expert cache between requests to free memory for other programs. Expert cache profiles can be saved across restarts.\n\n**Expert Cache Budget:** The cache size must fit within free VRAM; using `auto` or raising `--vram-reserve-mib` prevents stalling. Low free VRAM warnings appear at startup and during requests.\n\n**API Endpoints:** The server exposes OpenAI-compatible chat/completions, Anthropic Messages, and",
+   "n": 256,
+   "tg": 74.8,
+   "pn": 4257,
+   "pp": 328.1,
+   "draft": 160,
+   "acc": 122,
+   "s": 16.41,
+   "k": "read4k-1",
+   "t_end": 1798892997.8,
+   "ok": true,
+   "temps": [
+    58,
+    58
+   ]
+  },
+  {
+   "text": "**Shed key code: 7174**\n\n---\n\nThese notes document configuration options for a Strata inference server (likely wrapping llama.cpp). Key settings include:\n\n**Thinking/reasoning budgets:** Controls for Inkling-2-Mini's thinking token budgets per effort level, budget caps that clamp Claude Code's default 31,999-token request to the level's budget, and an answer room mechanism that wraps up thinking when a quarter of the output cap remains.\n\n**Recovery mechanisms:** Several opt-in features handle model misbehavior \u2014 `reasoning_close_retry` closes stuck thinking, `think_eos_ban` recovers from premature stop tokens mid-thinking, `reasoning_loop_recovery` restarts repetitive reasoning, and `tool_markup_retry` re-prompts when tool-call markup is unparseable.\n\n**Tool call handling:** Robust parsing recovers malformed tool calls (missing closing tags, drifted envelopes, single quotes, trailing commas). Undeclared tool calls stay as text by default but can be forwarded. Namespaced tools resolve through multiple naming conventions.\n\n**Resource management:** `engine_ready_s` and `engine_silence_s` control timeouts; `inkling_image_max_mp` caps image resolution to prevent",
+   "n": 256,
+   "tg": 74.4,
+   "pn": 4229,
+   "pp": 326.0,
+   "draft": 156,
+   "acc": 121,
+   "s": 16.44,
+   "k": "read4k-2",
+   "t_end": 1798893014.2,
+   "ok": true,
+   "temps": [
+    59,
+    59
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes document Strata, a local LLM serving platform built around llama.cpp. It exposes an OpenAI-compatible API (`/v1/chat/completions`, `/v1/responses`) with a built-in web chat UI, MCP tool integration",
+   "n": 64,
+   "tg": 73.7,
+   "pn": 17699,
+   "pp": 336.2,
+   "draft": 39,
+   "acc": 30,
+   "s": 53.56,
+   "k": "read16k",
+   "t_end": 1798893067.8,
+   "ok": true,
+   "temps": [
+    60,
+    61
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"Bounded priority queue implementation with max-heap default behavior.\n\nThis module provides a thread-safe bounded priority queue that raises errors\nor drops items when the capacity is reached, depending on configuration.\n\"\"\"\n\nimport heapq\nimport threading\nfrom typing import Any, Callable, Optional\n\n\nclass BoundedPriorityQueue:\n    \"\"\"A priority queue with a maximum size limit.\n\n    This class implements a priority queue backed by a binary heap.\n    It enforces a fixed upper bound on the number of elements it can hold.\n    When the queue is full, behavior depends on the `on_full` strategy:\n\n        - ``\"raise\"`` (default): raises ``QueueFullError`` on insert.\n        - ``\"drop_new\"``: silently discards the incoming item.\n        - ``\"evict_lowest\"``: removes the lowest-priority element to\n          make room for the new one.\n\n    Parameters\n    ----------\n    maxsize : int\n        Maximum number of elements the queue may hold. Must be >= 1.\n    priority_func : callable or None, optional\n        A function applied to each item before comparison/push. The return\n        value determines ordering (lower values = higher priority). If *None*,\n        items must be mutually comparable and are compared directly.\n    on_full : str\n        Strategy when the queue is at capacity: ``\"raise\"``, ``\"drop_new\"``,\n        or ``\"evict_lowest\"``. Default is ``\"raise\"``.\n    reverse : bool\n        If True, acts as a min-heap (lowest priority value pops first).\n        Useful when smaller numbers should indicate higher priority.\n        Default is False (max-heap: highest value pops first).\n\n    Raises\n    ------\n    ValueError\n        If *maxsize* is less than 1 or *on_full* is not",
+   "n": 400,
+   "tg": 73.0,
+   "pn": 38,
+   "pp": 75.9,
+   "draft": 232,
+   "acc": 175,
+   "s": 5.99,
+   "k": "code-t1",
+   "t_end": 1798893073.7,
+   "ok": true,
+   "temps": [
+    60,
+    61
+   ]
+  }
+ ],
+ "started": "2027-01-02 04:29:04",
+ "start_s": 23.0,
+ "status": "ok",
+ "avail_end": 38.3
+}

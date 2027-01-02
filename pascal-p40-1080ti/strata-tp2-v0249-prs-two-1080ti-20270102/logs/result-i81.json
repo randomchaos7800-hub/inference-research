@@ -1,0 +1,172 @@
+{
+ "tag": "i81",
+ "prog": "v49",
+ "exe": "/home/dino/work/r0102/tp2v49/b/strata",
+ "expert_cache": "auto",
+ "file": "UD-IQ4_NL",
+ "env": {
+  "STRATA_TP": "2",
+  "STRATA_TP2_PREFILL_I8": "1"
+ },
+ "ctx": "131072",
+ "prefill": "2048",
+ "runs": [
+  {
+   "text": "ready",
+   "n": 2,
+   "tg": 55.7,
+   "pn": 30,
+   "pp": 140.8,
+   "draft": 1,
+   "acc": 0,
+   "s": 0.26,
+   "k": "ready",
+   "t_end": 1798891411.6,
+   "ok": true,
+   "temps": [
+    52,
+    55
+   ]
+  },
+  {
+   "text": "10063",
+   "n": 6,
+   "tg": 74.7,
+   "pn": 39,
+   "pp": 143.0,
+   "draft": 3,
+   "acc": 2,
+   "s": 0.36,
+   "k": "math",
+   "t_end": 1798891411.9,
+   "ok": true,
+   "temps": [
+    53,
+    55
+   ]
+  },
+  {
+   "text": "Let me set up the equations.\n\nLet blue = B, red = R.\n\n- Total: R + B = 30\n- Red is 6 more than blue: R = B + 6\n\nSubstituting: (B + 6) + B = 30 \u2192 2B + 6 = 30 \u2192 2B = 24 \u2192 B = 12\n\nSo R = 12 + 6 = 18\n\nCheck: 18 + 12 = 30 \u2713 and 18 - 12 = 6 \u2713\n\nred=18 blue=12",
+   "n": 137,
+   "tg": 86.4,
+   "pn": 57,
+   "pp": 169.8,
+   "draft": 76,
+   "acc": 66,
+   "s": 1.93,
+   "k": "words",
+   "t_end": 1798891413.9,
+   "ok": true,
+   "temps": [
+    54,
+    55
+   ]
+  },
+  {
+   "text": "# LRU Cache Module with Unit Tests\n\n## `lru_cache.py`\n\n```python\n\"\"\"\nLRU (Least Recently Used) Cache implementation.\n\nProvides a fixed-capacity cache that evicts the least recently used\nitem when the cache is full. All operations (get, put, delete) run\nin O(1) time using a combination of a dictionary and a doubly-linked list.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom typing import Generic, Hashable, Optional, TypeVar\n\nK = TypeVar(\"K\", bound=Hashable)\nV = TypeVar(\"V\")\n\n\nclass _Node(Generic[K, V]):\n    \"\"\"Doubly-linked list node used internally by LRUCache.\"\"\"\n\n    __slots__ = (\"key\", \"value\", \"prev\", \"next\")\n\n    def __init__(\n        self,\n        key: Optional[K] = None,\n        value: Optional[V] = None,\n    ) -> None:\n        self.key: Optional[K] = key\n        self.value: Optional[V] = value\n        self.prev: Optional[_Node[K, V]] = None\n        self.next: Optional[_Node[K, V]] = None\n\n\nclass LRUCache(Generic[K, V]):\n    \"\"\"\n    A fixed-capacity LRU (Least Recently Used) cache.\n\n    When the cache exceeds its capacity, the least recently used entry\n    is automatically evicted.\n\n    All public methods operate in **O(1)** average time complexity.\n\n    Parameters\n    ----------\n    capacity : int\n        Maximum number of entries the cache can hold. Must be > 0.\n\n    Raises\n    ------\n    ValueError\n        If *capacity* is not a positive integer.\n\n    Examples\n    --------\n    >>> cache: LRUCache[int, str] = LRUCache(capacity=2)\n    >>> cache",
+   "n": 400,
+   "tg": 83.9,
+   "pn": 51,
+   "pp": 162.7,
+   "draft": 211,
+   "acc": 194,
+   "s": 5.09,
+   "k": "code",
+   "t_end": 1798891418.9,
+   "ok": true,
+   "temps": [
+    55,
+    56
+   ]
+  },
+  {
+   "text": "# How the Printing Press Changed European Society\n\nBefore Johannes Gutenberg assembled his first movable-type press around 1440, knowledge in Europe traveled slowly through the hands of scribes, filtered through institutions that guarded literacy as privilege. The printing press shattered that bottleneck. Within fifty years, an estimated twenty million volumes had been produced across the continent, and the consequences rippled outward into nearly every corner of European life.\n\nThe most immediate effect was the democratization of knowledge. Books that once cost a laborer several years' wages became affordable. Literacy rates climbed steadily across the sixteenth and seventeenth centuries, not because schools suddenly multiplied, but because printed material\u2014prayers, almanacs, broadsheets\u2014gave ordinary people a reason to read. The Reformation itself owed much to the press. Martin Luther's Ninety-Five Theses, posted in 1717, might have remained a local grievance; instead, printed pamphlets carried his arguments across the Holy Roman Empire in weeks, turning a theological dispute into a continent-wide movement.\n\nCommerce transformed as well. Standardized textbooks allowed merchants in Bruges and Venice to share the same tables of accounts, navigational charts, and technical manuals. Scientific knowledge accumulated faster because researchers could consult identical editions rather than error-laden hand copies. Copernicus, Kepler, and Galileo built on printed predecessors, and their own work circulated widely enough to shift the intellectual foundations of Europe.\n\nPerhaps most subtly, the press altered how people related to authority. A printed word carried the weight of permanence, yet it could also be reproduced, questioned, and contradicted. This culture of replication planted seeds of critical thinking that would nourish the Enlightenment. The printing press did not merely spread information faster; it changed what it meant to know something, and who got to claim that knowledge as their own.",
+   "n": 377,
+   "tg": 87.5,
+   "pn": 42,
+   "pp": 171.1,
+   "draft": 220,
+   "acc": 157,
+   "s": 4.56,
+   "k": "prose",
+   "t_end": 1798891423.5,
+   "ok": true,
+   "temps": [
+    56,
+    56
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes cover Strata, a local LLM inference server. Key topics include:\n\n**Deterministic/reproducible runs:** Setting `STRATA_IQ_MT_MIN=1` uses multi-token kernels for every group, removing dependence on drafting. For byte-identical repeats, disable prompt cache, adapt swaps, and PCIe fraction, fix expert slots, and leave route tail skip off.\n\n**GPU sharing:** Options like `--idle-unload`, `--min-free-vram-mib`, and `--before-load` let the model release VRAM for other programs. Lazy start defers engine loading until the first request. VRAM elasticity allows shrinking the expert cache between requests while keeping the model loaded. Expert cache profiles can be saved across restarts.\n\n**Expert cache budgeting:** The cache size must fit within free VRAM; oversized caches cause Windows to page to system memory, collapsing speed. `--vram-reserve-mib` helps prevent this.\n\n**API endpoints:** The server exposes OpenAI-compatible chat/completions, Anthropic Messages, and Responses APIs, plus health, metrics (Prometheus-compatible), model properties, and slot status endpoints.\n\n**Thinking levels",
+   "n": 256,
+   "tg": 82.7,
+   "pn": 4257,
+   "pp": 512.8,
+   "draft": 150,
+   "acc": 122,
+   "s": 11.41,
+   "k": "read4k-1",
+   "t_end": 1798891434.9,
+   "ok": true,
+   "temps": [
+    57,
+    57
+   ]
+  },
+  {
+   "text": "**Shed key code: 7174**\n\n---\n\nThese notes document configuration options for a Strata inference server (likely wrapping llama.cpp). Key settings include:\n\n**Thinking/reasoning budgets:** Controls for Inkling-2-Mini's thinking token budgets per effort level, budget caps that limit Claude Code's default 31,999-token request to the level's default, and an answer room that wraps up thinking when a quarter of the output cap remains.\n\n**Recovery mechanisms:** Several opt-in features handle model failures \u2014 `reasoning_close_retry` closes stuck thinking, `think_eos_ban` recovers from premature stop tokens mid-thought, `reasoning_loop_recovery` restarts repetitive reasoning, and `tool_markup_retry` re-prompts when tool-call markup is malformed or references undeclared tools.\n\n**Tool call handling:** The parser repairs common formatting errors (missing tags, trailing commas, single quotes) and resolves namespaced tool names. Undeclared tool calls stay as text by default but can be forwarded as calls. `tool_call_recovery` reads alternative call formats.\n\n**Resource management:** `engine_ready_s` and `engine_silence_s` control timeouts; `parallel` sets batch slots",
+   "n": 256,
+   "tg": 79.5,
+   "pn": 4229,
+   "pp": 506.7,
+   "draft": 160,
+   "acc": 118,
+   "s": 11.59,
+   "k": "read4k-2",
+   "t_end": 1798891446.5,
+   "ok": true,
+   "temps": [
+    58,
+    58
+   ]
+  },
+  {
+   "text": "The shed key code is **7137**.\n\n---\n\nThese notes document Strata, a local LLM serving platform built around llama.cpp with an OpenAI-compatible API. Key areas covered:\n\n**Context & Scaling:** Supports 8K\u2013262K context natively, with experimental YaRN",
+   "n": 64,
+   "tg": 79.5,
+   "pn": 17699,
+   "pp": 512.8,
+   "draft": 37,
+   "acc": 27,
+   "s": 35.37,
+   "k": "read16k",
+   "t_end": 1798891481.9,
+   "ok": true,
+   "temps": [
+    61,
+    60
+   ]
+  },
+  {
+   "text": "```python\n\"\"\"Bounded priority queue implementation with docstrings and tests.\"\"\"\n\nimport heapq\nfrom itertools import count\nfrom typing import Any, Optional\n\n\nclass BoundedPriorityQueue:\n    \"\"\"A priority queue with a maximum capacity.\n\n    Items are popped in order of increasing priority (lower number = higher priority).\n    Ties are broken by insertion order (FIFO).\n\n    Attributes:\n        capacity: Maximum number of items the queue can hold.\n\n    Raises:\n        TypeError: If an item is not comparable with other items by priority.\n        FullQueueError: If attempting to enqueue into a full queue.\n    \"\"\"\n\n    class FullQueueError(Exception):\n        \"\"\"Raised when attempting to add an item to a full queue.\"\"\"\n        pass\n\n    def __init__(self, capacity: int, key=None) -> None:\n        \"\"\"Initialize the bounded priority queue.\n\n        Args:\n            capacity: Maximum number of items the queue can hold. Must be positive.\n            key: Optional function to extract a priority from an item.\n                 If None, uses the item directly as the priority (default).\n\n        Raises:\n            ValueError: If capacity is not a positive integer.\n        \"\"\"\n        if not isinstance(capacity, int) or capacity <= 0:\n            raise ValueError(\"Capacity must be a positive integer.\")\n        self.capacity = capacity\n        self._key = key if key is not None else lambda item: item[0]\n        self._heap: list[list[Any]] = []\n        self._counter = count()\n\n    def enqueue(self, item: Any) -> None:\n        \"\"\"Add an item to the priority queue.\n\n        Args:\n            item: An (item, priority) tuple, or any comparable object if no key\n                  function was provided. When using a key function, *item* can be\n                  any object \u2014 the key",
+   "n": 400,
+   "tg": 77.3,
+   "pn": 38,
+   "pp": 79.7,
+   "draft": 229,
+   "acc": 179,
+   "s": 5.66,
+   "k": "code-t1",
+   "t_end": 1798891487.5,
+   "ok": true,
+   "temps": [
+    60,
+    60
+   ]
+  }
+ ],
+ "started": "2027-01-02 04:03:12",
+ "start_s": 19.0,
+ "status": "ok",
+ "avail_end": 38.4
+}
