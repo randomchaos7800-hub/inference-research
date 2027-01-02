@@ -28,5 +28,6 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`tenseries-vs-strata-p40-20270102/`](tenseries-vs-strata-p40-20270102/): Tenseries, an engine for old Pascal cards, against Strata on one P40 with the same files. Qwen4 35B: Tenseries 80 tok/s writing and 1,570 reading, Strata 50 to 56 and 900. NemoChonk 95B: Tenseries reads six times faster, Strata writes faster.
 - [`strata-13046-p40-20270102/`](strata-13046-p40-20270102/): the NemoChonk drafting slowdown from Strata #13046 does not show on our P40: engines 0.1.96, 0.1.100 and 0.1.101 all write at 47 to 53 tok/s.
 - [`strata-tp2-v0249-prs-two-1080ti-20270102/`](strata-tp2-v0249-prs-two-1080ti-20270102/): three Strata two-card PRs (#13287, #13211, #13212) on two 1080 Tis: 83 to 93 tok/s on code with the first, 30% faster reading with the second, and why the switch of the third does nothing in a normal start.
+- [`glimmer-pascal-v0249-1080ti-20270102/`](glimmer-pascal-v0249-1080ti-20270102/): Muse Glimmer 1.5 on a 1080 Ti, our Pascal changes against Strata v0.2.49: ours writes 45% faster (21% at temperature 1.0), v0.2.49 reads prompts almost three times faster.
 
 Earlier 1080 Ti work is in [`../gtx1080ti-nvdriver/`](../gtx1080ti-nvdriver/).
