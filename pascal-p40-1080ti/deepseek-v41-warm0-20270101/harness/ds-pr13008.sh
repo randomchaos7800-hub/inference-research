@@ -1,4 +1,5 @@
 #!/bin/bash
+# NOTE 01-02: the Xid count in the last line is unreliable once the kernel log buffer is full. Use: journalctl -k --since START | grep -ciE "xid|dead0002"
 # ds.sh NAME CARD STEPS N "ENV" [extra engine args]: one DeepSeek V4.1 start, our builds of PR 13008 (BIN=pr) or its base v0.2.48 (BIN=base), CUDA libraries from the 0.1.99 cuda12 package, DSpark off, vision on CPU, 131072 context as on 12-22
 R=~/work/r0102; LIB=~/work/r0101/dsv41; BIN=${BIN:?pr or base}; G=~/models/dsv41-1214-gsq; NAME=$1; CARD=$2; STEPS=$3; N=$4; E=$5; shift 5
 L=gpu2; [[ $CARD == 0b ]] && L=gpu1; exec 9>~/engines/$L.flock; flock -n 9 || { echo "$CARD locked"; exit 1; }

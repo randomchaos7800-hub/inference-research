@@ -19,8 +19,9 @@
 | 389-token prompt, reading / writing | | 52 / 7.9, 52 / 7.6 |
 | 4,096-token prompt, reading | | 120, 120, 120, 120 |
 | Passphrase in the 4K prompt | | found, 4 of 4 |
-| Driver faults | none | none |
+| Driver faults | **one: Xid 31** | none |
 
+- **The crash also shows in the kernel log:** `Xid (PCI:0000:41:00.0): 31` at 04:22:00, on the GTX 1080 Ti, in the run without #13008 (`base-a`, program `2057447098e4...`). It is the only Xid on this machine between 12-31 and the morning of 01-02. *Corrected the same morning: this table first said "none". Our check compared the number of kernel log lines before and after, and that misses everything once the log buffer is full. We have since read the full journal.*
 - Order: with, without, with. The crash took the engine down cleanly this time and the card worked right after it. On 12-22 it hung.
 - Don't compare these speeds with the table below. This time nothing else was running, so DeepSeek had about 60 GB of RAM instead of 40, and it is a different build.
 - PR head `b8c959ba1`, CUDA 12.9, sm_61. Logs in [logs/pr13008/](logs/pr13008/), build in [harness/build-pr13008.sh](harness/build-pr13008.sh).
