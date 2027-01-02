@@ -30,4 +30,4 @@ Two runs of the same engine differ by up to 5 tok/s, so gaps of that size mean n
 - NemoChonk-Nano-95B-A7B Compact pack with DMTP-5, 131,072 context, about 30.5 GiB RAM limit, 7,602 to 7,620 experts on the card. `NCX_TRUNK_DP=1 NCX_EXP_I8=2 NCX_SPEC_MTP=1 NCX_SPEC_SAMPLED=1`.
 - Four prompts of up to 400 tokens, our own texts, temperature 0 first and then 1.0, a fresh start per run. Sampling beyond temperature was left at the server's defaults; the issue used `min_p` 0.005.
 - Order: 0.1.96, 0.1.101, MAXT=2, MAXT=2, 0.1.101, 0.1.96, then 0.1.96, 0.1.100, 0.1.101, 0.1.101, 0.1.100, 0.1.96.
-- A small Qwen4 server on another card got a short job during two of the twelve runs.
+- A small Qwen4 server on another card got a short job during three of the twelve runs.
