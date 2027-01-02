@@ -1,0 +1,145 @@
+Mode: real
+Staging directory: /tmp/rmapi-ns-er0oiul4
+
+ 1. [planned] namespace: unshare(CLONE_NEWNS); abort unless /proc/self/ns/mnt differs from its value before the call and from the parent process's
+ 2. [planned] mount: make every mount private so nothing propagates to the host
+      mount(source=None, target=/, fstype=None, flags=rec|private, data=None)
+ 3. [planned] mkdir: create directory /tmp/rmapi-ns-er0oiul4/dev
+ 4. [planned] mount: fresh tmpfs for the namespace's /dev; nodev: a device node created in it cannot be opened
+      mount(source=tmpfs, target=/tmp/rmapi-ns-er0oiul4/dev, fstype=tmpfs, flags=nosuid|nodev|noexec, data=mode=0755,size=1024k)
+ 5. [planned] write_file: empty mount point for /dev/null
+      /tmp/rmapi-ns-er0oiul4/dev/null mode 0644 content ''
+ 6. [planned] mount: bind /dev/null (generic node; char 1:3 mode 0666 owner 0:0) as /dev/null
+      mount(source=/dev/null, target=/tmp/rmapi-ns-er0oiul4/dev/null, fstype=None, flags=bind, data=None)
+ 7. [planned] write_file: empty mount point for /dev/zero
+      /tmp/rmapi-ns-er0oiul4/dev/zero mode 0644 content ''
+ 8. [planned] mount: bind /dev/zero (generic node; char 1:5 mode 0666 owner 0:0) as /dev/zero
+      mount(source=/dev/zero, target=/tmp/rmapi-ns-er0oiul4/dev/zero, fstype=None, flags=bind, data=None)
+ 9. [planned] write_file: empty mount point for /dev/full
+      /tmp/rmapi-ns-er0oiul4/dev/full mode 0644 content ''
+10. [planned] mount: bind /dev/full (generic node; char 1:7 mode 0666 owner 0:0) as /dev/full
+      mount(source=/dev/full, target=/tmp/rmapi-ns-er0oiul4/dev/full, fstype=None, flags=bind, data=None)
+11. [planned] write_file: empty mount point for /dev/random
+      /tmp/rmapi-ns-er0oiul4/dev/random mode 0644 content ''
+12. [planned] mount: bind /dev/random (generic node; char 1:8 mode 0666 owner 0:0) as /dev/random
+      mount(source=/dev/random, target=/tmp/rmapi-ns-er0oiul4/dev/random, fstype=None, flags=bind, data=None)
+13. [planned] write_file: empty mount point for /dev/urandom
+      /tmp/rmapi-ns-er0oiul4/dev/urandom mode 0644 content ''
+14. [planned] mount: bind /dev/urandom (generic node; char 1:9 mode 0666 owner 0:0) as /dev/urandom
+      mount(source=/dev/urandom, target=/tmp/rmapi-ns-er0oiul4/dev/urandom, fstype=None, flags=bind, data=None)
+15. [planned] write_file: empty mount point for /dev/tty
+      /tmp/rmapi-ns-er0oiul4/dev/tty mode 0644 content ''
+16. [planned] mount: bind /dev/tty (generic node; char 5:0 mode 0666 owner 0:5) as /dev/tty
+      mount(source=/dev/tty, target=/tmp/rmapi-ns-er0oiul4/dev/tty, fstype=None, flags=bind, data=None)
+17. [planned] symlink: /tmp/rmapi-ns-er0oiul4/dev/fd -> /proc/self/fd
+18. [planned] symlink: /tmp/rmapi-ns-er0oiul4/dev/stdin -> /proc/self/fd/0
+19. [planned] symlink: /tmp/rmapi-ns-er0oiul4/dev/stdout -> /proc/self/fd/1
+20. [planned] symlink: /tmp/rmapi-ns-er0oiul4/dev/stderr -> /proc/self/fd/2
+21. [planned] symlink: /tmp/rmapi-ns-er0oiul4/dev/ptmx -> pts/ptmx
+22. [planned] mkdir: create directory /tmp/rmapi-ns-er0oiul4/dev/pts
+23. [planned] mount: host pseudo-terminals
+      mount(source=/dev/pts, target=/tmp/rmapi-ns-er0oiul4/dev/pts, fstype=None, flags=bind, data=None)
+24. [planned] mkdir: create directory /tmp/rmapi-ns-er0oiul4/dev/shm
+25. [planned] mount: private, writable /dev/shm
+      mount(source=tmpfs, target=/tmp/rmapi-ns-er0oiul4/dev/shm, fstype=tmpfs, flags=nosuid|nodev, data=mode=1777)
+26. [planned] write_file: empty mount point for /dev/nvidiactl
+      /tmp/rmapi-ns-er0oiul4/dev/nvidiactl mode 0644 content ''
+27. [planned] mount: bind /dev/nvidia-rs-rmapi-ctl (Rust control node; char 10:261 mode 0666 owner 0:0) as /dev/nvidiactl
+      mount(source=/dev/nvidia-rs-rmapi-ctl, target=/tmp/rmapi-ns-er0oiul4/dev/nvidiactl, fstype=None, flags=bind, data=None)
+28. [planned] write_file: empty mount point for /dev/nvidia1
+      /tmp/rmapi-ns-er0oiul4/dev/nvidia1 mode 0644 content ''
+29. [planned] mount: bind /dev/nvidia-rs-rmapi-gpu1 (Rust GPU node; char 10:266 mode 0666 owner 0:0) as /dev/nvidia1
+      mount(source=/dev/nvidia-rs-rmapi-gpu1, target=/tmp/rmapi-ns-er0oiul4/dev/nvidia1, fstype=None, flags=bind, data=None)
+30. [planned] write_file: empty mount point for /dev/nvidia-uvm
+      /tmp/rmapi-ns-er0oiul4/dev/nvidia-uvm mode 0644 content ''
+31. [planned] mount: bind /dev/nvidia-rs-uvm (Rust UVM node; char 10:262 mode 0666 owner 0:0) as /dev/nvidia-uvm
+      mount(source=/dev/nvidia-rs-uvm, target=/tmp/rmapi-ns-er0oiul4/dev/nvidia-uvm, fstype=None, flags=bind, data=None)
+32. [planned] mkdir: create directory /tmp/rmapi-ns-er0oiul4/dev/char
+33. [planned] symlink: /tmp/rmapi-ns-er0oiul4/dev/char/195:255 -> ../nvidiactl
+34. [planned] symlink: /tmp/rmapi-ns-er0oiul4/dev/char/195:1 -> ../nvidia1
+35. [planned] mount: make the staged /dev read-only: mknod, remove and chmod fail in it
+      mount(source=None, target=/tmp/rmapi-ns-er0oiul4/dev, fstype=None, flags=remount|bind|rdonly|nosuid|nodev|noexec, data=None)
+36. [planned] mkdir: create directory /tmp/rmapi-ns-er0oiul4/proc-driver-nvidia
+37. [planned] write_file: params with ModifyDeviceFiles: 0 (key list copied from the host)
+      /tmp/rmapi-ns-er0oiul4/proc-driver-nvidia/params mode 0444 content 42 lines
+38. [planned] mkdir: create directory /tmp/rmapi-ns-er0oiul4/proc-driver-nvidia/gpus
+39. [planned] mkdir: create empty directory /tmp/rmapi-ns-er0oiul4/proc-driver-nvidia/gpus/0000:0b:00.0 for GPU 1: numa_status stays absent (ENOENT, as under the original); no information file
+40. [skipped] note: /sys/module/nvidia/initstate exists on the host ('live'); left alone
+41. [skipped] note: /sys/module/nvidia_uvm/initstate exists on the host ('live'); left alone
+42. [planned] write_file: non-executable file to mask nvidia-modprobe
+      /tmp/rmapi-ns-er0oiul4/nvidia-modprobe-mask mode 0644 content ''
+43. [planned] mount: cover /proc/driver/nvidia (hides the original's files, including capabilities/)
+      mount(source=/tmp/rmapi-ns-er0oiul4/proc-driver-nvidia, target=/proc/driver/nvidia, fstype=None, flags=bind, data=None)
+44. [planned] mount: mask /usr/bin/nvidia-modprobe so the libraries cannot run it (it would load modules and create nodes of the original driver)
+      mount(source=/tmp/rmapi-ns-er0oiul4/nvidia-modprobe-mask, target=/usr/bin/nvidia-modprobe, fstype=None, flags=bind, data=None)
+45. [planned] mount: replace /dev; the host's /dev is no longer reachable by path
+      mount(source=/tmp/rmapi-ns-er0oiul4/dev, target=/dev, fstype=None, flags=move, data=None)
+46. [planned] verify_dev: stat every entry of /dev and /dev/char (no open): abort if any has a major of the original driver, or if /dev/nvidiactl is not the Rust control node
+47. [planned] environment: environment is inherited unchanged; the launcher sets no variable
+48. [planned] drop_privileges: setgroups([1000]), setgid(1000), setuid(1000)
+49. [planned] exec: execvp bash -c echo $$ > /home/dino/work/ts0102/runs/i101mb/pid; export CUDA_DEVICE_ORDER=PCI_BUS_ID HOME=/home/dino PYTHONNOUSERSITE=1; exec /home/dino/engines/strata-venv/bin/python -m serve.server --engine strata --config /home/dino/work/ts0102/runs/i101mb/cfg.json --host 127.0.0.1 --port 8100 --no-api-key --offline
+loading the model (the first start takes a minute or two) ...
+[strata] starting the engine: reading the model's weights ...
+[strata] could not check for engines left by an earlier run: PermissionError
+[strata] still starting (20 s) - please wait ...
+[strata] NemoChonk-Nano-95B-A7B: reasoning effort is high for requests that name none; sampling temperature 1.0, top_p 1.0, min_p 0.005 unless the request says
+ready: http://127.0.0.1:8100/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens)
+       open http://127.0.0.1:8100/ in a browser to chat; close this window to stop the model
+[strata] done: 2 tokens in 0 s (66.8 tok/s) (stop, cancel=False), expert cache 80.5% hit [request 017b85a9d092, 2027-01-02 02:34:25]
+[strata] answering: 22 of max 400 tokens, 45.4 tok/s, 1 s
+[strata] answering: 67 of max 400 tokens, 45.0 tok/s, 2 s
+[strata] answering: 112 of max 400 tokens, 44.7 tok/s, 3 s
+[strata] answering: 161 of max 400 tokens, 45.8 tok/s, 4 s
+[strata] answering: 206 of max 400 tokens, 45.4 tok/s, 5 s
+[strata] answering: 254 of max 400 tokens, 45.8 tok/s, 6 s
+[strata] answering: 300 of max 400 tokens, 45.8 tok/s, 7 s
+[strata] answering: 352 of max 400 tokens, 46.5 tok/s, 8 s
+[strata] done: 363 tokens in 8 s (46.5 tok/s) (stop, cancel=False), expert cache 95.1% hit [request 85be78639a0f, 2027-01-02 02:34:33]
+[strata] answering: 29 of max 400 tokens, 51.7 tok/s, 1 s
+[strata] answering: 79 of max 400 tokens, 50.4 tok/s, 2 s
+[strata] answering: 136 of max 400 tokens, 52.8 tok/s, 3 s
+[strata] done: 139 tokens in 3 s (52.7 tok/s) (stop, cancel=False), expert cache 95.6% hit [request 05ad51315844, 2027-01-02 02:34:36]
+[strata] answering: 23 of max 400 tokens, 52.7 tok/s, 1 s
+[strata] answering: 78 of max 400 tokens, 54.0 tok/s, 2 s
+[strata] answering: 129 of max 400 tokens, 52.4 tok/s, 3 s
+[strata] answering: 190 of max 400 tokens, 54.9 tok/s, 4 s
+[strata] answering: 248 of max 400 tokens, 55.4 tok/s, 5 s
+[strata] answering: 303 of max 400 tokens, 55.2 tok/s, 6 s
+[strata] answering: 363 of max 400 tokens, 55.9 tok/s, 7 s
+[strata] done: 400 tokens in 8 s (56.5 tok/s) (length, cancel=False), expert cache 91.8% hit [request 82c8f1985f8f, 2027-01-02 02:34:44]
+[strata] answering: 23 of max 400 tokens, 45.5 tok/s, 1 s
+[strata] answering: 70 of max 400 tokens, 45.9 tok/s, 2 s
+[strata] answering: 112 of max 400 tokens, 44.0 tok/s, 3 s
+[strata] answering: 160 of max 400 tokens, 44.8 tok/s, 4 s
+[strata] answering: 206 of max 400 tokens, 44.9 tok/s, 5 s
+[strata] done: 215 tokens in 5 s (45.1 tok/s) (stop, cancel=False), expert cache 92.7% hit [request 85cc383082d6, 2027-01-02 02:34:49]
+[strata] answering: 26 of max 400 tokens, 45.0 tok/s, 1 s
+[strata] answering: 72 of max 400 tokens, 45.5 tok/s, 2 s
+[strata] answering: 120 of max 400 tokens, 46.3 tok/s, 3 s
+[strata] answering: 169 of max 400 tokens, 46.7 tok/s, 4 s
+[strata] answering: 219 of max 400 tokens, 47.4 tok/s, 5 s
+[strata] done: 229 tokens in 5 s (47.7 tok/s) (stop, cancel=False), expert cache 95.8% hit [request 55dac857dab9, 2027-01-02 02:34:54]
+[strata] answering: 30 of max 400 tokens, 49.2 tok/s, 1 s
+[strata] answering: 82 of max 400 tokens, 50.8 tok/s, 2 s
+[strata] answering: 135 of max 400 tokens, 51.1 tok/s, 3 s
+[strata] answering: 189 of max 400 tokens, 51.5 tok/s, 4 s
+[strata] answering: 240 of max 400 tokens, 51.1 tok/s, 5 s
+[strata] answering: 288 of max 400 tokens, 50.5 tok/s, 6 s
+[strata] done: 296 tokens in 6 s (50.6 tok/s) (stop, cancel=False), expert cache 97.3% hit [request 9b77a845e8eb, 2027-01-02 02:35:01]
+[strata] answering: 24 of max 400 tokens, 55.7 tok/s, 1 s
+[strata] answering: 80 of max 400 tokens, 55.2 tok/s, 2 s
+[strata] answering: 137 of max 400 tokens, 55.6 tok/s, 3 s
+[strata] answering: 197 of max 400 tokens, 56.5 tok/s, 4 s
+[strata] answering: 250 of max 400 tokens, 55.4 tok/s, 5 s
+[strata] answering: 307 of max 400 tokens, 55.7 tok/s, 6 s
+[strata] answering: 361 of max 400 tokens, 55.4 tok/s, 7 s
+[strata] done: 400 tokens in 8 s (55.9 tok/s) (length, cancel=False), expert cache 92.7% hit [request 71bcc42f9b94, 2027-01-02 02:35:08]
+[strata] answering: 23 of max 400 tokens, 45.1 tok/s, 1 s
+[strata] answering: 73 of max 400 tokens, 47.4 tok/s, 2 s
+[strata] answering: 129 of max 400 tokens, 50.8 tok/s, 3 s
+[strata] answering: 178 of max 400 tokens, 50.3 tok/s, 4 s
+[strata] answering: 230 of max 400 tokens, 50.6 tok/s, 5 s
+[strata] done: 264 tokens in 6 s (50.0 tok/s) (stop, cancel=False), expert cache 93.3% hit [request dd4a065b20b9, 2027-01-02 02:35:14]
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...
+[strata] stopped

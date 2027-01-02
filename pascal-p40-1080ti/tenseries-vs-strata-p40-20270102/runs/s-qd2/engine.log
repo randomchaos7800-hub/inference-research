@@ -1,0 +1,178 @@
+[strata] 2027-01-02 02:19:31 engine started: /home/dino/work/ts0102/pk/strata-q4-lite/strata --serve --pack /home/dino/engines/strata-data/gsq-iq3xxs/pack-trunk40 --native /home/dino/engines/strata-data/gsq-iq3xxs/trunk40.gguf --native-dense-gguf /home/dino/engines/strata-data/gsq-iq3xxs/trunk40.gguf --ple-gguf /home/dino/work/ts0102/models/Qwen4-35B-A3B-ngram-Q8_0.gguf --expert-profile /home/dino/engines/strata-data/gsq-iq3xxs/expert-profile-40x256.bin --expert-cache auto --prefill 4096 --max-context 65536 --kv int8 --spec 2 --vram-reserve-mib 512 --mtp /home/dino/engines/strata-data/gsq-iq3xxs/mtp-rt --conversation-cache-min-tokens 1024
+strata: sm_61 PASCAL_GP102: 11 exact speed switches on by default (STRATA_SM61_PERF=0 turns them off, as does STRATA_DEFAULTS=026; a switch you set is kept): ADAPT_LAG SIDE_MIXER B6_MMVQ_ROWS GR_UP75 Q80_ROWS1 EXP_MODE LFUSE PLE_COMPACT PASCAL_DP4A DQ_FAST EXPERT_I8_KQUANTS
+strata generate: memory guard: limit 62.8 GiB (source: meminfo), current 24.9 GiB, reclaimable cache credited 0.0 GiB; available 37.9 GiB (MemAvailable 37.9 GiB), floor 2560 MiB
+strata generate: PCIe probe: 12.8 GB/s host->device (best of 12.8 12.8) -> pcie_frac 0.35 (default 0.55)
+strata generate: CPU expert kernels: AVX-2
+strata generate: native pack: /home/dino/engines/strata-data/gsq-iq3xxs/pack-trunk40 experts (largest blob 1.35 MB), token embedding BF16 in mapped host memory (970 MiB, 1.1 s)
+strata generate: 172 MiB of weights loaded from /home/dino/engines/strata-data/gsq-iq3xxs/pack-trunk40 in 0.3 s (392 canonical tensors skipped: served natively)
+native dense: STRATA_NATIVE_DENSE_ARENA=1 (default): 490 matrices packed into 1 arena (1241.5 MiB slab, 1242.0 MiB actual free drop)
+native dense: blk.3.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.3.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+strata: STRATA_HC_Q8=1: 0.33 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 490 native projection matrices, 1241.47 MiB of weights, in 0.7 s
+strata: the PLE table (20.3 GiB) was not locked in RAM: this program may lock only 0.0 GiB (RLIMIT_MEMLOCK). It still works, with the table's pages faulted in but reclaimable; the lock was measured up to 6% faster in decode (#4671). In a systemd service set LimitMEMLOCK=infinity, elsewhere run `ulimit -l unlimited`
+strata generate: --ple-io ram chosen by the residency policy (the table is 20.3 GiB, the expert arena still to fill 2.8 GiB and 36.5 GiB of RAM is available; STRATA_PLE_AUTO_RAM=0 keeps the direct reads, --ple-io direct forces them)
+strata generate: memory guard subtracting 20.27 GiB unlocked PLE table from MemAvailable (mlock refused)
+strata generate: PLE table loaded (not locked) (--ple-io ram chosen by the residency policy) in 0.1 s
+strata generate: L7: upgraded uniform expert profile -> calibrated STRP (data/qwen4_strp_ranks.bin)
+strata generate: profile /home/dino/engines/strata-data/gsq-iq3xxs/expert-profile-40x256.bin: 10240 ranked pairs, built for 10240 slots
+strata generate: PLE on, table 160003584 rows of /home/dino/work/ts0102/models/Qwen4-35B-A3B-ngram-Q8_0.gguf
+strata mtp: draft layer loaded (native Q8_0/Q8_0), 1998 MiB of VRAM (experts 816, dense 580), files read in 2.03 s (688 MiB/s)
+strata generate: experimental native Q6_K head, 417177600 bytes, in 0.1 s
+strata generate: GPU 0: Tesla P40, compute capability 6.1
+strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU 0 in 8657 ms (STRATA_PREFILL_WARM=0 skips)
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert arena: cudaHostRegister PORTABLE ok; MAP_HUGETLB unavailable (needed 5775 2 MiB pages, vm.nr_hugepages=0); transparent huge pages skipped (STRATA_NO_ARENA_THP)
+strata generate: loaded 11.28 GiB at 2.93 GiB/s
+strata generate: GPU host-callback thread started before host-core pinning
+strata cpu pool: NUMA pool on: 2 NUMA nodes found, one slice of the pool per node (STRATA_NUMA_POOL=0 turns it off)
+strata cpu pool: NUMA split on: slice 0 = node 0 (6 threads), slice 1 = node 1 (6 threads)
+strata generate: CPU pool tasks/phase: 36 (automatic), participating threads: 12
+strata generate: CPU pool: 11 workers by default (12 physical cores, 24 logical processors; bounded by every physical core but the host's)
+strata generate: NUMA split on, but this model's experts come from the arena path: memory is not placed per node (known limitation)
+strata generate: 11 pool workers on logical processors 1,6,2,7,3,8,4,9,5,10,11, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 1,6,2,7,3,8,4,9,5,10,11 (11 workers, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 12 (off at start; a request's aux_cpus=1 turns it on)
+strata generate: expert cache auto: 19.03 GiB free, 512 MiB reserved (+7 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 10240 slots
+strata generate: every expert fits the cache; the prompt path's own buffers (1366 MiB for a 4096-token chunk) fit (7159 MiB left beside the 512 MiB reserve, 512 MiB kept free): no loan of cache slots
+strata generate: expert cache 10240 slots, 11.28 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+startup queued=0 blocked=10240 bytes=12108955648 fill_ms=1043.2239 waits=0 pinned=12110307328
+strata generate: pre-filled 10240 of 10240 slots from the profile in 1.0 s (11607 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 11 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.101)
+strata generate: token graph hit path: 10240 resident experts, decided on the device
+strata: prompt kernels: every chunk runs 40 of 40 layers on the int8 kernels.
+strata serve: every expert is in the GPU cache (10240 of 10240): the CPU prefill share has nothing to take, so it is not armed by default (STRATA_PREFILL_CPU_SHARE=auto forces it)
+strata serve: the prompt path allocates its own buffers (too few cache slots to borrow)
+strata generate: B12: 100% of experts (10240/10240) are GPU-resident; released 11.28 GiB redundant host RAM arena (11.28 GiB pinned) with lazy file fallback (STRATA_KEEP_RESIDENT_ARENA=1 keeps it)
+strata generate: E9 wide lossless suffix-copy verify active (--lookup-max-t 32, kVerifyLongT=128, resident experts 10240/10240)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata hc: CUDA0: Q8_0 read T=1..16 checked bit for bit on this card
+strata verify: window up to 32 tokens, 155.0 MiB of device buffers (100% VRAM resident: zero-doorbell graph)
+strata mtp: cannot open /home/dino/engines/strata-data/gsq-iq3xxs/mtp-rt/draft_vocab.bin
+strata serve: conversation cache sized from the free RAM: 5120 MiB for up to 4 parked conversations, so an agent's next turn reuses its prompt (--conversation-cache-mib N sets it, 0 turns it off)
+strata serve: conversation cache: no SSD tier: no data folder (--pack is not under <data>/packs; --conversation-spill-dir sets one)
+strata serve: CpuMoeMissPool: dormant (pool_frac=100.0%, 0 CPU-miss threads launched, 0 overhead)
+strata serve: adaptive overlap: off: not with STRATA_ADAPT_LAG / STRATA_ADAPT_NOWAIT
+strata serve: 6508 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 7934 MiB were free; 1426 MiB were taken since (priced: 7 MiB of draft head and buffers + 256 MiB for the rest), 1419 MiB of it for the rest
+strata start: engine=native-single-gpu@0.1.101 file=trunk40.gguf win=128/128 prompt_fused=40/40 drafter=mtp switches=STRATA_ADAPT_LAG=2,STRATA_SIDE_MIXER=2,STRATA_B6_MMVQ_ROWS=1,STRATA_GR_UP75=1,STRATA_Q80_ROWS1=1,STRATA_EXP_MODE=8,STRATA_LFUSE=1,STRATA_PLE_COMPACT=1,STRATA_PASCAL_DP4A=1,STRATA_DQ_FAST=1,STRATA_EXPERT_I8_KQUANTS=2 vram_free_mib=6508 slots=10240/10240/10240 reserve_mib=512(flag) kv=int8/65536/vram experts_ram_gib=11.28 experts_ssd_gib=0.00 pcie_frac=0.35 link_gbps=12.8 cores=11
+strata verify: capturing the 1-token window (6508 MiB of VRAM free)
+strata verify: captured the 1-token window (upload no error, sync no error) in 145.0 ms
+strata verify: capturing the 2-token window (6498 MiB of VRAM free)
+strata verify: captured the 2-token window (upload no error, sync no error) in 226.9 ms
+strata verify: capturing the 3-token window (6488 MiB of VRAM free)
+strata verify: captured the 3-token window (upload no error, sync no error) in 25.4 ms
+strata verify: capturing the 4-token window (6478 MiB of VRAM free)
+strata verify: captured the 4-token window (upload no error, sync no error) in 9.6 ms
+strata verify: capturing the 12-token window (6468 MiB of VRAM free)
+strata verify: captured the 12-token window (upload no error, sync no error) in 20.4 ms
+strata verify: capturing the 16-token window (6446 MiB of VRAM free)
+strata verify: captured the 16-token window (upload no error, sync no error) in 74.1 ms
+strata verify: capturing the 24-token window (6426 MiB of VRAM free)
+strata verify: captured the 24-token window (upload no error, sync no error) in 18.1 ms
+strata verify: capturing the 32-token window (6408 MiB of VRAM free)
+strata verify: captured the 32-token window (upload no error, sync no error) in 21.2 ms
+strata serve: window warm-up: ms per width 1:19 2:22 3:24 4:26 12:76 16:99 24:133 32:172, total 1111 ms
+strata serve: conversation copy stream ready on GPU 0 before the first request
+strata serve: --lookup-max-t 32: MTP windows up to 2 tokens, window sizes 1,2,3,4,12,16,24,32
+strata serve: prompt 30 tokens = 0 reused + 30 read in 202 ms (148.8 tok/s), 2 generated in 42 ms (47.7 tok/s), drafts accepted 0 of 1, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 16881.2 MB from storage (378 major faults) for 0.0 MB of expert reads
+strata serve: conversation cache: skip parking (31 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 42 tokens = 0 reused + 42 read in 271 ms (155.3 tok/s), 256 generated in 3681 ms (69.5 tok/s), drafts accepted 99 of 157, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 3.8 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: suffix drafts: 1 windows, 0 of 2 drafts accepted
+strata serve: conversation cache: skip parking (297 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 40 tokens = 0 reused + 40 read in 255 ms (157.0 tok/s), 256 generated in 3515 ms (72.8 tok/s), drafts accepted 106 of 149, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2.2 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: conversation cache: skip parking (295 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 51 tokens = 0 reused + 51 read in 324 ms (157.4 tok/s), 256 generated in 3200 ms (80.0 tok/s), drafts accepted 120 of 136, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 1.9 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: suffix drafts: 1 windows, 2 of 2 drafts accepted
+strata serve: conversation cache: skip parking (306 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 43 tokens = 0 reused + 43 read in 272 ms (157.9 tok/s), 256 generated in 3269 ms (78.3 tok/s), drafts accepted 124 of 165, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 1.5 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: suffix drafts: 5 windows, 9 of 39 drafts accepted
+strata serve: conversation cache: skip parking (298 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 46 tokens = 0 reused + 46 read in 303 ms (151.8 tok/s), 256 generated in 3788 ms (67.6 tok/s), drafts accepted 93 of 162, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 2.1 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: conversation cache: skip parking (301 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 39 tokens = 0 reused + 39 read in 252 ms (155.1 tok/s), 6 generated in 88 ms (68.2 tok/s), drafts accepted 2 of 3, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 0.1 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: conversation cache: skip parking (44 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 57 tokens = 0 reused + 57 read in 356 ms (160.1 tok/s), 155 generated in 2006 ms (77.3 tok/s), drafts accepted 76 of 108, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 1.0 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: suffix drafts: 6 windows, 11 of 36 drafts accepted
+strata serve: conversation cache: skip parking (211 tokens, below the 1024 minimum; parked=0)
+strata serve: prompt 33 tokens = 0 reused + 33 read in 209 ms (157.7 tok/s), 3 generated in 41 ms (72.5 tok/s), drafts accepted 1 of 1, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 0.1 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: conversation cache: skip parking (35 tokens, below the 1024 minimum; parked=0)
+strata batch: STRATA_PIPED_CONCURRENT is off beside an expert source that stages its blobs (the GGUF in place, unbuffered, STRATA_IO_PREFETCH)
+dequant: STRATA_DQ_FAST path in use (Q6_K / IQ4_XS to a 16-bit form; first: type 14, 2048 x 4096, ld 4096)
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+strata serve: prompt 4204 tokens = 0 reused + 4204 read in 4582 ms (917.5 tok/s), 128 generated in 1774 ms (72.2 tok/s), drafts accepted 55 of 74, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 15.8 MB from storage (2 major faults) for 0.0 MB of expert reads
+strata serve: suffix drafts: 1 windows, 1 of 3 drafts accepted
+strata serve: conversation cache: holding 4331-token live chat in-place for 3847-token side request (saved 4096-token prefix, 113.7 MiB in 49.9 ms; 0 evictions)
+strata serve: conversation cache: parked 3974 tokens (a side request) in 34.6 ms; parked=1 bytes=183668200 evictions=0 snapshot_bytes=183668200 reused_kv_bytes=0
+strata serve: conversation cache: restored 4331-token live chat in-place after 3974-token side request in 72.2 ms (saved 113.7 MiB; 0 evictions)
+strata serve: prompt 3847 tokens = 0 reused + 3847 read in 4025 ms (955.7 tok/s), 128 generated in 1816 ms (70.5 tok/s), drafts accepted 61 of 104, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 6.8 MB from storage (3 major faults) for 0.0 MB of expert reads
+strata serve: suffix drafts: 5 windows, 13 of 43 drafts accepted
+strata serve: conversation cache: parked 4331 tokens in 48.2 ms; parked=2 bytes=371930232 evictions=0 snapshot_bytes=188262032 reused_kv_bytes=0
+strata serve: prompt 14099 tokens = 0 reused + 14099 read in 15475 ms (911.1 tok/s), 128 generated in 1791 ms (71.5 tok/s), drafts accepted 55 of 75, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 44.4 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: suffix drafts: 2 windows, 2 of 5 drafts accepted
+strata serve: conversation cache: parked 14226 tokens in 81.5 ms; parked=3 bytes=687890240 evictions=0 snapshot_bytes=315960008 reused_kv_bytes=0
+strata serve: prompt 28652 tokens = 0 reused + 28652 read in 32213 ms (889.5 tok/s), 128 generated in 1845 ms (69.4 tok/s), drafts accepted 54 of 75, 2 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: expert tiers: GPU 0 hits this request; since the start RAM 0 blobs, files 0 blobs 0.0 MB read (the GGUF in place)
+strata serve: file tier I/O this request: the OS read 68.6 MB from storage (17 major faults) for 0.0 MB of expert reads
+strata serve: suffix drafts: 1 windows, 1 of 3 drafts accepted

@@ -25,5 +25,7 @@ Receipts for both cards, starting with 1080 Ti baselines on the old i7-9700K mac
 - [`strata-pascal-prefill-default-20261229/`](strata-pascal-prefill-default-20261229/): faster prompt reading switched on by default for Pascal in Strata: works on the 1080 Ti; speed with the model in RAM and the P40 still to be tested.
 - [`strata-tp2-pr12914-two-1080ti-20270101/`](strata-tp2-pr12914-two-1080ti-20270101/): one Qwen4 over two 1080 Tis with Strata PRs #12889 and #12914: 107 to 111 tok/s on code when the model fits, against 90 to 100 for layer split. Direct card-to-card copies work, 6.8 GB/s, byte-exact.
 - [`deepseek-v41-warm0-20270101/`](deepseek-v41-warm0-20270101/): DeepSeek V4.1 Flash (476B) now runs on one GTX 1080 Ti (8.3 tok/s) and on the P40 (8.1) with `DS4_WARM=0`. It hung on 12-22.
+- [`tenseries-vs-strata-p40-20270102/`](tenseries-vs-strata-p40-20270102/): Tenseries, an engine for old Pascal cards, against Strata on one P40 with the same files. Qwen4 35B: Tenseries 80 tok/s writing and 1,570 reading, Strata 50 to 56 and 900. NemoChonk 95B: Tenseries reads six times faster, Strata writes faster.
+- [`strata-13046-p40-20270102/`](strata-13046-p40-20270102/): the NemoChonk drafting slowdown from Strata #13046 does not show on our P40: engines 0.1.96, 0.1.100 and 0.1.101 all write at 47 to 53 tok/s.
 
 Earlier 1080 Ti work is in [`../gtx1080ti-nvdriver/`](../gtx1080ti-nvdriver/).

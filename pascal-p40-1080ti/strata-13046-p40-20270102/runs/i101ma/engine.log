@@ -1,0 +1,77 @@
+[strata] 2027-01-02 02:31:59 engine started: /home/dino/work/ts0102/pk/strata-nemochonk/strata-nemochonk --serve --model /home/dino/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-Compact.strata --ctx 131072 --ram-gib 30.48 --dmtp5 /home/dino/models/nemochonk-strata-0236/NemoChonk-Nano-95B-A7B-DMTP5.strata --spec 1 --conversation-cache-mib 1024 --vram-gib 23.65
+[ncx] elastic KV (--kv-grow) ON (granule 2.0 MiB, ctx=131072, kv=bf16)
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] Section 1 (4.77 GiB) read sequentially in 1.7s
+[ncx] ARCH dev0 Tesla P40 [pci=0000:0b:00.0 uuid=GPU-removed]: sm_61, 30 SMs, L2 3 MiB, VRAM 23.9 GiB (discrete) -> class Pascal, table: Tesla P40 24 GB / GTX 1080 Ti / TITAN Xp (sm_61): Pascal DP4A prefill+decode stack (trunk_dp + expert_i8=2 + pp_dp4a + grouped_dp4a X16 + bf16_f32) | w1 rows/warp 2, w2 passes 4, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default on, tmax 1024, experts int8 dp4a, 16-bit activations
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 0.06 (kv_max 1.25 elastic) + scratch 0.82 + experts 16.22 (pool 5209) = 23.27 GiB of budget 23.65 GiB
+[ncx] trunk uploaded: 4.33 GiB in 2.6s
+[ncx] host link 12.8 GB/s (pinned H2D): CPU experts on (off at >= 18 GB/s)
+[ncx] CPU experts: 12 threads (avx2), misses of decode steps are computed in place from RAM; promotion after 2 misses
+[ncx] pinned RAM tier: 30.48 GiB in 62 slice(s) (512 MiB target, 62 mapped)
+[ncx] split miss policy: cpu_max_pinned=8 cpu_max_pageable=8 async_promo=on promo_budget=3 admit_margin=1.00
+[ncx] short-prefill hybrid CPU+GPU ON (T=9..128, max_jobs=512): 233 us/expert on 12 CPU threads (avx2) vs 170 us/slab PCIe (12.8 GB/s)
+[ncx] experts: POOL 7602 exact-size hot slots + 128 scratch x 3.19 MiB (16.96 GiB VRAM, elastic VMM), pinned RAM 30.48 GiB, pageable RAM 0.00 GiB, seeded 7602 hot experts in 34.5s
+[ncx] READY: trunk 4.33 GiB + experts 16.96 GiB (pool) + state 0.03 GiB; GPU used 22.43 GiB of 23.91 GiB (plan 23.27 GiB, delta -868 MiB); load 37.1s
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] DMTP-5 loaded: 512/512 experts (939.0 MiB, top_k=10, rmode=0), 2b proxy 32768+512 (30.5 MiB), INT8 KV ring W=8192 (4.1 MiB), zero-history gdp_commit (32 GDP layers, 36.2 MiB), total delta 1160.0 MiB (1.133 GiB) in 0.9s
+[ncx] serve: speculative decode on (experts in VRAM 53%, expected hit mass 87%)
+[ncx] serve: host-RAM conversation cache ON (1024 MiB, 12 slots, min 1024 tokens)
+[kv] elastic pool shrink: hot slots 7602 -> 7566 (freed 0.076 GiB VRAM for KV growth)
+[kv] pos 12: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.53 GiB
+[ncx] SHORT_PREFILL_HYBRID layers=27 cpu_experts=122 cpu_pairs=122
+[kv] elastic pool restore: hot slots 7566 -> 7602 (pool mapped 16.96 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 7602
+[kv] elastic pool shrink: hot slots 7602 -> 7566 (freed 0.076 GiB VRAM for KV growth)
+[kv] pos 22: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.53 GiB
+[ncx] MTP_STATS used=163 accepted=87 drafted=163 cycles=215 emitted=302
+[ncx] spec: pred 0/0 accepted, lookup 0/1 accepted, 303 tokens in 6530 ms
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=288 cpu_pairs=289
+[kv] elastic pool restore: hot slots 7566 -> 7602 (pool mapped 16.96 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 7602
+[kv] elastic pool shrink: hot slots 7602 -> 7566 (freed 0.076 GiB VRAM for KV growth)
+[kv] pos 21: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.53 GiB
+[ncx] MTP_STATS used=106 accepted=64 drafted=106 cycles=108 emitted=172
+[ncx] spec: pred 0/0 accepted, lookup 0/2 accepted, 173 tokens in 3330 ms
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=150 cpu_pairs=153
+[kv] elastic pool restore: hot slots 7566 -> 7602 (pool mapped 16.96 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 7602
+[kv] elastic pool shrink: hot slots 7602 -> 7566 (freed 0.076 GiB VRAM for KV growth)
+[kv] pos 33: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.53 GiB
+[ncx] MTP_STATS used=221 accepted=175 drafted=221 cycles=224 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 0/2 accepted, 400 tokens in 7067 ms
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=341 cpu_pairs=347
+[kv] elastic pool restore: hot slots 7566 -> 7602 (pool mapped 16.96 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 7602
+[kv] elastic pool shrink: hot slots 7602 -> 7566 (freed 0.076 GiB VRAM for KV growth)
+[kv] pos 26: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.53 GiB
+[ncx] MTP_STATS used=146 accepted=69 drafted=146 cycles=148 emitted=217
+[ncx] spec: pred 0/0 accepted, lookup 0/1 accepted, 218 tokens in 4618 ms
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=396 cpu_pairs=399
+[kv] elastic pool restore: hot slots 7566 -> 7602 (pool mapped 16.96 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 7602
+[kv] elastic pool shrink: hot slots 7602 -> 7566 (freed 0.076 GiB VRAM for KV growth)
+[kv] pos 22: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.53 GiB
+[ncx] MTP_STATS used=145 accepted=74 drafted=145 cycles=160 emitted=234
+[ncx] spec: pred 0/0 accepted, lookup 0/1 accepted, 235 tokens in 5028 ms
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=222 cpu_pairs=224
+[kv] elastic pool restore: hot slots 7566 -> 7602 (pool mapped 16.96 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 7602
+[kv] elastic pool shrink: hot slots 7602 -> 7566 (freed 0.076 GiB VRAM for KV growth)
+[kv] pos 21: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.53 GiB
+[ncx] MTP_STATS used=138 accepted=75 drafted=138 cycles=153 emitted=228
+[ncx] spec: pred 0/0 accepted, lookup 0/1 accepted, 229 tokens in 4726 ms
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=144 cpu_pairs=146
+[kv] elastic pool restore: hot slots 7566 -> 7602 (pool mapped 16.96 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 7602
+[kv] elastic pool shrink: hot slots 7602 -> 7566 (freed 0.076 GiB VRAM for KV growth)
+[kv] pos 33: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.53 GiB
+[ncx] MTP_STATS used=223 accepted=172 drafted=223 cycles=226 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 1/2 accepted, 400 tokens in 7036 ms
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=326 cpu_pairs=331
+[kv] elastic pool restore: hot slots 7566 -> 7602 (pool mapped 16.96 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 7602
+[kv] elastic pool shrink: hot slots 7602 -> 7566 (freed 0.076 GiB VRAM for KV growth)
+[kv] pos 26: mapped 0.047 GiB of 1.25 GiB reserved; device used 23.53 GiB
+[ncx] MTP_STATS used=155 accepted=85 drafted=155 cycles=175 emitted=260
+[ncx] spec: pred 0/0 accepted, lookup 0/5 accepted, 261 tokens in 5359 ms
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=404 cpu_pairs=406

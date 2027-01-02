@@ -1,0 +1,79 @@
+[strata] 2027-01-02 01:41:35 engine started: /home/dino/work/ts0102/pk/strata-nemochonk/strata-nemochonk --serve --model /home/dino/work/ts0102/models/nemo-IQ3_S-q8.gguf --ctx 65536 --ram-gib 30 --spec 0
+[ncx] elastic KV (--kv-grow) ON (granule 2.0 MiB, ctx=65536, kv=bf16)
+[ncx] GGUF opened: 40 blocks (28 MoE x 512 experts = 33.16 GiB packed experts, 1 file(s), routing prior: Strata 28x512)
+[ncx] Section 1 (0.00 GiB) read sequentially in 0.0s
+[ncx] ARCH dev0 Tesla P40 [pci=0000:0b:00.0 uuid=GPU-removed]: sm_61, 30 SMs, L2 3 MiB, VRAM 23.9 GiB (discrete) -> class Pascal, table: Tesla P40 24 GB / GTX 1080 Ti / TITAN Xp (sm_61): Pascal DP4A prefill+decode stack (trunk_dp + expert_i8=2 + pp_dp4a + grouped_dp4a X16 + bf16_f32) | w1 rows/warp 2, w2 passes 4, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default off, tmax 1024, experts int8 dp4a, 16-bit activations
+[ncx] PLAN: context 0.78 + trunk 2.42 + state 0.03 (kv_max 0.62 elastic) + scratch 0.78 + experts 19.53 (pool 7757) = 23.53 GiB of budget 23.91 GiB
+[ncx] trunk uploaded: 2.68 GiB in 4.2s
+[ncx] host link 12.6 GB/s (pinned H2D): CPU experts on (off at >= 18 GB/s)
+[ncx] CPU experts: 12 threads (avx2), misses of decode steps are computed in place from RAM; promotion after 2 misses
+[ncx] pinned RAM tier: 30.00 GiB in 61 slice(s) (512 MiB target, 61 mapped)
+[ncx] split miss policy: cpu_max_pinned=8 cpu_max_pageable=8 async_promo=on promo_budget=3 admit_margin=1.00
+[ncx] short-prefill hybrid CPU+GPU ON (T=9..128, max_jobs=512): 181 us/expert on 12 CPU threads (avx2) vs 199 us/slab PCIe (12.6 GB/s)
+[ncx] experts: POOL 8416 exact-size hot slots + 128 scratch x 2.58 MiB (19.62 GiB VRAM, elastic VMM), pinned RAM 30.00 GiB, pageable RAM 0.00 GiB, seeded 8416 hot experts in 40.3s
+[ncx] READY: trunk 2.68 GiB + experts 19.62 GiB (pool) + state 0.03 GiB; GPU used 23.53 GiB of 23.91 GiB (plan 23.53 GiB, delta 2 MiB); load 44.5s
+[ncx] serve: auto conversation cache = 1280 MiB (free RAM 5.3 GiB)
+[ncx] serve: speculative decode off (experts in VRAM 59%, expected hit mass 92%)
+[ncx] serve: host-RAM conversation cache ON (1280 MiB, 12 slots, min 1024 tokens)
+[kv] elastic pool shrink: hot slots 8416 -> 8395 (freed 0.049 GiB VRAM for KV growth)
+[kv] pos 12: mapped 0.047 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] SHORT_PREFILL_HYBRID layers=27 cpu_experts=114 cpu_pairs=116
+[kv] elastic pool restore: hot slots 8395 -> 8415 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 8415
+[kv] elastic pool shrink: hot slots 8415 -> 8395 (freed 0.047 GiB VRAM for KV growth)
+[kv] pos 22: mapped 0.047 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=307 cpu_pairs=313
+[kv] elastic pool restore: hot slots 8395 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8394 (freed 0.047 GiB VRAM for KV growth)
+[kv] pos 21: mapped 0.047 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=170 cpu_pairs=172
+[kv] elastic pool restore: hot slots 8394 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8394 (freed 0.047 GiB VRAM for KV growth)
+[kv] pos 33: mapped 0.047 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] SHORT_PREFILL_HYBRID layers=27 cpu_experts=308 cpu_pairs=328
+[kv] elastic pool restore: hot slots 8394 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8394 (freed 0.047 GiB VRAM for KV growth)
+[kv] pos 25: mapped 0.047 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=192 cpu_pairs=192
+[kv] elastic pool restore: hot slots 8394 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8394 (freed 0.047 GiB VRAM for KV growth)
+[kv] pos 26: mapped 0.047 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=369 cpu_pairs=380
+[kv] elastic pool restore: hot slots 8394 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8394 (freed 0.047 GiB VRAM for KV growth)
+[kv] pos 18: mapped 0.047 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] SHORT_PREFILL_HYBRID layers=28 cpu_experts=271 cpu_pairs=274
+[kv] elastic pool restore: hot slots 8394 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8394 (freed 0.047 GiB VRAM for KV growth)
+[kv] pos 38: mapped 0.047 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] SHORT_PREFILL_HYBRID layers=27 cpu_experts=381 cpu_pairs=401
+[kv] elastic pool restore: hot slots 8394 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8394 (freed 0.047 GiB VRAM for KV growth)
+[kv] pos 15: mapped 0.047 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] SHORT_PREFILL_HYBRID layers=27 cpu_experts=169 cpu_pairs=175
+[kv] elastic pool restore: hot slots 8394 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8381 (freed 0.078 GiB VRAM for KV growth)
+[kv] pos 4021: mapped 0.078 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] conv-cache: parked 4192 tokens (slot 0, 3 ckpts, 122.3 MiB) in 35.0 ms; slots=1/12 used=122.3/1280 MiB evictions=0
+[kv] elastic pool restore: hot slots 8381 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.078 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8394 (freed 0.047 GiB VRAM for KV growth)
+[kv] pos 3638: mapped 0.047 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] conv-cache: parked 3803 tokens (slot 0, 3 ckpts, 118.5 MiB) in 22.1 ms; slots=2/12 used=240.8/1280 MiB evictions=0
+[kv] elastic pool restore: hot slots 8394 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.047 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8347 (freed 0.158 GiB VRAM for KV growth)
+[kv] pos 13507: mapped 0.156 GiB of 0.62 GiB reserved; device used 23.53 GiB
+[ncx] conv-cache: parked 13826 tokens (slot 0, 6 ckpts, 297.9 MiB) in 91.4 ms; slots=3/12 used=538.6/1280 MiB evictions=0
+[kv] elastic pool restore: hot slots 8347 -> 8414 (pool mapped 19.61 GiB)
+[kv] slot 0: unmapped 0.156 GiB (mapped now 0.000 GiB), hot slots 8414
+[kv] elastic pool shrink: hot slots 8414 -> 8294 (freed 0.281 GiB VRAM for KV growth)
+[kv] pos 27455: mapped 0.281 GiB of 0.62 GiB reserved; device used 23.53 GiB
